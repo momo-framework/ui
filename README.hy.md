@@ -26,39 +26,70 @@
 
 ---
 
+## Բովանդակություն
+
+- [Հնարավորություններ](#հնարավորություններ)
+- [Ինչու](#ինչու)
+- [Պահանջներ](#պահանջներ)
+- [Արագ մեկնարկ](#արագ-մեկնարկ)
+- [Կոմպոնենտներ](#կոմպոնենտներ)
+- [Կարգավորում](#կարգավորում)
+- [Սքիլ ԱԲ գործակալների համար](#սքիլ-աբ-գործակալների-համար)
+- [Մշակում](#մշակում)
+- [Կարգավիճակ](#կարգավիճակ)
+- [Լիցենզիա](#լիցենզիա)
+
+---
+
 ## Հնարավորություններ
 
-- Երկու ռեժիմ՝ ոճավորված, որտեղ `styles.css`-ը նկարում է յուրաքանչյուր կոմպոնենտ թոքեններից, և `unstyled`, որտեղ կոմպոնենտները պահում են վարքը, ARIA-ն և ստեղնաշարը, իսկ նկարում է հավելվածը
-- Pass-through յուրաքանչյուր մասի վրա․ `pt`-ն ընդունում է ատրիբուտներ, դասերի տող կամ վիճակից կախված ֆունկցիա՝ գլոբալ պլագինում և առանձին օրինակում․ դասերը և մշակիչները միաձուլվում են
-- Յուրաքանչյուր մաս ունի `data-scope`, `data-part` և վիճակ (`data-open`, `data-selected`, `data-invalid`), ուստի CSS-ը, թեստերը և անալիտիկան կարդում են մեկ աղբյուր
-- Ստեղնաշար և ARIA ըստ WAI-ARIA օրինաչափությունների՝ combobox և listbox, մենյու, ներդիրներ, մոդալ երկխոսություն ֆոկուսի թակարդով և ֆոկուսի վերադարձով, փոխանջատիչ, դասավորվող աղյուսակի վերնագրեր
-- Թռուցիկներն ունեն ֆիքսված դիրքավորում և շրջում, ուստի աղյուսակի կամ երկխոսության ներսում մենյուն չի կտրվում `overflow: hidden`-ով
-- Կոմպոնենտների տեքստերը անգլերեն, ռուսերեն և հայերեն vue-i18n հաղորդագրություններ են `momo` բանալու տակ. եթե հավելվածում կա vue-i18n, կիտը խոսում է դրա միջոցով, առանց դրա նույն ֆայլերը կարդում է ներկառուցված փոքր թարգմանիչը
-- Կախվածություններ աշխատանքի ժամանակ՝ Vue, տոկենները և motion-ը (GSAP, Lenis). ESM tree-shaking-ով և տիպերով
-- `@momo-framework/themes`-ի քսաներեք պրեսեթ (`material` լռելյայն, `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic`), primary-ն, surface-ը, խտությունը, ripple-ը և լցված դաշտերը ընտրվում են առանձին․ `app.use(MomoUI, { preset: carbon, theme: { primary: 'teal' } })`
-- `useTheme()`-ը փոխում է պրեսեթը, գույները կամ ցանկացած տոկեն ընթացքում, `ThemeScope`-ը էջի մի մասին տալիս է իր պրեսեթը, գույներն ու սխեման, `tokens('switch', {...})`-ը վերասահմանում է մեկ օրինակի տոկենները `style`-ի միջոցով
-- Ripple ցուցիչից՝ կոճակների, մենյուի կետերի, ցանկի տարբերակների, ներդիրների և նավիգացիայի վրա, որտեղ թեման այն միացնում է
-- RTL․ ամենուր տրամաբանական հատկություններ, մենյուներն ու հուշումները հայելային են, կողային վահանակները դուրս են գալիս տողի վերջից, սլաքները շրջվում են, հեռախոսներն ու թվերը մնում են ձախից աջ․ `dir: 'rtl'` պլագինում
-- Օվերլեյներն անիմացվում են GSAP-ով `@momo-framework/motion`-ի միջոցով, որը կիտի կախվածությունն է. երկխոսությունները, մենյուները, պոպովերները, ցուցակները, հուշումներն ու թոսթերը ունեն իրենց պրեսեթը (`motion: { overlays: { dialog: 'zoom-in' } }`), `motion: false`-ը վերադարձնում է CSS անցումները, `unstyled`-ն անջատում է անիմացիաները։ Կիտը վերաարտահանում է motion-ի ամբողջ API-ն՝ `Motion`, `MotionGroup`, `v-reveal`, `useSmoothScroll` և մնացածը
-- Սեփական reset `momo.reset` շերտում՝ մնացած ամեն ինչից ցածր. `box-sizing`, առանց լռելյայն լուսանցքների, ձևերի դաշտերը ժառանգում են տառատեսակը, մեդիան դուրս չի գալիս եզրից, `[hidden]`-ը միշտ թաքցնում է, հավասարակշռված վերնագրեր, ֆոկուսի օղակ տոկեններից, `interpolate-size`, «նվազեցնել շարժումը»։ Ֆոկուսի եզրագծերին և անջատված կոնտրոլների սեղմումներին չի դիպչում։ `reset: false`-ն անջատում է այն
-- Էջի և `.m-scrollbar`-ի ոլորման գոտին տոկեններից բոլոր շարժիչներում, `.m-scrollbar-none` և `.m-scrollbar-stable`
-- Լռելյայն արժեքներ երեք մակարդակում՝ prop, մոտակա ծնող (`<Defaults :values="{ Button: { size: 'sm' } }">`, `ButtonGroup`) և պլագին (`defaults: { Button: { variant: 'outline' } }`), հետո կիտը
-- Հարթությունը պահում են թեստերը. բոլոր կոնտրոլները (կոճակ, դաշտ, ցուցակ, թիվ, սեգմենտներ, կոդի բջիջներ) ունեն մեկ բարձրություն ամեն չափի համար, որը չափվում է Chromium-ում. ոճերը երկարությունները, տևողությունները, ստվերներն ու գույները վերցնում են միայն տոկեններից, օգտագործում են միայն տրամաբանական հատկություններ և մնում են կիտի շերտերում
-- Storybook [momo-framework.github.io/ui](https://momo-framework.github.io/ui/) հասցեում՝ յուրաքանչյուր կոմպոնենտ իր ավազարկղով, վիճակներով և մասերով, կլինիկայի CRM-ի էկրաններ, պրեսեթի, primary-ի, surface-ի, խտության, ripple-ի, դաշտերի, սխեմայի, ուղղության և լեզվի վահանակ, axe a11y ներդիրում և թոքեններից շրջանակ՝ լուսավոր և մուգ թեմայով
-
-## Կոմպոնենտներ
-
-- **Գործողություններ.** `Button` (solid, soft, outline, ghost, link; վեց տոն; բեռնման ժամանակ պահում է լայնությունը), `ButtonGroup`, `ToggleButton`, `Menu`, `SegmentedControl`
-- **Ձևեր.** `Field` (պիտակը, հուշումը և սխալը կապված են դաշտին id-ով), `Input` ձախ և աջ սլոթերով, `Textarea` ավտոբարձրությամբ, `PasswordInput` (ցույց տալ և թաքցնել, Caps Lock, հուսալիություն և կանոններ), `Select` (մեկ, մի քանի, որոնում, խմբեր, նկարագրություններ, անցում ըստ տառերի), `Combobox`, որը մուտքագրելիս առաջարկում է սերվերից, `Checkbox` միջանկյալ վիճակով և զանգված-մոդելով, `RadioGroup` նկարագրություններով, `Switch`, `NumberInput` (spinbutton, կարդում է թվերն ըստ էջի լեզվի), `Slider`, `PinInput` միանգամյա կոդերի համար
-- **Տվյալներ.** `DataTable` (դասավորում տեղում կամ սերվերում, տողերի ընտրություն, կպչուն վերնագիր, խտություն, կմախք-տողեր, բջիջների սլոթեր, տողերը բացվում են Enter-ով), `SelectionBar` ընտրվածի հետ գործողությունների համար, `Pagination`, `Tabs` հաշվիչներով, `DescriptionList`, `Timeline`, `Stat`, `Stepper`, `Accordion` և `Collapsible`
-- **Արձագանք.** `Alert`, `ToastViewport` `useToast()`-ով, `ConfirmDialog` `useConfirm()`-ով, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `QrCode`
-- **Հավելվածի շրջանակ.** `AppShell` (նավիգացիան սկզբում, վերջում, վերևում կամ ներքևում. տեղը ընտրում է հավելվածը կամ մարդը `NavigationSwitcher`-ով, `persist`-ը հիշում է ընտրությունը, նավիգացիան թռչում է նոր եզր. կողային ընտրացանկը ծալվում է Material 3 ռելսի՝ ստորագրություններով կամ միայն պատկերակներով. `reveal`-ը թաքցնում է այն, մինչև կուրսորը հասնի եզրին կամ մինչ էջը ոլորվում է ներքև), `NavList` (vue-router-ի կամ Nuxt-ի հղումներ իրենց ակտիվ վիճակով, հաշվիչներ, հուշումներ ծալված ընտրացանկում), `Breadcrumbs`
-- **Դասավորություն.** `Stack`, `Grid` (սյուներ թվով, ձևանմուշով կամ նվազագույն լայնությամբ), `Container`, `Split`, `Spacer`, `AspectRatio`, `ScrollArea`, `VisuallyHidden`. բացերը և լուսանցքները միայն տարածության սանդղակից (`none`, `xxs`-ից `xxl`)
-- **Մակերեսներ և շերտեր.** `Card` (մեդիա, գործողություններ, ստորոտ, outlined, elevated կամ filled), `Panel`, `Dialog` (կենտրոնում կամ կողային վահանակով `position="end"`), `Tooltip`, `Avatar`
+- 82 կոմպոնենտ, գրանցվում են որպես `M<Name>`՝ `MButton`, `MDataTable`,
+  `MField`
+- Ոճավորված ռեժիմում `styles.css`-ը նկարում է յուրաքանչյուր կոմպոնենտ
+  թոքեններից
+- `unstyled: true`-ն պահում է վարքը, ARIA-ն և ստեղնաշարը, իսկ տեսքը
+  նկարում է հավելվածը
+- `pt`-ն յուրաքանչյուր մասի վրա ընդունում է ատրիբուտներ, դասերի տող կամ
+  վիճակից կախված ֆունկցիա՝ պլագինում և առանձին օրինակում
+- Յուրաքանչյուր մաս ունի `data-scope`, `data-part` և վիճակ, օրինակ
+  `data-open` կամ `data-invalid`
+- Ստեղնաշարը և ARIA-ն ըստ WAI-ARIA օրինաչափությունների՝ listbox-ի, մենյուի,
+  ներդիրների, երկխոսության և փոխանջատիչի համար
+- Երկխոսությունը ֆոկուսը պահում է ներսում և փակվելուց հետո վերադարձնում է
+- Թռուցիկներն ունեն ֆիքսված դիրքավորում և շրջում, ուստի աղյուսակի
+  `overflow: hidden`-ը մենյուն չի կտրում
+- `@momo-framework/themes`-ի 23 պրեսեթ, լռելյայն `material`
+- `useTheme()`-ը ընթացքում փոխում է պրեսեթը, գույները կամ ցանկացած թոքեն
+- `ThemeScope`-ը էջի մի մասին տալիս է իր պրեսեթը և սխեման
+- Ինտերֆեյսի տեքստերը անգլերեն, ռուսերեն և հայերեն են, vue-i18n-ի միջոցով,
+  եթե այն կա հավելվածում
+- RTL `dir: 'rtl'`-ով՝ տրամաբանական հատկություններ, հայելային մենյուներ,
+  հեռախոսներն ու թվերը մնում են ձախից աջ
+- Օվերլեյներն անիմացվում են GSAP-ով `@momo-framework/motion`-ի միջոցով, և
+  կիտը վերաարտահանում է դրա API-ն
+- Լռելյայն արժեքներ երեք մակարդակում՝ prop, մոտակա `<MDefaults>`, պլագին
+- Յուրաքանչյուր կոնտրոլ ունի մեկ բարձրություն ամեն չափի համար, թեստերը այն
+  չափում են Chromium-ում
+- Storybook բոլոր կոմպոնենտներով՝
+  [momo-framework.github.io/ui](https://momo-framework.github.io/ui/)
 
 ## Ինչու
 
-CRM-ն ապրում է աղյուսակներում, ձևերում և երկխոսություններում, և հենց դրանք են ամենադժվարը ճիշտ անել․ ստեղնաշարը ցուցակում, ֆոկուսը երկխոսությունը փակելուց հետո, ոլորվող աղյուսակով կտրված մենյուն, ցատկող բեռնման կոճակը։ Ընդհանուր կիտի վրա փաթաթանը նշանակում է պայքար նրա ոճերի դեմ յուրաքանչյուր պատվիրատուի համար։ Այստեղ վարքը և տեսքը առանձնացված են․ վարքը և մատչելիությունը նույնն են բոլոր հավելվածների համար, տեսքը տալիս են թոքենները կամ հավելվածի սեփական CSS-ը `pt`-ի միջոցով։
+CRM-ն ապրում է աղյուսակներում, ձևերում և երկխոսություններում, և հենց
+դրանք են ամենադժվարը ճիշտ անել՝ ստեղնաշարը ցուցակում, ֆոկուսը
+երկխոսությունը փակելուց հետո, ոլորվող աղյուսակով կտրված մենյուն, ցատկող
+բեռնման կոճակը։ Ընդհանուր կիտի վրա փաթաթանը նշանակում է պայքար նրա ոճերի
+դեմ յուրաքանչյուր պատվիրատուի համար։ Այստեղ վարքը և տեսքը առանձին շերտեր
+են։ Վարքը և մատչելիությունը նույնն են բոլոր հավելվածներում, տեսքը տալիս են
+թոքենները կամ հավելվածի սեփական CSS-ը `pt`-ի միջոցով։
+
+## Պահանջներ
+
+- Vue 3.5 կամ ավելի նոր, միակ peer կախվածությունը
+- Հավաքիչ, որը կարդում է ESM և CSS ներմուծումներ, օրինակ Vite
+- Nuxt հավելվածները տեղադրում են
+  [`@momo-framework/nuxt`](https://github.com/momo-framework/ui-nuxt)՝
+  ներքևի պլագինի փոխարեն
 
 ## Արագ մեկնարկ
 
@@ -67,11 +98,15 @@ pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI, { ru } from '@momo-framework/ui'
+import MomoUI from '@momo-framework/ui'
 import { carbon } from '@momo-framework/themes'
 import '@momo-framework/ui/styles.css'
 
-app.use(MomoUI, { preset: carbon, theme: { primary: 'teal', surface: 'stone', density: 'compact' }, locale: 'ru' })
+app.use(MomoUI, {
+  preset: carbon,
+  theme: { primary: 'teal', surface: 'stone', density: 'compact' },
+  locale: 'ru',
+})
 ```
 
 ```vue
@@ -91,7 +126,7 @@ app.use(MomoUI, { preset: carbon, theme: { primary: 'teal', surface: 'stone', de
 />
 ```
 
-Unstyled, with any CSS framework:
+Առանց ոճերի, ցանկացած CSS ֆրեյմվորքով՝
 
 ```ts
 app.use(MomoUI, {
@@ -102,42 +137,106 @@ app.use(MomoUI, {
 })
 ```
 
+## Կոմպոնենտներ
+
+- **Գործողություններ.** `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
+  `SegmentedControl`, `CommandPalette`, `FullscreenButton`
+- **Ձևեր.** `Field`, `Input`, `Textarea`, `PasswordInput`, `Select`,
+  `Combobox`, `TagsInput`, `Checkbox`, `RadioGroup`, `Switch`, `NumberInput`,
+  `Slider`, `PinInput`, `Rating`, `ColorPicker`, `FileUpload`
+- **Ամսաթվեր և ժամ.** `Calendar`, `DatePicker`, `TimePicker`,
+  `TimeRangePicker`, `Clock`
+- **Տվյալներ.** `DataTable`, `SelectionBar`, `Pagination`, `List`, `Tree`,
+  `DescriptionList`, `Timeline`, `Stat`, `Stepper`, `Tabs`, `Accordion`,
+  `Collapsible`
+- **Հաղորդագրություններ.** `Message`, `MessageGroup`, `ConversationItem`,
+  `DateDivider`
+- **Արձագանք.** `Alert`, `ToastViewport`, `ConfirmDialog`, `Progress`,
+  `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `Kbd`, `QrCode`
+- **Հավելվածի շրջանակ.** `AppShell`, `NavList`, `NavigationSwitcher`,
+  `Breadcrumbs`, `LocaleSwitcher`, `ThemeSwitcher`
+- **Դասավորություն.** `Stack`, `Grid`, `Container`, `Split`, `Spacer`,
+  `Divider`, `AspectRatio`, `ScrollArea`, `VisuallyHidden`
+- **Մակերեսներ և շերտեր.** `Card`, `Panel`, `Dialog`, `Popover`, `Tooltip`,
+  `Carousel`, `Avatar`, `Icon`
+- **Կոնտեքստ.** `Defaults`, `ThemeScope`, `Motion`, `MotionGroup`
+
+Յուրաքանչյուրի props-ը, սլոթերը և մասերը Storybook-ում են և ներքևի սքիլում։
+Հեռախոսի դաշտը գտնվում է
+[`@momo-framework/phone`](https://github.com/momo-framework/ui-phone)-ում։
+
+## Կարգավորում
+
+`app.use(MomoUI, options)`-ի կարգավորումները՝
+
+- **`preset`, `theme`.** `@momo-framework/themes`-ի պրեսեթը և դրա primary-ն,
+  surface-ը, խտությունը, ripple-ը և դաշտերի տարբերակը
+- **`unstyled`, `pt`, `ptOptions`.** Առանց կիտի ոճերի, և pass-through ըստ
+  մասերի
+- **`locale`, `i18n`.** Լեզուն, և vue-i18n օրինակ կամ `false`՝ ներկառուցված
+  թարգմանչի համար
+- **`dir`.** `ltr` կամ `rtl`
+- **`colorMode`.** Լուսավոր կամ մուգ սխեմայի արտաքին աղբյուր, օրինակ cookie
+  Nuxt-ում
+- **`defaults`.** Props ըստ կոմպոնենտների, օրինակ
+  `{ Button: { variant: 'outline' } }`
+- **`motion`.** Պրեսեթ յուրաքանչյուր օվերլեյի համար, կամ `false`՝ CSS
+  անցումների համար
+- **`reset`.** `false`-ն անջատում է կիտի reset-ը `momo.reset` շերտում
+- **`icons`.** Պատկերակների լրացուցիչ հավաքածուներ և Iconify API
+- **`prefix`, `components`.** Կոմպոնենտների նախածանցը, լռելյայն `M`, կամ
+  `false`՝ գլոբալ ոչինչ չգրանցելու համար
+
 ## Սքիլ ԱԲ գործակալների համար
 
-Փաթեթում կա սքիլ Claude Code-ի և այլ գործակալների համար, որոնք կարդում են `.claude/skills`. հավաքածուի կանոնները, դասավորությունն ու ձևերը, և ամեն բաղադրիչի համար ֆայլ՝ իր props-ով, իրադարձություններով, slot-երով, մասերով և տիպերով։
+Փաթեթում կա սքիլ Claude Code-ի և այլ գործակալների համար, որոնք կարդում են
+`.claude/skills`՝ կիտի կանոնները, դասավորության և ձևերի օրինաչափությունները,
+և ֆայլ յուրաքանչյուր կոմպոնենտի համար՝ իր props-ով, իրադարձություններով,
+սլոթերով, մասերով և տիպերով։
 
 ```bash
-pnpm exec momo-ui-skills
+pnpm exec momo-ui-skills          # copies the skill to .claude/skills/momo-ui
+pnpm exec momo-ui-skills --list   # prints the components inside
 ```
 
-Հրամանը սքիլը դնում է նախագծի `.claude/skills/momo-ui`։ Հավաքածուն թարմացնելուց հետո այն կրկին են գործարկում։ `--list`-ը տպում է բովանդակությունը։
-
-Բաղադրիչի ֆայլի տեղեկատու մասը հավաքվում է կոդից build-ի ժամանակ։ Նշումները գրվում են ձեռքով `skills/momo-ui/notes/<Name>.md`-ում, և թեստը ձախողվում է, եթե բաղադրիչը նշում չունի։
+Կիտը թարմացնելուց հետո հրամանը կրկին են գործարկում։ Կոմպոնենտի ֆայլի
+տեղեկատու մասը ստեղծվում է կոդից build-ի ժամանակ։ Նշումները գրվում են
+ձեռքով `skills/momo-ui/notes/<Name>.md`-ում, և թեստը ձախողվում է, եթե
+կոմպոնենտը նշում չունի։
 
 ## Մշակում
 
 ```bash
 pnpm install
+pnpm exec playwright install chromium
 pnpm run lint
 pnpm run typecheck
+pnpm run size
 pnpm run test
 pnpm run storybook
 pnpm run build
 ```
 
-`pnpm run test`-ը աշխատեցնում է unit թեստերը happy-dom-ում և յուրաքանչյուր պատմություն Chromium-ում axe ստուգումով (`@storybook/addon-vitest`, `@storybook/addon-a11y`) և ձախողվում է, եթե տողերի, ճյուղերի կամ ֆունկցիաների ծածկույթը 100%-ից ցածր է։ Բրաուզերը տեղադրվում է մեկ անգամ՝ `pnpm exec playwright install chromium`։
+`pnpm run test`-ը աշխատեցնում է unit թեստերը happy-dom-ում և յուրաքանչյուր
+պատմություն Chromium-ում axe-ով, հետո ձախողվում է, եթե տողերի, ճյուղերի
+կամ ֆունկցիաների ծածկույթը 100%-ից ցածր է։ CI-ը գործարկում է `lint`,
+`typecheck`, `size` և `test` յուրաքանչյուր pull request-ի և `main`-ի push-ի
+ժամանակ։
 
 ## Կարգավիճակ
 
-0.5, աջակցվում է։ Հանրային API՝ պլագինը և դրա կարգավորումները, կոմպոնենտները իրենց props-ներով, սլոթերով և `pt` մասերով, `usePart`, `useDefaults`, `provideDefaults`, `useToast`, `useConfirm`, `useShell`, `useColorMode`, `useTheme`, `tokens`, `vRipple`, `useField`, `useFloating`, `useDismiss`, `useFocusTrap`, `useScrollLock`, `spaces`, `controlSizes`, `containerSizes` սանդղակները, լոկալները և `@momo-framework/motion`-ի API-ն։ Տեսքի որոշումները [DESIGN.md](DESIGN.md)-ում են։
+0.16, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
+[CHANGELOG.md](CHANGELOG.md)-ում են։ Հանրային API՝ պլագինը և դրա
+կարգավորումները, կոմպոնենտները իրենց props-ով, սլոթերով և `pt` մասերով, և
+`src/index.ts`-ի արտահանումները։ Տեսքի որոշումները [DESIGN.md](DESIGN.md)-ում
+են։
 
 ## Լիցենզիա
 
 [AGPL-3.0-or-later](LICENSE).
-
 ---
 
 <div align="center">
   <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
-  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
 </div>

@@ -26,39 +26,65 @@
 
 ---
 
+## Table of contents
+
+- [Features](#features)
+- [Why](#why)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Components](#components)
+- [Configuration](#configuration)
+- [Skill for AI agents](#skill-for-ai-agents)
+- [Development](#development)
+- [Status](#status)
+- [License](#license)
+
+---
+
 ## Features
 
-- Two modes: styled, where `styles.css` draws every component from tokens, and `unstyled`, where the components keep behaviour, ARIA and keyboard and the app draws them
-- Pass-through on every part: `pt` takes attributes, a class string or a function of the state, globally in the plugin and per instance; classes and listeners merge
-- Every part carries `data-scope`, `data-part` and its state (`data-open`, `data-selected`, `data-invalid`), so CSS, tests and analytics read one source
-- Keyboard and ARIA by the WAI-ARIA patterns: combobox and listbox, menu, tabs, modal dialog with a focus trap that gives the focus back, switch, sortable table headers
-- Popups use fixed positioning with flipping, so a menu inside a table or a dialog is never cut by `overflow: hidden`
-- Texts of the components in English, Russian and Armenian as vue-i18n messages under `momo`: with vue-i18n in the app the kit speaks through it, without it a small built-in translator reads the same files
-- Runtime dependencies: Vue, the tokens and motion (GSAP, Lenis); tree-shakable ESM with types
-- Twenty three presets of `@momo-framework/themes` (`material` by default, `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic`) with primary, surface, density, ripple and filled fields chosen apart: `app.use(MomoUI, { preset: carbon, theme: { primary: 'teal' } })`
-- `useTheme()` switches the preset, the colours or any token at runtime, `ThemeScope` gives a part of the page its own preset, colours and scheme, `tokens('switch', {...})` overrides the tokens of one instance through `style`
-- Ripple from the pointer on buttons, menu items, options, tabs and navigation where the theme turns it on
-- RTL: logical properties everywhere, menus and tooltips mirror, side panels and the drawer come from the end, arrows turn, phones and numbers stay left to right; `dir: 'rtl'` in the plugin
-- Overlays animate on GSAP through `@momo-framework/motion`, a dependency of the kit: dialogs, menus, popovers, selects, tooltips and toasts each take a preset (`motion: { overlays: { dialog: 'zoom-in' } }`), `motion: false` returns to CSS transitions, `unstyled` turns animation off. The kit re-exports the whole motion API: `Motion`, `MotionGroup`, `v-reveal`, `useSmoothScroll` and the rest
-- A reset of its own in the layer `momo.reset` below everything else: `box-sizing`, no default margins, form controls inherit the font, media never overflow, `[hidden]` always hides, balanced headings, a focus ring from tokens, `interpolate-size`, reduced motion. It keeps outlines and clicks of disabled controls. `reset: false` turns it off
-- The scroll bar of the page and of `.m-scrollbar` from tokens in every engine, `.m-scrollbar-none` and `.m-scrollbar-stable`
-- Defaults on three levels: a prop, the nearest parent (`<Defaults :values="{ Button: { size: 'sm' } }">`, `ButtonGroup`) and the plugin (`defaults: { Button: { variant: 'outline' } }`), then the kit
-- Evenness held by tests: every control (button, field, select, number, segments, code cells) has one height per size, measured in Chromium; styles take lengths, durations, shadows and colours only from tokens, use logical properties only and stay inside the layers of the kit
-- Storybook at [momo-framework.github.io/ui](https://momo-framework.github.io/ui/): every component with a playground, its states and its parts, screens of a clinic CRM, a toolbar for preset, primary, surface, density, ripple, fields, scheme, direction and language, axe in the a11y panel, and a frame drawn from the tokens that switches between light and dark
-
-## Components
-
-- **Actions.** `Button` (solid, soft, outline, ghost, link; six tones; loading keeps the width), `ButtonGroup`, `ToggleButton`, `Menu`, `SegmentedControl`
-- **Forms.** `Field` (label, hint and error wired to the control by id), `Input` with leading and trailing slots, `Textarea` with autosize, `PasswordInput` (show and hide, Caps Lock, strength and rules), `Select` (single, multiple, search, groups, descriptions, typeahead), `Combobox` that suggests from the server as you type, `Checkbox` with indeterminate and array models, `RadioGroup` with descriptions, `Switch`, `NumberInput` (a spinbutton that reads the locale), `Slider`, `PinInput` for one-time codes
-- **Data.** `DataTable` (local or server sort, row selection, sticky header, density, skeleton rows, cell slots, rows open by Enter), `SelectionBar` for bulk actions, `Pagination`, `Tabs` with counts, `DescriptionList`, `Timeline`, `Stat`, `Stepper`, `Accordion` and `Collapsible`
-- **Feedback.** `Alert`, `ToastViewport` with `useToast()`, `ConfirmDialog` with `useConfirm()`, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `QrCode`
-- **App frame.** `AppShell` (the navigation at the start, the end, the top or the bottom, chosen by the app or by the person with `NavigationSwitcher` and kept with `persist`; it flies to its new edge; a sidebar collapses to a Material 3 rail with labels or to icons only; `reveal` hides it until the pointer reaches its edge or while the page scrolls down), `NavList` (links of vue-router or Nuxt with their active state, badges, tooltips when collapsed), `Breadcrumbs`
-- **Layout.** `Stack`, `Grid` (columns by count, template or minimum width), `Container`, `Split`, `Spacer`, `AspectRatio`, `ScrollArea`, `VisuallyHidden`; gaps and paddings only from the space scale (`none`, `xxs` to `xxl`)
-- **Surfaces and overlays.** `Card` (media, actions, footer, outlined, elevated or filled), `Panel`, `Dialog` (centre, or a side panel with `position="end"`), `Tooltip`, `Avatar`
+- 82 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
+- Styled mode draws every component from tokens through `styles.css`
+- `unstyled: true` keeps behaviour, ARIA and keyboard, and the app draws the
+  look
+- `pt` on every part takes attributes, a class string or a function of the
+  state, in the plugin and per instance
+- Every part carries `data-scope`, `data-part` and its state, such as
+  `data-open` or `data-invalid`
+- Keyboard and ARIA follow the WAI-ARIA patterns for listbox, menu, tabs,
+  dialog and switch
+- A dialog traps the focus and gives it back on close
+- Popups use fixed positioning with flipping, so `overflow: hidden` of a table
+  does not cut a menu
+- 23 presets of `@momo-framework/themes`, `material` by default
+- `useTheme()` changes the preset, the colours or any token at runtime
+- `ThemeScope` gives a part of the page its own preset and scheme
+- Interface texts in English, Russian and Armenian, read through vue-i18n
+  when the app has it
+- RTL with `dir: 'rtl'`: logical properties, mirrored menus, phones and
+  numbers stay left to right
+- Overlays animate on GSAP through `@momo-framework/motion`, and the kit
+  re-exports its API
+- Defaults on three levels: a prop, the nearest `<MDefaults>`, the plugin
+- Every control has one height per size, measured in Chromium by the tests
+- Storybook with every component at
+  [momo-framework.github.io/ui](https://momo-framework.github.io/ui/)
 
 ## Why
 
-A CRM lives in tables, forms and dialogs, and those are the hardest parts to get right: keyboard in a listbox, focus after a dialog closes, a menu clipped by a scrolling table, a loading button that jumps. Wrapping a general kit means fighting its styles for every client. Here behaviour and look are separate layers: behaviour and accessibility are the same for every app, the look is tokens or the app's own CSS through `pt`.
+A CRM lives in tables, forms and dialogs, and those are the hardest parts to
+get right: keyboard in a listbox, focus after a dialog closes, a menu clipped
+by a scrolling table, a loading button that jumps. Wrapping a general kit
+means fighting its styles for every client. Here behaviour and look are
+separate layers. Behaviour and accessibility are the same in every app, the
+look is tokens or the app's own CSS through `pt`.
+
+## Requirements
+
+- Vue 3.5 or newer, the only peer dependency
+- A bundler that reads ESM and CSS imports, such as Vite
+- Nuxt apps install [`@momo-framework/nuxt`](https://github.com/momo-framework/ui-nuxt)
+  instead of the plugin below
 
 ## Quick start
 
@@ -67,11 +93,15 @@ pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI, { ru } from '@momo-framework/ui'
+import MomoUI from '@momo-framework/ui'
 import { carbon } from '@momo-framework/themes'
 import '@momo-framework/ui/styles.css'
 
-app.use(MomoUI, { preset: carbon, theme: { primary: 'teal', surface: 'stone', density: 'compact' }, locale: 'ru' })
+app.use(MomoUI, {
+  preset: carbon,
+  theme: { primary: 'teal', surface: 'stone', density: 'compact' },
+  locale: 'ru',
+})
 ```
 
 ```vue
@@ -102,34 +132,94 @@ app.use(MomoUI, {
 })
 ```
 
+## Components
+
+- **Actions.** `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
+  `SegmentedControl`, `CommandPalette`, `FullscreenButton`
+- **Forms.** `Field`, `Input`, `Textarea`, `PasswordInput`, `Select`,
+  `Combobox`, `TagsInput`, `Checkbox`, `RadioGroup`, `Switch`, `NumberInput`,
+  `Slider`, `PinInput`, `Rating`, `ColorPicker`, `FileUpload`
+- **Dates and time.** `Calendar`, `DatePicker`, `TimePicker`,
+  `TimeRangePicker`, `Clock`
+- **Data.** `DataTable`, `SelectionBar`, `Pagination`, `List`, `Tree`,
+  `DescriptionList`, `Timeline`, `Stat`, `Stepper`, `Tabs`, `Accordion`,
+  `Collapsible`
+- **Messages.** `Message`, `MessageGroup`, `ConversationItem`, `DateDivider`
+- **Feedback.** `Alert`, `ToastViewport`, `ConfirmDialog`, `Progress`,
+  `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `Kbd`, `QrCode`
+- **App frame.** `AppShell`, `NavList`, `NavigationSwitcher`, `Breadcrumbs`,
+  `LocaleSwitcher`, `ThemeSwitcher`
+- **Layout.** `Stack`, `Grid`, `Container`, `Split`, `Spacer`, `Divider`,
+  `AspectRatio`, `ScrollArea`, `VisuallyHidden`
+- **Surfaces and overlays.** `Card`, `Panel`, `Dialog`, `Popover`, `Tooltip`,
+  `Carousel`, `Avatar`, `Icon`
+- **Context.** `Defaults`, `ThemeScope`, `Motion`, `MotionGroup`
+
+Props, slots and parts of each one are in Storybook and in the skill below.
+The phone input lives in
+[`@momo-framework/phone`](https://github.com/momo-framework/ui-phone).
+
+## Configuration
+
+Options of `app.use(MomoUI, options)`:
+
+- **`preset`, `theme`.** The preset of `@momo-framework/themes` and its
+  primary, surface, density, ripple and field variant
+- **`unstyled`, `pt`, `ptOptions`.** No kit styles, and the pass-through per
+  part
+- **`locale`, `i18n`.** The language, and a vue-i18n instance or `false` for
+  the built-in translator
+- **`dir`.** `ltr` or `rtl`
+- **`colorMode`.** An outside source of the light or dark scheme, such as a
+  cookie in Nuxt
+- **`defaults`.** Props per component, such as
+  `{ Button: { variant: 'outline' } }`
+- **`motion`.** A preset per overlay, or `false` for CSS transitions
+- **`reset`.** `false` turns off the kit reset in the layer `momo.reset`
+- **`icons`.** Extra icon collections and the Iconify API
+- **`prefix`, `components`.** The component prefix, `M` by default, or
+  `false` to register nothing globally
+
 ## Skill for AI agents
 
-The package ships a skill for Claude Code and other agents that read `.claude/skills`: the rules of the kit, the layout and form patterns, and a file per component with its props, events, slots, parts and types.
+The package ships a skill for Claude Code and other agents that read
+`.claude/skills`: the rules of the kit, the layout and form patterns, and a
+file per component with its props, events, slots, parts and types.
 
 ```bash
-pnpm exec momo-ui-skills
+pnpm exec momo-ui-skills          # copies the skill to .claude/skills/momo-ui
+pnpm exec momo-ui-skills --list   # prints the components inside
 ```
 
-It copies the skill to `.claude/skills/momo-ui` of the project. Run it again after an update of the kit. `--list` prints what is inside.
-
-The reference part of each component file is generated from the code at build time. The notes are written by hand in `skills/momo-ui/notes/<Name>.md`, and a test fails when a component has no note.
+Run it again after an update of the kit. The reference part of each
+component file is generated from the code at build time. The notes are
+written by hand in `skills/momo-ui/notes/<Name>.md`, and a test fails when a
+component has no note.
 
 ## Development
 
 ```bash
 pnpm install
+pnpm exec playwright install chromium
 pnpm run lint
 pnpm run typecheck
+pnpm run size
 pnpm run test
 pnpm run storybook
 pnpm run build
 ```
 
-`pnpm run test` runs unit tests in happy-dom and every story in Chromium with axe (`@storybook/addon-vitest`, `@storybook/addon-a11y`), then fails below 100% coverage of lines, branches and functions. Install the browser once with `pnpm exec playwright install chromium`.
+`pnpm run test` runs unit tests in happy-dom and every story in Chromium with
+axe, then fails below 100% coverage of lines, branches and functions. CI runs
+`lint`, `typecheck`, `size` and `test` on every pull request and push to
+`main`.
 
 ## Status
 
-0.5, maintained. Public API: the plugin and its options, the components and their props, slots and `pt` parts, `usePart`, `useDefaults`, `provideDefaults`, `useToast`, `useConfirm`, `useShell`, `useColorMode`, `useTheme`, `tokens`, `vRipple`, `useField`, `useFloating`, `useDismiss`, `useFocusTrap`, `useScrollLock`, the scales `spaces`, `controlSizes`, `containerSizes`, locales and the API of `@momo-framework/motion`. Design decisions are in [DESIGN.md](DESIGN.md).
+0.16, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
+Public API: the plugin and
+its options, the components with their props, slots and `pt` parts, and the
+exports of `src/index.ts`. Design decisions are in [DESIGN.md](DESIGN.md).
 
 ## License
 
@@ -139,5 +229,5 @@ pnpm run build
 
 <div align="center">
   <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
-  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
 </div>
