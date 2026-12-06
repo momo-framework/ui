@@ -19,6 +19,7 @@ const config: StorybookConfig = {
   docs: { defaultName: 'Docs' },
   staticDirs: ['./public'],
   managerHead: head => `${head}<link rel="icon" type="image/svg+xml" href="./favicon.svg"><style>${fonts}</style>`,
+  storySorts: [{ order: ['Introduction', 'Foundations', ['Colors', 'Typography', 'Spacing and size', 'Elevation and motion', 'Icons'], 'Components', ['Actions', 'Forms', 'Data', 'Feedback', 'Overlays', 'Layout', 'Display'], 'Patterns', 'Theming'] }],
 }
 
 export default config

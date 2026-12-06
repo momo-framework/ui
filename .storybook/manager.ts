@@ -1,5 +1,5 @@
 import { createElement as h, useEffect } from 'react'
-import { IconButton } from 'storybook/internal/components'
+import { Button } from 'storybook/internal/components'
 import { addons, types, useGlobals } from 'storybook/manager-api'
 import { momoTheme, storedScheme, storeScheme } from './brand.ts'
 import type { Scheme } from './brand.ts'
@@ -32,9 +32,11 @@ addons.register('momo/scheme', (api) => {
 
       const next: Scheme = scheme === 'dark' ? 'light' : 'dark'
       return h(
-        IconButton,
+        Button,
         {
           key: 'momo-scheme',
+          variant: 'ghost',
+          padding: 'small',
           ariaLabel: `Switch Storybook to ${next}`,
           onClick: () => updateGlobals({ scheme: next }),
         },
