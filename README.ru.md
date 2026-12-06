@@ -227,7 +227,9 @@ pnpm run build
 `pnpm run test` гоняет unit-тесты в happy-dom и каждую историю в Chromium с
 axe, затем падает при покрытии строк, веток и функций ниже 100%.
 `pnpm run visual` сравнивает 12 снимков `material`, `carbon` и `fluent` в
-светлой и тёмной схеме с `test/visual/__screenshots__`. CI запускает `lint`,
+светлой и тёмной схеме и снимок каждой из 325 историй в `material`, светлой и
+тёмной схеме, с `test/visual/__screenshots__`. История выходит из снимков через
+`parameters: { visual: false }`. CI запускает `lint`,
 `typecheck`, `size`, `test` и `visual` на каждый pull request и push в
 `main`. Workflow Visual references заново снимает экраны в CI после
 задуманной смены вида.

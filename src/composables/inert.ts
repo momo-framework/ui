@@ -26,7 +26,9 @@ function free(el: Element) {
 
 const SKIPPED = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'LINK'])
 
-const covered = (el: Element) => !SKIPPED.has(el.tagName) && el.getAttribute('data-scope') !== 'toast'
+const FREE = new Set(['toast', 'tooltip', 'hover-card'])
+
+const covered = (el: Element) => !SKIPPED.has(el.tagName) && !FREE.has(el.getAttribute('data-scope') as string)
 
 export function useInertOutside(active: Ref<boolean>, root: () => HTMLElement | null | undefined) {
   let held: Element[] = []

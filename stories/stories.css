@@ -53,7 +53,7 @@
 .sb-auth__hero h2 { margin: 0; max-width: 28rem; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: var(--m-font-leading-tight); }
 .sb-auth__hero p { margin: 0; max-width: 30rem; font-size: var(--m-font-size-lg); line-height: var(--m-font-leading-normal); }
 .sb-auth__blob { position: absolute; z-index: -1; border-radius: var(--m-radius-full); background: color-mix(in oklab, var(--m-primary-contrast) 10%, transparent); pointer-events: none; }
-.sb-auth__quote { display: grid; gap: var(--m-space-md); max-width: 30rem; padding: var(--m-space-lg); border-radius: var(--m-panel-radius); background: color-mix(in oklab, var(--m-primary-contrast) 10%, transparent); }
+.sb-auth__quote { display: grid; gap: var(--m-space-md); max-width: 30rem; padding: var(--m-space-lg); border-radius: var(--m-panel-radius); border: var(--m-border-width) solid color-mix(in oklab, var(--m-primary-contrast) 35%, transparent); }
 .sb-auth__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-space-lg); max-width: 30rem; }
 .sb-auth__facts strong { display: block; font-size: var(--m-font-size-xxl); }
 @media (max-width: 960px) {

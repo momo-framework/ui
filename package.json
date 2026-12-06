@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/ui",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "Vue components of Momo UI for web applications: styled by tokens or unstyled with pass-through",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
@@ -45,8 +45,8 @@
     "lint": "node scripts/build-icons.mjs --check && eslint .",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run --coverage --project unit --project storybook",
-    "visual": "vitest run --project visual",
-    "visual:update": "vitest run --project visual --update",
+    "visual": "vitest run --project visual --project visual-stories",
+    "visual:update": "vitest run --project visual --project visual-stories --update",
     "prepack": "pnpm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",

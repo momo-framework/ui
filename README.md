@@ -223,7 +223,9 @@ pnpm run build
 `pnpm run test` runs unit tests in happy-dom and every story in Chromium with
 axe, then fails below 100% coverage of lines, branches and functions.
 `pnpm run visual` compares 12 screenshots of `material`, `carbon` and
-`fluent`, light and dark, with `test/visual/__screenshots__`. CI runs `lint`,
+`fluent`, light and dark, and a screenshot of each of the 325 stories in
+`material`, light and dark, with `test/visual/__screenshots__`. A story leaves
+the screenshots with `parameters: { visual: false }`. CI runs `lint`,
 `typecheck`, `size`, `test` and `visual` on every pull request and push to
 `main`. The workflow Visual references draws the screenshots again in CI
 after a planned change of the look.

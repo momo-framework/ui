@@ -8,7 +8,6 @@ import { focusable } from '../composables/focus.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import OverlayTransition from './OverlayTransition.vue'
-import { useTopLayer } from '../composables/top-layer.ts'
 
 const props = withDefaults(defineProps<{
   placement?: Placement
@@ -29,8 +28,7 @@ const part = usePart('popover', props)
 const id = useId()
 const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
-useTopLayer(() => popup.value, () => !part.unstyled.value)
-const { style, placement: side } = useFloating(root, popup, open, () => ({ placement: props.placement, offset: 6 }))
+const { style, placement: side } = useFloating(root, popup, open, () => ({ topLayer: !part.unstyled.value, placement: props.placement, offset: 6 }))
 
 function close(refocus = true) {
   open.value = false

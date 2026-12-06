@@ -69,6 +69,7 @@ Plugin options: `preset`, `theme`, `dir`, `unstyled`, `pt`, `locale`, `i18n`, `c
 </MField>
 ```
 
+- Checked forms: `<MForm :values="visit" @submit="send">` around `<MField name="phone" :rules="[rules.pattern(/^\+?[\d\s()-]{8,}$/, 'Write the phone with the code')]" required>`. The field reads `visit.phone` by its `name`; `rules.email`, `rules.minLength`, `rules.maxLength`, `rules.min`, `rules.max` build the rest.
 - Lay fields out with `MStack gap="md"`, and two in a row with `MGrid min="12rem" gap="md"`.
 - A switch or checkbox carries its own text in the default slot; the `MField` around it gives only the hint.
 - Choice: `MSelect` up to a few hundred options, `MCombobox` when the server suggests, `MRadioGroup` for two to five options that should all be seen, `MSegmentedControl` for a mode.

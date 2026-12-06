@@ -232,7 +232,9 @@ pnpm run build
 պատմություն Chromium-ում axe-ով, հետո ձախողվում է, եթե տողերի, ճյուղերի
 կամ ֆունկցիաների ծածկույթը 100%-ից ցածր է։ `pnpm run visual`-ը
 համեմատում է `material`, `carbon` և `fluent` պրեսեթների 12 նկար՝ լուսավոր
-և մութ սխեմայով, `test/visual/__screenshots__`-ի հետ։ CI-ը գործարկում է
+և մութ սխեմայով, ինչպես նաև 325 պատմություններից յուրաքանչյուրի նկարը
+`material`-ով՝ լուսավոր և մութ սխեմայով, `test/visual/__screenshots__`-ի հետ։
+Պատմությունը դուրս է գալիս նկարներից `parameters: { visual: false }`-ով։ CI-ը գործարկում է
 `lint`, `typecheck`, `size`, `test` և `visual` յուրաքանչյուր pull request-ի
 և `main`-ի push-ի ժամանակ։ Visual references workflow-ը CI-ում նորից է
 նկարում էկրանները տեսքի պլանավորված փոփոխությունից հետո։

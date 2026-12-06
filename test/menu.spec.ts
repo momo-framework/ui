@@ -244,4 +244,29 @@ describe('Menu submenus', () => {
     document.documentElement.style.direction = ''
     wrapper.unmount()
   })
+
+  it('puts the submenu on the inline end side: right in LTR, left in RTL', async () => {
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
+      fn()
+      return 1
+    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 400, top: 100, right: 500, bottom: 130, width: 100, height: 30, x: 400, y: 100 } as DOMRect)
+    const sideOf = async (dir: string) => {
+      document.documentElement.style.direction = dir
+      const wrapper = menu(items())
+      await wrapper.find('#more').trigger('click')
+      await tick()
+      await key('ArrowDown')
+      await key(dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight')
+      await tick()
+      const left = Number.parseInt(document.querySelectorAll<HTMLElement>('[role="menu"]')[1]!.style.left, 10)
+      wrapper.unmount()
+      return left
+    }
+    expect(await sideOf('ltr')).toBe(504)
+    expect(await sideOf('rtl')).toBe(396)
+    document.documentElement.style.direction = ''
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
 })

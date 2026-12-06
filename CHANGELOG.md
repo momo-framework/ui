@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-06
+
+### Added
+
+- `Form` takes `:values`, and a `Field` with `name` reads its value from there: `<Field name="phone">` instead of `<Field :value="phone">` on every field.
+- `rules.email`, `rules.pattern`, `rules.minLength`, `rules.maxLength`, `rules.min` and `rules.max` build the usual checks of a `Field` with the message of the app.
+- `useFloating` takes `topLayer` and opens the popup in the top layer itself.
+- `pnpm run visual` also compares a screenshot of each of the 325 stories in `material`, light and dark. A story leaves the screenshots with `parameters: { visual: false }`.
+
+### Changed
+
+- Menus, selects, popovers, tooltips and hover cards stand next to their trigger through CSS anchor positioning in browsers with `position-area` and `position-try-fallbacks`, Baseline since Firefox 147 in January 2026. The browser flips them on scroll without JS listeners. Other browsers keep the JS placement.
+
+### Fixed
+
+- A submenu in a right-to-left page opened to the right of its menu. It opens to the left now.
+- Escape in a tooltip or a hover card inside a dialog closed the dialog. It closes the tooltip or the card first.
+- A `HoverCard` inside a `Dialog` was inert: its links could not be clicked or focused.
+- Dragging a row of a `DataTable` with `virtual` after a scroll put the row near the top of the list instead of under the pointer.
+
 ## [0.17.0] - 2026-12-06
 
 ### Added

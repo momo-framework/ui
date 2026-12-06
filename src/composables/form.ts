@@ -14,6 +14,7 @@ export interface FormField {
 export interface FormContext {
   submitted: Ref<boolean>
   disabled: ComputedRef<boolean>
+  values: ComputedRef<Readonly<Record<string, unknown>> | undefined>
   register: (field: FormField) => void
 }
 
@@ -53,4 +54,15 @@ export function useFormRegistry() {
       onBeforeUnmount(() => fields.delete(field))
     },
   }
+}
+
+const lengthOf = (value: unknown) => (typeof value === 'string' || Array.isArray(value) ? value.length : String(value).length)
+
+export const rules = {
+  pattern: (re: RegExp, message: string): Rule => value => re.test(String(value)) || message,
+  email: (message: string): Rule => rules.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, message),
+  minLength: (length: number, message: string): Rule => value => lengthOf(value) >= length || message,
+  maxLength: (length: number, message: string): Rule => value => lengthOf(value) <= length || message,
+  min: (least: number, message: string): Rule => value => Number(value) >= least || message,
+  max: (most: number, message: string): Rule => value => Number(value) <= most || message,
 }

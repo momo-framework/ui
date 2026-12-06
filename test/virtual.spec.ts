@@ -106,6 +106,51 @@ describe('DataTable virtual', () => {
   })
 })
 
+describe('DataTable virtual reorder', () => {
+  it('drops a dragged row by its place in the whole list, also after a scroll past it', async () => {
+    const rows = Array.from({ length: 100 }, (_, id) => ({ id, name: `Patient ${id}` }))
+    const wrapper = mount(DataTable, { props: { rows, columns: [{ key: 'name', label: 'Name' }], rowKey: 'id', virtual: true, reorderable: true, label: 'Patients' }, attachTo: document.body })
+    const root = wrapper.find('[data-scope="table"][data-part="root"]').element as HTMLElement
+    let top = 0
+    Object.defineProperty(root, 'scrollTop', { configurable: true, get: () => top, set: (value: number) => (top = value) })
+    wrapper.find('tbody').element.getBoundingClientRect = () => ({ top: -top, height: 0 }) as DOMRect
+    const scrollTo = async (row: number) => {
+      top = row * ROW
+      root.dispatchEvent(new Event('scroll'))
+      await frames()
+      await nextTick()
+      wrapper.findAll('tbody tr[data-part="row"]').forEach((tr, i) => {
+        tr.element.getBoundingClientRect = () => ({ top: i * ROW, height: ROW }) as DOMRect
+      })
+    }
+    const first = () => Number(wrapper.find('[data-part="grip"]').attributes('data-key'))
+    await nextTick()
+    await nextTick()
+
+    await scrollTo(50)
+    expect(first()).toBe(44)
+    await wrapper.find('[data-part="grip"][data-key="50"]').trigger('pointerdown', { button: 0 })
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 2.5 * ROW }))
+    await nextTick()
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    await nextTick()
+    const moved = (wrapper.emitted('reorder')?.[0]?.[0] ?? []) as number[]
+    expect(moved.slice(44, 48)).toEqual([44, 45, 50, 46])
+
+    await wrapper.setProps({ rows: moved.map(id => rows[id]!) })
+    await scrollTo(50)
+    await wrapper.find('[data-part="grip"][data-key="47"]').trigger('pointerdown', { button: 0 })
+    await scrollTo(80)
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 0.5 * ROW + 1 }))
+    await nextTick()
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    const after = wrapper.emitted('reorder')?.[1]?.[0] as number[]
+    expect(after.indexOf(47)).toBe(74)
+    expect(after[73]).toBe(74)
+    wrapper.unmount()
+  })
+})
+
 describe('Select virtual', () => {
   it('draws a window of a long list of options with their groups', async () => {
     const options = Array.from({ length: 2000 }, (_, at) => ({ value: at, label: `Code ${at}`, group: at < 1000 ? 'First' : 'Second' }))

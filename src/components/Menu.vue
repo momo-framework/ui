@@ -15,10 +15,9 @@ import { useMounted } from '../composables/mounted.ts'
 import { vRipple } from '../directives/ripple.ts'
 import { useDismiss } from '../composables/dismiss.ts'
 import { useFloating } from '../composables/floating.ts'
-import { inlineStep, isRtl } from '../composables/direction.ts'
+import { inlineStep } from '../composables/direction.ts'
 import type { Placement } from '../composables/floating.ts'
 import type { IconSource } from '../icons/types.ts'
-import { useTopLayer } from '../composables/top-layer.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
@@ -62,12 +61,10 @@ const id = useId()
 const open = ref(false)
 const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
-useTopLayer(() => popup.value, () => !part.unstyled.value)
 const active = ref(-1)
 const parent = inject(PARENT, null)
 const subs = ref<Record<number, { show: (focus?: 'first' | 'last', move?: boolean) => Promise<void>, close: (refocus?: boolean) => void, open: boolean } | null>>({})
-const rtl = ref(false)
-const { style, placement: drawnSide } = useFloating(root, popup, open, () => ({ placement: parent ? (rtl.value ? 'left-start' : 'right-start') : props.placement }))
+const { style, placement: drawnSide } = useFloating(root, popup, open, () => ({ topLayer: !part.unstyled.value, placement: parent ? 'right-start' : props.placement }))
 
 provide(PARENT, {
   close: refocus => close(refocus),
@@ -97,7 +94,6 @@ useDismiss(open, () => [root.value, popup.value], (reason, event) => {
 })
 
 async function show(focus: 'first' | 'last' = 'first', move = true) {
-  rtl.value = isRtl(root.value)
   open.value = true
   if (!move) {
     active.value = -1
