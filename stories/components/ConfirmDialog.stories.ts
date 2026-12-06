@@ -47,3 +47,29 @@ export const Playground: StoryObj = {
       </div>`,
   }),
 }
+
+export const LongQuestion: StoryObj = {
+  parameters: { docs: { description: { story: 'A long description wraps inside the dialog; the title stays a short question with the object of the action.' } } },
+  render: () => ({
+    components: kit,
+    setup() {
+      const confirm = useConfirm()
+      const answer = ref<string>('')
+      const archive = async () => {
+        answer.value = (await confirm({
+          title: 'Archive 214 visits of 2024?',
+          description: 'Archived visits leave the schedule and the search, stay in the reports of 2024 and can be restored one by one from the archive for 5 years. Patients do not get any message.',
+          confirmLabel: 'Archive visits',
+        }))
+          ? 'archived'
+          : 'kept'
+      }
+      return { archive, answer }
+    },
+    template: `
+      <div class="sb-stack-sm">
+        <div class="sb-row"><Button variant="outline" @click="archive">Archive last year</Button></div>
+        <p class="sb-code">answer: {{ answer }}</p>
+      </div>`,
+  }),
+}

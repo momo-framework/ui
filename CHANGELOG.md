@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-06
+
+### Added
+
+- `Switch` takes `size`, `invalid` and `required`, from its props, the nearest `Field` or the defaults, as `Checkbox` does. Inside a `Field` with an error the track gets a red edge and the switch is announced as invalid and required.
+- `SECURITY.md`: how to report a vulnerability privately on GitHub.
+
+### Changed
+
+- The kit is described as Vue components for web applications, not only for CRM: the README in three languages, the description of the package, the Storybook introduction, the skill and `DESIGN.md`. `DESIGN.md` lists all 23 presets instead of 7.
+- A tooltip no longer opens from a touch: a finger has no hover to close it, and the tooltip stayed over the screen until the next tap.
+- The last crumb of `Breadcrumbs` shows its full text on hover when it is cut with an ellipsis.
+
+### Fixed
+
+- `DataTable`, `Select` and `Tree` find the selected and the expanded rows in a set instead of searching the array for every row. A table of 5 000 rows with all of them selected made 25 million comparisons per render.
+- `DataTable` sorts text by the language of the kit instead of the language of the browser.
+- An open menu, select or popover reads the layers of the parents of its anchor once when it opens, instead of on every frame of a scroll.
+- The story of `Toast` said an error stays until it is closed. Every toast closes after 2 seconds, an error one included, and `duration: 0` keeps one open; the story shows both.
+
+
 ## [0.16.5] - 2026-12-05
 
 ### Fixed

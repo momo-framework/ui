@@ -73,8 +73,9 @@ useDismiss(open, () => [root.value, popup.value], reason => close(reason === 'es
 
 const chipped = computed(() => Boolean(props.multiple && props.chips))
 const values = computed<T[]>(() => (Array.isArray(model.value) ? model.value : model.value === null ? [] : [model.value]))
+const picked = computed(() => new Set(values.value))
 const selected = computed(() => {
-  const found = props.options.filter(o => values.value.includes(o.value))
+  const found = props.options.filter(o => picked.value.has(o.value))
   return chipped.value ? values.value.map(v => found.find(o => o.value === v)).filter((o): o is SelectOption<T> => o !== undefined) : found
 })
 const visible = computed(() => {
@@ -105,7 +106,7 @@ watch(query, (value) => {
 async function show() {
   open.value = true
   query.value = ''
-  const first = visible.value.findIndex(o => values.value.includes(o.value))
+  const first = visible.value.findIndex(o => picked.value.has(o.value))
   active.value = first >= 0 ? first : visible.value.findIndex(o => !o.disabled)
   await nextTick()
   if (props.searchable) {
@@ -126,7 +127,7 @@ function choose(option: SelectOption<T>) {
     return
   }
   if (props.multiple) {
-    model.value = values.value.includes(option.value)
+    model.value = picked.value.has(option.value)
       ? values.value.filter(v => v !== option.value)
       : [...values.value, option.value]
   }
@@ -316,18 +317,18 @@ const mounted = useMounted()
                 v-for="{ option, index } in group.items"
                 :id="optionId(index)"
                 :key="String(option.value)"
-                v-bind="part('option', { active: index === active, selected: values.includes(option.value), disabled: option.disabled })"
+                v-bind="part('option', { active: index === active, selected: picked.has(option.value), disabled: option.disabled })"
                 v-ripple
                 role="option"
-                :aria-selected="values.includes(option.value)"
+                :aria-selected="picked.has(option.value)"
                 :aria-disabled="option.disabled ? 'true' : undefined"
                 @pointerenter="!option.disabled && (active = index)"
                 @pointerdown.prevent
                 @click="choose(option)"
               >
-                <slot name="option" :option="option" :selected="values.includes(option.value)" :active="index === active">
+                <slot name="option" :option="option" :selected="picked.has(option.value)" :active="index === active">
                   <span v-bind="part('check')" aria-hidden="true">
-                    <Icon v-if="values.includes(option.value)" :name="ICON.check" />
+                    <Icon v-if="picked.has(option.value)" :name="ICON.check" />
                   </span>
                   <span>
                     {{ option.label }}

@@ -16,7 +16,7 @@
 </div>
 
 <div align="center">
-  <b>Vue components of Momo UI for CRM and work interfaces.</b><br/>
+  <b>Vue components of Momo UI for web applications.</b><br/>
   Styled by the tokens of @momo-framework/themes, or unstyled with pass-through to any CSS.
 </div>
 
@@ -72,8 +72,9 @@
 
 ## Why
 
-A CRM lives in tables, forms and dialogs, and those are the hardest parts to
-get right: keyboard in a listbox, focus after a dialog closes, a menu clipped
+Most screens of an app are tables, forms and dialogs, in a CRM, an admin
+panel, a booking page or a personal account alike, and those are the hardest
+parts to get right: keyboard in a listbox, focus after a dialog closes, a menu clipped
 by a scrolling table, a loading button that jumps. Wrapping a general kit
 means fighting its styles for every client. Here behaviour and look are
 separate layers. Behaviour and accessibility are the same in every app, the
@@ -216,7 +217,7 @@ axe, then fails below 100% coverage of lines, branches and functions. CI runs
 
 ## Status
 
-0.16, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
+0.17, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
 Public API: the plugin and
 its options, the components with their props, slots and `pt` parts, and the
 exports of `src/index.ts`. Design decisions are in [DESIGN.md](DESIGN.md).

@@ -41,6 +41,7 @@ const linger = () => {
   timer = setTimeout(hide, GRACE)
 }
 const stay = () => clearTimeout(timer)
+const hover = (event: PointerEvent) => event.pointerType !== 'touch' && show()
 const onKey = (event: KeyboardEvent) => event.key === 'Escape' && hide()
 
 const describe = () => {
@@ -78,7 +79,7 @@ const mounted = useMounted()
   <span
     ref="anchor"
     v-bind="part('root')"
-    @pointerenter="show()"
+    @pointerenter="hover"
     @pointerleave="linger"
     @focusin="show(true)"
     @focusout="hide"

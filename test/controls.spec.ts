@@ -95,6 +95,29 @@ describe('Checkbox and Switch', () => {
     await track.trigger('click')
     expect(track.attributes('aria-checked')).toBe('true')
   })
+
+  it('takes the size, the error and the required mark of its field', () => {
+    const wrapper = mount({
+      components: { MField, Switch },
+      template: `<MField label="Reminders" error="Turn reminders on" size="lg" required><Switch /></MField>`,
+    })
+    const root = wrapper.find('.m-switch')
+    const track = wrapper.find('[role="switch"]')
+
+    expect(root.attributes('data-size')).toBe('lg')
+    expect(root.attributes()).toHaveProperty('data-invalid')
+    expect(track.attributes('aria-invalid')).toBe('true')
+    expect(track.attributes('aria-required')).toBe('true')
+    expect(track.attributes('aria-describedby')).toMatch(/-error$/)
+  })
+
+  it('stays plain outside a field', () => {
+    const track = mount(Switch, { props: { size: 'sm' } }).find('[role="switch"]')
+
+    expect(track.attributes('aria-invalid')).toBeUndefined()
+    expect(track.attributes('aria-required')).toBeUndefined()
+    expect(mount(Switch, { props: { size: 'sm' } }).attributes('data-size')).toBe('sm')
+  })
 })
 
 describe('direction', () => {

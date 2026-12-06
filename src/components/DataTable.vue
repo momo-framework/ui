@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="Row extends object, Key extends string | number = string | number">
 import { useEnterMotion } from '../motion/enter.ts'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { useT } from '../config.ts'
+import { useConfig, useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Checkbox from './Checkbox.vue'
@@ -58,6 +58,7 @@ defineSlots<{
 const part = usePart('table', props)
 const vEnter = useEnterMotion(() => part.unstyled.value)
 const t = useT()
+const config = useConfig()
 
 const field = (row: Row, key: string): unknown => (row as Record<string, unknown>)[key]
 const keyOf = (row: Row) => field(row, props.rowKey) as Key
@@ -80,7 +81,7 @@ const shown = computed(() => {
   }
   const { key, direction } = sort.value
   const column = props.columns.find(c => c.key === key)
-  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+  const collator = new Intl.Collator(config.i18n.locale.value, { numeric: true, sensitivity: 'base' })
   const read = (row: Row) => (column ? value(row, column) : field(row, key))
 
   return [...props.rows].sort((a, b) => {
@@ -155,15 +156,18 @@ const widthOf = (column: Column<Row>) => (column.width && column.key !== filler.
 
 function toggleDetails(row: Row) {
   const key = keyOf(row)
-  expanded.value = expanded.value.includes(key) ? expanded.value.filter(k => k !== key) : [...expanded.value, key]
+  expanded.value = opened.value.has(key) ? expanded.value.filter(k => k !== key) : [...expanded.value, key]
 }
 
 const keys = computed(() => shown.value.map(keyOf))
+const shownKeys = computed(() => new Set(keys.value))
 const signature = computed(() => keys.value.join('\u0000'))
 const settled = ref(false)
 watch(() => props.loading, loading => settled.value ||= !loading, { immediate: true })
-const allSelected = computed(() => keys.value.length > 0 && keys.value.every(k => selection.value.includes(k)))
-const someSelected = computed(() => !allSelected.value && keys.value.some(k => selection.value.includes(k)))
+const chosen = computed(() => new Set(selection.value))
+const opened = computed(() => new Set(expanded.value))
+const allSelected = computed(() => keys.value.length > 0 && keys.value.every(k => chosen.value.has(k)))
+const someSelected = computed(() => !allSelected.value && keys.value.some(k => chosen.value.has(k)))
 const span = computed(() => visible.value.length + (props.selectable === 'multiple' ? 1 : 0) + (props.reorderable ? 1 : 0) + (hidden.value.length ? 1 : 0))
 
 const minWidth = computed(() => {
@@ -193,7 +197,7 @@ function ariaSort(column: Column<Row>) {
 }
 
 function toggleAll(on: boolean | unknown[]) {
-  selection.value = on ? [...new Set([...selection.value, ...keys.value])] : selection.value.filter(k => !keys.value.includes(k))
+  selection.value = on ? [...new Set([...selection.value, ...keys.value])] : selection.value.filter(k => !shownKeys.value.has(k))
 }
 
 function toggleRow(row: Row, on: boolean | unknown[]) {
@@ -350,8 +354,8 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
         </tr>
         <template v-for="(row, index) in shown" v-else :key="String(keyOf(row))">
           <tr
-            v-bind="part('row', { selected: selection.includes(keyOf(row)), dragging: dragging === keyOf(row) })"
-            :aria-selected="selectable !== 'none' ? selection.includes(keyOf(row)) : undefined"
+            v-bind="part('row', { selected: chosen.has(keyOf(row)), dragging: dragging === keyOf(row) })"
+            :aria-selected="selectable !== 'none' ? chosen.has(keyOf(row)) : undefined"
             :tabindex="clickable ? 0 : undefined"
             @click="onRowClick(row, $event)"
             @keydown.enter.self.prevent="clickable && activate(row, $event)"
@@ -372,7 +376,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
             </td>
             <td v-if="selectable === 'multiple'" v-bind="part('select')">
               <Checkbox
-                :model-value="selection.includes(keyOf(row))"
+                :model-value="chosen.has(keyOf(row))"
                 :aria-label="t('select_row')"
                 :unstyled="unstyled"
                 @update:model-value="toggleRow(row, $event)"
@@ -389,9 +393,9 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
             </td>
             <td v-if="hidden.length" v-bind="part('expand')">
               <button
-                v-bind="part('toggle', { open: expanded.includes(keyOf(row)) })"
+                v-bind="part('toggle', { open: opened.has(keyOf(row)) })"
                 type="button"
-                :aria-expanded="expanded.includes(keyOf(row))"
+                :aria-expanded="opened.has(keyOf(row))"
                 :aria-label="t('more_columns')"
                 :title="t('more_columns')"
                 @click.stop="toggleDetails(row)"
@@ -400,7 +404,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
               </button>
             </td>
           </tr>
-          <tr v-if="hidden.length && expanded.includes(keyOf(row))" v-bind="part('detailsRow')">
+          <tr v-if="hidden.length && opened.has(keyOf(row))" v-bind="part('detailsRow')">
             <td :colspan="span" v-bind="part('details')">
               <dl v-bind="part('detailsList')">
                 <div v-for="column in hidden" :key="column.key" v-bind="part('detail')">

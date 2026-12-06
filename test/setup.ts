@@ -4,6 +4,7 @@ import { afterEach, beforeAll } from 'vitest'
 
 beforeAll(() => {
   useMotion().gsap.globalTimeline.timeScale(40)
+  globalThis.fetch = () => Promise.reject(new TypeError('unit tests do not reach the network'))
 })
 
 afterEach(() => {

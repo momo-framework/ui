@@ -5,7 +5,7 @@ description: Vue 3 and Nuxt UI kit @momo-framework/ui (components with the M pre
 
 # @momo-framework/ui
 
-Vue 3 components for CRM and work screens, drawn from the tokens of `@momo-framework/themes`. Every component is registered as `M<Name>`: `MButton`, `MDataTable`.
+Vue 3 components for web applications, drawn from the tokens of `@momo-framework/themes`. Every component is registered as `M<Name>`: `MButton`, `MDataTable`.
 
 ## Rules
 

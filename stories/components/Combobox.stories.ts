@@ -39,3 +39,20 @@ export const Playground: StoryObj = {
       </div>`,
   }),
 }
+
+export const States: StoryObj = {
+  parameters: {
+    docs: { description: { story: 'An error from the Field, a disabled field and a field with its own icon at the start.' } },
+    a11y: { config: { rules: [{ id: 'color-contrast', selector: '*:not([data-disabled] *)' }] } },
+  },
+  render: () => ({
+    components: kit,
+    setup: () => ({ none: [], value: ref(null) }),
+    template: `
+      <div class="sb-form">
+        <Field label="Patient" error="Pick a patient from the list" required><Combobox v-model="value" :options="none" placeholder="Name or last digits" /></Field>
+        <Field label="Doctor" disabled><Combobox v-model="value" :options="none" placeholder="Pick a time first" /></Field>
+        <Field label="Clinic"><Combobox v-model="value" :options="none" placeholder="City or street"><template #leading><Icon name="lucide:map-pin" /></template></Combobox></Field>
+      </div>`,
+  }),
+}

@@ -32,7 +32,7 @@ const routerLink = computed(() => {
     <ol v-bind="part('list')">
       <li v-for="(item, index) in items" :key="`${index}-${item.label}`" v-bind="part('item')">
         <span v-if="index > 0" v-bind="part('separator')" aria-hidden="true"><Icon :name="ICON.chevronRight" /></span>
-        <span v-if="index === items.length - 1" v-bind="part('current')" aria-current="page">{{ item.label }}</span>
+        <span v-if="index === items.length - 1" v-bind="part('current')" aria-current="page" :title="item.label">{{ item.label }}</span>
         <component :is="routerLink" v-else-if="item.to && routerLink" :to="item.to" v-bind="part('link')">{{ item.label }}</component>
         <a v-else-if="item.href || typeof item.to === 'string'" :href="item.href ?? (item.to as string)" v-bind="part('link')">{{ item.label }}</a>
         <span v-else v-bind="part('link')">{{ item.label }}</span>
