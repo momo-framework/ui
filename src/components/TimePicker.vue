@@ -1,0 +1,90 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useDefaults } from '../composables/defaults.ts'
+import type { ControlSize } from '../scale.ts'
+import { useLang } from '../composables/locale.ts'
+import { useT } from '../config.ts'
+import { hourCycleOf, useTimeText } from '../composables/times.ts'
+import type { DayMinute, HourCycle } from '../composables/times.ts'
+import { usePart } from '../pt.ts'
+import type { PassThrough } from '../pt.ts'
+import { ICON } from '../icons/lucide.ts'
+import Clock from './Clock.vue'
+import type { ClockView } from './Clock.vue'
+import Icon from './Icon.vue'
+import Popover from './Popover.vue'
+
+const props = withDefaults(defineProps<{
+  min?: DayMinute
+  max?: DayMinute
+  step?: number
+  hourCycle?: HourCycle
+  locale?: string
+  unavailable?: (minute: DayMinute) => boolean
+  placeholder?: string
+  clearable?: boolean
+  size?: ControlSize
+  id?: string
+  invalid?: boolean
+  disabled?: boolean
+  required?: boolean
+  pt?: PassThrough<'root' | 'input' | 'trigger' | 'icon' | 'clear'>
+  unstyled?: boolean
+}>(), { step: 5, hourCycle: undefined, clearable: false, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
+
+const model = defineModel<DayMinute | null>({ default: null })
+
+const part = usePart('time-picker', props)
+const field = useField(props)
+const ui = useDefaults('TimePicker', props, { size: 'md' as ControlSize }, inheritFieldSize())
+const t = useT()
+const open = ref(false)
+const view = ref<ClockView>('hours')
+const lang = useLang(props)
+const cycle = computed(() => props.hourCycle ?? hourCycleOf(lang.value))
+const { text, wrong, example, commit, nudge } = useTimeText(model, { cycle, locale: lang, step: () => props.step, limits: () => props })
+const flagged = computed(() => field.invalid.value || wrong.value)
+
+function opened(value: boolean): void {
+  open.value = value
+  if (value) {
+    view.value = 'hours'
+  }
+}
+</script>
+
+<template>
+  <div v-bind="part('root', { size: ui.size, invalid: flagged, disabled: field.disabled.value, filled: model !== null })">
+    <input
+      :id="field.id.value"
+      v-model="text"
+      v-bind="part('input')"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      :placeholder="placeholder ?? example"
+      :title="t('time_format', { pattern: example })"
+      :disabled="field.disabled.value"
+      :aria-describedby="field.describedBy.value"
+      :aria-invalid="flagged ? 'true' : undefined"
+      :aria-required="field.required.value ? 'true' : undefined"
+      @blur="commit"
+      @keydown.enter.prevent="commit"
+      @keydown="nudge"
+    />
+    <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
+      <Icon :name="ICON.x" />
+    </button>
+    <Popover :open="open" :title="t('choose_time')" @update:open="opened">
+      <template #trigger="{ props: trigger }">
+        <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_time')" :disabled="field.disabled.value">
+          <Icon v-bind="part('icon')" :name="ICON.clock" />
+        </button>
+      </template>
+      <template #default="{ close }">
+        <Clock v-model="model" v-model:view="view" :min="min" :max="max" :step="step" :hour-cycle="cycle" :locale="lang" :unavailable="unavailable" autofocus @pick="close()" />
+      </template>
+    </Popover>
+  </div>
+</template>

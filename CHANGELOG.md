@@ -1,0 +1,751 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## [0.16.5] - 2026-12-05
+
+### Fixed
+
+- `MCommandPalette` names its dialog for screen readers. 0.16.4 never reached the registry: the accessibility check caught the nameless dialog while it was closing.
+
+## [0.16.4] - 2026-12-05
+
+### Fixed
+
+- `MDataTable` keeps the reorder grip, the selection boxes and the chevron of the hidden columns at their width in the corners of each row. When every data column had a width, the browser spread the spare room over all columns and the grip drifted to the middle of a wide cell, a different place on every screen. Now a data column takes the spare room, and the service cells stay pinned to the edges when the table scrolls sideways.
+
+## [0.16.3] - 2026-12-05
+
+### Added
+
+- `MSelect` tells when its list opens and closes through `v-model:open`, so a select that searches on the server asks for its options only when someone opens it.
+
+## [0.16.2] - 2026-12-05
+
+### Changed
+
+- `MSelect` with a `@search` listener shows the options as they come: the server searches, the select does not filter them again, so a match in another language or by code stays visible.
+
+## [0.16.1] - 2026-12-04
+
+### Added
+
+- `MStack grow` stretches a stack down to the bottom of `MAppShell`: every column on the way from the main area grows with it and keeps its width. A paged list puts its pager last in a growing stack, so the pager stands at the bottom of the window on a short page.
+
+## [0.16.0] - 2026-12-04
+
+### Removed
+
+- `PhoneInput` and `libphonenumber-js` left the kit for `@anidzen/momo-phone` with its own Nuxt module (`@anidzen/momo-phone/nuxt`): an app without phone numbers no longer loads the library. The `phone_country` message went with it.
+
+## [0.15.42] - 2026-12-04
+
+### Fixed
+
+- `MSkeleton` with a `width` takes only that width: before, its box stretched to the whole row, so skeletons meant to sit in one row (marks of free time, chips) stood in a column and the form grew while it loaded.
+
+## [0.15.41] - 2026-12-04
+
+### Changed
+
+- `MList` is generic over its items, as `MDataTable` over its rows: the slots get the item with its own fields.
+
+## [0.15.40] - 2026-12-04
+
+### Added
+
+- `MPanel aside`: a settings section with the title, the description and the actions on the left and the body with the footer in a box on the right (part `content`); on a narrow screen the box goes under the title.
+
+## [0.15.39] - 2026-12-04
+
+### Added
+
+- `MList`: rows read as a whole, each with an icon, a title, a line under it and actions on the end, split by a thin line; slots `title`, `description`, `actions`. For the devices of an account instead of a table without columns to compare.
+
+## [0.15.38] - 2026-12-03
+
+### Fixed
+
+- The fix of 0.15.37 for tables rendered on the server. 0.15.37 never reached the registry: its server test did not typecheck.
+
+## [0.15.37] - 2026-12-03
+
+### Fixed
+
+- `MDataTable` with a column `priority` rendered on the server: it measured the page through `getComputedStyle`, which the server has not, and the page answered 500. The table now measures only after it is mounted and renders every column on the server. A server render test keeps it.
+
+## [0.15.36] - 2026-12-03
+
+### Added
+
+- `MDataTable` fits a narrow frame: a column with `priority` leaves first when the table is wider than its frame (the biggest number first, columns without it stay), and a chevron at the end of each row opens the hidden values under the row through the same cell slots. Parts `expand`, `toggle`, `detailsRow`, `details`, `detailsList`, `detail`; message `more_columns` in en, ru, hy. A story and the note.
+
+## [0.15.35] - 2026-12-03
+
+### Fixed
+
+- `MSplit` with no `aside` slot no longer keeps an empty side column: the main column takes the whole width, so a thread whose side panel is closed is not squeezed.
+
+## [0.15.34] - 2026-12-02
+
+### Added
+
+- A chat screen from the kit: `MConversationItem` (a row of a chat list, always two lines: title and time, then a status dot, the author, a one-line preview and the unread count; channel icon on the avatar; `active`, link through `as`), `MMessageGroup` (messages of one author with the author and the time once), `MMessage` (a flat bubble up to 65 characters wide, `side`, `failed`, slots `extra` for bot buttons and `footer` for delivery) and `MDateDivider` (a line with the day, or with `tone="primary"` where new messages begin). Notes in the skill and a story.
+
+## [0.15.33] - 2026-12-02
+
+### Added
+
+- `MTimeline` slot `details`: content under the title, time and description of an event, such as what changed in a record, without redrawing the event through the `item` slot. Its part is `details`.
+
+## [0.15.32] - 2026-12-02
+
+### Fixed
+
+- A dialog opened over another dialog is on top of it. Every dialog was teleported to `body` with the same z-index, so the one earlier in the DOM lost: the host of `MConfirmDialog`, mounted with the app, opened its question under an open editor, where nobody could see or press it. Open dialogs now stack by the order they opened (`--_order` over `--m-layer-modal`), as PrimeVue and Element Plus do.
+
+## [0.15.31] - 2026-12-02
+
+### Fixed
+
+- 0.15.30 never reached the registry: a component left mounted by one test played its entrance after the test environment was gone. Every test now unmounts what it mounted (`enableAutoUnmount`), so nothing animates after its test ends.
+
+## [0.15.30] - 2026-12-02
+
+### Fixed
+
+- Every module under `dist/components/` has its own `X.d.ts`, and `./components/*` points its types there. momo-nuxt registers components by file without the extension, and TypeScript found only `X.js`, so in 0.15.28 and 0.15.29 every component in a Nuxt app was typed `any`: props went unchecked and event arguments lost their types. The build fails if a component module has no declarations.
+
+## [0.15.29] - 2026-12-02
+
+### Changed
+
+- On momo-motion 0.2: ScrollTrigger, SplitText and Lenis load only when `v-reveal`, `v-parallax` or smooth scroll is used, so an app that only opens dialogs and menus ships GSAP core alone, about 27 KB gzip less on the first load. `useMotion().scroll()` replaces its `ScrollTrigger` and `SplitText` getters, and `startSmoothScroll()` returns a promise.
+
+### Fixed
+
+- Storybook tests play motion at a finite speed: momo-motion refuses `Infinity` since 0.1.1, and the stories that check an overlay wait for its entrance.
+
+## [0.15.28] - 2026-12-02
+
+### Changed
+
+- The kit is built module by module: every component is its own file in `dist/components`, so an application loads a component with the page that uses it. `PhoneInput` brings `libphonenumber-js` and `QrCode` brings `uqr` only to the pages that show them, not into the entry of the application.
+- `@anidzen/momo-ui/components/<Name>` imports one component without the rest of the kit.
+- The size budget measures the core every application loads and each component on its own.
+
+### Fixed
+
+- `Select` and `Combobox`: the list is as wide as its field, not wider, and never wider than the window. A long description of an option wraps and stops at two lines, the full text is in its title. `popupWidth` gives a narrow field a wider list on purpose, as the country of `PhoneInput` does.
+- `PhoneInput` shows a reserved example of the picked country as its placeholder, in the national form of that country. A `placeholder` given by hand still wins.
+
+## [0.15.27] - 2026-12-01
+
+### Fixed
+
+- `PhoneInput`: the number starts at the same place for every country. The flag and the calling code have columns of their own width, so neither the emoji font nor the length of the code moves the field.
+
+## [0.15.26] - 2026-12-01
+
+### Added
+
+- `fill` of `Container`, `Split` and `Panel`: a screen as high as the window, such as a chat. The columns take the whole height, the body of each panel scrolls and its header and footer stay. Below 64rem the page scrolls as before.
+
+## [0.15.25] - 2026-11-30
+
+### Added
+
+- `Grid` with both `columns` and `min` shows at most that many columns and fewer when its container is too narrow for each to be `min` wide: two fields side by side in a wide dialog, one under the other in a narrow window.
+
+### Changed
+
+- `DescriptionList` fits its columns to the width of its container, not of the screen: `columns` is the most it shows, a column narrower than 12rem (20rem with `layout="inline"`) drops to fewer. Three columns in a dialog or beside an open side panel no longer squeeze the values.
+
+## [0.15.24] - 2026-11-30
+
+### Added
+
+- `Tag` has a `trailing` slot after the text.
+
+### Changed
+
+- The slot `chip` of `Select` gets only `option`; `index` is gone.
+
+### Fixed
+
+- The cross of a `Select` chip sits in the chip's `trailing` slot, so it no longer falls under the text, and the field keeps the height of a one-line control around one row of chips.
+
+## [0.15.23] - 2026-11-30
+
+### Fixed
+
+- 0.15.22 never reached the registry: a lint error in its tests stopped the pipeline. This release carries the chips of `Select`.
+
+## [0.15.22] - 2026-11-30
+
+### Added
+
+- `Select` with `multiple chips` shows the choice as chips inside the field in the order it was picked; a cross on a chip or Backspace takes one off, the slot `chip` marks one of them.
+
+## [0.15.21] - 2026-11-30
+
+### Fixed
+
+- `PhoneInput` keeps a space between the flag and the calling code, and the country picker has one width for `+7` and `+374`, so number fields of several phones stand in one line.
+
+## [0.15.20] - 2026-11-30
+
+### Fixed
+
+- `PhoneInput` reads a number written the national way of the default country (`091 204 118`), not only E.164, so numbers saved before it keep showing instead of an empty field.
+
+## [0.15.19] - 2026-11-30
+
+### Fixed
+
+- The number field of `PhoneInput` shrinks with its column: its width counted the field of the input, so in a narrow grid cell it ran into the next one.
+- `useFocusTrap`, `useFloating`, `useScrollLock`, `useDismiss` and `useFullscreen` clean up when their effect scope stops, not only when a component unmounts: used inside an `effectScope` they kept their listeners, the scroll lock and the layer open after the scope was gone. On the server the cleanup does nothing.
+- Icons given as components in `NavList`, `Menu` and `SegmentedControl` are no longer made reactive, which Vue warned about and which cost a deep proxy for every item.
+
+### Changed
+
+- `useLang(props)` gives the language of a component that takes `locale`; the date and time components use it.
+- The bundle budget is 74 KB gzip: `PhoneInput` took the last of the 72.
+
+## [0.15.18] - 2026-11-30
+
+### Added
+
+- `PhoneInput`: a phone number with a searchable country picker (flag and calling code, Armenia by default). The number formats as typed, digits the country cannot hold are dropped, a pasted `+…` or `00…` number switches the country, and `v-model` is E.164 once the number is possible. `countries` and `exclude` shape the list. Numbers come from `libphonenumber-js`, a dependency kept outside the bundle.
+- `phone_country` message.
+
+## [0.15.17] - 2026-11-30
+
+### Added
+
+- `ColorPicker` takes `hex: false` and shows the native picker and the swatches without the field for a hex code.
+
+### Fixed
+
+- The hex field of `ColorPicker` fits all seven characters: its width counted the padding, so `#00ab55` showed as `#00ab`.
+
+## [0.15.16] - 2026-11-26
+
+### Fixed
+
+- `formatDuration()` and the length beside `TimeRangePicker` write hours and minutes with the words of the kit in English, Russian and Armenian, and with Intl in other languages. Node has the Armenian units and Chromium does not, so a page rendered on the server said "30 ր" and the browser "30 min", and every page with a time range failed hydration.
+
+### Added
+
+- `duration_hour` and `duration_minute` messages; an app that registers its own language through `registerMessages()` gives them too.
+
+## [0.15.15] - 2026-11-26
+
+### Fixed
+
+- `NumberInput` keeps every decimal that was typed: the step no longer rounds the value, so `0.012` with `step: 0.1` stays `0.012` and `-1.5` in a currency field stays `-1.5`. Only `format.maximumFractionDigits` limits what is kept. The arrows and buttons step without float noise (`0.2 + 0.1` is `0.3`), also for steps like `1e-7`.
+- The focus trap of `Dialog` and the mobile sidebar also brings back a focus that left by pointer or by code, not only by Tab; menus, selects and popovers opened above it keep theirs.
+- `DataTable` takes rows of any object type, interfaces included, not only `Record<string, unknown>`; `rowKey` stays checked against the row and an empty `rows: []` still compiles.
+
+## [0.15.14] - 2026-11-25
+
+### Added
+
+- `Clock`: a round dial to pick a time, hours then minutes, like the clock of Android. Drag or tap the dial, type digits, step with the arrows; 24-hour dial with an inner ring or 12-hour with AM/PM by the language; `min`, `max`, `step` and `unavailable` grey out what cannot be picked.
+- `TimePicker`: a time field, typed in many shapes (`930`, `9:30`, `9.30 pm`) or picked on the `Clock` in a popover. The value is minutes of the day.
+- `TimeRangePicker`: a start and an end in one control with the length beside them; the dial goes from the start to the end, moving the start keeps the length, and the end may be 24:00.
+- `formatTime`, `parseTime`, `formatDuration` and `hourCycleOf` helpers.
+
+### Changed
+
+- A change of theme or language cross-fades the whole page instead of opening as a circle; CSS transitions stay off while it runs, so colours change once. `withViewTransition(change, kind)` takes `'fade'` or `'morph'`, `originOf` is gone.
+
+## [0.15.13] - 2026-11-23
+
+### Added
+
+- `Tree` takes `size` (`sm`, `md`, `lg`): the row is as tall as a control of that size, the chevron grows with the text.
+
+### Fixed
+
+- A click on a branch row of `Tree` opens or closes it, not only selects it; children line up under the label of the parent.
+- `DataTable` no longer twitches its empty state: skeleton rows show only on the first load, and the body fades in again only when the shown rows change, not on every new array.
+
+## [0.15.12] - 2026-11-21
+
+### Added
+
+- `Field` takes `size` and passes it to the control inside: `Input`, `PasswordInput`, `NumberInput`, `Select`, `Combobox`, `DatePicker`, `PinInput`, `SegmentedControl`, `RadioGroup` and `Checkbox`. The own `size` of a control still wins, then the field, then `defaults`.
+- `DatePicker`, `RadioGroup` and `Checkbox` take `size` (`sm`, `md`, `lg`), so a large form has every control of one size.
+
+## [0.15.11] - 2026-11-21
+
+### Fixed
+
+- `QrCode` keeps its size: the base 1em rule for bare svg no longer outranks the class of a component.
+
+## [0.15.10] - 2026-11-21
+
+### Fixed
+
+- The actions of a `Panel` stay off paper: buttons do nothing in print.
+
+## [0.15.9] - 2026-11-21
+
+### Fixed
+
+- `DatePicker` inside a `Field` fills its width like the other fields.
+
+## [0.15.8] - 2026-11-21
+
+### Changed
+
+- `Container` of size `xxl` is back to 96rem wide.
+
+## [0.15.7] - 2026-11-21
+
+### Changed
+
+- `Container` of size `xxl` is 112rem wide instead of 96rem.
+
+## [0.15.6] - 2026-11-20
+
+### Added
+
+- `AppShell` plays the `aside` in and out: the column grows from no width and folds back when its slot goes, so the page makes room smoothly instead of jumping. `aside` is a new kind of the overlay motion config.
+- A `Panel` placed straight in the `aside` of `AppShell` docks: no frame, its header has the height of the shell header with one border line across, the body scrolls and the footer stays at the bottom.
+
+### Fixed
+
+- The header of `AppShell` keeps one height whatever sits in it, and the brand of the sidebar takes that height with a border under it, so the brand, the header and the aside line up.
+- The search in the header of `AppShell` fills the header up to `--m-shell-search` (32rem).
+
+0.15.5 never reached the registry; its change ships here.
+
+## [0.15.5] - 2026-11-20
+
+### Added
+
+- `AppShell` prints only its main content: the sidebar, the header, the bottom bar and the aside stay off the paper.
+
+## [0.15.4] - 2026-11-20
+
+### Fixed
+
+- A `DataTable` inside a `Dialog` keeps its header row: the rules of the dialog header, body and footer reached every part with the same name inside, so the header cells of the table stacked into one column and its body took the padding and the scroll of the dialog. `Dialog`, `Panel`, `Alert`, `Tabs` and `Toast` now style only their own parts, and a test of the standards keeps it that way.
+- An icon-only `SegmentedControl` (`hideLabel`) shows the label of each segment as a tooltip.
+
+### Changed
+
+- A single `Stack` in the footer of a `Dialog` takes the whole width, so actions of a side sheet can stand one under another with `block` buttons.
+
+## [0.15.3] - 2026-11-19
+
+### Fixed
+
+- An `attached` `ButtonGroup` joins buttons wrapped in a `Tooltip` too: before, a button with a tooltip kept its own rounded shape and stood apart from its neighbours.
+
+## [0.15.2] - 2026-11-19
+
+### Added
+
+- `Stat` takes `loading`: a skeleton holds the line of the value, so a tile keeps its height while the data comes.
+
+### Fixed
+
+- The value of `Stat` sits at the bottom of its tile: in a row of `Card`s a label on two lines no longer pushes its value below the others.
+- A row of a reorderable `DataTable` drags up past any number of rows: the drag follows the pointer on the window, so the browser no longer drops it after one step when the dragged row moves in the DOM.
+
+## [0.15.1] - 2026-11-18
+
+### Fixed
+
+- The sidebar of `AppShell` scrolls only its navigation: the brand and the footer stay in place.
+
+## [0.15.0] - 2026-11-18
+
+### Changed
+
+- `useConfirm()` rejects with an error when no `MConfirmDialog` is mounted instead of a promise that never ends.
+- The months and years of `Calendar` are a group of buttons with one tab stop and arrow keys, `Home` and `End`, instead of a `listbox` of `option` buttons, which no screen reader reads right. The chosen month or year has `aria-current`.
+- The cross of a `Tag` takes its name from `aria-labelledby`: "Remove" plus the label of the tag, so the slot renders once and any content of it names the button.
+- Toasts speak through one live region named "Notifications"; only an error has `role="alert"`, the others no longer announce twice.
+- The phone drawer of `AppShell` is modal: it traps the focus, locks the scroll of the page and gives the focus back on close.
+- Items of a `Menu` between separators sit in a `group`.
+- `Accordion` with more than six sections renders its panels without `role="region"`; `Collapsible` takes `region` to switch it off.
+- `dir` given to the plugin stays when the language changes through `useLocale().set`; `MomoUIConfig.dir` holds it.
+
+### Added
+
+- `Tree` opens every sibling with `*` and jumps to a row by its first letter.
+- `Textarea` with `autosize` fits again when its width changes.
+- Storybook: the Accessibility page covers the new keys and behaviour.
+
+### Fixed
+
+- `Select` with search leaves `Home` and `End` to the caret of the search field.
+- `CommandPalette` scrolls the active command into view after `Home` and `End` too.
+
+## [0.14.0] - 2026-11-18
+
+### Added
+
+- Windows high contrast: under `forced-colors: active` the checked box, the switch, the radio, the progress, the slider and the selected option, day, row, tree item and page take the system `Highlight`; disabled controls take `GrayText`; popups and buttons get a visible border.
+- `firstDayOf(locale)` and the date helpers `toIso`, `fromIso`, `today`, `addDays`, `addMonths`, `parseDate`, `formatNumeric` are exported.
+- `Calendar` takes `autofocus`, which puts the focus on the chosen day when it appears.
+- Storybook: a Foundations/Accessibility page with the keyboard of every component and what the kit does for focus, hover, contrast, motion, direction and screen readers; stories with checks for the week start of a locale, the hoverable tooltip and the palette shortcut on any layout.
+
+### Changed
+
+- `Calendar` and `DatePicker` start the week on the day of the locale (Monday in Armenian and Russian, Sunday in American English) when `firstDay` is not set. The default used to be Monday for every language.
+- `Tooltip` stays open while the pointer moves from the trigger onto it and while it is there (WCAG 1.4.13); its Escape listener lives only while it is open.
+- `useFloating` reports a centred placement as `bottom` or `top`, the values of `Placement`, instead of `bottom-center`, and follows a resize of the anchor too.
+- A full `TagsInput` is read-only, not disabled, so Backspace still removes the last tag.
+- `Progress` never reports `aria-valuenow` above its maximum, and a maximum of 0 draws an empty bar.
+- `Stat` writes its delta in the percent format of the locale.
+- `useFullscreen().enter`, `exit` and `toggle` resolve to `false` when the browser refuses.
+
+### Fixed
+
+- Focus traps stack: only the newest open dialog moves the focus, a focus that escaped by a click comes back on the next Tab, hidden and `display: none` elements are no stop of the trap, and unmounting an open trap gives the focus back.
+- `useScrollLock` adds the scrollbar width to the padding the page already has and restores only the overflow and padding it changed, not the whole inline style of `<body>`.
+- A toast paused under the pointer or the focus resumes with the time it had left instead of a full new countdown.
+- `Ctrl K` and `⌘ K` open `CommandPalette` on a Russian or Armenian layout: the physical key counts.
+- Escape no longer closes a layer while an input method is composing, and an outside press is found through `composedPath()`, so a click inside a shadow root or on a node removed by the click counts right.
+- A view transition skipped by the browser no longer leaves an unhandled promise rejection.
+- An overlay whose motion fails still opens and closes.
+- The kit sets `lang` and `dir` of `<html>` on install, not only on the first change of language.
+- `Select` gives groups of the same name that are not next to each other their own keys, and typing the same letter again walks the options that start with it.
+- `Menu` typeahead ignores Space and shortcuts with Ctrl, Alt or Meta.
+- `PinInput` keeps its cells in order whatever order Vue fills the refs.
+- `NumberInput` reads the digits, the decimal sign and the minus sign of the locale (`−12,5`) and gives a formatted value to screen readers with `aria-valuetext`.
+- `Slider` draws no `NaN` when `min` equals `max`.
+- `FileUpload` keeps the drop highlight while the drag moves over its own children.
+- `ScrollArea` notices content that grows without a resize of the box.
+- `Carousel` scrolls to the right slide whatever the offset parent and the direction, and clears its timer on unmount.
+- `Tabs` build ids from the position, so a value with a space gives a valid id.
+- `AppShell` gives its sidebar a unique id, so two shells on one page do not share `aria-controls`.
+- `Breadcrumbs` no longer writes `[object Object]` into `href` for a route object without a router.
+- `Stepper` hides its status words through `VisuallyHidden`, so they stay hidden in the unstyled mode too.
+- `ThemeSwitcher` follows a change of the system scheme.
+
+## [0.13.0] - 2026-11-17
+
+### Changed
+
+- Every motion of the kit runs on GSAP through `@anidzen/momo-motion`: the enter of an alert, a field error, an empty state, the rows of a table, a tab panel, the check of a checkbox, the icons of the password input, the nav of the app shell, the ripple and the selection bar. The CSS keyframes and the transition classes `m-pop`, `m-fade`, `m-dialog-*`, `m-toast-*` and `m-selection-bar-*` are gone. `motion: false` and the unstyled mode keep everything still. Only the endless loops of the spinner, the skeleton and the progress and the view transitions stay in CSS: they run on the compositor and GSAP cannot reach the view transition pseudo elements.
+- `OverlayTransition` has no `name` prop: with motion off an overlay shows and hides at once.
+- The size of an `svg` inside a component of the kit falls back to `1em` only when it has no `width` or `height` of its own, so a chart or an image in SVG keeps its size.
+
+## [0.12.2] - 2026-11-17
+
+### Added
+
+- The skill covers the functions of the kit: `api/<name>.md` for every composable, `tokens`, `vRipple`, `registerIconCollection` and `withViewTransition`, with a note and the signature taken from the types by the TypeScript checker. `SKILL.md` lists them under Functions. The build and a test fail when a `use*` export has no note or a note names something the kit does not export.
+
+### Fixed
+
+- `SKILL.md` names what Nuxt auto-imports: `tokens` is `momoTokens` there and `useColorMode` is the one of `@nuxtjs/color-mode`.
+
+## [0.12.1] - 2026-11-17
+
+### Fixed
+
+- 0.12.0 never reached the registry: the new paths of `MDataTable` reordering left coverage under 100%. Tests now cover a drag that ends where it began, a cancelled drag, a right click, the arrows at both ends and the empty row. The guards that could not run are gone. Same components as 0.12.0.
+
+## [0.12.0] - 2026-11-17
+
+### Added
+
+- A skill for AI agents in the package: `pnpm exec momo-ui-skills` puts `.claude/skills/momo-ui` into the project. `SKILL.md` has the rules of the kit, layout, forms, overlays, tables and theming, and an index of the components; `components/<Name>.md` has the notes of each component and its props, events, slots, parts and types, generated from the code by `vue-component-meta`. A test keeps a note for every component.
+- `MDataTable` `reorderable`: a grip at the start of each row. Press and hold it to drag the row, or focus it and move the row with the up and down arrows. The table emits `reorder` with every key in the new order and shows that order until `rows` changes. The local sort is off while rows are reorderable. New parts `handle` and `grip`.
+
+### Fixed
+
+- `MTooltip` no longer jitters: it fades in place instead of scaling from 0.9 and shifting 2px, which made small text shimmer, and it is `max-content` wide, so text near the edge of the window no longer wraps, gets measured and jumps.
+
+## [0.11.0] - 2026-11-14
+
+### Added
+
+- `MCalendar` zooms out: the title opens the months of the year and then the years, twelve at a time, so a date decades back is three clicks away. `start-view="years"` opens an empty calendar on the years, for a birth date. Arrows step a month, a year or twelve years with the view, and stop at `min` and `max`.
+- `MDatePicker` is typed into: the date goes in the order of the language (`12.04.1990` in Russian and Armenian, `4/12/1990` in American English), with any separator, a four-digit year and a check that the day exists and lies in the range. A wrong date marks the field invalid and keeps the last good value. The placeholder shows a sample date in the format of the language.
+- `dateOrder()`, `parseDate()`, `formatNumeric()` and `sampleDate()` in the date helpers.
+
+### Changed
+
+- `MDatePicker` is an input with a calendar button instead of one button: its parts are `root`, `input`, `trigger`, `icon` and `clear`; `value` is gone. The field label names the input, the button is "Choose a date".
+
+## [0.10.1] - 2026-11-11
+
+### Fixed
+
+- 0.10.0 never reached the registry: a timer of GSAP ScrollTrigger left by a test of motion fired after the test environment was gone and failed the run now and then. The test cleans it up. Same components as 0.10.0.
+- A second push to `main` no longer cancels the pipeline of the first.
+
+## [0.10.0] - 2026-11-10
+
+### Added
+
+- `Rating`: a score as stars, native radio buttons underneath, `readonly` reads as one image with the value in words.
+- `TagsInput`: short words in one field, Enter or a comma adds, Backspace removes the last, a pasted line is split; `max` and `unique` refuse through the `refuse` event.
+- `FileUpload`: a drop zone over a native file input with a list of files; `accept`, `maxBytes` and `maxFiles` are checked before a file joins the list.
+- `Tree`: a hierarchy with one Tab stop, arrows that open, close and walk it and swap in a right-to-left page; `v-model:selected` and `v-model:expanded`.
+- `Calendar` and `DatePicker`: a month as a keyboard grid (days, weeks, Page Up and Down for months, with Shift for years), dates as `YYYY-MM-DD` strings that never move with the time zone, `min`, `max` and `unavailable`, names of months and weekdays from the language of the kit.
+- `Carousel`: native scrolling with snap points, buttons and dots that follow it, `perView` and `loop`, an instant jump under reduced motion.
+- `ColorPicker`: the picker of the system, a hex field and swatches, always six lower-case digits.
+- `CommandPalette`: every action behind Ctrl+K or Cmd+K, a combobox over a listbox, groups, disabled commands skipped by the arrows.
+- Lines of the new components in English, Russian and Armenian.
+
+A drawer needs no component of its own: `Dialog` with `position="end"` or `"start"` is the side panel, see its story.
+
+## [0.9.2] - 2026-11-09
+
+### Fixed
+
+- A horizontal `Stepper` no longer stretches the card or column it sits in: titles did not wrap, so four steps in a narrow form pushed it wider than its width. It now takes the width it is given; below 36rem only the current step keeps its title, the rest show the marker and keep the title for screen readers. Long titles end with an ellipsis.
+- The line between the steps of a vertical `Stepper` runs unbroken from marker to marker through the middle of them; it had gaps and sat a pixel aside. Titles of a vertical stepper wrap.
+
+## [0.9.1] - 2026-11-09
+
+### Fixed
+
+- Pages rendered on the server, such as in Nuxt, no longer fail to hydrate around `Tooltip`, `ToastViewport`, `Dialog`, `Menu`, `Popover`, `Select` and `Combobox`. They teleported to `body` already on the server, where the body is assembled apart from the page, so every tooltip of a navigation list shifted by one and ids did not match. They now render in place until the page is mounted and move to the body right after. A dialog open from the start traps the focus and locks the scroll once it is in the body.
+- `Tabs`, `Select` and `Combobox` brought no ripple and warned `Failed to resolve directive: ripple` in apps that do not register the directive globally, such as Nuxt with `@anidzen/momo-nuxt`. They import it themselves now.
+
+## [0.9.0] - 2026-11-09
+
+### Added
+
+- `SelectionBar`: actions on the chosen rows of a table. It slides in above the table with the first row and away with the last, so the table moves instead of jumping; built from the surface, frame, radius and shadow of the table; the count is announced to screen readers; "Clear selection" is built in.
+- `PasswordInput`: an eye to show the password, a warning while Caps Lock is on, an optional strength bar and rules that tick as the person types. `rules` takes the four rules of the kit (`minLength`, both cases, a digit, a symbol) or a list of `{ label, test }`. Type `PasswordRule`.
+- `QrCode`: a real, scannable QR code of any text through `uqr`, drawn as one path, dark on white in both schemes, with `correction` and a quiet zone (`margin`). Tokens `--m-qr-dark`, `--m-qr-light`, `--m-qr-size`.
+- `Column.hideLabel` of `DataTable` keeps the name of a column for screen readers only.
+- A clickable row of `DataTable` takes the focus and opens by Enter; `rowClick` now gets a `MouseEvent` or a `KeyboardEvent`.
+- Motion where something changes: the mark of a checkbox pops in and the box gives under the press, the dot of a radio grows, the thumb of a switch swells under the press, the indicator of a tab grows from the middle, rows of a table fade in when they arrive, a table being reloaded dims its rows, the content of a tab panel fades in, an error under a field slides in, an alert rises, an empty state comes in line by line, the spinner of a loading button fades in, the chevron of the collapse button turns.
+- Words `selected`, `clear_selection`, `qr_code`, `show_password`, `hide_password`, `caps_lock`, `password_*`, `strength_*`, `rule_met`, `rule_unmet` in English, Russian and Armenian.
+- Storybook: patterns of a clinic CRM rebuilt and extended: patients with bulk actions, a patient record, calls (incoming, unknown number, in progress, after the call, missed), overview, schedule of the day, team and invitations, activity, invoice, messages, import from a spreadsheet, command palette, notifications, error pages, onboarding, settings.
+
+### Changed
+
+- The collapse button of `AppShell` shows one chevron that turns with the state instead of two panel icons.
+- `Dialog` draws its header and footer as plain blocks: a `header` and a `footer` outside of a section counted as extra banner and content info landmarks of the page.
+
+### Fixed
+
+- With reduced motion the spinner, a spinning icon and an indeterminate progress bar kept still and looked frozen. They now turn slower instead of stopping.
+- Arrow keys of `Tabs` walked the wrong way on an RTL page.
+- A column of `DataTable` without a label, such as actions or an avatar, left an empty header cell that screen readers announced and axe reported. It is now a plain cell.
+- The QR code of the authentication patterns in Storybook was random pixels that no app could scan.
+
+## [0.8.3] - 2026-11-08
+
+### Fixed
+
+- A popup of `useFloating`, such as the list of a `Select` in a dialog, no longer jumps when it opens: it is placed before the first paint instead of a frame later at the corner and below the dialog. It follows its own size, so a filtered list above the trigger stays attached, and a scroll inside the popup no longer moves it.
+
+## [0.8.2] - 2026-11-08
+
+### Fixed
+
+- 0.8.0 and 0.8.1 never reached the registry: branch coverage stopped their pipelines. This release carries both.
+
+## [0.8.1] - 2026-11-08
+
+### Fixed
+
+- The icon of a negative or disabled item of `Menu` takes the colour of its label instead of staying grey.
+
+## [0.8.0] - 2026-11-08
+
+### Added
+
+- Icons by Iconify name: `Icon` takes `lucide:trash-2`, the data of a glyph (`{ body, viewBox }` or the Iconify shape) and a `spin` flag. The glyphs of the kit come from lucide and are known under `lucide:*` without setup.
+- `registerIconCollection(prefix, icons)` and `install(app, { icons: { collections } })` register glyphs of the app; a registered name covers a built-in one.
+- An unknown name is fetched once from the Iconify API (`icons.apiEndpoint`, off with `icons.fallbackToApi: false`), and `icons.bridge` hands every name to a component of the app, such as the icon of Nuxt.
+- `icon` of `NavList`, `Menu` and `SegmentedControl` takes a name, glyph data or a component.
+- Exports `ICON`, `LUCIDE`, `lookupIcon`, `normalizeIcon`, `parseIconName`, `isIconData`, `isIconProp`, `resetIconRegistry` and the types `IconData`, `IconifyIcon`, `IconProp`, `IconSource`, `IconOptions`, `IconConfig`.
+- Branches of `NavList` unfold in a framed panel, the chevron turns with `rotate` and lights up on hover.
+
+### Changed
+
+- The glyphs of the kit are drawn from lucide by `scripts/build-icons.mjs`; `lint` and `build` check that `src/icons/lucide.ts` is up to date.
+
+### Removed
+
+- `iconNames` and the old `IconName` of `icons.ts`: `IconName` is now a key of `ICON`.
+
+## [0.7.2] - 2026-11-08
+
+### Fixed
+
+- A ghost or link button no longer sinks when pressed: without a fill or a shadow the shift of `--m-button-pressed-offset` read as a jerk of the icon, such as the actions in a row of `DataTable`. The press still shows through the active layer.
+
+## [0.7.1] - 2026-11-08
+
+### Fixed
+
+- A popup inside a dialog opens above it every time: a `Select`, `Combobox`, `Menu` or `Popover` closed and opened again fell behind the dialog, because the layer it had raised itself to was taken for its own. `useFloating` now keeps the raise across openings.
+
+## [0.7.0] - 2026-11-07
+
+### Added
+
+- Branches in `NavList` and `AppShell`: an item with `children` folds and unfolds in the sidebar, opens by itself when it holds the current page and keeps its badge while folded. In a collapsed rail or a horizontal bar the branch opens as a popover. New parts `chevron` and `children`, a nested list carries `data-depth`.
+
+## [0.6.1] - 2026-11-07
+
+### Fixed
+
+- An autofilled field looks like any other field again: the primary tint and border of 0.6.0 are gone, only the browser's own fill stays hidden. The token `--m-input-border-color-autofill` is removed, `--m-input-background-autofill` follows `--m-input-background`.
+
+## [0.6.0] - 2026-11-07
+
+### Added
+
+- An autofilled field gets the design of the kit: a light tint of the primary colour and a primary border, through the tokens `--m-input-background-autofill`, `--m-input-border-color-autofill` and `--m-input-autofill-shadow`.
+- 20 glyphs for sign in and security: `lock`, `unlock`, `mail`, `eye`, `eyeOff`, `key`, `shield`, `shieldCheck`, `fingerprint`, `smartphone`, `message`, `qrCode`, `logIn`, `logOut`, `arrowLeft`, `arrowRight`, `refresh`, `copy`, `link`, `building`.
+- Storybook: patterns of authentication, from sign in and sign up to two factors, recovery, invitations, sessions and pages of errors, with the building blocks they share.
+
+### Changed
+
+- A toast closes itself after 2 seconds instead of 5, an error one included.
+- `ToastViewport` shows toasts at the top center by default instead of the bottom end.
+- Smoother states, most visible in `material`: the hover and press layer of a button fades in instead of snapping, a press slides, fields, checkboxes, radios and pin cells fade their background, border and focus ring, and pagination, tabs, steppers, close and clear buttons, table rows and breadcrumbs fade their hover. States take `--m-motion-normal` instead of `--m-motion-fast`.
+
+### Fixed
+
+- A field filled by the browser's autofill keeps the colors of the field: the yellow fill and filter of the browser no longer show inside `Input`, `NumberInput`, `Textarea` and `PinInput`, Firefox included.
+
+## [0.5.1] - 2026-11-06
+
+### Changed
+
+- The more button of a navigation row or tab bar opens a panel of the same links instead of a bare menu: icons, badges, the current link and the titles of groups stay, the panel opens above a tab bar and below a header, and a choice closes it. `AppShell` passes its groups, a `NavList` takes them as `groups`.
+- The more button shows the sum of badges of the links it hides (a dot for text badges) and lights up like the current tab when the current link is inside.
+- On a rail with labels and in a tab bar the wave of a press stays inside the pill of the icon instead of filling the whole link around it.
+
+### Added
+
+- `NavList` emits `select` with the chosen item, and pushes a named route of a link without `RouterLink` to `$router`.
+- `--m-ripple-surface: part` sends the wave of `v-ripple` to the child marked `data-ripple-surface`.
+- `@anidzen/momo-themes` 0.3: twenty three presets in the theme pickers of Storybook and `ThemeSwitcher`.
+
+## [0.5.0] - 2026-11-06
+
+### Added
+
+- Layout primitives with gaps only from the space scale: `Stack`, `Grid` (columns by count, template or minimum width), `Container` (widths from `--m-container-*`), `Split` (an aside that moves above the content when the row gets narrow), `Spacer`, `AspectRatio`, `ScrollArea` (focusable and named once it scrolls), `VisuallyHidden`.
+- Components `Card`, `ButtonGroup`, `ToggleButton`, `Accordion`, `Collapsible`, `Stat`, `NumberInput`, `Slider`, `PinInput`, `Stepper`.
+- Defaults on three levels: a prop, the nearest parent (`Defaults`, `ButtonGroup`, `provideDefaults()`) and the plugin option `defaults`, then the kit (`useDefaults()`).
+- A reset in the layer `momo.reset` below tokens and components, on by default and off with `reset: false` (`data-m-reset="off"` on the root).
+- The scroll bar of the page and the classes `m-scrollbar`, `m-scrollbar-none`, `m-scrollbar-stable`, `m-visually-hidden`, `m-visually-hidden-focusable`.
+- Tokens of the kit in `momo.tokens`: scroll bar, container widths, split, slider, indicators, sizes of the app frame, loop durations, separator and inset focus rings.
+- Scales `spaces`, `controlSizes`, `containerSizes` and their types; every control size is `ControlSize`.
+- `SegmentedControl` has the size `lg`.
+- Words `decrease`, `increase`, `pin_digit`, `steps`, `step_complete`, `step_current`, `step_upcoming` in `en`, `ru` and `hy`.
+- Tests of evenness: one height per size for every control, measured in Chromium (`Foundations/Geometry`) and read from the styles; styles use only tokens for lengths, durations, shadows and colours, only logical properties and only the layers of the kit.
+- Overlays animate on GSAP through `@anidzen/momo-motion`, a dependency of the kit: `motion: { overlays: { dialog: 'zoom-in' } }` picks a preset per kind, `motion: false` keeps CSS transitions, `unstyled` turns animation off. The kit re-exports the API of motion.
+
+### Changed
+
+- Physical properties of the styles became logical ones, so the frame, tables, tabs, toasts and the timeline follow RTL without extra rules. A toast in the centre no longer shifts on an RTL page.
+- Literal lengths and durations of the styles became tokens.
+- Menus, popovers, selects and comboboxes fade out when they close; tooltips fade in and out.
+
+### Fixed
+
+- The accessibility and keyboard fixes found by the story tests: the name of `Dialog`, `aria-controls` of `Tabs` without a panel, the name of `Select`, the badge in a rail of icons, the name of `LocaleSwitcher`, the level of `Panel` titles (`level`), the state of `FullscreenButton` without `target`, hidden and disabled options in `Combobox` and `Select`, the first ArrowUp in `Combobox`.
+
+## [0.4.0] - 2026-11-06
+
+### Added
+
+- Components `RadioGroup`, `SegmentedControl`, `Breadcrumbs`, `Progress`, `Popover`, `Tag`, `DescriptionList`, `Timeline`, `Divider`, `Kbd` and `Icon` with 26 glyphs (`iconNames`).
+- `useConfirm()` and `ConfirmDialog`: a question that returns a promise, focus on the cancel button, `role="alertdialog"`.
+- `Dialog` takes `role="alertdialog"`; `Field` names a group by its label through `labelledBy` for radios and segments.
+- Words `breadcrumbs`, `remove`, `notSet`, `confirm`, `cancel` and `progress` in `en`, `ru` and `hy`.
+- Storybook: every component with a playground, all its states and the list of its parts; foundations (colours, type, sizes, shadows, motion, icons), screens of a clinic CRM, presets side by side, `ThemeScope`, `useTheme`, `pt` and `unstyled`. The frame of Storybook is drawn from the tokens of Material and switches between light and dark with one button; the docs pages follow it.
+
+### Fixed
+
+- `Menu`, `Popover` and `Tooltip` ignored a change of `placement` after they were created; an open popup now moves to the new side.
+- `Pagination` showed "21-7 of 7" when the page pointed past the end after a filter; it shows the last page. On an RTL page the range kept its order.
+- `Alert` with `tone="positive"` showed the sign of information; it shows a check.
+- `Dialog` put the focus on its cross; it starts on the first field of the body, else on the first action of the footer.
+- The `more` icon drew dots of two pixels that were hard to see in a table row.
+
+## [0.3.1] - 2026-11-06
+
+### Fixed
+
+- `DataTable` on a phone shared the width of the screen between its columns and cut every name to a few letters. The table takes a minimum width from its columns now (their width, 8rem for a column without one), and the frame scrolls sideways.
+
+## [0.3.0] - 2026-11-06
+
+### Changed
+
+- Needs `@anidzen/momo-themes` 0.2: the default preset is `material`, presets are design languages and the components read their structure from tokens: state layers and the shadow of a hovered button, the outline of outline buttons, the focus shadow and border width of fields, the switch track and thumb, the frame and shadow of tables, the radius and shadow of dialogs, the insets of menus, the padding and selected colour of tabs, the radius, colours and edge bar of the navigation.
+- Focus outlines take `focus.style` of the preset.
+
+### Added
+
+- Plugin options `theme` (primary, surface, density, ripple, fields over the preset), `dir` and `current`.
+- `useTheme()`: `use(preset)` keeps the colours the person chose, `set({ primary, surface, density, ripple, inputVariant })`, `update(tokens)`, `state` and `get()` at runtime.
+- `ThemeScope`: a preset, colours, scheme and direction for a subtree.
+- `tokens(component, tree)`: tokens of one instance as inline variables.
+- `vRipple` and a ripple on `Button`, `NavList`, `Menu`, `Select`, `Combobox` and `Tabs`, drawn where the theme sets `--m-ripple: on` and off under reduced motion.
+- RTL: popups mirror their placement, `Dialog` takes `position="end"` and `"start"`, the switch thumb, the drawer of `AppShell` and the arrows of `Pagination` follow the direction, table cells isolate their text and `Input` of type tel, email, url and number stays left to right.
+- Storybook (`pnpm run storybook`) with a toolbar for preset, primary, surface, density, ripple, fields, scheme and direction, the a11y panel on axe, and a build published to GitLab Pages.
+
+## [0.2.2] - 2026-11-05
+
+### Fixed
+
+- A `Select`, `Menu`, `Combobox` or `Tooltip` inside a `Dialog` or a side panel opened under it: the popup leaves through Teleport and kept the dropdown layer. It now takes the layer above the highest one around its trigger.
+
+## [0.2.1] - 2026-11-05
+
+### Fixed
+
+- `AppShell` styled every `data-part="header"` inside the page as its own header: a `DataTable` in the shell lost its layout. The rules of `AppShell` and `NavList` reach only their own parts now, and a test keeps it so.
+
+## [0.2.0] - 2026-11-05
+
+### Added
+
+- `AppShell`: the frame of a work app. The sidebar collapses to icons with `v-model:collapsed` and becomes a drawer below `breakpoint` (1024 px) with a menu button in the header, a backdrop, Escape and the focus given back. Slots `brand`, `sidebar`, `footer`, `header` and the page.
+- `NavList`: the links of the sidebar. An item with `to` renders through `RouterLink` of vue-router or Nuxt and takes its active state, `exact` for the exact route only; `href` and `onSelect` without a router. Badges for things waiting, the label as a tooltip and `aria-label` when the sidebar is collapsed, the drawer closes after a link.
+- `Combobox`: a field that suggests as you type. It emits `search` after a pause (`debounce`, 200 ms) from `minLength` characters, the app answers with `options`; arrows skip disabled options, Enter picks, Escape clears. The ARIA combobox pattern, a spinner while `loading`.
+- `useShell()` for components inside an `AppShell`.
+- `Tooltip` takes `disabled`: it stays in the tree and says nothing.
+- Locale lines `navigation`, `openMenu`, `collapse`, `expand`, `typeMore` in en, ru and hy.
+
+## [0.1.2] - 2026-11-04
+
+### Fixed
+
+- The select-all checkbox of `DataTable` sits on the middle line of the header like the boxes of the rows.
+- A table cell with a button, a menu, a checkbox or a switch is no longer cut with an ellipsis when the control is wider than the column.
+- Initials of a small `Avatar` are at least 11 px.
+
+## [0.1.1] - 2026-11-04
+
+### Fixed
+
+- `applyPreset()` puts its style last in `<head>`, so a preset switched at runtime wins over the tokens a build (the Nuxt module) already put on the page. Rules of the app outside layers still win over both.
+
+## [0.1.0] - 2026-11-04
+
+### Added
+
+- Plugin with a preset, styled or unstyled mode, global pass-through, locale and component prefix.
+- `usePart()`: `data-scope`, `data-part` and state attributes on every part, global and local `pt` merged.
+- Components: `Alert`, `Avatar`, `Badge`, `Button`, `Checkbox`, `DataTable`, `Dialog`, `EmptyState`, `Field`, `Input`, `Menu`, `Pagination`, `Panel`, `Select`, `Skeleton`, `Spinner`, `Switch`, `Tabs`, `Textarea`, `ToastViewport`, `Tooltip`.
+- Composables: `useToast`, `useColorMode`, `useField`, `useFloating`, `useDismiss`, `useFocusTrap`, `useScrollLock`.
+- `styles.css` in the `momo.components` layer, reading only tokens that the presets define.
+- Locales `en`, `ru`, `hy`.

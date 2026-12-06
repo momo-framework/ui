@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Introduction" />
+
+# Momo UI
+
+Vue components for CRMs and work interfaces built on Momo: the desk of a clinic, the panel of a
+seller, the back office of a service. The person on the screen keeps it open for a working day and
+repeats the same ten actions hundreds of times, so the kit is quiet, dense and checkable.
+
+## The toolbar
+
+Every story follows the toolbar above it, the same way an app follows its theme.
+
+| Control | What it changes |
+| --- | --- |
+| Preset | the design language: shape, shadows or lines, focus, fields, menus, navigation. `material` by default, also `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant` |
+| Primary | the accent of the main action, selection and focus: 17 colours, `noir` or any colour of the app |
+| Surface | the greys of surfaces, text and lines |
+| Density | the height of controls and table rows |
+| Ripple | the wave from the pointer on press |
+| Fields | outlined or filled inputs |
+| Scheme | light or dark |
+| Direction | LTR or RTL: menus, side panels, switches and arrows mirror, phones and numbers stay left to right |
+| Language | the words the components say themselves: English, Russian, Armenian |
+
+The **Accessibility** panel under each story runs axe on what is on screen. A story fails it when
+the contrast, the names or the roles are wrong.
+
+## Install
+
+```sh
+pnpm add @anidzen/momo-ui @anidzen/momo-themes
+```
+
+```ts
+import MomoUI from '@anidzen/momo-ui'
+import '@anidzen/momo-ui/styles.css'
+
+app.use(MomoUI, { theme: { primary: 'teal', density: 'compact' }, locale: 'hy' })
+```
+
+In Nuxt, `@anidzen/momo-nuxt` puts the tokens into the HTML on the server, loads the fonts of the
+preset and registers the components.
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@anidzen/momo-nuxt'],
+  momoUI: { preset: 'material', theme: { primary: 'teal' }, dir: 'ltr' },
+})
+```
+
+## How the kit is built
+
+- **Tokens, not values.** Components read CSS variables of `@anidzen/momo-themes`. A test fails when
+  a stylesheet reads a token that no preset defines.
+- **Parts.** Every element carries `data-scope` and `data-part` and its state as data attributes:
+  `data-checked`, `data-invalid`. CSS and tests read one source.
+- **Styled or unstyled.** Styles live in `@layer momo.components`, so rules of the app win without
+  `!important`. `unstyled` drops the classes of the kit and keeps behaviour, ARIA and parts; `pt`
+  adds attributes and classes to any part.
+- **Accessible by default.** Native elements where they exist, roles and keyboard of the WAI-ARIA
+  patterns where they do not, focus that returns where it came from.
+- **Words, not colours.** A status always carries a word, an error says the reason and the way out,
+  a destructive action is red and asks first.
+
+## Where to start
+
+- **Foundations**: colours, type, sizes, shadows and icons of the preset on screen.
+- **Components**: each with a playground, every state and notes on when to use it.
+- **Patterns**: whole screens of a clinic CRM put together from the kit.
+- **Theming**: presets side by side, a theme for a part of the page, runtime changes, `pt` and
+  `unstyled`.

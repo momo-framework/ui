@@ -1,0 +1,35 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
+
+const styles = fileURLToPath(new URL('./src/styles', import.meta.url))
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    {
+      name: 'momo-styles',
+      apply: (_, env) => env.command === 'build' && !process.env.STORYBOOK,
+      closeBundle() {
+        const index = readFileSync(`${styles}/index.css`, 'utf8')
+        const css = index.replace(/@import '\.\/([\w-]+\.css)';\n/g, (_, file: string) => readFileSync(`${styles}/${file}`, 'utf8'))
+        writeFileSync(fileURLToPath(new URL('./dist/styles.css', import.meta.url)), css)
+      },
+    },
+  ],
+  build: {
+    lib: {
+      entry: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+      formats: ['es'],
+      fileName: 'index',
+    },
+    rollupOptions: {
+      external: ['vue', 'uqr', /^@anidzen\/momo-(themes|motion)/],
+      output: { preserveModules: true, preserveModulesRoot: 'src', entryFileNames: '[name].js' },
+    },
+    sourcemap: true,
+    minify: false,
+    emptyOutDir: false,
+  },
+})

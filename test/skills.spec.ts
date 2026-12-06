@@ -1,0 +1,67 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import * as motion from '@anidzen/momo-motion'
+import * as kit from '../src/index.ts'
+import { components } from '../src/index.ts'
+
+const root = join(import.meta.dirname, '..')
+const skill = join(root, 'skills', 'momo-ui')
+const index = readFileSync(join(root, 'src', 'index.ts'), 'utf8')
+const own = Object.keys(components).filter(name => new RegExp(`^import ${name} from '\\./components/${name}\\.vue'`, 'm').test(index)).sort()
+const markdownIn = (folder: string) => readdirSync(folder).filter(file => file.endsWith('.md')).map(file => file.replace(/\.md$/, '')).sort()
+const notes = markdownIn(join(skill, 'notes'))
+const functionNotes = markdownIn(join(skill, 'notes', 'api'))
+const composables = Object.keys(kit).filter(name => /^use[A-Z]/.test(name)).filter(name => !(name in motion)).sort()
+
+describe('the skill of the kit', () => {
+  it('has notes for every component of the kit and for nothing else', () => {
+    expect(notes).toEqual(own)
+  })
+
+  it('opens every note with a one-line summary', () => {
+    const bad = notes.filter((name) => {
+      const first = readFileSync(join(skill, 'notes', `${name}.md`), 'utf8').split('\n')[0] ?? ''
+      return first.trim() === '' || first.startsWith('#') || first.startsWith('-')
+    })
+    expect(bad).toEqual([])
+  })
+
+  it('has a name, a description and the place of the component index in SKILL.md', () => {
+    const text = readFileSync(join(skill, 'SKILL.md'), 'utf8')
+    expect(text).toMatch(/^---\nname: momo-ui\ndescription: .{80,}\n---\n/)
+    expect(text).toContain('{{components}}')
+    expect(text).toContain('{{api}}')
+  })
+
+  it('names in the notes only props the component has', () => {
+    const missing: string[] = []
+    for (const name of notes) {
+      const code = readFileSync(join(root, 'src', 'components', `${name}.vue`), 'utf8')
+      const note = readFileSync(join(skill, 'notes', `${name}.md`), 'utf8')
+      for (const [, prop] of note.matchAll(/v-model:(\w+)/g)) {
+        if (!new RegExp(`defineModel[^(]*\\(\\s*'${prop}'`).test(code)) {
+          missing.push(`${name}: v-model:${prop}`)
+        }
+      }
+    }
+    expect(missing).toEqual([])
+  })
+
+  it('has a note for every composable of the kit and only for exports of the kit', () => {
+    expect(composables.filter(name => !functionNotes.includes(name))).toEqual([])
+    expect(functionNotes.filter(name => !(name in kit))).toEqual([])
+  })
+
+  it('opens every function note with a one-line summary', () => {
+    const bad = functionNotes.filter((name) => {
+      const first = readFileSync(join(skill, 'notes', 'api', `${name}.md`), 'utf8').split('\n')[0] ?? ''
+      return first.trim() === '' || first.startsWith('#') || first.startsWith('-')
+    })
+    expect(bad).toEqual([])
+  })
+
+  it('ships the installer with the package', () => {
+    expect(existsSync(join(root, 'bin', 'momo-ui-skills.mjs'))).toBe(true)
+  })
+})

@@ -1,0 +1,347 @@
+<script setup lang="ts" generic="T extends string | number | boolean | null">
+import { computed, getCurrentInstance, nextTick, ref, useId, watch } from 'vue'
+import { useMounted } from '../composables/mounted.ts'
+import { vRipple } from '../directives/ripple.ts'
+import { useT } from '../config.ts'
+import { useDismiss } from '../composables/dismiss.ts'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useFloating } from '../composables/floating.ts'
+import { useDefaults } from '../composables/defaults.ts'
+import { usePart } from '../pt.ts'
+import type { PassThrough } from '../pt.ts'
+import type { ControlSize } from '../scale.ts'
+import { ICON } from '../icons/lucide.ts'
+import Icon from './Icon.vue'
+import Tag from './Tag.vue'
+import OverlayTransition from './OverlayTransition.vue'
+
+export interface SelectOption<V> {
+  value: V
+  label: string
+  description?: string
+  disabled?: boolean
+  group?: string
+}
+
+const props = withDefaults(defineProps<{
+  options: SelectOption<T>[]
+  multiple?: boolean
+  chips?: boolean
+  placeholder?: string
+  searchable?: boolean
+  clearable?: boolean
+  size?: ControlSize
+  id?: string
+  invalid?: boolean
+  disabled?: boolean
+  required?: boolean
+  ariaLabel?: string
+  ariaLabelledby?: string
+  pt?: PassThrough<'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty'>
+  popupWidth?: string
+  unstyled?: boolean
+}>(), { size: undefined, invalid: undefined, disabled: undefined, required: undefined })
+
+const model = defineModel<T | T[] | null>({ default: null })
+
+const emit = defineEmits<{ search: [query: string] }>()
+const searchedOutside = !!getCurrentInstance()?.vnode.props?.onSearch
+
+defineSlots<{
+  option?: (props: { option: SelectOption<T>, selected: boolean, active: boolean }) => unknown
+  value?: (props: { selected: SelectOption<T>[] }) => unknown
+  chip?: (props: { option: SelectOption<T> }) => unknown
+  empty?: () => unknown
+}>()
+
+const ui = useDefaults('Select', props, { size: 'md' as ControlSize }, inheritFieldSize())
+const part = usePart('select', props)
+const t = useT()
+const field = useField(props)
+const listId = useId()
+
+const open = defineModel<boolean>('open', { default: false })
+const query = ref('')
+const active = ref(-1)
+const root = ref<HTMLElement>()
+const trigger = ref<HTMLButtonElement>()
+const popup = ref<HTMLElement>()
+const search = ref<HTMLInputElement>()
+
+const { style, placement: side } = useFloating(trigger, popup, open, () => ({ placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
+useDismiss(open, () => [root.value, popup.value], reason => close(reason === 'escape'))
+
+const chipped = computed(() => Boolean(props.multiple && props.chips))
+const values = computed<T[]>(() => (Array.isArray(model.value) ? model.value : model.value === null ? [] : [model.value]))
+const selected = computed(() => {
+  const found = props.options.filter(o => values.value.includes(o.value))
+  return chipped.value ? values.value.map(v => found.find(o => o.value === v)).filter((o): o is SelectOption<T> => o !== undefined) : found
+})
+const visible = computed(() => {
+  const q = query.value.trim().toLocaleLowerCase()
+  return q === '' || searchedOutside ? props.options : props.options.filter(o => `${o.label} ${o.description ?? ''}`.toLocaleLowerCase().includes(q))
+})
+const groups = computed(() => {
+  const out: { name: string | undefined, items: { option: SelectOption<T>, index: number }[] }[] = []
+  visible.value.forEach((option, index) => {
+    const last = out.at(-1)
+    if (last && last.name === option.group) {
+      last.items.push({ option, index })
+    }
+    else {
+      out.push({ name: option.group, items: [{ option, index }] })
+    }
+  })
+  return out
+})
+
+const optionId = (index: number) => `${listId}-${index}`
+
+watch(query, (value) => {
+  active.value = visible.value.findIndex(o => !o.disabled)
+  emit('search', value)
+})
+
+async function show() {
+  open.value = true
+  query.value = ''
+  const first = visible.value.findIndex(o => values.value.includes(o.value))
+  active.value = first >= 0 ? first : visible.value.findIndex(o => !o.disabled)
+  await nextTick()
+  if (props.searchable) {
+    search.value?.focus()
+  }
+  scrollToActive()
+}
+
+function close(refocus = true) {
+  open.value = false
+  if (refocus) {
+    trigger.value?.focus()
+  }
+}
+
+function choose(option: SelectOption<T>) {
+  if (option.disabled) {
+    return
+  }
+  if (props.multiple) {
+    model.value = values.value.includes(option.value)
+      ? values.value.filter(v => v !== option.value)
+      : [...values.value, option.value]
+  }
+  else {
+    model.value = option.value
+    close()
+  }
+}
+
+function unpick(option: SelectOption<T>) {
+  model.value = values.value.filter(v => v !== option.value)
+}
+
+function clear() {
+  model.value = props.multiple ? [] : null
+  trigger.value?.focus()
+}
+
+function move(step: number) {
+  const list = visible.value
+  if (list.every(o => o.disabled)) {
+    return
+  }
+  let index = active.value
+  for (let i = 0; i < list.length; i++) {
+    index = (index + step + list.length) % list.length
+    if (!list[index]?.disabled) {
+      break
+    }
+  }
+  active.value = index
+  scrollToActive()
+}
+
+function edge(last: boolean) {
+  const list = visible.value
+  const indexes = list.map((o, i) => (o.disabled ? -1 : i)).filter(i => i >= 0)
+  active.value = (last ? indexes.at(-1) : indexes[0]) ?? -1
+  scrollToActive()
+}
+
+let typed = ''
+let typedAt = 0
+
+function typeahead(key: string) {
+  const now = Date.now()
+  typed = now - typedAt > 600 ? key : typed + key
+  typedAt = now
+  const list = visible.value
+  const cycling = [...typed].every(char => char === typed[0])
+  const needle = (cycling ? key : typed).toLocaleLowerCase()
+  const from = cycling ? active.value + 1 : Math.max(active.value, 0)
+  const order = list.map((_, i) => (from + i) % list.length)
+  const index = order.find(i => !list[i]?.disabled && list[i]?.label.toLocaleLowerCase().startsWith(needle)) ?? -1
+  if (index >= 0) {
+    active.value = index
+    scrollToActive()
+  }
+}
+
+function onKey(event: KeyboardEvent) {
+  const option = visible.value[active.value]
+  if (event.key === 'Backspace' && chipped.value && !open.value && selected.value.length) {
+    event.preventDefault()
+    unpick(selected.value[selected.value.length - 1] as SelectOption<T>)
+    return
+  }
+  switch (event.key) {
+    case 'ArrowDown':
+    case 'ArrowUp':
+      event.preventDefault()
+      if (!open.value) {
+        void show()
+      }
+      else {
+        move(event.key === 'ArrowDown' ? 1 : -1)
+      }
+      break
+    case 'Home':
+    case 'End':
+      if (open.value && !props.searchable) {
+        event.preventDefault()
+        edge(event.key === 'End')
+      }
+      break
+    case 'Enter':
+    case ' ':
+      if (event.key === ' ' && props.searchable && open.value) {
+        return
+      }
+      event.preventDefault()
+      if (!open.value) {
+        void show()
+      }
+      else if (option) {
+        choose(option)
+      }
+      break
+    case 'Tab':
+      if (open.value) {
+        close(false)
+      }
+      break
+    default:
+      if (!props.searchable && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        typeahead(event.key)
+      }
+  }
+}
+
+function scrollToActive() {
+  void nextTick(() => {
+    popup.value?.querySelector(`#${CSS.escape(optionId(active.value))}`)?.scrollIntoView({ block: 'nearest' })
+  })
+}
+
+const mounted = useMounted()
+</script>
+
+<template>
+  <div ref="root" v-bind="part('root', { size: ui.size, open, invalid: field.invalid.value, disabled: field.disabled.value, multiple, chips: chipped })">
+    <button
+      :id="field.id.value"
+      ref="trigger"
+      v-bind="part('trigger')"
+      type="button"
+      role="combobox"
+      aria-haspopup="listbox"
+      :aria-expanded="open"
+      :aria-controls="open ? listId : undefined"
+      :aria-activedescendant="open && !searchable && active >= 0 ? optionId(active) : undefined"
+      :aria-invalid="field.invalid.value ? 'true' : undefined"
+      :aria-required="field.required.value ? 'true' : undefined"
+      :aria-label="ariaLabel"
+      :aria-labelledby="ariaLabelledby ?? field.labelledBy.value"
+      :aria-describedby="field.describedBy.value"
+      :disabled="field.disabled.value"
+      @click="open ? close(false) : show()"
+      @keydown="onKey"
+    >
+      <span v-if="chipped && selected.length" v-bind="part('chips')">
+        <Tag v-for="option in selected" :key="String(option.value)" v-bind="part('chip')" size="sm" :disabled="field.disabled.value" :unstyled="unstyled">
+          <slot name="chip" :option="option">{{ option.label }}</slot>
+          <template v-if="!field.disabled.value" #trailing>
+            <span v-bind="part('unpick')" aria-hidden="true" @click.stop="unpick(option)"><Icon :name="ICON.x" /></span>
+          </template>
+        </Tag>
+      </span>
+      <span v-else-if="selected.length" v-bind="part('value')">
+        <slot name="value" :selected="selected">{{ selected.map(o => o.label).join(', ') }}</slot>
+      </span>
+      <span v-else v-bind="part('placeholder')">{{ placeholder ?? t('select') }}</span>
+      <span v-bind="part('icon')"><Icon :name="ICON.chevronDown" /></span>
+    </button>
+    <button
+      v-if="clearable && selected.length && !field.disabled.value"
+      v-bind="part('clear')"
+      type="button"
+      :aria-label="t('clear')"
+      @click="clear"
+    >
+      <Icon :name="ICON.x" />
+    </button>
+
+    <Teleport to="body" :disabled="!mounted">
+      <OverlayTransition kind="select" :placement="side">
+        <div v-if="open" ref="popup" v-bind="part('popup', { multiple })" :class="part.styled('m-select-popup')" :style="style">
+          <input
+            v-if="searchable"
+            ref="search"
+            v-model="query"
+            v-bind="part('search')"
+            type="search"
+            role="combobox"
+            :aria-controls="listId"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            :aria-activedescendant="active >= 0 ? optionId(active) : undefined"
+            :placeholder="t('search')"
+            :aria-label="t('search')"
+            @keydown="onKey"
+          />
+          <ul :id="listId" v-bind="part('listbox')" role="listbox" :aria-multiselectable="multiple ? 'true' : undefined" tabindex="-1">
+            <template v-for="(group, at) in groups" :key="`${at}-${group.name ?? ''}`">
+              <li v-if="group.name" v-bind="part('group')" role="presentation">{{ group.name }}</li>
+              <li
+                v-for="{ option, index } in group.items"
+                :id="optionId(index)"
+                :key="String(option.value)"
+                v-bind="part('option', { active: index === active, selected: values.includes(option.value), disabled: option.disabled })"
+                v-ripple
+                role="option"
+                :aria-selected="values.includes(option.value)"
+                :aria-disabled="option.disabled ? 'true' : undefined"
+                @pointerenter="!option.disabled && (active = index)"
+                @pointerdown.prevent
+                @click="choose(option)"
+              >
+                <slot name="option" :option="option" :selected="values.includes(option.value)" :active="index === active">
+                  <span v-bind="part('check')" aria-hidden="true">
+                    <Icon v-if="values.includes(option.value)" :name="ICON.check" />
+                  </span>
+                  <span>
+                    {{ option.label }}
+                    <span v-if="option.description" v-bind="part('description')" :title="option.description">{{ option.description }}</span>
+                  </span>
+                </slot>
+              </li>
+            </template>
+            <li v-if="visible.length === 0" v-bind="part('empty')" role="presentation">
+              <slot name="empty">{{ query ? t('no_results') : t('no_options') }}</slot>
+            </li>
+          </ul>
+        </div>
+      </OverlayTransition>
+    </Teleport>
+  </div>
+</template>

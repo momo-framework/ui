@@ -1,0 +1,48 @@
+import { fileURLToPath } from 'node:url'
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
+import vue from '@vitejs/plugin-vue'
+import { playwright } from '@vitest/browser-playwright'
+import { defineConfig } from 'vitest/config'
+
+const storybook = fileURLToPath(new URL('./.storybook', import.meta.url))
+
+export default defineConfig({
+  plugins: [vue()],
+  optimizeDeps: {
+    include: ['uqr', '@anidzen/momo-motion > gsap/ScrollTrigger', '@anidzen/momo-motion > gsap/SplitText', '@anidzen/momo-motion > lenis'],
+  },
+  test: {
+    globals: true,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,vue}'],
+      reporter: ['text-summary', 'json-summary', 'html'],
+      thresholds: { 100: true },
+    },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'happy-dom',
+          testTimeout: 20_000,
+          include: ['test/**/*.spec.ts'],
+          setupFiles: ['test/setup.ts'],
+        },
+      },
+      {
+        extends: true,
+        plugins: [storybookTest({ configDir: storybook, storybookScript: 'pnpm storybook --no-open' })],
+        test: {
+          name: 'storybook',
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+          },
+        },
+      },
+    ],
+  },
+})

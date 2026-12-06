@@ -1,0 +1,9 @@
+autoInstallPeers: false
+
+# Our own packages are trusted the moment CI publishes them.
+minimumReleaseAgeExclude:
+  - '@anidzen/*'
+
+# Storybook bundles with esbuild, its install script fetches the binary.
+allowBuilds:
+  esbuild: true

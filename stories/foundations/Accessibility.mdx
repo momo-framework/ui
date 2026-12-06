@@ -1,0 +1,75 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Foundations/Accessibility" />
+
+# Accessibility
+
+The kit follows the [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) and aims at
+WCAG 2.2 AA. A component uses the native element where one exists and the roles and keyboard of the
+pattern where none does. What follows is what a person gets without any extra work in the app.
+
+## Keyboard
+
+| Component | Keys |
+| --- | --- |
+| Menu | items between separators are groups, so radio items of two settings stay apart; `↓` `↑` move, `Home` `End` jump, a letter jumps to the next item that starts with it, `Esc` closes and returns the focus to the trigger, `Tab` closes and moves on |
+| Select | `↓` `↑` open and move, `Home` `End` jump, letters jump; the same letter again walks the items that start with it, `Enter` `Space` choose, `Esc` closes |
+| Combobox | typing searches, `↓` `↑` move, `Enter` chooses, `Esc` clears a closed field |
+| Tabs, SegmentedControl | `←` `→` move and select, mirrored in RTL; `Home` `End` on tabs |
+| Accordion | `↓` `↑` `Home` `End` move between headers |
+| Tree | `↓` `↑` move, `→` opens or goes to the first child, `←` closes or goes to the parent, `Enter` `Space` select, `*` opens every sibling, a letter jumps to the next item that starts with it |
+| Calendar | arrows walk days and weeks, `Page Up` `Page Down` months, with `Shift` years, `Home` `End` the week; in the months and years the arrows walk the cells, `Home` `End` the first and the last, with one tab stop |
+| NumberInput | `↑` `↓` step, `Page Up` `Page Down` ten steps, `Home` `End` the limits, `Enter` commits |
+| PinInput | `←` `→` move between cells, `Backspace` on an empty cell goes back |
+| DataTable | the grip of a row moves it with `↑` `↓` |
+| CommandPalette | `Ctrl K` or `⌘ K` opens it on any keyboard layout: the physical key counts, so it works on a Russian or Armenian layout too |
+
+## Focus
+
+- A dialog keeps the focus inside while it is open and gives it back to the element that opened it.
+  Dialogs stack: only the top one moves the focus, and a focus that escaped by a click comes back on
+  the next `Tab`.
+- Hidden, `inert` and `display: none` elements are never a stop of the trap.
+- A date picker opens on the chosen day, not on the arrow of the previous month.
+- The drawer of `AppShell` on a phone is modal: the focus stays inside, the page under it does not scroll, `Esc` closes it and the focus goes back to the menu button.
+- A menu, a select and a popover close on `Esc` one layer at a time, and never while an input method
+  is composing a character.
+
+## Hover and pointer
+
+- A tooltip stays open while the pointer moves from its trigger onto it, so a long hint can be read
+  under a magnifier ([WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus)).
+  `Esc` hides it.
+- A toast stops its countdown under the pointer or the focus and resumes with the time it had left.
+
+## Colours and contrast
+
+- Every preset is tested for 4.5:1 text and 3:1 edges of controls in both schemes.
+- In the forced colours of Windows high contrast the checked box, the switch, the selected option,
+  day, row and page take the system `Highlight`, disabled controls take `GrayText`.
+- A status never lives in colour alone: it has a word or an icon with a name.
+
+## Motion
+
+- `prefers-reduced-motion` turns every motion of the kit into a short fade, or into nothing with
+  `motion: { reducedMotion: 'none' }`.
+- Smooth scroll stops while a dialog locks the page.
+
+## Direction and language
+
+- The kit sets `lang` and `dir` on `<html>` from the language on start and on every change.
+- Menus, side panels, switches and arrows mirror in RTL; phones, e-mails, codes and numbers stay left
+  to right.
+- The calendar starts the week on the day of the locale: Monday in Armenian and Russian, Sunday in
+  American English. `first-day` overrides it.
+- A number field reads the digits and the minus sign of its locale, so a pasted `−12,5` is a number.
+
+## Screen readers
+
+- Charts of `@anidzen/momo-charts` are pictures with a name; `description` adds what the picture
+  shows in words.
+- The progress bar never reports more than its maximum.
+- Every icon button has a name, and an icon next to a word is hidden from the reader. The cross of a `Tag` is named "Remove" plus whatever the tag shows, even a component in its slot.
+- Toasts speak through one labelled live region; only an error interrupts.
+- An `Accordion` with more than six sections stops turning each panel into a landmark region.
+- A `Select` with search leaves `Home` and `End` to the caret of the search field.

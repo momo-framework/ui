@@ -1,0 +1,5 @@
+export { ICON, LUCIDE } from './lucide.ts'
+export type { IconName } from './lucide.ts'
+export { loadRemoteIcon, lookupIcon, registerIconCollection, resetIconRegistry } from './registry.ts'
+export { isIconData, isIconProp, normalizeIcon, parseIconName } from './resolve.ts'
+export type { IconData, IconifyIcon, IconProp, IconSource } from './types.ts'

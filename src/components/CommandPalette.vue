@@ -1,0 +1,175 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { useT } from '../config.ts'
+import { usePart } from '../pt.ts'
+import type { PassThrough } from '../pt.ts'
+import { ICON } from '../icons/lucide.ts'
+import Dialog from './Dialog.vue'
+import Icon from './Icon.vue'
+import Kbd from './Kbd.vue'
+
+export interface PaletteCommand {
+  id: string
+  label: string
+  group?: string
+  hint?: string
+  keywords?: string[]
+  disabled?: boolean
+}
+
+const props = withDefaults(defineProps<{
+  commands: PaletteCommand[]
+  placeholder?: string
+  shortcut?: string | false
+  pt?: PassThrough<'root' | 'search' | 'input' | 'list' | 'group' | 'option' | 'hint' | 'empty'>
+  unstyled?: boolean
+}>(), { shortcut: 'k' })
+
+const open = defineModel<boolean>('open', { default: false })
+
+const emit = defineEmits<{ run: [command: PaletteCommand] }>()
+
+const part = usePart('command-palette', props)
+const t = useT()
+const id = useId()
+const query = ref('')
+const active = ref(0)
+
+const found = computed(() => {
+  const words = query.value.toLowerCase().split(/\s+/).filter(Boolean)
+  return props.commands.filter((command) => {
+    const text = [command.label, command.group ?? '', ...(command.keywords ?? [])].join(' ').toLowerCase()
+    return words.every(word => text.includes(word))
+  })
+})
+
+const groups = computed(() => {
+  const out = new Map<string, { command: PaletteCommand, at: number }[]>()
+  found.value.forEach((command, at) => {
+    const name = command.group ?? ''
+    out.set(name, [...(out.get(name) ?? []), { command, at }])
+  })
+  return [...out.entries()].map(([name, items]) => ({ name, items }))
+})
+
+watch(query, () => {
+  active.value = firstEnabled()
+})
+
+const firstEnabled = () => Math.max(0, found.value.findIndex(command => !command.disabled))
+
+watch(open, (value) => {
+  if (value) {
+    query.value = ''
+    active.value = firstEnabled()
+  }
+})
+
+function run(command: PaletteCommand | undefined): void {
+  if (!command || command.disabled) {
+    return
+  }
+  open.value = false
+  emit('run', command)
+}
+
+function step(by: number): void {
+  const list = found.value
+  if (list.length === 0) {
+    return
+  }
+  let next = active.value
+  for (let tries = 0; tries < list.length; tries++) {
+    next = (next + by + list.length) % list.length
+    if (list[next]?.disabled !== true) {
+      break
+    }
+  }
+  active.value = next
+}
+
+watch(active, (value) => {
+  void nextTick(() => document.getElementById(`${id}-option-${value}`)?.scrollIntoView({ block: 'nearest' }))
+})
+
+function edge(direction: 1 | -1): void {
+  const list = direction === 1 ? found.value : [...found.value].reverse()
+  const at = list.findIndex(command => !command.disabled)
+  if (at >= 0) {
+    active.value = direction === 1 ? at : found.value.length - 1 - at
+  }
+}
+
+function keydown(event: KeyboardEvent): void {
+  const actions: Record<string, () => void> = {
+    ArrowDown: () => step(1),
+    ArrowUp: () => step(-1),
+    Home: () => edge(1),
+    End: () => edge(-1),
+    Enter: () => run(found.value[active.value]),
+  }
+  const action = actions[event.key]
+  if (action) {
+    event.preventDefault()
+    action()
+  }
+}
+
+function pressed(event: KeyboardEvent, key: string): boolean {
+  const wanted = key.toLowerCase()
+  return event.key.toLowerCase() === wanted || (/^[a-z]$/.test(wanted) && event.code === `Key${wanted.toUpperCase()}`)
+}
+
+function global(event: KeyboardEvent): void {
+  if (props.shortcut && (event.metaKey || event.ctrlKey) && !event.altKey && pressed(event, props.shortcut)) {
+    event.preventDefault()
+    open.value = !open.value
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', global))
+onBeforeUnmount(() => window.removeEventListener('keydown', global))
+</script>
+
+<template>
+  <Dialog v-model:open="open" :closable="false" size="md" :pt="{ panel: { 'aria-label': t('command_palette') }, body: part('root') }">
+    <div v-bind="part('search')">
+      <Icon :name="ICON.search" />
+      <input
+        v-model="query"
+        v-bind="part('input')"
+        type="text"
+        role="combobox"
+        autofocus
+        autocomplete="off"
+        spellcheck="false"
+        :placeholder="placeholder ?? t('command_placeholder')"
+        :aria-label="t('command_palette')"
+        aria-expanded="true"
+        :aria-controls="`${id}-list`"
+        :aria-activedescendant="found.length > 0 ? `${id}-option-${active}` : undefined"
+        @keydown="keydown"
+      />
+    </div>
+    <div :id="`${id}-list`" v-bind="part('list')" role="listbox" :aria-label="t('command_palette')">
+      <div v-for="group in groups" :key="group.name" v-bind="part('group')" role="group" :aria-label="group.name || undefined">
+        <div v-if="group.name" v-bind="part('hint', { heading: true })" aria-hidden="true">{{ group.name }}</div>
+        <div
+          v-for="{ command, at } in group.items"
+          :id="`${id}-option-${at}`"
+          :key="command.id"
+          v-bind="part('option', { active: at === active, disabled: command.disabled })"
+          role="option"
+          :aria-selected="at === active"
+          :aria-disabled="command.disabled ? 'true' : undefined"
+          @click="run(command)"
+          @mousemove="command.disabled || (active = at)"
+        >
+          <span>{{ command.label }}</span>
+          <Kbd v-if="command.hint">{{ command.hint }}</Kbd>
+        </div>
+      </div>
+      <p v-if="found.length === 0" v-bind="part('empty')" role="status">{{ t('no_results') }}</p>
+    </div>
+  </Dialog>
+</template>

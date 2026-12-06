@@ -1,0 +1,76 @@
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import type { ConcreteComponent } from 'vue'
+import { expect, userEvent, within } from 'storybook/test'
+import { ref } from 'vue'
+import { Select } from '../../src/index.ts'
+import { doctors } from '../data.ts'
+import { docs, kit, note } from '../kit.ts'
+
+const meta: Meta = {
+  title: 'Components/Forms/Select',
+  component: Select as unknown as ConcreteComponent,
+  args: { multiple: false, searchable: false, clearable: false, size: 'md', invalid: false, disabled: false, placeholder: 'Choose a doctor' },
+  argTypes: { size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] } },
+  parameters: docs(`
+One or several values from a known list. From about ten options turn on \`searchable\`; for a list the server searches, use Combobox. Options may carry a \`description\` and a \`group\`.
+
+Keyboard as in the combobox pattern of WAI-ARIA: arrows open and move, Home and End jump, letters find an option, Enter chooses, Escape closes and returns the focus.
+`),
+}
+export default meta
+
+export const Playground: StoryObj = {
+  render: args => ({
+    components: kit,
+    setup: () => ({ args, doctors, value: ref(null) }),
+    template: '<div class="sb-form"><Field label="Doctor"><Select v-bind="args" v-model="value" :options="doctors" /></Field></div>',
+  }),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('combobox', { name: 'Doctor' })
+    trigger.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await within(document.body).findByRole('listbox')
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    await expect(trigger).toHaveTextContent('Dr. Grigoryan')
+    await expect(trigger).toHaveFocus()
+  },
+}
+
+export const SearchableAndClearable: StoryObj = {
+  render: () => ({
+    components: kit,
+    setup: () => ({ doctors, value: ref('hakobyan') }),
+    template: '<div class="sb-form"><Field label="Doctor" hint="Grouped by department"><Select v-model="value" :options="doctors" searchable clearable /></Field></div>',
+  }),
+}
+
+export const Multiple: StoryObj = {
+  parameters: note('The list stays open while a person picks several values; the trigger lists them.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({ doctors, value: ref(['hakobyan', 'martirosyan']) }),
+    template: '<div class="sb-form"><Field label="Doctors on duty"><Select v-model="value" :options="doctors" multiple /></Field></div>',
+  }),
+}
+
+export const Chips: StoryObj = {
+  parameters: note('Several values stay in the field as chips in the order picked; the cross or Backspace takes one off.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({ doctors, value: ref(['hakobyan', 'martirosyan']) }),
+    template: '<div class="sb-form"><Field label="Doctors on duty"><Select v-model="value" :options="doctors" multiple chips searchable /></Field></div>',
+  }),
+}
+
+export const States: StoryObj = {
+  render: () => ({
+    components: kit,
+    setup: () => ({ doctors }),
+    template: `
+      <div class="sb-form">
+        <Field label="Small"><Select :options="doctors" size="sm" /></Field>
+        <Field label="Invalid" error="Choose a doctor to book the visit"><Select :options="doctors" /></Field>
+        <Field label="Disabled" disabled><Select :options="doctors" model-value="hakobyan" /></Field>
+      </div>`,
+  }),
+}

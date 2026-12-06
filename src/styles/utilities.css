@@ -1,0 +1,61 @@
+@layer momo.components {
+  .m-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--m-scrollbar-thumb) var(--m-scrollbar-track);
+  }
+
+  .m-scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .m-scrollbar-stable {
+    scrollbar-gutter: stable;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    :root::-webkit-scrollbar,
+    .m-scrollbar::-webkit-scrollbar {
+      inline-size: var(--m-scrollbar-size);
+      block-size: var(--m-scrollbar-size);
+    }
+
+    :root::-webkit-scrollbar-track,
+    .m-scrollbar::-webkit-scrollbar-track {
+      background: var(--m-scrollbar-track);
+    }
+
+    :root::-webkit-scrollbar-thumb,
+    .m-scrollbar::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: var(--m-radius-full);
+      background: var(--m-scrollbar-thumb) padding-box;
+    }
+
+    :root::-webkit-scrollbar-thumb:hover,
+    .m-scrollbar::-webkit-scrollbar-thumb:hover {
+      background-color: var(--m-scrollbar-thumb-hover);
+    }
+
+    :root::-webkit-scrollbar-corner,
+    .m-scrollbar::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    .m-scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .m-visually-hidden,
+  .m-visually-hidden-focusable:not(:focus, :focus-within) {
+    position: absolute !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+}

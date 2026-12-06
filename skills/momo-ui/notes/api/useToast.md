@@ -1,0 +1,15 @@
+Shows the result of an action as a toast: `success`, `error`, `info`, `warning`.
+
+```ts
+const toast = useToast()
+toast.success(t('saved'))
+toast.error(t('notSaved'), { description: error.message })
+toast.info(t('copied'), { duration: 0, action: { label: t('undo'), onClick: undo } })
+```
+
+- A toast closes after 2 seconds; `duration: 0` keeps it until the user closes it.
+- Under the pointer or the focus the countdown stops and later resumes with the time that was left.
+- Every method returns the id for `dismiss(id)`.
+- The queue is global, so a toast added in a store or a plain function shows too.
+- Nothing shows without one `MToastViewport` in the app root.
+- Auto-imported in Nuxt.

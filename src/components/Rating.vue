@@ -1,0 +1,70 @@
+<script setup lang="ts">
+import { computed, ref, useId } from 'vue'
+import { useField } from '../composables/field.ts'
+import { useT } from '../config.ts'
+import { usePart } from '../pt.ts'
+import type { PassThrough } from '../pt.ts'
+import { ICON } from '../icons/lucide.ts'
+import Icon from './Icon.vue'
+
+const props = withDefaults(defineProps<{
+  max?: number
+  label?: string
+  name?: string
+  readonly?: boolean
+  id?: string
+  invalid?: boolean
+  disabled?: boolean
+  required?: boolean
+  pt?: PassThrough<'root' | 'item' | 'input' | 'icon'>
+  unstyled?: boolean
+}>(), { max: 5, invalid: undefined, disabled: undefined, required: undefined })
+
+const model = defineModel<number>({ default: 0 })
+
+const part = usePart('rating', props)
+const field = useField(props)
+const t = useT()
+const own = useId()
+const hover = ref(0)
+const shown = computed(() => hover.value || model.value)
+const stars = computed(() => Array.from({ length: props.max }, (_, index) => index + 1))
+</script>
+
+<template>
+  <div
+    v-if="readonly"
+    v-bind="part('root', { readonly: true })"
+    role="img"
+    :aria-label="t('rating_value', { value: model, max })"
+  >
+    <span v-for="star in stars" :key="star" v-bind="part('item', { filled: star <= model })">
+      <Icon v-bind="part('icon')" :name="ICON.star" />
+    </span>
+  </div>
+  <div
+    v-else
+    :id="field.id.value"
+    v-bind="part('root', { invalid: field.invalid.value, disabled: field.disabled.value })"
+    role="radiogroup"
+    :aria-label="label ?? t('rating')"
+    :aria-describedby="field.describedBy.value"
+    :aria-invalid="field.invalid.value ? 'true' : undefined"
+    :aria-required="field.required.value ? 'true' : undefined"
+    @mouseleave="hover = 0"
+  >
+    <label v-for="star in stars" :key="star" v-bind="part('item', { filled: star <= shown })" @mouseenter="hover = field.disabled.value ? 0 : star">
+      <input
+        v-bind="part('input')"
+        type="radio"
+        :name="name ?? own"
+        :value="star"
+        :checked="star === model"
+        :disabled="field.disabled.value"
+        :aria-label="t('rating_value', { value: star, max })"
+        @change="model = star"
+      />
+      <Icon v-bind="part('icon')" :name="ICON.star" />
+    </label>
+  </div>
+</template>

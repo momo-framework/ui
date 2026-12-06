@@ -1,0 +1,54 @@
+@layer momo.components {
+  @media (forced-colors: active) {
+    :is(.m-button, .m-tag, .m-badge, .m-segmented [data-scope='segmented'][data-part='item'], .m-tooltip-content, .m-select-popup, .m-menu-popup, .m-popover-popup) {
+      border: 1px solid ButtonBorder;
+    }
+
+    :is(.m-button, .m-segmented [data-scope='segmented'][data-part='item'], .m-nav-list [data-part='link'])[aria-disabled='true'],
+    :is(.m-button, .m-segmented [data-scope='segmented'][data-part='item']):disabled {
+      color: GrayText;
+      border-color: GrayText;
+    }
+
+    .m-checkbox:is([data-checked], [data-indeterminate]) > [data-part='box'] {
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+
+    .m-radio-group > [data-part='item'] > [data-part='control']::after { background: Highlight; }
+
+    .m-switch > [data-part='track'] { border-color: ButtonText; }
+    .m-switch [data-part='thumb'] { background: ButtonText; }
+    .m-switch[data-checked] > [data-part='track'] { background: Highlight; border-color: Highlight; }
+    .m-switch[data-checked] [data-part='thumb'] { background: HighlightText; }
+
+    .m-progress > [data-part='track'] { border: 1px solid CanvasText; }
+    .m-progress [data-scope='progress'][data-part='bar'] { background: Highlight; }
+
+    .m-slider > [data-part='input']::-webkit-slider-runnable-track { background: CanvasText; }
+    .m-slider > [data-part='input']::-moz-range-progress { background: Highlight; }
+
+    :is(
+      .m-select-popup [data-part='option'][data-active],
+      .m-menu-popup [data-part='item'][data-active],
+      .m-command-palette [data-part='option'][data-active],
+      .m-calendar [data-part='day'][data-selected],
+      .m-clock [data-part='segment'][data-active],
+      .m-clock [data-part='period'][data-active],
+      .m-time-range-popup [data-part='tab'][data-active],
+      .m-segmented [data-scope='segmented'][data-part='item'][data-checked],
+      .m-table tbody tr[data-selected] > td,
+      .m-tree > [data-part='item'][data-selected],
+      .m-pagination [data-part='page'][data-current]
+    ) {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .m-tabs [data-scope='tabs'][data-part='tab'][data-selected] { text-decoration: underline; text-underline-offset: 0.3em; }
+
+    .m-skeleton [data-part='line'] { background: GrayText; }
+  }
+}

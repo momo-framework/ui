@@ -1,0 +1,112 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const stylesDir = join(process.cwd(), 'src/styles')
+const componentsDir = join(process.cwd(), 'src/components')
+
+const sheets = readdirSync(stylesDir).filter(file => file.endsWith('.css')).map(file => ({ file, css: readFileSync(join(stylesDir, file), 'utf8') }))
+const components = readdirSync(componentsDir).filter(file => file.endsWith('.vue')).map(file => ({ file, source: readFileSync(join(componentsDir, file), 'utf8') }))
+
+function declarations(css: string): { property: string, value: string, line: string }[] {
+  const out: { property: string, value: string, line: string }[] = []
+  for (const [line, property, value] of css.matchAll(/(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+);/g)) {
+    out.push({ property: property!, value: value!.trim(), line: line! })
+  }
+  return out
+}
+
+function offenders(test: (declaration: { property: string, value: string }) => boolean, skip: string[] = []): string[] {
+  return sheets
+    .filter(sheet => !skip.includes(sheet.file))
+    .flatMap(sheet => declarations(sheet.css).filter(test).map(d => `${sheet.file}: ${d.line}`))
+}
+
+const PHYSICAL = /^(margin|padding|border|inset)-(left|right|top|bottom)(-|$)|^(left|right|top|bottom)$/
+const SPACING = /^(gap|row-gap|column-gap|padding(-[a-z]+)*|margin(-[a-z]+)*|inset(-[a-z]+)*|top|bottom|left|right|width|height|min-width|min-height|max-width|max-height|inline-size|block-size|min-inline-size|min-block-size|max-inline-size|max-block-size|flex-basis)$/
+const HAIRLINE = /^-?[0-2](\.\d+)?px$/
+const TIME = /(?<![\w.-])(?!0m?s\b)\d*\.?\d+m?s\b/
+
+describe('standards of the styles', () => {
+  it('keeps every rule inside a layer of the kit', () => {
+    const loose = sheets.filter(sheet => !['index.css'].includes(sheet.file)).flatMap((sheet) => {
+      const outside: string[] = []
+      let depth = 0
+      let inLayer = false
+      for (const token of sheet.css.matchAll(/@layer [\w.,\s]+;|@layer [\w.]+\s*\{|[{}]/g)) {
+        const text = token[0]
+        if (text.endsWith(';')) {
+          continue
+        }
+        if (text.startsWith('@layer')) {
+          if (depth === 0) {
+            inLayer = true
+          }
+          depth++
+          continue
+        }
+        if (text === '{') {
+          if (depth === 0 && !inLayer) {
+            outside.push(sheet.file)
+          }
+          depth++
+        }
+        else {
+          depth--
+          if (depth === 0) {
+            inLayer = false
+          }
+        }
+      }
+      return outside
+    })
+
+    expect([...new Set(loose)]).toEqual(['base.css'])
+  })
+
+  it('uses logical properties so that RTL needs no extra rule', () => {
+    expect(offenders(d => PHYSICAL.test(d.property))).toEqual([])
+  })
+
+  it('takes lengths of spacing and size from tokens', () => {
+    const literal = (value: string) => value.split(/[\s,()]+/).some(part => /^-?\d*\.?\d+(px|rem)$/.test(part) && !HAIRLINE.test(part))
+    expect(offenders(d => SPACING.test(d.property) && literal(d.value), ['tokens.css'])).toEqual([])
+  })
+
+  it('reaches a deep part of a component that holds other components only through its own scope', () => {
+    const containers = ['dialog', 'panel', 'alert', 'tabs', 'toast', 'card', 'timeline', 'collapsible', 'stat', 'selection-bar']
+    const leaking = new RegExp(`\\.m-(${containers.join('|')})(?:\\[[^\\]]*\\])* \\[data-part=`, 'g')
+    const leaks = sheets.flatMap(sheet => [...sheet.css.matchAll(leaking)].map(match => `${sheet.file}: ${match[0]}`))
+    expect(leaks).toEqual([])
+  })
+
+  it('takes durations from the motion tokens', () => {
+    const timed = /^(transition|transition-duration|transition-delay|animation|animation-duration|animation-delay)$/
+    expect(offenders(d => timed.test(d.property) && TIME.test(d.value) && !d.value.includes('!important'), ['tokens.css'])).toEqual([])
+  })
+
+  it('takes shadows from tokens', () => {
+    expect(offenders(d => d.property === 'box-shadow' && !/^(none|var\(--[\w-]+\)(\s*,\s*var\(--[\w-]+\))*)$/.test(d.value))).toEqual([])
+  })
+
+  it('takes colours from tokens', () => {
+    const colour = /^(color|background|background-color|border-color|outline-color|fill|stroke|caret-color|accent-color)$/
+    const raw = /#[\da-f]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\(/i
+    expect(offenders(d => colour.test(d.property) && raw.test(d.value))).toEqual([])
+  })
+})
+
+describe('standards of the components', () => {
+  it('styles nothing inside a component file', () => {
+    expect(components.filter(c => /<style/.test(c.source)).map(c => c.file)).toEqual([])
+  })
+
+  it('types every control size against one scale', () => {
+    const own = components.filter(c => /size\?: 'sm' \| 'md' \| 'lg'\n/.test(c.source)).map(c => c.file)
+    expect(own).toEqual([])
+  })
+
+  it('writes no comments', () => {
+    expect(components.filter(c => /<!--|^\s*\/\/|\/\*/m.test(c.source)).map(c => c.file)).toEqual([])
+  })
+})

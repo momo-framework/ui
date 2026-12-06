@@ -1,0 +1,175 @@
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { expect, waitFor } from 'storybook/test'
+import type { ConcreteComponent } from 'vue'
+import { computed, ref } from 'vue'
+import { DataTable } from '../../src/index.ts'
+import type { Sort } from '../../src/index.ts'
+import { patients, tone } from '../data.ts'
+import type { Patient } from '../data.ts'
+import { docs, kit, note } from '../kit.ts'
+
+const columns = [
+  { key: 'name', label: 'Patient', sortable: true },
+  { key: 'phone', label: 'Phone', width: '11rem' },
+  { key: 'doctor', label: 'Doctor', sortable: true },
+  { key: 'status', label: 'Status', width: '8rem' },
+  { key: 'debt', label: 'Debt, AMD', align: 'end', width: '8rem', sortable: true, format: (r: Patient) => r.debt.toLocaleString('en') },
+]
+
+const meta: Meta = {
+  title: 'Components/Data/DataTable',
+  component: DataTable as unknown as ConcreteComponent,
+  args: { selectable: 'none', sorting: 'local', density: 'normal', loading: false, stickyHeader: false, striped: false, clickable: false, label: 'Patients' },
+  argTypes: {
+    selectable: { control: 'inline-radio', options: ['none', 'single', 'multiple'] },
+    density: { control: 'inline-radio', options: ['compact', 'normal', 'relaxed'] },
+    sorting: { control: 'inline-radio', options: ['local', 'server'] },
+  },
+  parameters: docs(`
+The main screen of a CRM: a list to find a record in and to act on many at once. Tables instead of cards.
+
+- Numbers and sums go right with tabular figures (\`align: 'end'\`), statuses carry a word next to the colour.
+- \`sorting: 'server'\` only reports the sort through \`update:sort\` for lists paged by the API.
+- \`selectable: 'multiple'\` adds a column of boxes with "select all" that knows when only some rows are chosen.
+- A cell slot \`cell-{key}\` takes any markup: a badge, a menu, a link. A click on a control inside a row belongs to the control.
+- Columns with a \`priority\` leave a narrow frame first; their values open under the row by the chevron at its end.
+`),
+}
+export default meta
+
+export const Playground: StoryObj = {
+  render: args => ({
+    components: kit,
+    setup: () => ({ args, columns, rows: patients, tone, selection: ref<number[]>([]), sort: ref<Sort | null>(null) }),
+    template: `
+      <div class="sb-stack-sm">
+        <DataTable v-bind="args" v-model:selection="selection" v-model:sort="sort" :rows="rows" :columns="columns" row-key="id">
+          <template #cell-status="{ row }"><Badge :tone="tone(row.status)" dot>{{ row.status }}</Badge></template>
+        </DataTable>
+        <p class="sb-code">selection: {{ selection }} · sort: {{ sort }}</p>
+      </div>`,
+  }),
+}
+
+export const SelectionAndActions: StoryObj = {
+  parameters: note('`SelectionBar` slides in above the table with the first chosen row and slides away with the last; a menu in a row acts on that row alone.'),
+  render: () => ({
+    components: kit,
+    setup: () => {
+      const selection = ref<number[]>([2, 3])
+      return {
+        rows: patients,
+        tone,
+        selection,
+        count: computed(() => selection.value.length),
+        columns: [...columns, { key: 'actions', label: 'Actions', width: '4rem', align: 'end' }],
+        items: [{ label: 'Call' }, { label: 'Move visit' }, { label: 'Delete', tone: 'negative', separated: true }],
+      }
+    },
+    template: `
+      <div class="sb-stack-sm">
+        <SelectionBar :count="count" @clear="selection = []">
+          <Button size="sm" variant="soft">Send SMS</Button><Button size="sm" variant="soft" tone="negative">Delete</Button>
+        </SelectionBar>
+        <DataTable v-model:selection="selection" :rows="rows" :columns="columns" row-key="id" selectable="multiple" label="Patients">
+          <template #header-actions><span class="sr-only" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path: inset(50%)">Actions</span></template>
+          <template #cell-status="{ row }"><Badge :tone="tone(row.status)" dot>{{ row.status }}</Badge></template>
+          <template #cell-actions="{ row }">
+            <Menu :items="items" :label="'Actions for ' + row.name">
+              <template #trigger="{ props }"><Button v-bind="props" square size="sm" variant="ghost" tone="neutral" :aria-label="'Actions for ' + row.name"><Icon name="more" /></Button></template>
+            </Menu>
+          </template>
+        </DataTable>
+      </div>`,
+  }),
+}
+
+export const LoadingAndEmpty: StoryObj = {
+  parameters: note('Skeleton rows while the first page loads, a sentence in the words of the product when there is nothing.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({ columns }),
+    template: `
+      <div class="sb-stack">
+        <DataTable :rows="[]" :columns="columns" row-key="id" loading :loading-rows="3" label="Loading patients" />
+        <DataTable :rows="[]" :columns="columns" row-key="id" label="No patients">
+          <template #empty><EmptyState title="No patients with debt" description="Patients who owe the clinic show up here." /></template>
+        </DataTable>
+      </div>`,
+  }),
+}
+
+export const DensityAndStripes: StoryObj = {
+  render: () => ({
+    components: kit,
+    setup: () => ({ columns, rows: patients.slice(0, 4), tone }),
+    template: `
+      <div class="sb-stack">
+        <DataTable :rows="rows" :columns="columns" row-key="id" density="compact" striped label="Compact" />
+        <DataTable :rows="rows" :columns="columns" row-key="id" density="relaxed" clickable label="Relaxed and clickable" />
+      </div>`,
+  }),
+}
+
+export const Narrow: StoryObj = {
+  render: () => ({
+    components: kit,
+    setup: () => ({ columns: columns.map((column, i) => (i === 0 ? column : { ...column, priority: i })), rows: patients.slice(0, 4) }),
+    template: `
+      <div style="max-width: 26rem">
+        <DataTable :rows="rows" :columns="columns" row-key="id" label="Narrow" />
+      </div>`,
+  }),
+}
+
+export const InAPanel: StoryObj = {
+  parameters: note('Inside a Panel the table drops its own shadow: a card in a card reads as noise.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({ columns, rows: patients.slice(0, 4), tone }),
+    template: `
+      <Panel title="Patients" description="Today and tomorrow">
+        <template #actions><Button size="sm" variant="soft"><template #leading><Icon name="plus" /></template>New</Button></template>
+        <DataTable :rows="rows" :columns="columns" row-key="id" label="Patients">
+          <template #cell-status="{ row }"><Badge :tone="tone(row.status)" dot>{{ row.status }}</Badge></template>
+        </DataTable>
+      </Panel>`,
+  }),
+}
+
+export const Reorderable: StoryObj = {
+  parameters: note('The handle, the boxes and the chevron of the hidden columns keep their width and their corner, whatever the columns: a data column takes the spare room, and a frame that scrolls sideways keeps them in place.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      fixed: [{ key: 'name', label: 'Patient', width: '40%' }, { key: 'status', label: 'Status', width: '8rem' }],
+      wide: columns.map((column, i) => ({ ...column, width: column.width ?? '14rem', priority: i > 2 ? i : undefined })),
+      rows: patients.slice(0, 4),
+    }),
+    template: `
+      <div class="sb-stack">
+        <DataTable :rows="rows" :columns="fixed" row-key="id" reorderable label="Fixed widths" />
+        <div style="max-width: 34rem">
+          <DataTable :rows="rows" :columns="wide" row-key="id" reorderable selectable="multiple" label="Scrolled" />
+        </div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const [fixed, scrolled] = [...canvasElement.querySelectorAll<HTMLElement>('.m-table')] as [HTMLElement, HTMLElement]
+    const box = (el: Element) => el.getBoundingClientRect()
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+
+    await expect(Math.round(box(fixed.querySelector('tbody [data-part="handle"]')!).width)).toBe(Math.round(2.5 * rem))
+
+    await waitFor(() => expect(scrolled.querySelector('tbody [data-part="expand"]')).not.toBeNull())
+    scrolled.scrollLeft = scrolled.scrollWidth
+    const frame = box(scrolled)
+    const handle = box(scrolled.querySelector('tbody [data-part="handle"]')!)
+    const select = box(scrolled.querySelector('tbody [data-part="select"]')!)
+    const expand = box(scrolled.querySelector('tbody [data-part="expand"]')!)
+    await expect(scrolled.scrollLeft).toBeGreaterThan(0)
+    await expect(Math.abs(handle.left - frame.left)).toBeLessThan(2)
+    await expect(Math.abs(select.left - handle.right)).toBeLessThan(1)
+    await expect(Math.abs(frame.right - expand.right)).toBeLessThan(2)
+  },
+}
