@@ -1,12 +1,15 @@
 <div align="center">
-  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px" alt="Anidzen Labs">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
-    @anidzen/momo-ui
+    @momo-framework/ui
   </h1>
 </div>
 
 <div align="center">
 
+  <a href="https://github.com/momo-framework/ui/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
   <img src="https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3.5"/>
   <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
 
@@ -14,7 +17,7 @@
 
 <div align="center">
   <b>Vue components of Momo UI for CRM and work interfaces.</b><br/>
-  Styled by the tokens of @anidzen/momo-themes, or unstyled with pass-through to any CSS.
+  Styled by the tokens of @momo-framework/themes, or unstyled with pass-through to any CSS.
 </div>
 
 <div align="center">
@@ -32,16 +35,16 @@
 - Popups use fixed positioning with flipping, so a menu inside a table or a dialog is never cut by `overflow: hidden`
 - Texts of the components in English, Russian and Armenian as vue-i18n messages under `momo`: with vue-i18n in the app the kit speaks through it, without it a small built-in translator reads the same files
 - Runtime dependencies: Vue, the tokens and motion (GSAP, Lenis); tree-shakable ESM with types
-- Twenty three presets of `@anidzen/momo-themes` (`material` by default, `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic`) with primary, surface, density, ripple and filled fields chosen apart: `app.use(MomoUI, { preset: carbon, theme: { primary: 'teal' } })`
+- Twenty three presets of `@momo-framework/themes` (`material` by default, `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic`) with primary, surface, density, ripple and filled fields chosen apart: `app.use(MomoUI, { preset: carbon, theme: { primary: 'teal' } })`
 - `useTheme()` switches the preset, the colours or any token at runtime, `ThemeScope` gives a part of the page its own preset, colours and scheme, `tokens('switch', {...})` overrides the tokens of one instance through `style`
 - Ripple from the pointer on buttons, menu items, options, tabs and navigation where the theme turns it on
 - RTL: logical properties everywhere, menus and tooltips mirror, side panels and the drawer come from the end, arrows turn, phones and numbers stay left to right; `dir: 'rtl'` in the plugin
-- Overlays animate on GSAP through `@anidzen/momo-motion`, a dependency of the kit: dialogs, menus, popovers, selects, tooltips and toasts each take a preset (`motion: { overlays: { dialog: 'zoom-in' } }`), `motion: false` returns to CSS transitions, `unstyled` turns animation off. The kit re-exports the whole motion API: `Motion`, `MotionGroup`, `v-reveal`, `useSmoothScroll` and the rest
+- Overlays animate on GSAP through `@momo-framework/motion`, a dependency of the kit: dialogs, menus, popovers, selects, tooltips and toasts each take a preset (`motion: { overlays: { dialog: 'zoom-in' } }`), `motion: false` returns to CSS transitions, `unstyled` turns animation off. The kit re-exports the whole motion API: `Motion`, `MotionGroup`, `v-reveal`, `useSmoothScroll` and the rest
 - A reset of its own in the layer `momo.reset` below everything else: `box-sizing`, no default margins, form controls inherit the font, media never overflow, `[hidden]` always hides, balanced headings, a focus ring from tokens, `interpolate-size`, reduced motion. It keeps outlines and clicks of disabled controls. `reset: false` turns it off
 - The scroll bar of the page and of `.m-scrollbar` from tokens in every engine, `.m-scrollbar-none` and `.m-scrollbar-stable`
 - Defaults on three levels: a prop, the nearest parent (`<Defaults :values="{ Button: { size: 'sm' } }">`, `ButtonGroup`) and the plugin (`defaults: { Button: { variant: 'outline' } }`), then the kit
 - Evenness held by tests: every control (button, field, select, number, segments, code cells) has one height per size, measured in Chromium; styles take lengths, durations, shadows and colours only from tokens, use logical properties only and stay inside the layers of the kit
-- Storybook at [vue-6a779b.gitlab.io](https://vue-6a779b.gitlab.io): every component with a playground, its states and its parts, screens of a clinic CRM, a toolbar for preset, primary, surface, density, ripple, fields, scheme, direction and language, axe in the a11y panel, and a frame drawn from the tokens that switches between light and dark
+- Storybook at [momo-framework.github.io/ui](https://momo-framework.github.io/ui/): every component with a playground, its states and its parts, screens of a clinic CRM, a toolbar for preset, primary, surface, density, ripple, fields, scheme, direction and language, axe in the a11y panel, and a frame drawn from the tokens that switches between light and dark
 
 ## Components
 
@@ -60,13 +63,13 @@ A CRM lives in tables, forms and dialogs, and those are the hardest parts to get
 ## Quick start
 
 ```bash
-pnpm add @anidzen/momo-ui
+pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI, { ru } from '@anidzen/momo-ui'
-import { carbon } from '@anidzen/momo-themes'
-import '@anidzen/momo-ui/styles.css'
+import MomoUI, { ru } from '@momo-framework/ui'
+import { carbon } from '@momo-framework/themes'
+import '@momo-framework/ui/styles.css'
 
 app.use(MomoUI, { preset: carbon, theme: { primary: 'teal', surface: 'stone', density: 'compact' }, locale: 'ru' })
 ```
@@ -126,7 +129,7 @@ pnpm run build
 
 ## Status
 
-0.5, maintained. Public API: the plugin and its options, the components and their props, slots and `pt` parts, `usePart`, `useDefaults`, `provideDefaults`, `useToast`, `useConfirm`, `useShell`, `useColorMode`, `useTheme`, `tokens`, `vRipple`, `useField`, `useFloating`, `useDismiss`, `useFocusTrap`, `useScrollLock`, the scales `spaces`, `controlSizes`, `containerSizes`, locales and the API of `@anidzen/momo-motion`. Design decisions are in [DESIGN.md](DESIGN.md).
+0.5, maintained. Public API: the plugin and its options, the components and their props, slots and `pt` parts, `usePart`, `useDefaults`, `provideDefaults`, `useToast`, `useConfirm`, `useShell`, `useColorMode`, `useTheme`, `tokens`, `vRipple`, `useField`, `useFloating`, `useDismiss`, `useFocusTrap`, `useScrollLock`, the scales `spaces`, `controlSizes`, `containerSizes`, locales and the API of `@momo-framework/motion`. Design decisions are in [DESIGN.md](DESIGN.md).
 
 ## License
 
@@ -136,5 +139,5 @@ pnpm run build
 
 <div align="center">
   <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
-  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
 </div>

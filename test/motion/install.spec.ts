@@ -1,4 +1,4 @@
-import { useMotion } from '@anidzen/momo-motion'
+import { useMotion } from '@momo-framework/motion'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { createApp } from 'vue'
 import { install, motionPreset, motionSettings, startSmoothScroll, stopSmoothScroll, useSmoothScroll } from '../../src/index.ts'

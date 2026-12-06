@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { createTheme, toCss } from '@anidzen/momo-themes'
-import type { Preset, ThemeOptions } from '@anidzen/momo-themes'
+import { createTheme, toCss } from '@momo-framework/themes'
+import type { Preset, ThemeOptions } from '@momo-framework/themes'
 import { computed, useId } from 'vue'
 import { current } from '../config.ts'
 

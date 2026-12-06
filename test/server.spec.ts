@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, effectScope, h, nextTick, ref } from 'vue'
 import type { Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { createTheme, presets } from '@anidzen/momo-themes'
+import { createTheme, presets } from '@momo-framework/themes'
 import { AppShell, applyPreset, Combobox, DataTable, Dialog, install, Menu, Popover, Select, ToastViewport, Tooltip, useColorMode, useDismiss, useFloating, useFocusTrap, useLocale, useScrollLock, withViewTransition } from '../src/index.ts'
 
 const withoutPage = async <T>(run: () => T | Promise<T>): Promise<T> => {

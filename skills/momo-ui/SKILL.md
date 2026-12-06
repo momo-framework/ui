@@ -1,11 +1,11 @@
 ---
 name: momo-ui
-description: Vue 3 and Nuxt UI kit @anidzen/momo-ui (components with the M prefix, MButton, MDataTable, MField, MDialog, MStack). Use for any screen, form, table, dialog, layout, theme or token work in a project where @anidzen/momo-ui or @anidzen/momo-nuxt is installed, before writing a component or any CSS. Lists every component with its props, events, slots and parts.
+description: Vue 3 and Nuxt UI kit @momo-framework/ui (components with the M prefix, MButton, MDataTable, MField, MDialog, MStack). Use for any screen, form, table, dialog, layout, theme or token work in a project where @momo-framework/ui or @momo-framework/nuxt is installed, before writing a component or any CSS. Lists every component with its props, events, slots and parts.
 ---
 
-# @anidzen/momo-ui
+# @momo-framework/ui
 
-Vue 3 components for CRM and work screens, drawn from the tokens of `@anidzen/momo-themes`. Every component is registered as `M<Name>`: `MButton`, `MDataTable`.
+Vue 3 components for CRM and work screens, drawn from the tokens of `@momo-framework/themes`. Every component is registered as `M<Name>`: `MButton`, `MDataTable`.
 
 ## Rules
 
@@ -23,18 +23,18 @@ Nuxt (the usual case):
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@anidzen/momo-nuxt'],
+  modules: ['@momo-framework/nuxt'],
   momoUI: { preset: 'material', theme: { primary: 'teal' } },
 })
 ```
 
-Components, `useToast`, `useConfirm`, `useTheme`, `useShell`, `useField` and `momoTokens` (the `tokens` of the kit) are auto-imported. `useColorMode` in Nuxt is the one of `@nuxtjs/color-mode`. Anything else is imported from `@anidzen/momo-ui`.
+Components, `useToast`, `useConfirm`, `useTheme`, `useShell`, `useField` and `momoTokens` (the `tokens` of the kit) are auto-imported. `useColorMode` in Nuxt is the one of `@nuxtjs/color-mode`. Anything else is imported from `@momo-framework/ui`.
 
 Vue without Nuxt:
 
 ```ts
-import MomoUI from '@anidzen/momo-ui'
-import '@anidzen/momo-ui/styles.css'
+import MomoUI from '@momo-framework/ui'
+import '@momo-framework/ui/styles.css'
 
 createApp(App).use(MomoUI, { preset: carbon, theme: { primary: 'teal' }, i18n })
 ```
@@ -99,7 +99,7 @@ Plugin options: `preset`, `theme`, `dir`, `unstyled`, `pt`, `locale`, `i18n`, `c
 
 ## Motion
 
-Overlays animate on GSAP through `@anidzen/momo-motion`. `MMotion`, `MMotionGroup`, `v-reveal` and `useSmoothScroll` come from there. `motion: false` in the plugin falls back to CSS transitions; reduced motion is respected.
+Overlays animate on GSAP through `@momo-framework/motion`. `MMotion`, `MMotionGroup`, `v-reveal` and `useSmoothScroll` come from there. `motion: false` in the plugin falls back to CSS transitions; reduced motion is respected.
 
 ## Mistakes to avoid
 

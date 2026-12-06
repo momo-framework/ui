@@ -1,5 +1,5 @@
-import { motionEnter as enter, motionLeave as leave, motionPreset } from '@anidzen/momo-motion'
-import type { MotionPreset, PresetInput } from '@anidzen/momo-motion'
+import { motionEnter as enter, motionLeave as leave, motionPreset } from '@momo-framework/motion'
+import type { MotionPreset, PresetInput } from '@momo-framework/motion'
 
 export type OverlayKind = 'dialog' | 'sheet' | 'menu' | 'popover' | 'select' | 'tooltip' | 'toast' | 'aside'
 

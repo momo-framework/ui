@@ -2,7 +2,7 @@ autoInstallPeers: false
 
 # Our own packages are trusted the moment CI publishes them.
 minimumReleaseAgeExclude:
-  - '@anidzen/*'
+  - '@momo-framework/*'
 
 # Storybook bundles with esbuild, its install script fetches the binary.
 allowBuilds:

@@ -1,5 +1,5 @@
-import { colors, createTheme, presets, surfaces } from '@anidzen/momo-themes'
-import type { PresetName, ThemeOptions } from '@anidzen/momo-themes'
+import { colors, createTheme, presets, surfaces } from '@momo-framework/themes'
+import type { PresetName, ThemeOptions } from '@momo-framework/themes'
 import type { ArgTypesEnhancer, Preview, VueRenderer } from '@storybook/vue3-vite'
 import { setup } from '@storybook/vue3-vite'
 import { icons as lucide } from '@iconify-json/lucide'

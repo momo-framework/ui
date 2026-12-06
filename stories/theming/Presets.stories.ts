@@ -1,4 +1,4 @@
-import { presets } from '@anidzen/momo-themes'
+import { presets } from '@momo-framework/themes'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 import { kit } from '../kit.ts'

@@ -1,5 +1,5 @@
-import { installMotion as installEngine } from '@anidzen/momo-motion'
-import type { MomoMotionOptions } from '@anidzen/momo-motion'
+import { installMotion as installEngine } from '@momo-framework/motion'
+import type { MomoMotionOptions } from '@momo-framework/motion'
 import type { App } from 'vue'
 import { checkOverlayMotion } from './overlays.ts'
 import type { OverlayMotion } from './overlays.ts'

@@ -1,4 +1,4 @@
-import { createTheme, presets, resolve, toHex } from '@anidzen/momo-themes'
+import { createTheme, presets, resolve, toHex } from '@momo-framework/themes'
 import { create } from 'storybook/theming'
 import type { ThemeVars } from 'storybook/theming'
 

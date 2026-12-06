@@ -30,29 +30,29 @@ the contrast, the names or the roles are wrong.
 ## Install
 
 ```sh
-pnpm add @anidzen/momo-ui @anidzen/momo-themes
+pnpm add @momo-framework/ui @momo-framework/themes
 ```
 
 ```ts
-import MomoUI from '@anidzen/momo-ui'
-import '@anidzen/momo-ui/styles.css'
+import MomoUI from '@momo-framework/ui'
+import '@momo-framework/ui/styles.css'
 
 app.use(MomoUI, { theme: { primary: 'teal', density: 'compact' }, locale: 'hy' })
 ```
 
-In Nuxt, `@anidzen/momo-nuxt` puts the tokens into the HTML on the server, loads the fonts of the
+In Nuxt, `@momo-framework/nuxt` puts the tokens into the HTML on the server, loads the fonts of the
 preset and registers the components.
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@anidzen/momo-nuxt'],
+  modules: ['@momo-framework/nuxt'],
   momoUI: { preset: 'material', theme: { primary: 'teal' }, dir: 'ltr' },
 })
 ```
 
 ## How the kit is built
 
-- **Tokens, not values.** Components read CSS variables of `@anidzen/momo-themes`. A test fails when
+- **Tokens, not values.** Components read CSS variables of `@momo-framework/themes`. A test fails when
   a stylesheet reads a token that no preset defines.
 - **Parts.** Every element carries `data-scope` and `data-part` and its state as data attributes:
   `data-checked`, `data-invalid`. CSS and tests read one source.

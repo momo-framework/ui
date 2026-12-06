@@ -9,4 +9,4 @@ await set('hy')
 - `set` also writes `lang` and `dir` on `<html>`.
 - In Nuxt the language comes from `@nuxtjs/i18n`; this follows it.
 - A ready switch: `MLocaleSwitcher`.
-- Not auto-imported: `import { useLocale } from '@anidzen/momo-ui'`.
+- Not auto-imported: `import { useLocale } from '@momo-framework/ui'`.

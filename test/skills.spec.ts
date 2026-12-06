@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import * as motion from '@anidzen/momo-motion'
+import * as motion from '@momo-framework/motion'
 import * as kit from '../src/index.ts'
 import { components } from '../src/index.ts'
 

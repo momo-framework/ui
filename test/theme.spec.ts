@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { carbon, material } from '@anidzen/momo-themes'
+import { carbon, material } from '@momo-framework/themes'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import type { ObjectDirective } from 'vue'

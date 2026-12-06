@@ -25,7 +25,7 @@ export default defineConfig({
       fileName: 'index',
     },
     rollupOptions: {
-      external: ['vue', 'uqr', /^@anidzen\/momo-(themes|motion)/],
+      external: ['vue', 'uqr', /^@momo-framework\/(themes|motion)/],
       output: { preserveModules: true, preserveModulesRoot: 'src', entryFileNames: '[name].js' },
     },
     sourcemap: true,

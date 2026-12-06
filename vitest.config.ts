@@ -9,7 +9,7 @@ const storybook = fileURLToPath(new URL('./.storybook', import.meta.url))
 export default defineConfig({
   plugins: [vue()],
   optimizeDeps: {
-    include: ['uqr', '@anidzen/momo-motion > gsap/ScrollTrigger', '@anidzen/momo-motion > gsap/SplitText', '@anidzen/momo-motion > lenis'],
+    include: ['uqr', '@momo-framework/motion > gsap/ScrollTrigger', '@momo-framework/motion > gsap/SplitText', '@momo-framework/motion > lenis'],
   },
   test: {
     globals: true,

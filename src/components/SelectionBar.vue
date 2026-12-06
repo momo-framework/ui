@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { motionTransition } from '@anidzen/momo-motion'
+import { motionTransition } from '@momo-framework/motion'
 import { computed, ref, watch } from 'vue'
 import { useConfig, useT } from '../config.ts'
 import { usePart } from '../pt.ts'

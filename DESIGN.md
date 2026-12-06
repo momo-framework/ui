@@ -1,7 +1,7 @@
 # DESIGN.md
 
 Decisions behind the look of Momo UI. Components keep them in tokens of
-[`@anidzen/momo-themes`](https://github.com/momo-framework/ui-themes) and in `src/styles`; apps inherit
+[`@momo-framework/themes`](https://github.com/momo-framework/ui-themes) and in `src/styles`; apps inherit
 them and do not add their own colours, fonts or shadows. The rules these decisions follow are in
 [AI-DESIGN.md](https://gitlab.com/anidzen/design-assets/-/raw/main/design-style/AI-DESIGN.md), the
 text in the interface follows [AI-TEXT.md](https://gitlab.com/anidzen/design-assets/-/raw/main/writing-style/AI-TEXT.md).

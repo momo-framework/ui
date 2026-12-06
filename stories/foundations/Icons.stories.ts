@@ -9,7 +9,7 @@ const meta: Meta = {
       description: {
         component: [
           'Icons are [Lucide](https://lucide.dev): a 24 px grid, a 2 px stroke, the size and colour of the text around them.',
-          '`name` takes an Iconify name such as `lucide:phone`, icon data `{ body, viewBox }`, or a Vue component. A name is looked up in the registry first and drawn inline, so it is in the server HTML. Under Nuxt, `@anidzen/momo-nuxt` hands any other name to `@nuxt/icon`; without Nuxt it is fetched from the Iconify API in the browser.',
+          '`name` takes an Iconify name such as `lucide:phone`, icon data `{ body, viewBox }`, or a Vue component. A name is looked up in the registry first and drawn inline, so it is in the server HTML. Under Nuxt, `@momo-framework/nuxt` hands any other name to `@nuxt/icon`; without Nuxt it is fetched from the Iconify API in the browser.',
           '`ICON` holds only the glyphs the kit draws itself: `scripts/build-icons.mjs` collects them from the code. It is not a general icon set.',
           'Decorative by default; with `label` the icon gets `role="img"` and a name.',
         ].join('\n\n'),

@@ -1,5 +1,5 @@
-import { motionEnter, motionLeave } from '@anidzen/momo-motion'
-import type { MotionPreset } from '@anidzen/momo-motion'
+import { motionEnter, motionLeave } from '@momo-framework/motion'
+import type { MotionPreset } from '@momo-framework/motion'
 import type { Directive } from 'vue'
 
 const SPREAD: MotionPreset = { from: { scale: 0 }, to: { scale: 1 }, pace: 'slow', ease: 'enter' }

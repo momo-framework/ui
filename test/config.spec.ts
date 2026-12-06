@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
-import { createTheme, presets } from '@anidzen/momo-themes'
+import { createTheme, presets } from '@momo-framework/themes'
 import { current } from '../src/config.ts'
 import { createTranslator, directionOf, fromVueI18n, install, nameOf, registerMessages, tokens, usePart } from '../src/index.ts'
 

@@ -1,5 +1,5 @@
-import { motionEnter } from '@anidzen/momo-motion'
-import type { PresetInput } from '@anidzen/momo-motion'
+import { motionEnter } from '@momo-framework/motion'
+import type { PresetInput } from '@momo-framework/motion'
 import type { Directive } from 'vue'
 import { useConfig } from '../config.ts'
 

@@ -9,4 +9,4 @@ const { supported, active, toggle } = useFullscreen(panel)
 - `enter`, `exit` and `toggle` resolve to `false` when the browser refuses, they never throw.
 - `supported` is known after mount; hide the control while it is `false`.
 - A ready button: `MFullscreenButton`.
-- Not auto-imported: `import { useFullscreen } from '@anidzen/momo-ui'`.
+- Not auto-imported: `import { useFullscreen } from '@momo-framework/ui'`.

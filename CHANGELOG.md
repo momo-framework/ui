@@ -40,7 +40,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
-- `PhoneInput` and `libphonenumber-js` left the kit for `@anidzen/momo-phone` with its own Nuxt module (`@anidzen/momo-phone/nuxt`): an app without phone numbers no longer loads the library. The `phone_country` message went with it.
+- `PhoneInput` and `libphonenumber-js` left the kit for `@momo-framework/phone` with its own Nuxt module (`@momo-framework/phone/nuxt`): an app without phone numbers no longer loads the library. The `phone_country` message went with it.
 
 ## [0.15.42] - 2026-12-04
 
@@ -135,7 +135,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The kit is built module by module: every component is its own file in `dist/components`, so an application loads a component with the page that uses it. `PhoneInput` brings `libphonenumber-js` and `QrCode` brings `uqr` only to the pages that show them, not into the entry of the application.
-- `@anidzen/momo-ui/components/<Name>` imports one component without the rest of the kit.
+- `@momo-framework/ui/components/<Name>` imports one component without the rest of the kit.
 - The size budget measures the core every application loads and each component on its own.
 
 ### Fixed
@@ -437,7 +437,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Every motion of the kit runs on GSAP through `@anidzen/momo-motion`: the enter of an alert, a field error, an empty state, the rows of a table, a tab panel, the check of a checkbox, the icons of the password input, the nav of the app shell, the ripple and the selection bar. The CSS keyframes and the transition classes `m-pop`, `m-fade`, `m-dialog-*`, `m-toast-*` and `m-selection-bar-*` are gone. `motion: false` and the unstyled mode keep everything still. Only the endless loops of the spinner, the skeleton and the progress and the view transitions stay in CSS: they run on the compositor and GSAP cannot reach the view transition pseudo elements.
+- Every motion of the kit runs on GSAP through `@momo-framework/motion`: the enter of an alert, a field error, an empty state, the rows of a table, a tab panel, the check of a checkbox, the icons of the password input, the nav of the app shell, the ripple and the selection bar. The CSS keyframes and the transition classes `m-pop`, `m-fade`, `m-dialog-*`, `m-toast-*` and `m-selection-bar-*` are gone. `motion: false` and the unstyled mode keep everything still. Only the endless loops of the spinner, the skeleton and the progress and the view transitions stay in CSS: they run on the compositor and GSAP cannot reach the view transition pseudo elements.
 - `OverlayTransition` has no `name` prop: with motion off an overlay shows and hides at once.
 - The size of an `svg` inside a component of the kit falls back to `1em` only when it has no `width` or `height` of its own, so a chart or an image in SVG keeps its size.
 
@@ -515,7 +515,7 @@ A drawer needs no component of its own: `Dialog` with `position="end"` or `"star
 ### Fixed
 
 - Pages rendered on the server, such as in Nuxt, no longer fail to hydrate around `Tooltip`, `ToastViewport`, `Dialog`, `Menu`, `Popover`, `Select` and `Combobox`. They teleported to `body` already on the server, where the body is assembled apart from the page, so every tooltip of a navigation list shifted by one and ids did not match. They now render in place until the page is mounted and move to the body right after. A dialog open from the start traps the focus and locks the scroll once it is in the body.
-- `Tabs`, `Select` and `Combobox` brought no ripple and warned `Failed to resolve directive: ripple` in apps that do not register the directive globally, such as Nuxt with `@anidzen/momo-nuxt`. They import it themselves now.
+- `Tabs`, `Select` and `Combobox` brought no ripple and warned `Failed to resolve directive: ripple` in apps that do not register the directive globally, such as Nuxt with `@momo-framework/nuxt`. They import it themselves now.
 
 ## [0.9.0] - 2026-11-09
 
@@ -633,7 +633,7 @@ A drawer needs no component of its own: `Dialog` with `position="end"` or `"star
 
 - `NavList` emits `select` with the chosen item, and pushes a named route of a link without `RouterLink` to `$router`.
 - `--m-ripple-surface: part` sends the wave of `v-ripple` to the child marked `data-ripple-surface`.
-- `@anidzen/momo-themes` 0.3: twenty three presets in the theme pickers of Storybook and `ThemeSwitcher`.
+- `@momo-framework/themes` 0.3: twenty three presets in the theme pickers of Storybook and `ThemeSwitcher`.
 
 ## [0.5.0] - 2026-11-06
 
@@ -649,7 +649,7 @@ A drawer needs no component of its own: `Dialog` with `position="end"` or `"star
 - `SegmentedControl` has the size `lg`.
 - Words `decrease`, `increase`, `pin_digit`, `steps`, `step_complete`, `step_current`, `step_upcoming` in `en`, `ru` and `hy`.
 - Tests of evenness: one height per size for every control, measured in Chromium (`Foundations/Geometry`) and read from the styles; styles use only tokens for lengths, durations, shadows and colours, only logical properties and only the layers of the kit.
-- Overlays animate on GSAP through `@anidzen/momo-motion`, a dependency of the kit: `motion: { overlays: { dialog: 'zoom-in' } }` picks a preset per kind, `motion: false` keeps CSS transitions, `unstyled` turns animation off. The kit re-exports the API of motion.
+- Overlays animate on GSAP through `@momo-framework/motion`, a dependency of the kit: `motion: { overlays: { dialog: 'zoom-in' } }` picks a preset per kind, `motion: false` keeps CSS transitions, `unstyled` turns animation off. The kit re-exports the API of motion.
 
 ### Changed
 
@@ -689,7 +689,7 @@ A drawer needs no component of its own: `Dialog` with `position="end"` or `"star
 
 ### Changed
 
-- Needs `@anidzen/momo-themes` 0.2: the default preset is `material`, presets are design languages and the components read their structure from tokens: state layers and the shadow of a hovered button, the outline of outline buttons, the focus shadow and border width of fields, the switch track and thumb, the frame and shadow of tables, the radius and shadow of dialogs, the insets of menus, the padding and selected colour of tabs, the radius, colours and edge bar of the navigation.
+- Needs `@momo-framework/themes` 0.2: the default preset is `material`, presets are design languages and the components read their structure from tokens: state layers and the shadow of a hovered button, the outline of outline buttons, the focus shadow and border width of fields, the switch track and thumb, the frame and shadow of tables, the radius and shadow of dialogs, the insets of menus, the padding and selected colour of tabs, the radius, colours and edge bar of the navigation.
 - Focus outlines take `focus.style` of the preset.
 
 ### Added

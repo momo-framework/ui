@@ -1,12 +1,15 @@
 <div align="center">
-  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px" alt="Anidzen Labs">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
-    @anidzen/momo-ui
+    @momo-framework/ui
   </h1>
 </div>
 
 <div align="center">
 
+  <a href="https://github.com/momo-framework/ui/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
   <img src="https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3.5"/>
   <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
 
@@ -14,7 +17,7 @@
 
 <div align="center">
   <b>Vue-компоненты Momo UI для CRM и рабочих интерфейсов.</b><br/>
-  Со стилями из токенов @anidzen/momo-themes или без стилей с pass-through под любой CSS.
+  Со стилями из токенов @momo-framework/themes или без стилей с pass-through под любой CSS.
 </div>
 
 <div align="center">
@@ -32,16 +35,16 @@
 - Попапы стоят с фиксированным позиционированием и переворотом, поэтому меню внутри таблицы или диалога не обрезается `overflow: hidden`
 - Тексты компонентов на английском, русском и армянском лежат сообщениями vue-i18n под ключом `momo`: если в приложении есть vue-i18n, кит говорит через него, без него те же файлы читает маленький встроенный переводчик
 - Зависимости в рантайме: Vue, токены и motion (GSAP, Lenis); ESM с tree-shaking и типами
-- Двадцать три пресета `@anidzen/momo-themes` (`material` по умолчанию, `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic`), primary, surface, плотность, ripple и залитые поля выбираются отдельно: `app.use(MomoUI, { preset: carbon, theme: { primary: 'teal' } })`
+- Двадцать три пресета `@momo-framework/themes` (`material` по умолчанию, `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic`), primary, surface, плотность, ripple и залитые поля выбираются отдельно: `app.use(MomoUI, { preset: carbon, theme: { primary: 'teal' } })`
 - `useTheme()` меняет пресет, цвета или любой токен на лету, `ThemeScope` даёт части страницы свой пресет, цвета и схему, `tokens('switch', {...})` переопределяет токены одного экземпляра через `style`
 - Ripple от указателя на кнопках, пунктах меню, вариантах списка, вкладках и навигации, где тема его включает
 - RTL: везде логические свойства, меню и подсказки отзеркаливаются, боковые панели и выдвижное меню выезжают с конца строки, стрелки поворачиваются, телефоны и числа остаются слева направо; `dir: 'rtl'` в плагине
-- Оверлеи анимируются на GSAP через `@anidzen/momo-motion`, зависимость кита: у диалогов, меню, поповеров, списков, подсказок и тостов свой пресет (`motion: { overlays: { dialog: 'zoom-in' } }`), `motion: false` возвращает CSS-переходы, `unstyled` выключает анимации. Кит реэкспортирует весь API motion: `Motion`, `MotionGroup`, `v-reveal`, `useSmoothScroll` и остальное
+- Оверлеи анимируются на GSAP через `@momo-framework/motion`, зависимость кита: у диалогов, меню, поповеров, списков, подсказок и тостов свой пресет (`motion: { overlays: { dialog: 'zoom-in' } }`), `motion: false` возвращает CSS-переходы, `unstyled` выключает анимации. Кит реэкспортирует весь API motion: `Motion`, `MotionGroup`, `v-reveal`, `useSmoothScroll` и остальное
 - Свой reset в слое `momo.reset` ниже всего остального: `box-sizing`, без отступов по умолчанию, поля форм наследуют шрифт, медиа не вылезают за край, `[hidden]` всегда прячет, сбалансированные заголовки, кольцо фокуса из токенов, `interpolate-size`, «уменьшить движение». Контуры фокуса и клики по отключённым контролам он не трогает. `reset: false` выключает его
 - Полоса прокрутки страницы и `.m-scrollbar` из токенов во всех движках, `.m-scrollbar-none` и `.m-scrollbar-stable`
 - Значения по умолчанию на трёх уровнях: проп, ближайший родитель (`<Defaults :values="{ Button: { size: 'sm' } }">`, `ButtonGroup`) и плагин (`defaults: { Button: { variant: 'outline' } }`), затем кит
 - Ровность держат тесты: у всех контролов (кнопка, поле, список, число, сегменты, ячейки кода) одна высота на размер, это меряется в Chromium; стили берут длины, длительности, тени и цвета только из токенов, используют только логические свойства и лежат в слоях кита
-- Storybook на [vue-6a779b.gitlab.io](https://vue-6a779b.gitlab.io): каждый компонент с песочницей, состояниями и частями, экраны CRM клиники, панель пресета, primary, surface, плотности, ripple, полей, схемы, направления и языка, axe во вкладке a11y и рамка из токенов со светлой и тёмной темой
+- Storybook на [momo-framework.github.io/ui](https://momo-framework.github.io/ui/): каждый компонент с песочницей, состояниями и частями, экраны CRM клиники, панель пресета, primary, surface, плотности, ripple, полей, схемы, направления и языка, axe во вкладке a11y и рамка из токенов со светлой и тёмной темой
 
 ## Компоненты
 
@@ -60,13 +63,13 @@ CRM живёт в таблицах, формах и диалогах, и име�
 ## Быстрый старт
 
 ```bash
-pnpm add @anidzen/momo-ui
+pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI, { ru } from '@anidzen/momo-ui'
-import { carbon } from '@anidzen/momo-themes'
-import '@anidzen/momo-ui/styles.css'
+import MomoUI, { ru } from '@momo-framework/ui'
+import { carbon } from '@momo-framework/themes'
+import '@momo-framework/ui/styles.css'
 
 app.use(MomoUI, { preset: carbon, theme: { primary: 'teal', surface: 'stone', density: 'compact' }, locale: 'ru' })
 ```
@@ -126,7 +129,7 @@ pnpm run build
 
 ## Статус
 
-0.5, поддерживается. Публичный API: плагин и его настройки, компоненты с их пропсами, слотами и частями `pt`, `usePart`, `useDefaults`, `provideDefaults`, `useToast`, `useConfirm`, `useShell`, `useColorMode`, `useTheme`, `tokens`, `vRipple`, `useField`, `useFloating`, `useDismiss`, `useFocusTrap`, `useScrollLock`, шкалы `spaces`, `controlSizes`, `containerSizes`, локали и API `@anidzen/momo-motion`. Решения по внешнему виду в [DESIGN.md](DESIGN.md).
+0.5, поддерживается. Публичный API: плагин и его настройки, компоненты с их пропсами, слотами и частями `pt`, `usePart`, `useDefaults`, `provideDefaults`, `useToast`, `useConfirm`, `useShell`, `useColorMode`, `useTheme`, `tokens`, `vRipple`, `useField`, `useFloating`, `useDismiss`, `useFocusTrap`, `useScrollLock`, шкалы `spaces`, `controlSizes`, `containerSizes`, локали и API `@momo-framework/motion`. Решения по внешнему виду в [DESIGN.md](DESIGN.md).
 
 ## Лицензия
 
@@ -136,5 +139,5 @@ pnpm run build
 
 <div align="center">
   <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
-  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
 </div>

@@ -8,12 +8,12 @@ importers:
 
   .:
     dependencies:
-      '@anidzen/momo-motion':
+      '@momo-framework/motion':
         specifier: ^0.2.0
         version: 0.2.0(react@19.3.1)(vue@3.5.44(typescript@5.9.3))
-      '@anidzen/momo-themes':
+      '@momo-framework/themes':
         specifier: ^0.3.0
-        version: 0.3.0
+        version: 0.3.3
       uqr:
         specifier: 0.1.3
         version: 0.1.3
@@ -131,16 +131,6 @@ packages:
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
-
-  '@anidzen/momo-motion@0.2.0':
-    resolution: {integrity: sha512-TvUOyXU2LssVpHdWekHD88vdlAIonp+qAALz0AcK2mic8SxjumxBVawtoOZztbhjRrGyAfUS5lOJE2HkwjSJ0Q==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      vue: ^3.5.0
-
-  '@anidzen/momo-themes@0.3.0':
-    resolution: {integrity: sha512-mMNQjrogxCFbGqoji3RhlE8jorA5eajjoism25LPV494+r28/yLj44CKdBoFM6nAG1hXbz7sh0eoPJ6zPe08hA==}
-    engines: {node: '>=22'}
 
   '@antfu/install-pkg@2.1.0':
     resolution: {integrity: sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw==}
@@ -464,6 +454,16 @@ packages:
     peerDependencies:
       '@types/react': '>=16'
       react: '>=16'
+
+  '@momo-framework/motion@0.2.0':
+    resolution: {integrity: sha512-13st7s4Ahzlf3BuOJgjvdRHQnyezpF8qTeM4c9KOQNrT8GBpcbQp9E3RLcg+bmmcQpxKZqrIbj06VST4zXXVOQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      vue: ^3.5.0
+
+  '@momo-framework/themes@0.3.3':
+    resolution: {integrity: sha512-4qXSgiL3zHWQ14c1A1/fZhUMNFYvsmbO+Okdjtk/M655n/QxYRmcGR3dFOiR9wPsxL6ggaiNbDpGS79/9xFulw==}
+    engines: {node: '>=22'}
 
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
@@ -2530,17 +2530,6 @@ snapshots:
 
   '@adobe/css-tools@4.5.0': {}
 
-  '@anidzen/momo-motion@0.2.0(react@19.3.1)(vue@3.5.44(typescript@5.9.3))':
-    dependencies:
-      gsap: 3.15.1
-      lenis: 1.3.27(react@19.3.1)(vue@3.5.44(typescript@5.9.3))
-      vue: 3.5.44(typescript@5.9.3)
-    transitivePeerDependencies:
-      - '@nuxt/kit'
-      - react
-
-  '@anidzen/momo-themes@0.3.0': {}
-
   '@antfu/install-pkg@2.1.0':
     dependencies:
       package-manager-detector: 1.9.0
@@ -2795,6 +2784,17 @@ snapshots:
       '@types/mdx': 2.0.14
       '@types/react': 19.3.0
       react: 19.3.1
+
+  '@momo-framework/motion@0.2.0(react@19.3.1)(vue@3.5.44(typescript@5.9.3))':
+    dependencies:
+      gsap: 3.15.1
+      lenis: 1.3.27(react@19.3.1)(vue@3.5.44(typescript@5.9.3))
+      vue: 3.5.44(typescript@5.9.3)
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - react
+
+  '@momo-framework/themes@0.3.3': {}
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)':
     dependencies:

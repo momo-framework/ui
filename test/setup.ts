@@ -1,4 +1,4 @@
-import { useMotion } from '@anidzen/momo-motion'
+import { useMotion } from '@momo-framework/motion'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, beforeAll } from 'vitest'
 

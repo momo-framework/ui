@@ -1,5 +1,5 @@
-import { createTheme, definePreset } from '@anidzen/momo-themes'
-import type { Preset, PresetOverrides, ThemeOptions } from '@anidzen/momo-themes'
+import { createTheme, definePreset } from '@momo-framework/themes'
+import type { Preset, PresetOverrides, ThemeOptions } from '@momo-framework/themes'
 import { computed } from 'vue'
 import { applyPreset, current } from '../config.ts'
 

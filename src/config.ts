@@ -1,5 +1,5 @@
-import { createTheme, material, toCss } from '@anidzen/momo-themes'
-import type { CssOptions, Preset, ThemeOptions } from '@anidzen/momo-themes'
+import { createTheme, material, toCss } from '@momo-framework/themes'
+import type { CssOptions, Preset, ThemeOptions } from '@momo-framework/themes'
 import { inject, markRaw, reactive, shallowReactive, watch } from 'vue'
 import type { App, InjectionKey } from 'vue'
 import { useColorModeSource } from './composables/theme.ts'

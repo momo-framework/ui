@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { aura, carbon, material } from '@anidzen/momo-themes'
+import { aura, carbon, material } from '@momo-framework/themes'
 import { useTheme } from '../../src/index.ts'
 import { kit } from '../kit.ts'
 

@@ -1,5 +1,5 @@
-import { variable } from '@anidzen/momo-themes'
-import type { TokenTree } from '@anidzen/momo-themes'
+import { variable } from '@momo-framework/themes'
+import type { TokenTree } from '@momo-framework/themes'
 
 const REFERENCE = /\{([\w.-]+)\}/g
 

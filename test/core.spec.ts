@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { aura, createTheme, flatten, material, presets } from '@anidzen/momo-themes'
+import { aura, createTheme, flatten, material, presets } from '@momo-framework/themes'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
