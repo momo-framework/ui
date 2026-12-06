@@ -35,11 +35,28 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: storybook, storybookScript: 'pnpm storybook --no-open' })],
         test: {
           name: 'storybook',
+          setupFiles: ['test/stories.setup.ts'],
           browser: {
             enabled: true,
             headless: true,
             provider: playwright(),
             instances: [{ browser: 'chromium' }],
+          },
+        },
+      },
+      {
+        extends: true,
+        resolve: { alias: { vue: 'vue/dist/vue.esm-bundler.js' } },
+        test: {
+          name: 'visual',
+          include: ['test/visual/**/*.visual.ts'],
+          setupFiles: ['test/visual/setup.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium', viewport: { width: 800, height: 1200 } }],
+            expect: { toMatchScreenshot: { comparatorName: 'pixelmatch', comparatorOptions: { threshold: 0.1, allowedMismatchedPixelRatio: 0.002 } } },
           },
         },
       },

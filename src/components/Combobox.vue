@@ -6,9 +6,11 @@ import { useT } from '../config.ts'
 import { useDismiss } from '../composables/dismiss.ts'
 import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
-import { inheritFieldSize } from '../composables/field.ts'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useTopLayer } from '../composables/top-layer.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
+import { useVirtual } from '../composables/virtual.ts'
 import type { ControlSize } from '../scale.ts'
 import Input from './Input.vue'
 import type { SelectOption } from './Select.vue'
@@ -27,8 +29,9 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   disabled?: boolean
   required?: boolean
-  pt?: PassThrough<'root' | 'popup' | 'listbox' | 'option' | 'description' | 'empty' | 'spinner'>
+  pt?: PassThrough<'root' | 'popup' | 'listbox' | 'option' | 'description' | 'empty' | 'spinner' | 'spacer'>
   popupWidth?: string
+  virtual?: boolean
   unstyled?: boolean
 }>(), { debounce: 200, minLength: 1, keepQuery: true, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -51,11 +54,13 @@ const ui = useDefaults('Combobox', props, { size: 'md' as ControlSize }, inherit
 const part = usePart('combobox', props)
 const t = useT()
 const listId = useId()
+const labelled = useField(props).labelledBy
 
 const open = ref(false)
 const active = ref(-1)
 const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
+useTopLayer(() => popup.value, () => !part.unstyled.value)
 const field = ref<InstanceType<typeof Input>>()
 const anchor = computed(() => root.value)
 
@@ -65,6 +70,15 @@ useDismiss(open, () => [root.value, popup.value], () => (open.value = false))
 const short = computed(() => query.value.trim().length < props.minLength)
 const visible = computed(() => (short.value ? [] : props.options))
 const optionId = (index: number) => `${listId}-${index}`
+const listbox = ref<HTMLElement>()
+const virtualizer = useVirtual({
+  enabled: () => Boolean(props.virtual) && open.value,
+  count: () => visible.value.length,
+  scroller: () => popup.value,
+  list: () => listbox.value,
+  estimate: 36,
+})
+const drawn = computed(() => visible.value.slice(virtualizer.range.value.start, virtualizer.range.value.end).map((option, at) => ({ option, index: virtualizer.range.value.start + at })))
 
 let timer: ReturnType<typeof setTimeout> | undefined
 let quiet = false
@@ -113,6 +127,7 @@ function move(step: number) {
     }
   }
   active.value = index
+  virtualizer.scrollTo(index)
   void nextTick(() => popup.value?.querySelector(`#${CSS.escape(optionId(index))}`)?.scrollIntoView({ block: 'nearest' }))
 }
 
@@ -182,14 +197,17 @@ const mounted = useMounted()
     <Teleport to="body" :disabled="!mounted">
       <OverlayTransition kind="select" :placement="side">
         <div v-if="open" ref="popup" v-bind="part('popup')" :class="part.styled('m-select-popup')" :style="style">
-          <ul :id="listId" v-bind="part('listbox')" role="listbox" tabindex="-1">
+          <ul :id="listId" ref="listbox" v-bind="part('listbox')" role="listbox" :aria-labelledby="labelled" :aria-label="labelled ? undefined : placeholder" tabindex="-1">
+            <li v-if="virtualizer.before.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.before.value}px` }" />
             <li
-              v-for="(option, index) in visible"
+              v-for="{ option, index } in drawn"
               :id="optionId(index)"
               :key="String(option.value)"
               v-bind="part('option', { active: index === active, selected: option.value === model, disabled: option.disabled })"
               v-ripple
               role="option"
+              :aria-setsize="virtual ? visible.length : undefined"
+              :aria-posinset="virtual ? index + 1 : undefined"
               :aria-selected="option.value === model"
               :aria-disabled="option.disabled ? 'true' : undefined"
               @pointerenter="!option.disabled && (active = index)"
@@ -203,6 +221,7 @@ const mounted = useMounted()
                 </span>
               </slot>
             </li>
+            <li v-if="virtualizer.after.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.after.value}px` }" />
             <li v-if="short" v-bind="part('empty')" role="presentation">{{ t('type_more', { min: minLength }) }}</li>
             <li v-else-if="loading && options.length === 0" v-bind="part('empty')" role="presentation">{{ t('loading') }}</li>
             <li v-else-if="options.length === 0" v-bind="part('empty')" role="presentation">

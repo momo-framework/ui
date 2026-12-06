@@ -3,6 +3,7 @@ import { useEnterMotion } from '../motion/enter.ts'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useConfig, useT } from '../config.ts'
 import { usePart } from '../pt.ts'
+import { useVirtual } from '../composables/virtual.ts'
 import type { PassThrough } from '../pt.ts'
 import Checkbox from './Checkbox.vue'
 import { ICON } from '../icons/lucide.ts'
@@ -39,8 +40,9 @@ const props = withDefaults(defineProps<{
   striped?: boolean
   clickable?: boolean
   reorderable?: boolean
+  virtual?: boolean
   label?: string
-  pt?: PassThrough<'root' | 'table' | 'head' | 'headerRow' | 'header' | 'sort' | 'body' | 'row' | 'cell' | 'select' | 'handle' | 'grip' | 'empty' | 'loading' | 'expand' | 'toggle' | 'detailsRow' | 'details' | 'detailsList' | 'detail'>
+  pt?: PassThrough<'root' | 'table' | 'head' | 'headerRow' | 'header' | 'sort' | 'body' | 'row' | 'cell' | 'select' | 'handle' | 'grip' | 'empty' | 'loading' | 'expand' | 'toggle' | 'detailsRow' | 'details' | 'detailsList' | 'detail' | 'spacer'>
   unstyled?: boolean
 }>(), { selectable: 'none', sorting: 'local', density: 'normal', loadingRows: 5 })
 
@@ -158,6 +160,18 @@ function toggleDetails(row: Row) {
   const key = keyOf(row)
   expanded.value = opened.value.has(key) ? expanded.value.filter(k => k !== key) : [...expanded.value, key]
 }
+
+const virtualizer = useVirtual({
+  enabled: () => Boolean(props.virtual),
+  count: () => shown.value.length,
+  scroller: () => root.value,
+  list: () => body.value,
+  estimate: 40,
+})
+const windowed = computed(() => {
+  const { start, end } = virtualizer.range.value
+  return shown.value.slice(start, end).map((row, at) => ({ row, index: start + at }))
+})
 
 const keys = computed(() => shown.value.map(keyOf))
 const shownKeys = computed(() => new Set(keys.value))
@@ -300,7 +314,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
 
 <template>
   <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: dragging !== null })">
-    <table v-bind="part('table')" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined">
+    <table v-bind="part('table')" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined" :aria-rowcount="virtual ? shown.length + 1 : undefined">
       <colgroup>
         <col v-if="reorderable" style="width: var(--m-table-select-width)" />
         <col v-if="selectable === 'multiple'" style="width: var(--m-table-select-width)" />
@@ -308,7 +322,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
         <col v-if="hidden.length" style="width: var(--m-table-select-width)" />
       </colgroup>
       <thead v-bind="part('head')">
-        <tr v-bind="part('headerRow')">
+        <tr v-bind="part('headerRow')" :aria-rowindex="virtual ? 1 : undefined">
           <td v-if="reorderable" v-bind="part('handle')" />
           <th v-if="selectable === 'multiple'" v-bind="part('select')" scope="col">
             <Checkbox
@@ -352,72 +366,77 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
             <slot name="empty">{{ t('empty') }}</slot>
           </td>
         </tr>
-        <template v-for="(row, index) in shown" v-else :key="String(keyOf(row))">
-          <tr
-            v-bind="part('row', { selected: chosen.has(keyOf(row)), dragging: dragging === keyOf(row) })"
-            :aria-selected="selectable !== 'none' ? chosen.has(keyOf(row)) : undefined"
-            :tabindex="clickable ? 0 : undefined"
-            @click="onRowClick(row, $event)"
-            @keydown.enter.self.prevent="clickable && activate(row, $event)"
-          >
-            <td v-if="reorderable" v-bind="part('handle')">
-              <button
-                v-bind="part('grip')"
-                type="button"
-                :data-key="String(keyOf(row))"
-                :aria-label="t('move_row')"
-                :title="t('move_row')"
-                @pointerdown="grab(row, $event)"
-                @keydown.up.prevent="step(row, -1)"
-                @keydown.down.prevent="step(row, 1)"
-              >
-                <Icon :name="ICON.gripVertical" />
-              </button>
-            </td>
-            <td v-if="selectable === 'multiple'" v-bind="part('select')">
-              <Checkbox
-                :model-value="chosen.has(keyOf(row))"
-                :aria-label="t('select_row')"
-                :unstyled="unstyled"
-                @update:model-value="toggleRow(row, $event)"
-              />
-            </td>
-            <td
-              v-for="column in visible"
-              :key="column.key"
-              v-bind="part('cell', { align: column.align ?? 'start' })"
+        <template v-else>
+          <tr v-if="virtualizer.before.value > 0" v-bind="part('spacer')" aria-hidden="true" :style="{ height: `${virtualizer.before.value}px` }"><td :colspan="span" /></tr>
+          <template v-for="{ row, index } in windowed" :key="String(keyOf(row))">
+            <tr
+              v-bind="part('row', { selected: chosen.has(keyOf(row)), dragging: dragging === keyOf(row) })"
+              :aria-rowindex="virtual ? index + 2 : undefined"
+              :aria-selected="selectable !== 'none' ? chosen.has(keyOf(row)) : undefined"
+              :tabindex="clickable ? 0 : undefined"
+              @click="onRowClick(row, $event)"
+              @keydown.enter.self.prevent="clickable && activate(row, $event)"
             >
-              <slot :name="`cell-${column.key}`" :row="row" :value="value(row, column)" :index="index">
-                <bdi>{{ value(row, column) ?? '' }}</bdi>
-              </slot>
-            </td>
-            <td v-if="hidden.length" v-bind="part('expand')">
-              <button
-                v-bind="part('toggle', { open: opened.has(keyOf(row)) })"
-                type="button"
-                :aria-expanded="opened.has(keyOf(row))"
-                :aria-label="t('more_columns')"
-                :title="t('more_columns')"
-                @click.stop="toggleDetails(row)"
+              <td v-if="reorderable" v-bind="part('handle')">
+                <button
+                  v-bind="part('grip')"
+                  type="button"
+                  :data-key="String(keyOf(row))"
+                  :aria-label="t('move_row')"
+                  :title="t('move_row')"
+                  @pointerdown="grab(row, $event)"
+                  @keydown.up.prevent="step(row, -1)"
+                  @keydown.down.prevent="step(row, 1)"
+                >
+                  <Icon :name="ICON.gripVertical" />
+                </button>
+              </td>
+              <td v-if="selectable === 'multiple'" v-bind="part('select')">
+                <Checkbox
+                  :model-value="chosen.has(keyOf(row))"
+                  :aria-label="t('select_row')"
+                  :unstyled="unstyled"
+                  @update:model-value="toggleRow(row, $event)"
+                />
+              </td>
+              <td
+                v-for="column in visible"
+                :key="column.key"
+                v-bind="part('cell', { align: column.align ?? 'start' })"
               >
-                <Icon :name="ICON.chevronDown" />
-              </button>
-            </td>
-          </tr>
-          <tr v-if="hidden.length && opened.has(keyOf(row))" v-bind="part('detailsRow')">
-            <td :colspan="span" v-bind="part('details')">
-              <dl v-bind="part('detailsList')">
-                <div v-for="column in hidden" :key="column.key" v-bind="part('detail')">
-                  <dt>{{ column.label }}</dt>
-                  <dd>
-                    <slot :name="`cell-${column.key}`" :row="row" :value="value(row, column)" :index="index">
-                      <bdi>{{ value(row, column) ?? '' }}</bdi>
-                    </slot>
-                  </dd>
-                </div>
-              </dl>
-            </td>
-          </tr>
+                <slot :name="`cell-${column.key}`" :row="row" :value="value(row, column)" :index="index">
+                  <bdi>{{ value(row, column) ?? '' }}</bdi>
+                </slot>
+              </td>
+              <td v-if="hidden.length" v-bind="part('expand')">
+                <button
+                  v-bind="part('toggle', { open: opened.has(keyOf(row)) })"
+                  type="button"
+                  :aria-expanded="opened.has(keyOf(row))"
+                  :aria-label="t('more_columns')"
+                  :title="t('more_columns')"
+                  @click.stop="toggleDetails(row)"
+                >
+                  <Icon :name="ICON.chevronDown" />
+                </button>
+              </td>
+            </tr>
+            <tr v-if="hidden.length && opened.has(keyOf(row))" v-bind="part('detailsRow')">
+              <td :colspan="span" v-bind="part('details')">
+                <dl v-bind="part('detailsList')">
+                  <div v-for="column in hidden" :key="column.key" v-bind="part('detail')">
+                    <dt>{{ column.label }}</dt>
+                    <dd>
+                      <slot :name="`cell-${column.key}`" :row="row" :value="value(row, column)" :index="index">
+                        <bdi>{{ value(row, column) ?? '' }}</bdi>
+                      </slot>
+                    </dd>
+                  </div>
+                </dl>
+              </td>
+            </tr>
+          </template>
+          <tr v-if="virtualizer.after.value > 0" v-bind="part('spacer')" aria-hidden="true" :style="{ height: `${virtualizer.after.value}px` }"><td :colspan="span" /></tr>
         </template>
       </tbody>
     </table>

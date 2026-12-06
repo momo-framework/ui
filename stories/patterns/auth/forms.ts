@@ -10,9 +10,9 @@ export const SignedIn = defineComponent({
   emits: ['back'],
   template: `
     <div class="sb-stack" aria-live="polite">
-      <AuthHeading icon="checkCircle" tone="positive" title="You are in" center>Opening the desk of Smile Dental for {{ email }}</AuthHeading>
+      <AuthHeading icon="lucide:circle-check" tone="positive" title="You are in" center>Opening the desk of Smile Dental for {{ email }}</AuthHeading>
       <Progress label="Loading the desk" size="sm" />
-      <Button block variant="ghost" tone="neutral" @click="$emit('back')"><template #leading><Icon name="arrowLeft" /></template>Back to the form</Button>
+      <Button block variant="ghost" tone="neutral" @click="$emit('back')"><template #leading><Icon name="lucide:arrow-left" /></template>Back to the form</Button>
     </div>`,
 })
 
@@ -40,7 +40,7 @@ export const SignInForm = defineComponent({
           <Divider align="center">or with email</Divider>
         </template>
         <Field label="Email" :error="emailProblem" required>
-          <Input v-model="email" type="email" autocomplete="username" :size="size"><template #leading><Icon name="mail" /></template></Input>
+          <Input v-model="email" type="email" autocomplete="username" :size="size"><template #leading><Icon name="lucide:mail" /></template></Input>
         </Field>
         <PasswordField v-model="password" :error="passwordProblem" :hint="demoHint" required />
         <div class="sb-auth-between">
@@ -48,7 +48,7 @@ export const SignInForm = defineComponent({
           <Button variant="link" size="sm">Forgot password?</Button>
         </div>
         <Button type="submit" block :size="size" :loading="busy">Sign in</Button>
-        <Button v-if="passkey" block :size="size" variant="soft" tone="neutral"><template #leading><Icon name="fingerprint" /></template>Sign in with a passkey</Button>
+        <Button v-if="passkey" block :size="size" variant="soft" tone="neutral"><template #leading><Icon name="lucide:fingerprint" /></template>Sign in with a passkey</Button>
         <template v-if="providers && !providersFirst">
           <Divider align="center">or</Divider>
           <ProviderButtons :layout="providerLayout" :size="size === 'lg' ? 'md' : size" />

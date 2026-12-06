@@ -90,9 +90,9 @@ export const IdentifierFirst: Story = {
             <form v-else-if="step === 'email'" key="email" ref="box" class="sb-stack" novalidate aria-label="Email" @submit.prevent="next">
               <AuthHeading title="Sign in" lead="Type the email. We show the way your clinic signs in." />
               <Field label="Email" :error="problem" hint="Try name@corp.am for single sign on">
-                <Input v-model="email" type="email" autocomplete="username" size="lg"><template #leading><Icon name="mail" /></template></Input>
+                <Input v-model="email" type="email" autocomplete="username" size="lg"><template #leading><Icon name="lucide:mail" /></template></Input>
               </Field>
-              <Button type="submit" block size="lg" :loading="checking">Continue<template #trailing><Icon name="arrowRight" /></template></Button>
+              <Button type="submit" block size="lg" :loading="checking">Continue<template #trailing><Icon name="lucide:arrow-right" /></template></Button>
               <p class="sb-auth-foot">New here? <Button variant="link" size="sm">Create a clinic</Button></p>
             </form>
             <form v-else-if="step === 'password'" key="password" ref="form" class="sb-stack" novalidate aria-label="Password" @submit.prevent="submit">
@@ -103,10 +103,10 @@ export const IdentifierFirst: Story = {
               <div class="sb-auth-between"><Button variant="link" size="sm">Forgot password?</Button><Button variant="link" size="sm">Email me a link</Button></div>
             </form>
             <div v-else key="sso" class="sb-stack">
-              <AuthHeading icon="building" title="Your company signs you in" lead="corp.am uses single sign on. You go to its page and come back here." />
+              <AuthHeading icon="lucide:building-2" title="Your company signs you in" lead="corp.am uses single sign on. You go to its page and come back here." />
               <Alert tone="info" title="Corp Health Group">Only accounts of the domain corp.am can enter this desk.</Alert>
-              <Button block size="lg" @click="done = true"><template #leading><Icon name="logIn" /></template>Continue to Corp SSO</Button>
-              <Button block variant="ghost" tone="neutral" @click="step = 'email'"><template #leading><Icon name="arrowLeft" /></template>Use another email</Button>
+              <Button block size="lg" @click="done = true"><template #leading><Icon name="lucide:log-in" /></template>Continue to Corp SSO</Button>
+              <Button block variant="ghost" tone="neutral" @click="step = 'email'"><template #leading><Icon name="lucide:arrow-left" /></template>Use another email</Button>
             </div>
           </Motion>
         </AuthCard>
@@ -143,20 +143,20 @@ export const MagicLink: Story = {
         <AuthCard>
           <Motion preset="flip-y" mode="out-in">
             <form v-if="!sent" key="ask" ref="box" class="sb-stack" novalidate aria-label="Magic link" @submit.prevent="send">
-              <AuthHeading icon="link" title="Sign in with a link" lead="We email a link that signs you in on this device. No password to remember." />
-              <Field label="Work email" :error="problem"><Input v-model="email" type="email" autocomplete="email" size="lg"><template #leading><Icon name="mail" /></template></Input></Field>
+              <AuthHeading icon="lucide:link" title="Sign in with a link" lead="We email a link that signs you in on this device. No password to remember." />
+              <Field label="Work email" :error="problem"><Input v-model="email" type="email" autocomplete="email" size="lg"><template #leading><Icon name="lucide:mail" /></template></Input></Field>
               <Button type="submit" block size="lg" :loading="busy">Email me a link</Button>
               <Divider align="center">or</Divider>
               <Button block variant="outline" tone="neutral">Sign in with a password</Button>
             </form>
             <div v-else key="sent" class="sb-stack">
-              <AuthHeading icon="mail" pulse center title="Check your inbox">We sent a link to <strong>{{ email }}</strong>. It works for 15 minutes and only once.</AuthHeading>
+              <AuthHeading icon="lucide:mail" pulse center title="Check your inbox">We sent a link to <strong>{{ email }}</strong>. It works for 15 minutes and only once.</AuthHeading>
               <div class="sb-row" style="justify-content: center">
                 <Button variant="outline" tone="neutral" as="a" href="#">Open Gmail</Button>
                 <Button variant="outline" tone="neutral" as="a" href="#">Open Outlook</Button>
               </div>
               <ResendTimer label="Send the link again" />
-              <Button variant="ghost" tone="neutral" @click="sent = false"><template #leading><Icon name="arrowLeft" /></template>Use another email</Button>
+              <Button variant="ghost" tone="neutral" @click="sent = false"><template #leading><Icon name="lucide:arrow-left" /></template>Use another email</Button>
             </div>
           </Motion>
         </AuthCard>
@@ -185,8 +185,8 @@ export const PasskeyFirst: Story = {
         <AuthCard>
           <Motion preset="blur-scale" mode="out-in">
             <div v-if="state === 'idle' || state === 'waiting'" key="key" class="sb-stack">
-              <AuthHeading icon="fingerprint" :pulse="state === 'waiting'" center title="Sign in with a passkey" :lead="state === 'waiting' ? 'Touch the sensor or look at the camera of this device.' : 'Your fingerprint, face or the PIN of this device. Nothing to type.'" />
-              <Button block size="lg" :loading="state === 'waiting'" @click="ask"><template #leading><Icon name="key" /></template>Use a passkey</Button>
+              <AuthHeading icon="lucide:fingerprint" :pulse="state === 'waiting'" center title="Sign in with a passkey" :lead="state === 'waiting' ? 'Touch the sensor or look at the camera of this device.' : 'Your fingerprint, face or the PIN of this device. Nothing to type.'" />
+              <Button block size="lg" :loading="state === 'waiting'" @click="ask"><template #leading><Icon name="lucide:key-round" /></template>Use a passkey</Button>
               <Button v-if="state === 'waiting'" block variant="ghost" tone="neutral" @click="state = 'idle'">Cancel</Button>
               <Divider align="center">trouble with the passkey?</Divider>
               <div class="sb-row" style="justify-content: center"><Button variant="link" size="sm" @click="state = 'password'">Use a password</Button><Button variant="link" size="sm">Use a phone</Button></div>
@@ -196,7 +196,7 @@ export const PasskeyFirst: Story = {
               <Field label="Email"><Input v-model="email" type="email" autocomplete="username" /></Field>
               <PasswordField v-model="password" :error="passwordProblem" :hint="demoHint" />
               <Button type="submit" block size="lg" :loading="busy">Sign in</Button>
-              <Button block variant="ghost" tone="neutral" @click="state = 'idle'"><template #leading><Icon name="fingerprint" /></template>Back to the passkey</Button>
+              <Button block variant="ghost" tone="neutral" @click="state = 'idle'"><template #leading><Icon name="lucide:fingerprint" /></template>Back to the passkey</Button>
             </form>
             <SignedIn v-else key="done" :email="email" @back="state = 'idle'; reset()" />
           </Motion>
@@ -236,7 +236,7 @@ export const PhoneAndCode: Story = {
         <AuthCard>
           <Motion preset="slide-start" mode="out-in">
             <form v-if="step === 'phone'" key="phone" ref="box" class="sb-stack" novalidate aria-label="Phone" @submit.prevent="send">
-              <AuthHeading icon="smartphone" title="Sign in by phone" lead="We send a code of 6 digits. Standard rates of the operator apply." />
+              <AuthHeading icon="lucide:smartphone" title="Sign in by phone" lead="We send a code of 6 digits. Standard rates of the operator apply." />
               <Field label="Phone number" :error="problem" hint="8 digits after +374">
                 <Input v-model="phone" type="tel" autocomplete="tel-national" size="lg"><template #leading>+374</template></Input>
               </Field>
@@ -287,12 +287,12 @@ export const AccountPicker: Story = {
                     <strong>{{ account.name }}</strong><small>{{ account.role }}, {{ account.clinic }}, {{ account.last }}</small>
                   </button>
                   <Menu :items="[{ label: 'Sign in', onSelect: () => pick(account) }, { label: 'Remove from this device', tone: 'negative', separated: true, onSelect: () => forget(account) }]" :label="'Account ' + account.name">
-                    <template #trigger="{ props }"><Button v-bind="props" square size="sm" variant="ghost" tone="neutral" :aria-label="'Options for ' + account.name"><Icon name="more" /></Button></template>
+                    <template #trigger="{ props }"><Button v-bind="props" square size="sm" variant="ghost" tone="neutral" :aria-label="'Options for ' + account.name"><Icon name="lucide:ellipsis" /></Button></template>
                   </Menu>
                 </li>
               </MotionGroup>
               <EmptyState v-if="!list.length" title="No accounts on this device" description="Sign in once and it shows here." />
-              <Button block variant="outline" tone="neutral"><template #leading><Icon name="plus" /></template>Use another account</Button>
+              <Button block variant="outline" tone="neutral"><template #leading><Icon name="lucide:plus" /></template>Use another account</Button>
             </div>
             <form v-else-if="!done" key="password" ref="form" class="sb-stack" novalidate aria-label="Password" @submit.prevent="submit">
               <div class="sb-stack-sm" style="justify-items: center; text-align: center">
@@ -302,7 +302,7 @@ export const AccountPicker: Story = {
               </div>
               <PasswordField v-model="password" :error="passwordProblem" :hint="demoHint" />
               <Button type="submit" block size="lg" :loading="busy">Sign in</Button>
-              <Button block variant="ghost" tone="neutral" @click="chosen = null"><template #leading><Icon name="arrowLeft" /></template>Not you?</Button>
+              <Button block variant="ghost" tone="neutral" @click="chosen = null"><template #leading><Icon name="lucide:arrow-left" /></template>Not you?</Button>
             </form>
             <SignedIn v-else key="done" :email="email" @back="chosen = null; reset()" />
           </Motion>
@@ -340,7 +340,7 @@ export const Workspace: Story = {
         <AuthCard :boxed="false">
           <Motion preset="slide-start" mode="out-in">
             <form v-if="step === 'pick'" key="pick" class="sb-stack" novalidate aria-label="Clinic" @submit.prevent="mode === 'list' ? (step = 'sign') : check()">
-              <AuthHeading icon="building" title="Find your clinic" lead="Every clinic has its own desk and address." />
+              <AuthHeading icon="lucide:building-2" title="Find your clinic" lead="Every clinic has its own desk and address." />
               <Tabs v-model="mode" :items="[{ value: 'address', label: 'By address' }, { value: 'list', label: 'From my list' }]" label="How to find" />
               <Motion preset="fade" mode="out-in">
                 <Field v-if="mode === 'address'" key="address" label="Address of the desk" :error="found === false ? 'No clinic has this address. Try smile, mother or vision.' : null">
@@ -352,7 +352,7 @@ export const Workspace: Story = {
               <p class="sb-auth-foot">Forgot the address? <Button variant="link" size="sm">Email me my clinics</Button></p>
             </form>
             <div v-else key="sign" class="sb-stack">
-              <Button variant="ghost" tone="neutral" size="sm" style="justify-self: start" @click="step = 'pick'"><template #leading><Icon name="arrowLeft" /></template>{{ name }}</Button>
+              <Button variant="ghost" tone="neutral" size="sm" style="justify-self: start" @click="step = 'pick'"><template #leading><Icon name="lucide:arrow-left" /></template>{{ name }}</Button>
               <SignInForm :title="'Sign in to ' + name" lead="Use the account the administrator of the clinic created for you." :sign-up="false" />
             </div>
           </Motion>
@@ -505,7 +505,7 @@ export const QuickPin: Story = {
             <Button v-for="key in keys" :key="key" size="lg" variant="soft" tone="neutral" style="height: 4rem; border-radius: 50%; font-size: var(--m-font-size-xl)" @click="press(key)">{{ key }}</Button>
             <span />
             <Button size="lg" variant="soft" tone="neutral" style="height: 4rem; border-radius: 50%; font-size: var(--m-font-size-xl)" @click="press('0')">0</Button>
-            <Button size="lg" variant="ghost" tone="neutral" square style="height: 4rem; width: 4rem" aria-label="Delete the last digit" @click="press('back')"><Icon name="arrowLeft" /></Button>
+            <Button size="lg" variant="ghost" tone="neutral" square style="height: 4rem; width: 4rem" aria-label="Delete the last digit" @click="press('back')"><Icon name="lucide:arrow-left" /></Button>
           </div>
           <div class="sb-row" style="justify-content: center">
             <Button v-for="account in accounts.filter(a => a.id !== who.id)" :key="account.id" size="sm" variant="ghost" tone="neutral" @click="who = account; pin = ''"><template #leading><Avatar :name="account.name" size="sm" /></template>{{ account.name.split(' ')[0] }}</Button>
@@ -524,7 +524,7 @@ export const InDialog: Story = {
       <div style="min-height: 100vh; background: var(--m-surface-canvas)">
         <header class="sb-auth-between" style="padding: 1rem 1.5rem; background: var(--m-surface-base); border-block-end: var(--m-border-width) solid var(--m-border-subtle)">
           <AuthBrand />
-          <div class="sb-row"><Button variant="ghost" tone="neutral">Schedule</Button><Button variant="ghost" tone="neutral">Prices</Button><Button @click="open = true"><template #leading><Icon name="logIn" /></template>Sign in</Button></div>
+          <div class="sb-row"><Button variant="ghost" tone="neutral">Schedule</Button><Button variant="ghost" tone="neutral">Prices</Button><Button @click="open = true"><template #leading><Icon name="lucide:log-in" /></template>Sign in</Button></div>
         </header>
         <main style="padding: 3rem 1.5rem; max-width: 40rem">
           <h1 v-reveal="{ split: 'words' }" class="sb-auth-title">Book a visit in Smile Dental</h1>

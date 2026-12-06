@@ -36,7 +36,7 @@ const live = () => {
 
 const brand = `<template #brand="{ collapsed }"><span class="sb-brand"><span class="sb-brand__mark">M</span><span v-if="!collapsed">Momo Desk</span></span></template>`
 const actions = `<template #actions><NavigationSwitcher /><ThemeSwitcher /><LocaleSwitcher display="icon" /><FullscreenButton /><Avatar name="Lilit Sargsyan" size="sm" /></template>`
-const search = `<template #header><Input placeholder="Search clients, deals, calls" aria-label="Search" style="max-width: 22rem"><template #leading><Icon name="search" /></template></Input></template>`
+const search = `<template #header><Input placeholder="Search clients, deals, calls" aria-label="Search" style="max-width: 22rem"><template #leading><Icon name="lucide:search" /></template></Input></template>`
 const page = (lines = 4) => `
   <div class="sb-stack">
     <Panel title="Overview" description="Friday, 6 November"><Skeleton :lines="${lines}" /></Panel>

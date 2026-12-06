@@ -26,9 +26,9 @@ export const IconButtons: Story = {
     components: kit,
     template: `
       <div class="sb-row" style="padding: 3rem 0">
-        <Tooltip text="Call"><Button square variant="ghost" tone="neutral" aria-label="Call"><Icon name="phone" /></Button></Tooltip>
-        <Tooltip text="Edit"><Button square variant="ghost" tone="neutral" aria-label="Edit"><Icon name="edit" /></Button></Tooltip>
-        <Tooltip text="Download the card as PDF"><Button square variant="ghost" tone="neutral" aria-label="Download"><Icon name="download" /></Button></Tooltip>
+        <Tooltip text="Call"><Button square variant="ghost" tone="neutral" aria-label="Call"><Icon name="lucide:phone" /></Button></Tooltip>
+        <Tooltip text="Edit"><Button square variant="ghost" tone="neutral" aria-label="Edit"><Icon name="lucide:pencil" /></Button></Tooltip>
+        <Tooltip text="Download the card as PDF"><Button square variant="ghost" tone="neutral" aria-label="Download"><Icon name="lucide:download" /></Button></Tooltip>
       </div>`,
   }),
 }

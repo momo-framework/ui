@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useField } from '../composables/field.ts'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useDefaults } from '../composables/defaults.ts'
+import type { ControlSize } from '../scale.ts'
 import { useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -15,12 +17,13 @@ const props = withDefaults(defineProps<{
   label?: string
   hint?: string
   id?: string
+  size?: ControlSize
   invalid?: boolean
   disabled?: boolean
   required?: boolean
   pt?: PassThrough<'root' | 'zone' | 'icon' | 'label' | 'hint' | 'input' | 'list' | 'file' | 'name' | 'size' | 'remove'>
   unstyled?: boolean
-}>(), { multiple: false, maxBytes: Number.POSITIVE_INFINITY, maxFiles: Number.POSITIVE_INFINITY, invalid: undefined, disabled: undefined, required: undefined })
+}>(), { size: undefined, multiple: false, maxBytes: Number.POSITIVE_INFINITY, maxFiles: Number.POSITIVE_INFINITY, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<File[]>({ default: () => [] })
 
@@ -28,13 +31,14 @@ const emit = defineEmits<{ refuse: [file: File, reason: 'type' | 'size' | 'count
 
 const part = usePart('file-upload', props)
 const field = useField(props)
+const ui = useDefaults('FileUpload', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const t = useT()
 const over = ref(false)
 const units = ['B', 'KB', 'MB', 'GB']
 
 const limit = computed(() => (props.multiple ? props.maxFiles : 1))
 
-function size(bytes: number): string {
+function bytesOf(bytes: number): string {
   let value = bytes
   let unit = 0
   while (value >= 1024 && unit < units.length - 1) {
@@ -104,7 +108,7 @@ function remove(index: number): void {
 </script>
 
 <template>
-  <div v-bind="part('root', { invalid: field.invalid.value, disabled: field.disabled.value })">
+  <div v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value })">
     <label
       v-bind="part('zone', { over })"
       @dragenter.prevent="over = !field.disabled.value"
@@ -131,7 +135,7 @@ function remove(index: number): void {
     <ul v-if="model.length > 0" v-bind="part('list')">
       <li v-for="(file, index) in model" :key="file.name + index" v-bind="part('file')">
         <span v-bind="part('name')">{{ file.name }}</span>
-        <span v-bind="part('size')">{{ size(file.size) }}</span>
+        <span v-bind="part('size')">{{ bytesOf(file.size) }}</span>
         <button v-bind="part('remove')" type="button" :disabled="field.disabled.value" :aria-label="`${t('remove')} ${file.name}`" @click="remove(index)">
           <Icon :name="ICON.x" />
         </button>

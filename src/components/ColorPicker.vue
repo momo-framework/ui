@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useField } from '../composables/field.ts'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useDefaults } from '../composables/defaults.ts'
+import type { ControlSize } from '../scale.ts'
 import { useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -10,17 +12,19 @@ const props = withDefaults(defineProps<{
   hex?: boolean
   label?: string
   id?: string
+  size?: ControlSize
   invalid?: boolean
   disabled?: boolean
   required?: boolean
   pt?: PassThrough<'root' | 'native' | 'hex' | 'swatches' | 'swatch'>
   unstyled?: boolean
-}>(), { swatches: () => [], hex: true, invalid: undefined, disabled: undefined, required: undefined })
+}>(), { size: undefined, swatches: () => [], hex: true, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<string>({ default: '#000000' })
 
 const part = usePart('color-picker', props)
 const field = useField(props)
+const ui = useDefaults('ColorPicker', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const t = useT()
 const text = ref(model.value)
 
@@ -51,8 +55,9 @@ function commit(value: string): void {
 </script>
 
 <template>
-  <div v-bind="part('root', { invalid: field.invalid.value, disabled: field.disabled.value })" role="group" :aria-label="label ?? t('color')">
+  <div v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value })" role="group" :aria-label="label ?? t('color')">
     <input
+      :id="hex ? undefined : field.id.value"
       v-bind="part('native')"
       type="color"
       :value="model"

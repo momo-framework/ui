@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { useFloating } from '../composables/floating.ts'
 import type { Placement } from '../composables/floating.ts'
+import { useTopLayer } from '../composables/top-layer.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import OverlayTransition from './OverlayTransition.vue'
@@ -21,6 +22,7 @@ const id = useId()
 const open = ref(false)
 const anchor = ref<HTMLElement>()
 const tip = ref<HTMLElement>()
+useTopLayer(() => tip.value, () => !part.unstyled.value && open.value)
 const { style, placement: side } = useFloating(anchor, tip, open, () => ({ placement: props.placement, offset: 6 }))
 const GRACE = 120
 let timer: ReturnType<typeof setTimeout> | undefined

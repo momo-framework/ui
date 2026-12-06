@@ -52,7 +52,7 @@ export const States: Story = {
     components: kit,
     template: `
       <div class="sb-form">
-        <Field label="With an icon"><PasswordInput model-value="secret"><template #leading><Icon name="lock" /></template></PasswordInput></Field>
+        <Field label="With an icon"><PasswordInput model-value="secret"><template #leading><Icon name="lucide:lock" /></template></PasswordInput></Field>
         <Field label="Wrong" error="The password does not match this email"><PasswordInput model-value="wrong" /></Field>
         <Field label="Disabled" disabled><PasswordInput model-value="hidden" /></Field>
       </div>`,

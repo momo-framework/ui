@@ -4,6 +4,7 @@ import { useDefaults } from '../composables/defaults.ts'
 import { inlineStep } from '../composables/direction.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
+import { useVirtual } from '../composables/virtual.ts'
 import type { ControlSize } from '../scale.ts'
 import { ICON } from '../icons/lucide.ts'
 import Icon from './Icon.vue'
@@ -27,7 +28,8 @@ const props = withDefaults(defineProps<{
   nodes: TreeNode[]
   label?: string
   size?: ControlSize
-  pt?: PassThrough<'root' | 'item' | 'toggle' | 'label'>
+  virtual?: boolean
+  pt?: PassThrough<'root' | 'item' | 'toggle' | 'label' | 'spacer'>
   unstyled?: boolean
 }>(), { size: undefined })
 
@@ -59,7 +61,23 @@ const rows = computed<Row[]>(() => {
   return out
 })
 
+const virtualizer = useVirtual({
+  enabled: () => Boolean(props.virtual),
+  count: () => rows.value.length,
+  scroller: () => root.value,
+  list: () => root.value,
+  estimate: 32,
+})
+const drawn = computed(() => rows.value.slice(virtualizer.range.value.start, virtualizer.range.value.end))
+
 const current = computed(() => focused.value ?? selected.value ?? rows.value.find(row => !row.node.disabled)?.node.id ?? null)
+
+const stop = computed(() => {
+  if (current.value === null || drawn.value.some(row => row.node.id === current.value)) {
+    return current.value
+  }
+  return drawn.value.find(row => !row.node.disabled)?.node.id
+})
 
 function isOpen(node: TreeNode): boolean {
   return opened.value.has(node.id)
@@ -92,6 +110,7 @@ async function move(id: string | null | undefined): Promise<void> {
     return
   }
   focused.value = id
+  virtualizer.scrollTo(rows.value.findIndex(row => row.node.id === id))
   await nextTick()
   root.value?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(id)}"]`)?.focus()
 }
@@ -153,9 +172,10 @@ function keydown(event: KeyboardEvent, row: Row): void {
 </script>
 
 <template>
-  <ul ref="root" v-bind="part('root', { size: ui.size })" role="tree" :aria-label="label">
+  <ul ref="root" v-bind="part('root', { size: ui.size, virtual })" role="tree" :aria-label="label">
+    <li v-if="virtualizer.before.value > 0" v-bind="part('spacer')" role="none" :style="{ height: `${virtualizer.before.value}px` }" />
     <li
-      v-for="row in rows"
+      v-for="row in drawn"
       :key="row.node.id"
       v-bind="part('item', { selected: selected === row.node.id, disabled: row.node.disabled, branch: !!row.node.children?.length })"
       role="treeitem"
@@ -167,7 +187,7 @@ function keydown(event: KeyboardEvent, row: Row): void {
       :aria-expanded="row.node.children?.length ? isOpen(row.node) : undefined"
       :aria-selected="selected === row.node.id"
       :aria-disabled="row.node.disabled ? 'true' : undefined"
-      :tabindex="current === row.node.id ? 0 : -1"
+      :tabindex="stop === row.node.id ? 0 : -1"
       @click="press(row.node)"
       @keydown="keydown($event, row)"
       @focus="focused = row.node.id"
@@ -179,5 +199,6 @@ function keydown(event: KeyboardEvent, row: Row): void {
         <slot name="item" :node="row.node" :level="row.level" :expanded="isOpen(row.node)" :selected="selected === row.node.id">{{ row.node.label }}</slot>
       </span>
     </li>
+    <li v-if="virtualizer.after.value > 0" v-bind="part('spacer')" role="none" :style="{ height: `${virtualizer.after.value}px` }" />
   </ul>
 </template>

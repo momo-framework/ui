@@ -72,7 +72,7 @@ export const Form: Story = {
     setup: () => ({ open: ref(false) }),
     template: `
       <div>
-        <Button @click="open = true"><template #leading><Icon name="plus" /></template>New patient</Button>
+        <Button @click="open = true"><template #leading><Icon name="lucide:plus" /></template>New patient</Button>
         <Dialog v-model:open="open" title="New patient" description="Name and phone are enough to book a visit." :dismissible="false">
           <div class="sb-stack">
             <Field label="Full name" required><Input /></Field>
@@ -82,4 +82,32 @@ export const Form: Story = {
         </Dialog>
       </div>`,
   }),
+}
+
+export const AboveTheApp: Story = {
+  parameters: note('The dialog and every menu opened from it go to the top layer of the browser, so a header of the app with `z-index: 9999` stays under them, and a select inside the dialog opens over it. Without support for `popover` the kit falls back to the layers of `--m-layer-*`.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({ open: ref(false), doctor: ref<string | null>(null), doctors }),
+    template: `
+      <div>
+        <header style="position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 9999; padding: 0.5rem 1rem; background: var(--m-surface-raised); border-block-end: 1px solid var(--m-border-default)">A header with z-index 9999</header>
+        <div style="padding-block-start: 3rem"><Button @click="open = true">Book a visit</Button></div>
+        <Dialog v-model:open="open" title="Book a visit">
+          <Field label="Doctor"><Select v-model="doctor" :options="doctors" /></Field>
+        </Dialog>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body)
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Book a visit' }))
+    const dialog = await page.findByRole('dialog')
+    const layer = dialog.closest('[data-scope="dialog"][data-part="root"]') as HTMLElement
+    await expect(layer.matches(':popover-open')).toBe(true)
+    await userEvent.click(page.getByRole('combobox', { name: 'Doctor' }))
+    const listbox = await page.findByRole('listbox')
+    await expect(listbox.closest('[popover]')?.matches(':popover-open')).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    await userEvent.keyboard('{Escape}')
+  },
 }

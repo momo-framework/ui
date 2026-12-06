@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { ref } from 'vue'
 import { Clock, TimePicker, TimeRangePicker } from '../../src/index.ts'
 import { docs, kit, note } from '../kit.ts'
@@ -63,7 +63,7 @@ export const Picker: StoryObj<typeof TimePicker> = {
     await userEvent.type(field, '930{Enter}')
     await expect((field as HTMLInputElement).value).toMatch(/^0?9:30/)
     await userEvent.click(within(canvasElement).getByRole('button', { name: /Choose a time/ }))
-    await expect(await within(document.body).findByRole('slider')).toBeVisible()
+    await waitFor(async () => expect(await within(document.body).findByRole('slider')).toBeVisible())
   },
 }
 

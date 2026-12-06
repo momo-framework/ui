@@ -1,6 +1,6 @@
 @layer momo.components {
   @media (forced-colors: active) {
-    :is(.m-button, .m-tag, .m-badge, .m-segmented [data-scope='segmented'][data-part='item'], .m-tooltip-content, .m-select-popup, .m-menu-popup, .m-popover-popup) {
+    :is(.m-button, .m-tag, .m-badge, .m-segmented [data-scope='segmented'][data-part='item'], .m-tooltip-content, .m-select-popup, .m-menu-popup, .m-popover-popup, .m-hover-card-content) {
       border: 1px solid ButtonBorder;
     }
 
@@ -33,7 +33,7 @@
       .m-select-popup [data-part='option'][data-active],
       .m-menu-popup [data-part='item'][data-active],
       .m-command-palette [data-part='option'][data-active],
-      .m-calendar [data-part='day'][data-selected],
+      .m-calendar [data-part='day']:is([data-selected], [data-in-range]),
       .m-clock [data-part='segment'][data-active],
       .m-clock [data-part='period'][data-active],
       .m-time-range-popup [data-part='tab'][data-active],

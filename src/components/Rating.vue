@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { useField } from '../composables/field.ts'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useDefaults } from '../composables/defaults.ts'
+import type { ControlSize } from '../scale.ts'
 import { useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -13,17 +15,19 @@ const props = withDefaults(defineProps<{
   name?: string
   readonly?: boolean
   id?: string
+  size?: ControlSize
   invalid?: boolean
   disabled?: boolean
   required?: boolean
   pt?: PassThrough<'root' | 'item' | 'input' | 'icon'>
   unstyled?: boolean
-}>(), { max: 5, invalid: undefined, disabled: undefined, required: undefined })
+}>(), { size: undefined, max: 5, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<number>({ default: 0 })
 
 const part = usePart('rating', props)
 const field = useField(props)
+const ui = useDefaults('Rating', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const t = useT()
 const own = useId()
 const hover = ref(0)
@@ -34,7 +38,7 @@ const stars = computed(() => Array.from({ length: props.max }, (_, index) => ind
 <template>
   <div
     v-if="readonly"
-    v-bind="part('root', { readonly: true })"
+    v-bind="part('root', { size: ui.size, readonly: true })"
     role="img"
     :aria-label="t('rating_value', { value: model, max })"
   >
@@ -45,7 +49,7 @@ const stars = computed(() => Array.from({ length: props.max }, (_, index) => ind
   <div
     v-else
     :id="field.id.value"
-    v-bind="part('root', { invalid: field.invalid.value, disabled: field.disabled.value })"
+    v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value })"
     role="radiogroup"
     :aria-label="label ?? t('rating')"
     :aria-describedby="field.describedBy.value"

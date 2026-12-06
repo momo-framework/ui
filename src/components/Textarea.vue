@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useField } from '../composables/field.ts'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useDefaults } from '../composables/defaults.ts'
+import type { ControlSize } from '../scale.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 
@@ -11,17 +13,19 @@ const props = withDefaults(defineProps<{
   autosize?: boolean
   maxRows?: number
   id?: string
+  size?: ControlSize
   invalid?: boolean
   disabled?: boolean
   readonly?: boolean
   required?: boolean
   pt?: PassThrough<'root'>
   unstyled?: boolean
-}>(), { rows: 3, maxRows: 12, invalid: undefined, disabled: undefined, required: undefined })
+}>(), { rows: 3, maxRows: 12, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<string | null>()
 const part = usePart('textarea', props)
 const field = useField(props)
+const ui = useDefaults('Textarea', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const area = ref<HTMLTextAreaElement>()
 
 async function fit() {
@@ -62,7 +66,7 @@ defineExpose({ focus: () => area.value?.focus() })
     :id="field.id.value"
     ref="area"
     v-model="model"
-    v-bind="part('root', { invalid: field.invalid.value, disabled: field.disabled.value, autosize }, $attrs)"
+    v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value, autosize }, $attrs)"
     :rows="rows"
     :disabled="field.disabled.value"
     :readonly="readonly"

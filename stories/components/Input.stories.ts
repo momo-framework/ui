@@ -28,7 +28,7 @@ export const Adornments: Story = {
     template: `
       <div class="sb-form">
         <Field label="Phone"><Input type="tel" model-value="91 204 118"><template #leading>+374</template></Input></Field>
-        <Field label="Search"><Input type="search" placeholder="Name or last digits"><template #leading><Icon name="search" /></template></Input></Field>
+        <Field label="Search"><Input type="search" placeholder="Name or last digits"><template #leading><Icon name="lucide:search" /></template></Input></Field>
         <Field label="Price"><Input type="number" model-value="12000"><template #trailing>AMD</template></Input></Field>
       </div>`,
   }),

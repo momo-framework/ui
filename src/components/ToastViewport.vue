@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { useT } from '../config.ts'
 import { useToast } from '../composables/toast.ts'
+import { useTopLayer } from '../composables/top-layer.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
@@ -17,13 +19,15 @@ const props = withDefaults(defineProps<{
 const part = usePart('toast', props)
 const t = useT()
 const { toasts, dismiss, hold, release } = useToast()
+const viewport = ref<HTMLElement>()
+useTopLayer(() => viewport.value, () => !part.unstyled.value && toasts.length)
 
 const mounted = useMounted()
 </script>
 
 <template>
   <Teleport to="body" :disabled="!mounted">
-    <ol v-bind="part('root', { placement })" :aria-label="t('notifications')" aria-live="polite" aria-relevant="additions">
+    <ol ref="viewport" v-bind="part('root', { placement })" :aria-label="t('notifications')" aria-live="polite" aria-relevant="additions">
       <OverlayTransition kind="toast" group :placement="placement">
         <li
           v-for="toast in toasts"

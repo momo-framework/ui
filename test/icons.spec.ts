@@ -60,6 +60,38 @@ describe('the icon registry', () => {
     expect(lookupIcon('lucide', 'stethoscope')?.viewBox).toBe('0 0 16 16')
   })
 
+  it('takes a whole Iconify set with its sizes and its aliases', () => {
+    registerIconCollection('set', {
+      prefix: 'set',
+      width: 16,
+      height: 16,
+      icons: { trash: { body: '<path d="T"/>' }, wide: { body: '<rect/>', width: 32 } },
+      aliases: {
+        'trash-2': { parent: 'trash' },
+        'trash-mirror': { parent: 'trash-2', hFlip: true },
+        'trash-down': { parent: 'trash', vFlip: true, rotate: 1 },
+        'trash-big': { parent: 'trash', width: 20, height: 20 },
+        'lost': { parent: 'missing' },
+        'loop-a': { parent: 'loop-b' },
+        'loop-b': { parent: 'loop-a' },
+      },
+    })
+    expect(lookupIcon('set', 'trash')).toEqual({ body: '<path d="T"/>', viewBox: '0 0 16 16' })
+    expect(lookupIcon('set', 'wide')?.viewBox).toBe('0 0 32 16')
+    expect(lookupIcon('set', 'trash-2')).toEqual(lookupIcon('set', 'trash'))
+    expect(lookupIcon('set', 'trash-mirror')?.body).toBe('<g transform="translate(16 0) scale(-1 1)"><path d="T"/></g>')
+    expect(lookupIcon('set', 'trash-down')?.body).toBe('<g transform="rotate(90 8 8) translate(0 16) scale(1 -1)"><path d="T"/></g>')
+    expect(lookupIcon('set', 'trash-big')?.viewBox).toBe('0 0 20 20')
+    expect(lookupIcon('set', 'lost')).toBeNull()
+    expect(lookupIcon('set', 'loop-a')).toBeNull()
+
+    registerIconCollection('bare', { prefix: 'bare', icons: { dot: { body: '<circle/>' } }, aliases: { 'dot-flip': { parent: 'dot', hFlip: true } } })
+    expect(lookupIcon('bare', 'dot')?.viewBox).toBe('0 0 24 24')
+    registerIconCollection('plain', { icons: { ring: { body: '<circle/>' } } })
+    expect(lookupIcon('plain', 'ring')?.body).toBe('<circle/>')
+    expect(lookupIcon('bare', 'dot-flip')?.body).toBe('<g transform="translate(24 0) scale(-1 1)"><circle/></g>')
+  })
+
   it('registers the collections given to install', () => {
     const app = { provide: vi.fn(), config: { globalProperties: {} }, directive: vi.fn(), component: vi.fn() }
     install(app as never, { preset: false, motion: false, icons: { collections: { acme: { logo: { body: '<rect/>' } } } } })
@@ -126,7 +158,7 @@ describe('Icon', () => {
   it('fetches an unknown name from the Iconify API and draws the answer', async () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: true, text: async () => '<svg viewBox="0 0 24 24"><path d="M1 1"/></svg>' })
     vi.stubGlobal('fetch', fetcher)
-    const wrapper = mount(Icon, { props: { name: 'mdi:home' }, ...withIcons({ apiEndpoint: 'https://icons.test/' }) })
+    const wrapper = mount(Icon, { props: { name: 'mdi:home' }, ...withIcons({ fallbackToApi: true, apiEndpoint: 'https://icons.test/' }) })
     expect(wrapper.element.tagName.toLowerCase()).toBe('span')
     expect(fetcher).toHaveBeenCalledWith('https://icons.test/mdi/home.svg')
     await flush()
@@ -136,9 +168,14 @@ describe('Icon', () => {
   it('leaves an unknown name empty when the fallback is off or the name has no prefix', () => {
     const fetcher = vi.fn()
     vi.stubGlobal('fetch', fetcher)
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
     expect(mount(Icon, { props: { name: 'mdi:home' }, ...withIcons({ fallbackToApi: false }) }).element.tagName.toLowerCase()).toBe('span')
-    expect(mount(Icon, { props: { name: 'home' } }).element.tagName.toLowerCase()).toBe('span')
+    mount(Icon, { props: { name: 'mdi:home' } })
+    expect(mount(Icon, { props: { name: 'house' } }).element.tagName.toLowerCase()).toBe('span')
     expect(fetcher).not.toHaveBeenCalled()
+    expect(warned.mock.calls.filter(([text]) => String(text).includes('"mdi:home" is not registered'))).toHaveLength(1)
+    expect(warned.mock.calls.some(([text]) => String(text).includes('Icon name "house" has no collection'))).toBe(true)
+    warned.mockRestore()
   })
 })
 

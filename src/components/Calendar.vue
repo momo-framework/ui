@@ -21,6 +21,7 @@ const props = withDefaults(defineProps<{
   label?: string
   startView?: 'days' | 'years'
   autofocus?: boolean
+  range?: { from: IsoDate | null, to: IsoDate | null }
   pt?: PassThrough<'root' | 'header' | 'title' | 'nav' | 'grid' | 'weekday' | 'day' | 'cells' | 'cell'>
   unstyled?: boolean
 }>(), { firstDay: undefined, startView: 'days' })
@@ -34,7 +35,7 @@ const t = useT()
 const grid = ref<HTMLElement>()
 const cells = ref<HTMLElement>()
 const COLUMNS = 3
-const focus = ref<IsoDate>(clamp(model.value ?? today(), props.min, props.max))
+const focus = ref<IsoDate>(clamp(model.value ?? props.range?.from ?? today(), props.min, props.max))
 const month = computed(() => `${focus.value.slice(0, 7)}-01`)
 const lang = useLang(props)
 const weekStart = computed(() => props.firstDay ?? firstDayOf(lang.value))
@@ -68,6 +69,25 @@ watch(model, (value) => {
     focus.value = value
   }
 })
+
+const preview = ref<IsoDate | null>(null)
+
+const span = computed(() => {
+  const from = props.range?.from ?? null
+  const to = props.range?.to ?? (from && preview.value && preview.value > from ? preview.value : null)
+  return { from, to }
+})
+
+function rangeOf(date: IsoDate) {
+  const { from, to } = span.value
+  return {
+    rangeStart: date === from,
+    rangeEnd: date === to,
+    inRange: !!from && !!to && date > from && date < to,
+  }
+}
+
+const chosen = (date: IsoDate) => (props.range ? date === span.value.from || date === span.value.to || rangeOf(date).inRange : date === model.value)
 
 function blocked(date: IsoDate): boolean {
   return (!!props.min && date < props.min) || (!!props.max && date > props.max) || (props.unavailable?.(date) ?? false)
@@ -216,7 +236,7 @@ function keydown(event: KeyboardEvent, date: IsoDate): void {
         {{ item.name }}
       </button>
     </div>
-    <table v-else ref="grid" v-bind="part('grid')" role="grid" :aria-label="title">
+    <table v-else ref="grid" v-bind="part('grid')" role="grid" :aria-label="title" :aria-multiselectable="range ? 'true' : undefined" @pointerleave="preview = null">
       <thead>
         <tr>
           <th v-for="day in weekdays" :key="day.long" v-bind="part('weekday')" scope="col" :abbr="day.long">{{ day.short }}</th>
@@ -224,9 +244,9 @@ function keydown(event: KeyboardEvent, date: IsoDate): void {
       </thead>
       <tbody>
         <tr v-for="week in weeks" :key="week[0]">
-          <td v-for="date in week" :key="date" role="gridcell" :aria-selected="date === model ? 'true' : undefined">
+          <td v-for="date in week" :key="date" role="gridcell" :aria-selected="chosen(date) ? 'true' : undefined">
             <button
-              v-bind="part('day', { outside: date.slice(0, 7) !== month.slice(0, 7), today: date === now, selected: date === model, unavailable: blocked(date) })"
+              v-bind="part('day', { outside: date.slice(0, 7) !== month.slice(0, 7), today: date === now, selected: range ? date === span.from || date === span.to : date === model, unavailable: blocked(date), ...(range ? rangeOf(date) : {}) })"
               type="button"
               :data-date="date"
               :tabindex="date === focus ? 0 : -1"
@@ -236,6 +256,8 @@ function keydown(event: KeyboardEvent, date: IsoDate): void {
               :aria-disabled="blocked(date) ? 'true' : undefined"
               @click="pick(date)"
               @keydown="keydown($event, date)"
+              @pointerenter="range && (preview = date)"
+              @focus="range && (preview = date)"
             >
               {{ Number(date.slice(8)) }}
             </button>

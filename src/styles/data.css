@@ -43,6 +43,7 @@
   .m-table [data-part='details'] { height: auto; padding: var(--m-space-sm) var(--m-table-cell-padding-x) var(--m-space-md); white-space: normal; }
   .m-table [data-part='detailsList'] { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--m-space-sm) var(--m-space-lg); margin: 0; }
   .m-table [data-part='detail'] > dt { color: var(--m-text-muted); font-size: var(--m-font-size-sm); }
+  .m-table [data-part='spacer'] > td { height: auto; padding: 0; border: 0; }
   .m-table [data-part='detail'] > dd { margin: 0; overflow-wrap: anywhere; }
   .m-table[data-reordering] { cursor: grabbing; user-select: none; }
   .m-table[data-reordering] [data-part='grip'] { cursor: grabbing; }

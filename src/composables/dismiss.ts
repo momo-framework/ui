@@ -5,13 +5,13 @@ import { closeLayer, openLayer } from './layers.ts'
 
 const stack: symbol[] = []
 
-export function useDismiss(open: Ref<boolean>, inside: () => (HTMLElement | null | undefined)[], close: (reason: 'escape' | 'outside') => void, options: { outside?: boolean } = {}) {
+export function useDismiss(open: Ref<boolean>, inside: () => (HTMLElement | null | undefined)[], close: (reason: 'escape' | 'outside', event: Event) => void, options: { outside?: boolean } = {}) {
   const id = Symbol('layer')
 
   const onKey = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && !event.isComposing && stack.at(-1) === id) {
       event.stopPropagation()
-      close('escape')
+      close('escape', event)
     }
   }
 
@@ -21,7 +21,7 @@ export function useDismiss(open: Ref<boolean>, inside: () => (HTMLElement | null
     }
     const path = event.composedPath()
     if (path.length > 0 && !inside().some(el => el && path.includes(el))) {
-      close('outside')
+      close('outside', event)
     }
   }
 

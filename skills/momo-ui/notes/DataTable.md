@@ -10,3 +10,4 @@ A table of rows with columns, cell slots, sorting, selection, loading skeletons,
 - Narrow place: give the columns that may go a `priority` (1 goes last, bigger goes first; no `priority` never goes). When the table is wider than its frame, it hides them one by one and adds a chevron at the end of each row that opens the hidden values under the row, with the same cell slots. Keep the name and the actions without `priority`.
 - The grip, the boxes and the chevron keep their width and stand in the corners of each row; they stay there when the frame scrolls sideways. When every data column has a `width`, the first `%` column (or the first column) takes the spare room, so a fixed width never stretches the service columns.
 - `label` names the table for screen readers. `density`, `striped`, `stickyHeader` for long lists.
+- `virtual` draws only the rows in view. The table needs a height of its own; `aria-rowcount` and `aria-rowindex` keep the full count for screen readers.

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { ref } from 'vue'
-import { Calendar, DatePicker } from '../../src/index.ts'
+import { Calendar, DatePicker, DateRangePicker } from '../../src/index.ts'
 import { docs, kit, note } from '../kit.ts'
 
 const meta = {
@@ -47,7 +47,7 @@ export const Picker: StoryObj<typeof DatePicker> = {
     await userEvent.type(field, '12/11/2026{Enter}')
     await expect(field).toHaveValue('12/11/2026')
     await userEvent.click(within(canvasElement).getByRole('button', { name: /Choose a date/ }))
-    await expect(await within(document.body).findByRole('grid')).toBeVisible()
+    await waitFor(async () => expect(await within(document.body).findByRole('grid')).toBeVisible())
   },
 }
 
@@ -60,7 +60,8 @@ export const BirthDate: StoryObj<typeof DatePicker> = {
   }),
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: /Choose a date/ }))
-    await expect(await within(document.body).findByRole('group', { name: /Choose a year/ })).toBeVisible()
+    const years = await within(document.body).findByRole('group', { name: /Choose a year/ })
+    await waitFor(() => expect(years).toBeVisible())
   },
 }
 
@@ -79,5 +80,22 @@ export const WeekStart: Story = {
     const [us, hy] = [...canvasElement.querySelectorAll('table')].map(table => table.querySelector('th')!)
     await expect(us).toHaveAttribute('abbr', 'Sunday')
     await expect(hy).not.toHaveAttribute('abbr', 'Sunday')
+  },
+}
+
+export const DateRange: StoryObj<typeof DateRangePicker> = {
+  parameters: note('`DateRangePicker` holds a start and an end date: the first click in the calendar sets the start, the second sets the end and closes. Until then the days up to the pointer are lit. Both ends can be typed.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({ from: ref<string | null>('2026-11-09'), to: ref<string | null>('2026-11-13') }),
+    template: '<Field label="Vacation" hint="Up to 28 days a year"><DateRangePicker v-model:from="from" v-model:to="to" clearable min="2026-01-01" max="2027-12-31" /></Field>',
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: /Choose dates/ }))
+    const grid = await within(document.body).findByRole('grid')
+    await waitFor(() => expect(grid).toBeVisible())
+    await expect(grid).toHaveAttribute('aria-multiselectable', 'true')
+    await expect(grid.querySelector('[data-date="2026-11-11"]')).toHaveAttribute('data-in-range')
+    await userEvent.keyboard('{Escape}')
   },
 }

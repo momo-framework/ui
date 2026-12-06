@@ -46,7 +46,7 @@ export function useToast() {
 
   const add = (input: ToastInput): number => {
     const tone = input.tone ?? 'neutral'
-    const toast: Toast = { duration: TOAST_DURATION, ...input, tone, id: next++ }
+    const toast: Toast = { duration: tone === 'negative' ? 0 : TOAST_DURATION, ...input, tone, id: next++ }
     toasts.push(toast)
     if (toast.duration > 0) {
       start(toast.id, toast.duration)

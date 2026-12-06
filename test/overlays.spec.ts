@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { Alert, Button as MButton, Dialog as MDialog, Menu, Select, Tabs, ToastViewport, useToast } from '../src/index.ts'
 
@@ -41,6 +41,95 @@ describe('Dialog', () => {
     expect(document.body.style.overflow).toBe('')
     expect(document.activeElement).toBe(opener)
     wrapper.unmount()
+  })
+
+  it('hides the page behind it from screen readers and the pointer while it is open', async () => {
+    const outside = document.createElement('aside')
+    const alreadyInert = document.createElement('div')
+    alreadyInert.setAttribute('inert', '')
+    const layerOfKit = document.createElement('div')
+    layerOfKit.dataset.scope = 'toast'
+    document.body.append(outside, alreadyInert, layerOfKit, document.createElement('script'))
+    const wrapper = mount(App, { attachTo: document.body })
+    const page = wrapper.find('#opener').element.parentElement!
+    await wrapper.find('#opener').trigger('click')
+    await tick()
+
+    expect(page.hasAttribute('inert')).toBe(true)
+    expect(outside.hasAttribute('inert')).toBe(true)
+    expect(layerOfKit.hasAttribute('inert')).toBe(false)
+    expect(document.querySelector('.m-dialog')!.closest('[inert]')).toBeNull()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await tick()
+    expect(page.hasAttribute('inert')).toBe(false)
+    expect(outside.hasAttribute('inert')).toBe(false)
+    expect(alreadyInert.hasAttribute('inert')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('leaves the page alone when the dialog closes before it is drawn', async () => {
+    const page = document.createElement('main')
+    document.body.append(page)
+    const wrapper = mount(MDialog, { attachTo: document.body, props: { open: false, title: 'Quick' } })
+    await tick()
+    await wrapper.setProps({ open: true })
+    await wrapper.setProps({ open: false })
+    await tick()
+
+    expect(page.hasAttribute('inert')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('keeps the page inert until the last of two dialogs closes', async () => {
+    const page = document.createElement('main')
+    document.body.append(page)
+    const first = mount(MDialog, { attachTo: document.body, props: { open: true, title: 'First' } })
+    const second = mount(MDialog, { attachTo: document.body, props: { open: true, title: 'Second' } })
+    await tick()
+    expect(page.hasAttribute('inert')).toBe(true)
+
+    await second.setProps({ open: false })
+    await tick()
+    expect(page.hasAttribute('inert')).toBe(true)
+
+    first.unmount()
+    await tick()
+    expect(page.hasAttribute('inert')).toBe(false)
+    second.unmount()
+  })
+
+  it('warns once that the physical sides are deprecated and keeps them working', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const left = mount(MDialog, { attachTo: document.body, props: { open: true, title: 'Left', position: 'left' } })
+    const again = mount(MDialog, { attachTo: document.body, props: { open: true, title: 'Again', position: 'left' } })
+    const start = mount(MDialog, { attachTo: document.body, props: { open: true, title: 'Start', position: 'start' } })
+    await tick()
+
+    expect(document.querySelector('.m-dialog[data-position="left"]')).not.toBeNull()
+    expect(warned.mock.calls.filter(([text]) => String(text).includes('Dialog position "left" is deprecated'))).toHaveLength(1)
+    expect(warned.mock.calls.some(([text]) => String(text).includes('"start" is deprecated'))).toBe(false)
+    warned.mockRestore()
+    left.unmount()
+    again.unmount()
+    start.unmount()
+  })
+
+  it('makes the dialog underneath inert while a nested one is open', async () => {
+    const first = mount(MDialog, { attachTo: document.body, props: { open: true, title: 'First' } })
+    await tick()
+    const under = document.querySelector('.m-dialog')!
+    const second = mount(MDialog, { attachTo: document.body, props: { open: true, title: 'Second' } })
+    await tick()
+
+    expect(under.closest('[inert]')).not.toBeNull()
+    expect(document.querySelectorAll('.m-dialog')[1]!.closest('[inert]')).toBeNull()
+
+    await second.setProps({ open: false })
+    await tick()
+    expect(under.closest('[inert]')).toBeNull()
+    first.unmount()
+    second.unmount()
   })
 
   it('starts on the first action of the footer when the body has no field, not on the cross', async () => {
@@ -195,7 +284,7 @@ describe('Tabs', () => {
 })
 
 describe('toasts', () => {
-  it('shows toasts and hides every tone, errors included, after their time', async () => {
+  it('shows toasts, hides them after their time and keeps an error until it is closed', async () => {
     vi.useFakeTimers()
     const toast = useToast()
     const wrapper = mount(ToastViewport, { attachTo: document.body })
@@ -213,8 +302,9 @@ describe('toasts', () => {
 
     vi.advanceTimersByTime(1)
     await nextTick()
-    expect(toast.toasts).toHaveLength(0)
+    expect(toast.toasts.map(t => t.tone)).toEqual(['negative'])
 
+    toast.clear()
     vi.useRealTimers()
     wrapper.unmount()
   })

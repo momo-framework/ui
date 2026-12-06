@@ -86,3 +86,162 @@ describe('Menu keyboard', () => {
     wrapper.unmount()
   })
 })
+
+describe('Menu groups and links', () => {
+  it('names each group by its heading and draws links as links', async () => {
+    const onSelect = vi.fn()
+    const wrapper = menu([
+      { label: 'Profile', group: 'Account', href: '/profile' },
+      { label: 'Help', group: 'Account', href: 'https://momo.example/help', target: '_blank' },
+      { label: 'Old page', group: 'Account', href: '/old', disabled: true },
+      { label: 'Compact', group: 'View', checked: true, kind: 'checkbox', onSelect },
+      { label: 'Sign out' },
+    ])
+    await wrapper.find('#more').trigger('click')
+    await tick()
+
+    const groups = [...document.querySelectorAll('[role="menu"] [role="group"]')]
+    expect(groups.map(group => document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent ?? null)).toEqual(['Account', 'View', null])
+    const [profile, help, old] = [...document.querySelectorAll<HTMLAnchorElement>('a[role="menuitem"]')]
+    expect(profile!.getAttribute('href')).toBe('/profile')
+    expect(help!.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(old!.hasAttribute('href')).toBe(false)
+    const disabledClick = new MouseEvent('click', { bubbles: true, cancelable: true })
+    old!.dispatchEvent(disabledClick)
+    expect(disabledClick.defaultPrevented).toBe(true)
+
+    const compact = document.querySelector<HTMLElement>('[role="menuitemcheckbox"]')!
+    expect(compact.getAttribute('aria-checked')).toBe('true')
+    expect(compact.tagName).toBe('BUTTON')
+    compact.click()
+    expect(onSelect).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
+})
+
+describe('Menu submenus', () => {
+  const items = (onSelect = vi.fn()): MenuItem[] => [
+    { label: 'Open' },
+    { label: 'Share', icon: 'lucide:check', items: [{ label: 'Copy link', onSelect }, { label: 'Email' }] },
+    { label: 'Pinned', checked: false },
+    { label: 'Locked', disabled: true, items: [{ label: 'Hidden' }] },
+    { label: 'Delete', tone: 'negative' },
+  ]
+  const menus = () => document.querySelectorAll('[role="menu"]')
+
+  it('opens with the arrow toward the end, walks inside and goes back with the other arrow', async () => {
+    const wrapper = menu(items())
+    await wrapper.find('#more').trigger('click')
+    await tick()
+    await key('ArrowDown')
+    const share = document.activeElement as HTMLElement
+    expect(share.getAttribute('aria-haspopup')).toBe('menu')
+    expect(share.getAttribute('aria-expanded')).toBe('false')
+
+    await key('ArrowRight')
+    await tick()
+    expect(menus()).toHaveLength(2)
+    expect(menus()[1]!.getAttribute('aria-label')).toBe('Share')
+    expect(share.getAttribute('aria-expanded')).toBe('true')
+    expect(focused()).toBe('Copy link')
+    await key('ArrowDown')
+    expect(focused()).toBe('Email')
+
+    await key('ArrowLeft')
+    await tick()
+    expect(menus()).toHaveLength(1)
+    expect(document.activeElement).toBe(share)
+
+    await key('ArrowRight')
+    await tick()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await tick()
+    expect(menus()).toHaveLength(1)
+    expect(document.activeElement).toBe(share)
+    wrapper.unmount()
+  })
+
+  it('runs an item of the submenu, closes both menus and reports the choice', async () => {
+    const onSelect = vi.fn()
+    const wrapper = menu(items(onSelect))
+    await wrapper.find('#more').trigger('click')
+    await tick()
+    ;(document.querySelector('[aria-haspopup="menu"][role="menuitem"]') as HTMLElement).click()
+    await tick()
+    ;(menus()[1]!.querySelector('[role="menuitem"]') as HTMLElement).click()
+    await tick()
+
+    expect(onSelect).toHaveBeenCalledOnce()
+    expect(menus()).toHaveLength(0)
+    expect(wrapper.emitted('select')?.[0]?.[0]).toMatchObject({ label: 'Copy link' })
+    expect(document.activeElement?.id).toBe('more')
+    wrapper.unmount()
+  })
+
+  it('opens on hover without taking the focus, closes when the pointer moves on and skips a disabled branch', async () => {
+    const wrapper = menu(items())
+    await wrapper.find('#more').trigger('click')
+    await tick()
+    const rows = () => [...menus()[0]!.querySelectorAll<HTMLElement>('[data-part="item"]')]
+    rows()[1]!.dispatchEvent(new PointerEvent('pointerenter'))
+    await tick()
+    rows()[1]!.dispatchEvent(new PointerEvent('pointerenter'))
+    await tick()
+    expect(menus()).toHaveLength(2)
+    expect(focused()).toBe('Open')
+
+    rows()[3]!.dispatchEvent(new PointerEvent('pointerenter'))
+    rows()[3]!.click()
+    await tick()
+    expect(menus()).toHaveLength(2)
+    rows()[4]!.dispatchEvent(new PointerEvent('pointerenter'))
+    await tick()
+    expect(menus()).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('closes both menus on a press outside and only the submenu on a press in the parent', async () => {
+    const wrapper = menu(items())
+    await wrapper.find('#more').trigger('click')
+    await tick()
+    await key('ArrowDown')
+    await key('ArrowRight')
+    await tick()
+    expect(menus()).toHaveLength(2)
+    menus()[0]!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+    await tick()
+    expect(menus()).toHaveLength(1)
+
+    menus()[0]!.querySelector<HTMLElement>('[aria-haspopup="menu"]')!.focus()
+    await key('ArrowRight')
+    await tick()
+    expect(menus()).toHaveLength(2)
+    wrapper.find('#more').element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+    await tick()
+    expect(menus()).toHaveLength(1)
+
+    menus()[0]!.querySelector<HTMLElement>('[aria-haspopup="menu"]')!.focus()
+    await key('ArrowRight')
+    await tick()
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+    await tick()
+    expect(menus()).toHaveLength(0)
+    wrapper.unmount()
+  })
+
+  it('opens toward the start of the line in a right-to-left page', async () => {
+    document.documentElement.style.direction = 'rtl'
+    const wrapper = menu(items())
+    await wrapper.find('#more').trigger('click')
+    await tick()
+    await key('ArrowDown')
+    await key('ArrowLeft')
+    await tick()
+    expect(menus()).toHaveLength(2)
+    await key('ArrowRight')
+    await tick()
+    expect(menus()).toHaveLength(1)
+    document.documentElement.style.direction = ''
+    wrapper.unmount()
+  })
+})

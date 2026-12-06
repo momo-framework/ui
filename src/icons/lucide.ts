@@ -53,6 +53,10 @@ export const ICON = {
     viewBox: '0 0 24 24',
     body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g>',
   },
+  externalLink: {
+    viewBox: '0 0 24 24',
+    body: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 3h6v6m-11 5L21 3m-3 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  },
   eye: {
     viewBox: '0 0 24 24',
     body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g>',
@@ -167,6 +171,7 @@ export const LUCIDE: Record<string, IconData> = {
   'circle-check': ICON.circleCheck,
   'clock': ICON.clock,
   'ellipsis': ICON.ellipsis,
+  'external-link': ICON.externalLink,
   'eye': ICON.eye,
   'eye-off': ICON.eyeOff,
   'globe': ICON.globe,

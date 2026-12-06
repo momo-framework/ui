@@ -13,7 +13,7 @@ Vue 3 components for web applications, drawn from the tokens of `@momo-framework
 2. **Gaps and paddings come from the space scale only**: `none`, `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `xxl`. No `px` or `rem` in a template.
 3. **Every control sits in `MField`.** The field gives the label, the hint and the error and wires them to the control by id. Do not put a label, an `aria-describedby` or an error text next to a control by hand.
 4. **Colours come from `tone`** (`primary`, `neutral`, `positive`, `warning`, `negative`, `info`) or from tokens (`var(--m-…)`). Never a hex value.
-5. **Icons are names**: `<MIcon name="lucide:trash-2" />`. Buttons take icons in the `leading` and `trailing` slots. A button with an icon only gets `square` and an `aria-label`.
+5. **Icons are names**: `<MIcon name="lucide:trash-2" />`. The kit carries only the 38 Lucide icons it draws itself. Any other name needs its collection in `icons.collections`, for example `lucide` from `@iconify-json/lucide`, or the icon stays empty and Vue warns in development. Buttons take icons in the `leading` and `trailing` slots. A button with an icon only gets `square` and an `aria-label`.
 6. **Texts of the kit translate themselves** (en, ru, hy). Do not pass your own "Close", "Loading", "Select all" texts unless they mean something else.
 7. **Read the component file before using a component you have not used in this task**: `components/<Name>.md` next to this file. It lists the real props, events, slots and parts. Do not guess props. The same for functions: `api/<name>.md` has the real signature.
 

@@ -1,0 +1,201 @@
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { effectScope, nextTick, ref } from 'vue'
+import { Combobox, DataTable, Select, Tree } from '../src/index.ts'
+import { useVirtual } from '../src/composables/virtual.ts'
+
+const ROW = 40
+const HEAD = 40
+
+function fakeScroller(height: number) {
+  const scroller = document.createElement('div')
+  let scrolled = 0
+  Object.defineProperty(scroller, 'clientHeight', { value: height })
+  Object.defineProperty(scroller, 'scrollTop', { get: () => scrolled, set: (value: number) => (scrolled = value) })
+  scroller.getBoundingClientRect = () => ({ top: 0 }) as DOMRect
+  return scroller
+}
+
+function fakeList(scroller: HTMLElement, drawn: () => number) {
+  const list = document.createElement('div')
+  list.getBoundingClientRect = () => ({ top: HEAD - scroller.scrollTop, height: drawn() }) as DOMRect
+  return list
+}
+
+const frames = () => new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+
+describe('useVirtual', () => {
+  it('draws only the rows in view, keeps the height of the rest and follows the scroll', async () => {
+    const scroller = fakeScroller(400)
+    const enabled = ref(true)
+    const count = ref(1000)
+    let state!: ReturnType<typeof useVirtual>
+    const list = fakeList(scroller, () => (state.range.value.end - state.range.value.start) * ROW + state.before.value + state.after.value)
+    const scope = effectScope()
+    scope.run(() => {
+      state = useVirtual({ enabled: () => enabled.value, count: () => count.value, scroller: () => scroller, list: () => list, estimate: ROW, overscan: 2 })
+    })
+    await nextTick()
+    await nextTick()
+
+    expect(state.range.value).toEqual({ start: 0, end: 14 })
+    expect(state.before.value).toBe(0)
+    expect(state.after.value).toBe((1000 - 14) * ROW)
+
+    scroller.scrollTop = HEAD + ROW * 100
+    scroller.dispatchEvent(new Event('scroll'))
+    await frames()
+    expect(state.range.value).toEqual({ start: 98, end: 112 })
+    expect(state.before.value).toBe(98 * ROW)
+
+    state.scrollTo(500)
+    expect(scroller.scrollTop).toBe(HEAD + 501 * ROW - 400)
+    state.scrollTo(10)
+    expect(scroller.scrollTop).toBe(HEAD + 10 * ROW)
+    state.scrollTo(12)
+    expect(scroller.scrollTop).toBe(HEAD + 10 * ROW)
+
+    count.value = 5
+    await frames()
+    expect(state.range.value.end).toBe(5)
+
+    enabled.value = false
+    await nextTick()
+    expect(state.range.value).toEqual({ start: 0, end: 5 })
+    expect(state.before.value + state.after.value).toBe(0)
+    state.scrollTo(3)
+    scope.stop()
+  })
+
+  it('waits for its elements and works without ResizeObserver', async () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    const scroller = ref<HTMLElement | null>(null)
+    let state!: ReturnType<typeof useVirtual>
+    const scope = effectScope()
+    scope.run(() => {
+      state = useVirtual({ enabled: () => true, count: () => 3, scroller: () => scroller.value, list: () => null, estimate: ROW })
+    })
+    await nextTick()
+    state.measure()
+    state.scrollTo(1)
+    scroller.value = fakeScroller(100)
+    await nextTick()
+    await nextTick()
+    state.measure()
+    expect(state.range.value).toEqual({ start: 0, end: 3 })
+    scope.stop()
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('DataTable virtual', () => {
+  it('renders a window of a long list with the row count and the row index for screen readers', async () => {
+    const rows = Array.from({ length: 1000 }, (_, id) => ({ id, name: `Patient ${id}` }))
+    const wrapper = mount(DataTable, { props: { rows, columns: [{ key: 'name', label: 'Name' }], rowKey: 'id', virtual: true, label: 'Patients' }, attachTo: document.body })
+    await nextTick()
+    await nextTick()
+
+    const body = wrapper.findAll('tbody tr[data-part="row"]')
+    expect(body.length).toBeLessThan(40)
+    expect(wrapper.find('table').attributes('aria-rowcount')).toBe('1001')
+    expect(body[0]!.attributes('aria-rowindex')).toBe('2')
+    const spacer = wrapper.find('tr[data-part="spacer"]')
+    expect(spacer.attributes('aria-hidden')).toBe('true')
+    expect(spacer.attributes('style')).toMatch(/height: \d+px/)
+    wrapper.unmount()
+  })
+})
+
+describe('Select virtual', () => {
+  it('draws a window of a long list of options with their groups', async () => {
+    const options = Array.from({ length: 2000 }, (_, at) => ({ value: at, label: `Code ${at}`, group: at < 1000 ? 'First' : 'Second' }))
+    const wrapper = mount(Select, { props: { options, virtual: true, ariaLabel: 'Code' }, attachTo: document.body })
+    await wrapper.find('[data-part="trigger"]').trigger('click')
+    await nextTick()
+    await nextTick()
+
+    const drawn = document.querySelectorAll('[role="option"]')
+    expect(drawn.length).toBeGreaterThan(0)
+    expect(drawn.length).toBeLessThan(40)
+    expect(document.querySelector('[data-scope="select"][data-part="group"]')?.textContent).toBe('First')
+    expect(document.querySelector<HTMLElement>('[data-scope="select"][data-part="spacer"]')?.style.height).toMatch(/px$/)
+    expect(drawn[0]!.getAttribute('aria-setsize')).toBe('2000')
+    expect(drawn[0]!.getAttribute('aria-posinset')).toBe('1')
+    wrapper.unmount()
+  })
+})
+
+describe('useVirtual on a list that scrolls itself', () => {
+  it('reads the offset from the scroll of the list', async () => {
+    const list = fakeScroller(400)
+    Object.defineProperty(list, 'scrollHeight', { get: () => 14 * ROW })
+    let state!: ReturnType<typeof useVirtual>
+    const scope = effectScope()
+    scope.run(() => {
+      state = useVirtual({ enabled: () => true, count: () => 1000, scroller: () => list, list: () => list, estimate: ROW, overscan: 2 })
+    })
+    await nextTick()
+    await nextTick()
+    list.scrollTop = ROW * 100
+    list.dispatchEvent(new Event('scroll'))
+    await frames()
+    expect(state.range.value.start).toBe(98)
+    state.scrollTo(0)
+    expect(list.scrollTop).toBe(0)
+    scope.stop()
+  })
+})
+
+describe('Tree virtual', () => {
+  const nodes = Array.from({ length: 1000 }, (_, at) => ({ id: `n${at}`, label: `Node ${at}` }))
+
+  it('draws a window, keeps one tab stop in it and walks past its edge', async () => {
+    const wrapper = mount(Tree, { props: { nodes, virtual: true, label: 'Files' }, attachTo: document.body })
+    await nextTick()
+    await nextTick()
+
+    const items = () => wrapper.findAll('[role="treeitem"]')
+    expect(wrapper.attributes('data-virtual')).toBe('')
+    expect(items().length).toBeLessThan(40)
+    expect(items().filter(item => item.attributes('tabindex') === '0')).toHaveLength(1)
+    expect(wrapper.find('[data-part="spacer"]').attributes('role')).toBe('none')
+
+    await items()[0]!.trigger('keydown', { key: 'End' })
+    await nextTick()
+    await frames()
+    await nextTick()
+    expect(items().some(item => item.attributes('data-node-id') === 'n999')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('gives the tab stop to the first drawn row when the current one is out of view', async () => {
+    const wrapper = mount(Tree, { props: { nodes, virtual: true, selected: 'n900' }, attachTo: document.body })
+    await nextTick()
+    await nextTick()
+    const stops = wrapper.findAll('[role="treeitem"][tabindex="0"]')
+    expect(stops).toHaveLength(1)
+    expect(stops[0]!.attributes('data-node-id')).toBe('n0')
+    wrapper.unmount()
+  })
+})
+
+describe('Combobox virtual', () => {
+  it('draws a window of the found options and moves the window with the arrows', async () => {
+    const options = Array.from({ length: 3000 }, (_, at) => ({ value: at, label: `Street ${at}` }))
+    const wrapper = mount(Combobox, { props: { options, virtual: true, debounce: 0, placeholder: 'Street' }, attachTo: document.body })
+    await wrapper.find('input').setValue('Str')
+    await nextTick()
+    await nextTick()
+
+    const drawn = () => document.querySelectorAll('[role="option"]')
+    expect(drawn().length).toBeLessThan(40)
+    expect(drawn()[0]!.getAttribute('aria-setsize')).toBe('3000')
+    expect(document.querySelector<HTMLElement>('[data-scope="combobox"][data-part="spacer"]')?.style.height).toMatch(/px$/)
+
+    await wrapper.find('input').trigger('keydown', { key: 'ArrowUp' })
+    await nextTick()
+    await frames()
+    expect(wrapper.find('input').attributes('aria-activedescendant')).toMatch(/-2999$/)
+    wrapper.unmount()
+  })
+})

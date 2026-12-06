@@ -19,7 +19,7 @@ export const Playground: StoryObj = {
     setup: () => ({ args, doctors, doctor: ref(null), debt: ref(false) }),
     template: `
       <Popover v-bind="args">
-        <template #trigger="{ props }"><Button v-bind="props" variant="outline" tone="neutral"><template #leading><Icon name="filter" /></template>Filter</Button></template>
+        <template #trigger="{ props }"><Button v-bind="props" variant="outline" tone="neutral"><template #leading><Icon name="lucide:funnel" /></template>Filter</Button></template>
         <template #default="{ close }">
           <div class="sb-stack">
             <Field label="Doctor"><Select v-model="doctor" :options="doctors" clearable /></Field>
@@ -36,7 +36,7 @@ export const CallDetails: StoryObj = {
     components: kit,
     template: `
       <Popover title="Call from +374 91 204 118" placement="bottom-start">
-        <template #trigger="{ props }"><Button v-bind="props" variant="ghost"><template #leading><Icon name="phone" /></template>Line 2</Button></template>
+        <template #trigger="{ props }"><Button v-bind="props" variant="ghost"><template #leading><Icon name="lucide:phone" /></template>Line 2</Button></template>
         <DescriptionList layout="inline" :columns="1" :items="[{ key: 'who', label: 'Patient', value: 'Ani Petrosyan' }, { key: 'time', label: 'Waiting', value: '0:42' }, { key: 'op', label: 'Operator', value: null }]" />
       </Popover>`,
   }),

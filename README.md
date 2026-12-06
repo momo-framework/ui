@@ -43,7 +43,7 @@
 
 ## Features
 
-- 82 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
+- 88 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
 - Styled mode draws every component from tokens through `styles.css`
 - `unstyled: true` keeps behaviour, ARIA and keyboard, and the app draws the
   look
@@ -53,7 +53,14 @@
   `data-open` or `data-invalid`
 - Keyboard and ARIA follow the WAI-ARIA patterns for listbox, menu, tabs,
   dialog and switch
-- A dialog traps the focus and gives it back on close
+- A dialog traps the focus, makes the page behind it `inert` and gives the
+  focus back on close
+- Dialogs, menus, popovers, tooltips and toasts open in the top layer of the
+  browser, above any `z-index` of the app
+- `virtual` on `DataTable`, `Select`, `Tree` and `Combobox` draws only the
+  rows in view and 6 more on each side
+- `Form` checks every `Field` before it sends and moves the focus to the
+  first error
 - Popups use fixed positioning with flipping, so `overflow: hidden` of a table
   does not cut a menu
 - 23 presets of `@momo-framework/themes`, `material` by default
@@ -177,7 +184,9 @@ Options of `app.use(MomoUI, options)`:
   `{ Button: { variant: 'outline' } }`
 - **`motion`.** A preset per overlay, or `false` for CSS transitions
 - **`reset`.** `false` turns off the kit reset in the layer `momo.reset`
-- **`icons`.** Extra icon collections and the Iconify API
+- **`icons`.** Icon collections beyond the 38 built-in Lucide icons, such as
+  `@iconify-json/lucide`. `fallbackToApi: true` loads an unknown name from
+  the Iconify API, off by default
 - **`prefix`, `components`.** The component prefix, `M` by default, or
   `false` to register nothing globally
 
@@ -206,14 +215,18 @@ pnpm run lint
 pnpm run typecheck
 pnpm run size
 pnpm run test
+pnpm run visual
 pnpm run storybook
 pnpm run build
 ```
 
 `pnpm run test` runs unit tests in happy-dom and every story in Chromium with
-axe, then fails below 100% coverage of lines, branches and functions. CI runs
-`lint`, `typecheck`, `size` and `test` on every pull request and push to
-`main`.
+axe, then fails below 100% coverage of lines, branches and functions.
+`pnpm run visual` compares 12 screenshots of `material`, `carbon` and
+`fluent`, light and dark, with `test/visual/__screenshots__`. CI runs `lint`,
+`typecheck`, `size`, `test` and `visual` on every pull request and push to
+`main`. The workflow Visual references draws the screenshots again in CI
+after a planned change of the look.
 
 ## Status
 

@@ -23,7 +23,8 @@ check a status and must not need a manual.
 
 What the person fears: losing input, acting on the wrong row, not seeing that something failed.
 Hence: statuses always carry a word, destructive actions are marked and confirmed, errors say the
-reason and the way out, every toast, an error one included, hides after 2 seconds.
+reason and the way out. A toast hides after 2 seconds, an error stays until it is closed: a message
+about a failure that vanished on its own breaks WCAG 2.2.1 and hides the failure.
 
 ## Direction
 
