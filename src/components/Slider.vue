@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useConfig } from '../config.ts'
-import { useField } from '../composables/field.ts'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useDefaults } from '../composables/defaults.ts'
+import type { ControlSize } from '../scale.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 
@@ -16,15 +18,19 @@ const props = withDefaults(defineProps<{
   format?: Intl.NumberFormatOptions
   label?: string
   id?: string
+  size?: ControlSize
+  invalid?: boolean
   disabled?: boolean
+  required?: boolean
   pt?: PassThrough<'root' | 'input' | 'value' | 'marks' | 'mark'>
   unstyled?: boolean
-}>(), { min: 0, max: 100, step: 1, disabled: undefined })
+}>(), { size: undefined, min: 0, max: 100, step: 1, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<number>({ required: true })
 
 const part = usePart('slider', props)
 const field = useField(props)
+const ui = useDefaults('Slider', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const config = useConfig()
 
 const formatter = computed(() => new Intl.NumberFormat(config.i18n.locale.value, props.format))
@@ -36,7 +42,7 @@ const position = (value: number) => `${share(value)}%`
 
 <template>
   <div
-    v-bind="part('root', { disabled: field.disabled.value })"
+    v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value })"
     :class="$attrs.class"
     :style="[{ '--_fill': `${percent}%` }, $attrs.style as string]"
   >
@@ -52,6 +58,8 @@ const position = (value: number) => `${share(value)}%`
       :aria-label="label"
       :aria-labelledby="label ? undefined : field.labelledBy.value"
       :aria-describedby="field.describedBy.value"
+      :aria-invalid="field.invalid.value ? 'true' : undefined"
+      :aria-required="field.required.value ? 'true' : undefined"
       :aria-valuetext="format ? shown : undefined"
     />
     <output v-if="showValue" v-bind="part('value')" :for="field.id.value">{{ shown }}</output>

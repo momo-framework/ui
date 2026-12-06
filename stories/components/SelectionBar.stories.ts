@@ -38,8 +38,8 @@ export const WithTable: Story = {
     template: `
       <div>
         <SelectionBar :count="count" @clear="selection = []">
-          <Button size="sm" variant="soft"><template #leading><Icon name="mail" /></template>Send SMS</Button>
-          <Button size="sm" variant="soft" tone="negative"><template #leading><Icon name="trash" /></template>Delete</Button>
+          <Button size="sm" variant="soft"><template #leading><Icon name="lucide:mail" /></template>Send SMS</Button>
+          <Button size="sm" variant="soft" tone="negative"><template #leading><Icon name="lucide:trash-2" /></template>Delete</Button>
         </SelectionBar>
         <DataTable v-model:selection="selection" :rows="rows" :columns="columns" row-key="id" selectable="multiple" label="Patients" />
       </div>`,

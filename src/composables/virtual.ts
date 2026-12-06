@@ -1,0 +1,117 @@
+import { computed, nextTick, ref, watch } from 'vue'
+import { onDispose } from './dispose.ts'
+
+export interface VirtualOptions {
+  enabled: () => boolean
+  count: () => number
+  scroller: () => HTMLElement | null | undefined
+  list: () => HTMLElement | null | undefined
+  estimate: number
+  overscan?: number
+}
+
+export interface VirtualRange {
+  start: number
+  end: number
+}
+
+export function useVirtual(options: VirtualOptions) {
+  const overscan = options.overscan ?? 6
+  const size = ref(options.estimate)
+  const offset = ref(0)
+  const viewport = ref(0)
+  let frame = 0
+  let observer: ResizeObserver | null = null
+  let listening: HTMLElement | null = null
+
+  const range = computed<VirtualRange>(() => {
+    const total = options.count()
+    if (!options.enabled()) {
+      return { start: 0, end: total }
+    }
+    const first = Math.max(0, Math.floor(offset.value / size.value) - overscan)
+    const shown = Math.ceil(viewport.value / size.value) + overscan * 2
+    const start = Math.min(first, total)
+    return { start, end: Math.min(total, start + shown) }
+  })
+
+  const before = computed(() => (options.enabled() ? range.value.start * size.value : 0))
+  const after = computed(() => (options.enabled() ? (options.count() - range.value.end) * size.value : 0))
+
+  const topOf = (scroller: HTMLElement, list: HTMLElement) => (list === scroller
+    ? 0
+    : list.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop)
+
+  const measure = () => {
+    const scroller = options.scroller()
+    const list = options.list()
+    if (!scroller || !list) {
+      return
+    }
+    const rendered = range.value.end - range.value.start
+    const drawn = (list === scroller ? list.scrollHeight : list.getBoundingClientRect().height) - before.value - after.value
+    if (rendered > 0 && drawn > 0) {
+      size.value = drawn / rendered
+    }
+    offset.value = Math.max(0, scroller.scrollTop - topOf(scroller, list))
+    viewport.value = scroller.clientHeight
+  }
+
+  const schedule = () => {
+    if (!options.enabled()) {
+      return
+    }
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(measure)
+  }
+
+  const stop = () => {
+    cancelAnimationFrame(frame)
+    listening?.removeEventListener('scroll', schedule)
+    listening = null
+    observer?.disconnect()
+    observer = null
+  }
+
+  const start = () => {
+    stop()
+    const scroller = options.scroller()
+    if (!options.enabled() || !scroller) {
+      return
+    }
+    listening = scroller
+    scroller.addEventListener('scroll', schedule, { passive: true })
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(schedule)
+      observer.observe(scroller)
+    }
+    measure()
+  }
+
+  watch([options.enabled, options.scroller], () => {
+    void nextTick(start)
+  }, { immediate: true, flush: 'post' })
+
+  watch(options.count, schedule)
+
+  const scrollTo = (index: number) => {
+    const scroller = options.scroller()
+    const list = options.list()
+    if (!scroller || !list || !options.enabled()) {
+      return
+    }
+    const top = topOf(scroller, list)
+    const at = top + index * size.value
+    if (at < scroller.scrollTop) {
+      scroller.scrollTop = at
+    }
+    else if (at + size.value > scroller.scrollTop + scroller.clientHeight) {
+      scroller.scrollTop = at + size.value - scroller.clientHeight
+    }
+    measure()
+  }
+
+  onDispose(stop)
+
+  return { range, before, after, scrollTo, measure }
+}

@@ -69,12 +69,12 @@ export const Headings: Story = {
     components,
     template: `
       <Grid min="16rem" gap="xl">
-        <AuthHeading icon="shieldCheck" title="Primary" lead="The default" />
-        <AuthHeading icon="checkCircle" tone="positive" title="Positive" lead="Done" center />
-        <AuthHeading icon="alert" tone="negative" title="Negative" lead="Blocked" center />
-        <AuthHeading icon="clock" tone="warning" title="Warning" lead="Expires soon" />
-        <AuthHeading icon="info" tone="info" title="Info" lead="Something to know" />
-        <AuthHeading icon="smartphone" pulse title="Waiting" lead="Breathes until the phone answers" center />
+        <AuthHeading icon="lucide:shield-check" title="Primary" lead="The default" />
+        <AuthHeading icon="lucide:circle-check" tone="positive" title="Positive" lead="Done" center />
+        <AuthHeading icon="lucide:triangle-alert" tone="negative" title="Negative" lead="Blocked" center />
+        <AuthHeading icon="lucide:clock" tone="warning" title="Warning" lead="Expires soon" />
+        <AuthHeading icon="lucide:info" tone="info" title="Info" lead="Something to know" />
+        <AuthHeading icon="lucide:smartphone" pulse title="Waiting" lead="Breathes until the phone answers" center />
       </Grid>`,
   }),
 }

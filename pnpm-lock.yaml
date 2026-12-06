@@ -12,12 +12,18 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0(react@19.3.1)(vue@3.5.47(typescript@6.0.3))
       '@momo-framework/themes':
-        specifier: ^0.3.3
-        version: 0.3.3
+        specifier: ^0.4.0
+        version: 0.4.0
       uqr:
         specifier: 0.1.3
         version: 0.1.3
     devDependencies:
+      '@fontsource/geist-mono':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource/geist-sans':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@fontsource/ibm-plex-sans':
         specifier: ^5.3.0
         version: 5.3.0
@@ -87,6 +93,9 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+      lightningcss:
+        specifier: 1.33.0
+        version: 1.33.0
       playwright:
         specifier: 1.65.2
         version: 1.65.2
@@ -357,6 +366,12 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
+  '@fontsource/geist-mono@5.3.0':
+    resolution: {integrity: sha512-UtJ1BBBCVpMYdIcW7nEB45UAoAw5M53ZXs2t0ciPW+IokuAAIc56M8+kW5tXbRJCTpDw4XTtU7proT6NdQAHTg==}
+
+  '@fontsource/geist-sans@5.3.0':
+    resolution: {integrity: sha512-AmG7cE1AvE4NHROPaOl1sN+a02cB5xy6pA/ZV76HXqWTCsJTV2SCBc9DTFHfJqnVOODm7HhXIYtUIb75NP5QXQ==}
+
   '@fontsource/ibm-plex-sans@5.3.0':
     resolution: {integrity: sha512-CbE4CbbEEZJX860XyUiRpsksXIQR8Rp2XDva2VO53NJox9tVNtusrysd2x5YkUEY3ErQ66W1IiiQL8/wihhw5w==}
 
@@ -444,8 +459,8 @@ packages:
     peerDependencies:
       vue: ^3.5.0
 
-  '@momo-framework/themes@0.3.3':
-    resolution: {integrity: sha512-4qXSgiL3zHWQ14c1A1/fZhUMNFYvsmbO+Okdjtk/M655n/QxYRmcGR3dFOiR9wPsxL6ggaiNbDpGS79/9xFulw==}
+  '@momo-framework/themes@0.4.0':
+    resolution: {integrity: sha512-6N0cOxVFz87UgydzZFgp4eCeCbr2iSF5fc3hRu8yR+Y5BRfk86kzbNlirNPNbHn4570JABu/eLDjktiMhRLLTg==}
     engines: {node: '>=22'}
 
   '@napi-rs/wasm-runtime@1.2.7':
@@ -2483,6 +2498,10 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
+  '@fontsource/geist-mono@5.3.0': {}
+
+  '@fontsource/geist-sans@5.3.0': {}
+
   '@fontsource/ibm-plex-sans@5.3.0': {}
 
   '@fontsource/inter@5.3.0': {}
@@ -2567,7 +2586,7 @@ snapshots:
       - '@nuxt/kit'
       - react
 
-  '@momo-framework/themes@0.3.3': {}
+  '@momo-framework/themes@0.4.0': {}
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)':
     dependencies:

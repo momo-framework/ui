@@ -7,7 +7,9 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { inheritFieldSize, useField } from '../composables/field.ts'
 import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
+import { useTopLayer } from '../composables/top-layer.ts'
 import { usePart } from '../pt.ts'
+import { useVirtual } from '../composables/virtual.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
 import { ICON } from '../icons/lucide.ts'
@@ -37,8 +39,9 @@ const props = withDefaults(defineProps<{
   required?: boolean
   ariaLabel?: string
   ariaLabelledby?: string
-  pt?: PassThrough<'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty'>
+  pt?: PassThrough<'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty' | 'spacer'>
   popupWidth?: string
+  virtual?: boolean
   unstyled?: boolean
 }>(), { size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -66,6 +69,7 @@ const active = ref(-1)
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const popup = ref<HTMLElement>()
+useTopLayer(() => popup.value, () => !part.unstyled.value)
 const search = ref<HTMLInputElement>()
 
 const { style, placement: side } = useFloating(trigger, popup, open, () => ({ placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
@@ -95,6 +99,22 @@ const groups = computed(() => {
   })
   return out
 })
+
+type Line = { kind: 'group', name: string, key: string } | { kind: 'option', option: SelectOption<T>, index: number, key: string }
+
+const lines = computed<Line[]>(() => groups.value.flatMap((group, at): Line[] => [
+  ...(group.name ? [{ kind: 'group' as const, name: group.name, key: `group-${at}-${group.name}` }] : []),
+  ...group.items.map(({ option, index }) => ({ kind: 'option' as const, option, index, key: String(option.value) })),
+]))
+const listbox = ref<HTMLElement>()
+const virtualizer = useVirtual({
+  enabled: () => Boolean(props.virtual) && open.value,
+  count: () => lines.value.length,
+  scroller: () => popup.value,
+  list: () => listbox.value,
+  estimate: 36,
+})
+const drawn = computed(() => lines.value.slice(virtualizer.range.value.start, virtualizer.range.value.end))
 
 const optionId = (index: number) => `${listId}-${index}`
 
@@ -239,6 +259,7 @@ function onKey(event: KeyboardEvent) {
 }
 
 function scrollToActive() {
+  virtualizer.scrollTo(lines.value.findIndex(line => line.kind === 'option' && line.index === active.value))
   void nextTick(() => {
     popup.value?.querySelector(`#${CSS.escape(optionId(active.value))}`)?.scrollIntoView({ block: 'nearest' })
   })
@@ -310,33 +331,36 @@ const mounted = useMounted()
             :aria-label="t('search')"
             @keydown="onKey"
           />
-          <ul :id="listId" v-bind="part('listbox')" role="listbox" :aria-multiselectable="multiple ? 'true' : undefined" tabindex="-1">
-            <template v-for="(group, at) in groups" :key="`${at}-${group.name ?? ''}`">
-              <li v-if="group.name" v-bind="part('group')" role="presentation">{{ group.name }}</li>
+          <ul :id="listId" ref="listbox" v-bind="part('listbox')" role="listbox" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby ?? field.labelledBy.value" :aria-multiselectable="multiple ? 'true' : undefined" tabindex="-1">
+            <li v-if="virtualizer.before.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.before.value}px` }" />
+            <template v-for="line in drawn" :key="line.key">
+              <li v-if="line.kind === 'group'" v-bind="part('group')" role="presentation">{{ line.name }}</li>
               <li
-                v-for="{ option, index } in group.items"
-                :id="optionId(index)"
-                :key="String(option.value)"
-                v-bind="part('option', { active: index === active, selected: picked.has(option.value), disabled: option.disabled })"
+                v-else
+                :id="optionId(line.index)"
+                v-bind="part('option', { active: line.index === active, selected: picked.has(line.option.value), disabled: line.option.disabled })"
                 v-ripple
                 role="option"
-                :aria-selected="picked.has(option.value)"
-                :aria-disabled="option.disabled ? 'true' : undefined"
-                @pointerenter="!option.disabled && (active = index)"
+                :aria-setsize="virtual ? visible.length : undefined"
+                :aria-posinset="virtual ? line.index + 1 : undefined"
+                :aria-selected="picked.has(line.option.value)"
+                :aria-disabled="line.option.disabled ? 'true' : undefined"
+                @pointerenter="!line.option.disabled && (active = line.index)"
                 @pointerdown.prevent
-                @click="choose(option)"
+                @click="choose(line.option)"
               >
-                <slot name="option" :option="option" :selected="picked.has(option.value)" :active="index === active">
+                <slot name="option" :option="line.option" :selected="picked.has(line.option.value)" :active="line.index === active">
                   <span v-bind="part('check')" aria-hidden="true">
-                    <Icon v-if="picked.has(option.value)" :name="ICON.check" />
+                    <Icon v-if="picked.has(line.option.value)" :name="ICON.check" />
                   </span>
                   <span>
-                    {{ option.label }}
-                    <span v-if="option.description" v-bind="part('description')" :title="option.description">{{ option.description }}</span>
+                    {{ line.option.label }}
+                    <span v-if="line.option.description" v-bind="part('description')" :title="line.option.description">{{ line.option.description }}</span>
                   </span>
                 </slot>
               </li>
             </template>
+            <li v-if="virtualizer.after.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.after.value}px` }" />
             <li v-if="visible.length === 0" v-bind="part('empty')" role="presentation">
               <slot name="empty">{{ query ? t('no_results') : t('no_options') }}</slot>
             </li>

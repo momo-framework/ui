@@ -15,6 +15,10 @@ import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
+import '@fontsource/geist-sans/400.css'
+import '@fontsource/geist-sans/500.css'
+import '@fontsource/geist-sans/600.css'
+import '@fontsource/geist-mono/400.css'
 import '@fontsource/ibm-plex-sans/400.css'
 import '@fontsource/ibm-plex-sans/600.css'
 import '@fontsource/source-sans-3/400.css'
@@ -24,7 +28,7 @@ import '@fontsource/noto-sans/600.css'
 import '@fontsource/noto-sans-armenian/400.css'
 import '@fontsource/noto-sans-armenian/500.css'
 
-registerIconCollection('lucide', lucide.icons)
+registerIconCollection('lucide', lucide)
 
 applyPreset(createTheme(presets.material, {}))
 

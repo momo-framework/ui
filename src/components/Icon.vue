@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, resolveComponent } from 'vue'
+import { computed, resolveComponent, watchEffect } from 'vue'
 import type { Component } from 'vue'
 import { useConfig } from '../config.ts'
-import { loadRemoteIcon, lookupIcon } from '../icons/registry.ts'
+import { loadRemoteIcon, lookupIcon, reportBareIconName, reportMissingIcon } from '../icons/registry.ts'
 import { isIconData, normalizeIcon, parseIconName } from '../icons/resolve.ts'
 import type { IconData, IconProp } from '../icons/types.ts'
 
@@ -41,6 +41,15 @@ const remote = computed(() => {
 })
 
 const glyph = computed(() => local.value ?? remote.value?.value ?? null)
+
+watchEffect(() => {
+  if (typeof props.name === 'string' && !parsed.value) {
+    reportBareIconName(props.name)
+  }
+  if (parsed.value && !local.value && !bridged.value && !config.icons.fallbackToApi) {
+    reportMissingIcon(...parsed.value)
+  }
+})
 
 const a11y = computed(() => (props.label
   ? { 'role': 'img', 'aria-label': props.label }

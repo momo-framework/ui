@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useField } from '../composables/field.ts'
+import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useDefaults } from '../composables/defaults.ts'
+import type { ControlSize } from '../scale.ts'
 import { useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -13,12 +15,13 @@ const props = withDefaults(defineProps<{
   unique?: boolean
   label?: string
   id?: string
+  size?: ControlSize
   invalid?: boolean
   disabled?: boolean
   required?: boolean
   pt?: PassThrough<'root' | 'list' | 'tag' | 'input'>
   unstyled?: boolean
-}>(), { max: Number.POSITIVE_INFINITY, separators: () => [',', 'Enter'], unique: true, invalid: undefined, disabled: undefined, required: undefined })
+}>(), { size: undefined, max: Number.POSITIVE_INFINITY, separators: () => [',', 'Enter'], unique: true, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<string[]>({ default: () => [] })
 
@@ -26,6 +29,7 @@ const emit = defineEmits<{ refuse: [value: string, reason: 'duplicate' | 'limit'
 
 const part = usePart('tags-input', props)
 const field = useField(props)
+const ui = useDefaults('TagsInput', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const t = useT()
 const draft = ref('')
 const input = ref<HTMLInputElement>()
@@ -78,7 +82,7 @@ function paste(event: ClipboardEvent): void {
 </script>
 
 <template>
-  <div v-bind="part('root', { invalid: field.invalid.value, disabled: field.disabled.value })" @click="input?.focus()">
+  <div v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value })" @click="input?.focus()">
     <ul v-if="model.length > 0" v-bind="part('list')" :aria-label="label">
       <li v-for="(tag, index) in model" :key="tag + index">
         <Tag v-bind="part('tag')" size="sm" removable :disabled="field.disabled.value" @remove="remove(index)">{{ tag }}</Tag>

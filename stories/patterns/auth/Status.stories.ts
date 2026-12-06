@@ -34,8 +34,8 @@ export const SignedOut: Story = {
     template: `
       <AuthLayout variant="centered">
         <AuthCard>
-          <AuthHeading icon="logOut" center title="You signed out" lead="This computer no longer has access. Close the browser if others use it." />
-          <Button block size="lg"><template #leading><Icon name="logIn" /></template>Sign in again</Button>
+          <AuthHeading icon="lucide:log-out" center title="You signed out" lead="This computer no longer has access. Close the browser if others use it." />
+          <Button block size="lg"><template #leading><Icon name="lucide:log-in" /></template>Sign in again</Button>
           <Button block variant="ghost" tone="neutral">Sign in with another account</Button>
         </AuthCard>
       </AuthLayout>`,
@@ -60,10 +60,10 @@ export const SigningOut: Story = {
     template: `
       <AuthLayout variant="centered" :top="false">
         <AuthCard>
-          <AuthHeading :icon="step < 3 ? 'refresh' : 'checkCircle'" :tone="step < 3 ? 'primary' : 'positive'" center :title="step < 3 ? 'Signing out' : 'Signed out'" />
+          <AuthHeading :icon="step < 3 ? 'lucide:refresh-cw' : 'lucide:circle-check'" :tone="step < 3 ? 'primary' : 'positive'" center :title="step < 3 ? 'Signing out' : 'Signed out'" />
           <ul class="sb-auth-rules" aria-live="polite">
             <li v-for="(item, i) in ['Saving 2 drafts of visits', 'Ending the session on the server', 'Clearing this browser']" :key="item" :data-met="step > i || undefined">
-              <Motion preset="pop" mode="out-in"><Spinner v-if="step === i" key="s" size="sm" :label="item" /><Icon v-else :key="String(step > i)" :name="step > i ? 'checkCircle' : 'minus'" /></Motion>{{ item }}
+              <Motion preset="pop" mode="out-in"><Spinner v-if="step === i" key="s" size="sm" :label="item" /><Icon v-else :key="String(step > i)" :name="step > i ? 'lucide:circle-check' : 'lucide:minus'" /></Motion>{{ item }}
             </li>
           </ul>
           <Progress :value="step / 3 * 100" size="sm" label="Signing out" />
@@ -75,7 +75,7 @@ export const SigningOut: Story = {
 export const Unauthorized: Story = {
   render: () => ({
     components,
-    template: page('401', 'Sign in to see this page', 'The link leads inside the desk of a clinic. Sign in and we bring you back here.', `<Button size="lg"><template #leading><Icon name="logIn" /></template>Sign in</Button>`),
+    template: page('401', 'Sign in to see this page', 'The link leads inside the desk of a clinic. Sign in and we bring you back here.', `<Button size="lg"><template #leading><Icon name="lucide:log-in" /></template>Sign in</Button>`),
   }),
 }
 
@@ -90,7 +90,7 @@ export const Forbidden: Story = {
 export const NotFound: Story = {
   render: () => ({
     components,
-    template: page('404', 'This page is not here', 'The patient may have been merged with another card, or the link has a typo.', `<Button size="lg"><template #leading><Icon name="search" /></template>Search patients</Button><Button size="lg" variant="ghost" tone="neutral">Back to the desk</Button>`, `<Input type="search" placeholder="Name or last digits of the phone" aria-label="Search" style="width: min(22rem, 100%)"><template #leading><Icon name="search" /></template></Input>`),
+    template: page('404', 'This page is not here', 'The patient may have been merged with another card, or the link has a typo.', `<Button size="lg"><template #leading><Icon name="lucide:search" /></template>Search patients</Button><Button size="lg" variant="ghost" tone="neutral">Back to the desk</Button>`, `<Input type="search" placeholder="Name or last digits of the phone" aria-label="Search" style="width: min(22rem, 100%)"><template #leading><Icon name="lucide:search" /></template></Input>`),
   }),
 }
 
@@ -106,7 +106,7 @@ export const ServerError: Story = {
       }
       return { busy, retry }
     },
-    template: page('500', 'Something broke on our side', 'Your data is safe. We already know and are fixing it.', `<Button size="lg" :loading="busy" @click="retry"><template #leading><Icon name="refresh" /></template>Try again</Button><Button size="lg" variant="ghost" tone="neutral">Status of Momo</Button>`, `<span class="sb-code">Error id 7f3a-91c2, 6 Nov 10:42</span>`),
+    template: page('500', 'Something broke on our side', 'Your data is safe. We already know and are fixing it.', `<Button size="lg" :loading="busy" @click="retry"><template #leading><Icon name="lucide:refresh-cw" /></template>Try again</Button><Button size="lg" variant="ghost" tone="neutral">Status of Momo</Button>`, `<span class="sb-code">Error id 7f3a-91c2, 6 Nov 10:42</span>`),
   }),
 }
 
@@ -121,7 +121,7 @@ export const Maintenance: Story = {
     template: `
       <AuthLayout variant="cover">
         <AuthCard wide>
-          <AuthHeading icon="settings" tone="info" center title="Momo Desk is being updated" lead="Back at 03:00 Yerevan time. Booking by phone works as usual." />
+          <AuthHeading icon="lucide:settings" tone="info" center title="Momo Desk is being updated" lead="Back at 03:00 Yerevan time. Booking by phone works as usual." />
           <Grid :columns="3" gap="md">
             <Card v-for="u in [{ l: 'Hours', v: '00' }, { l: 'Minutes', v: '14' }, { l: 'Seconds', v: String(left).padStart(2, '0') }]" :key="u.l" variant="filled" padding="md" style="text-align: center">
               <Motion preset="fade-down" mode="out-in"><strong :key="u.v" style="display: block; font-size: var(--m-font-size-xxl)">{{ u.v }}</strong></Motion>
@@ -145,12 +145,12 @@ export const Suspended: Story = {
           <SegmentedControl v-model="role" label="Seen by" :options="[{ value: 'owner', label: 'Owner' }, { value: 'staff', label: 'Staff' }]" size="sm" style="justify-self: center" />
           <Motion preset="fade" mode="out-in">
             <div v-if="role === 'owner'" key="owner" class="sb-stack">
-              <AuthHeading icon="lock" tone="negative" center title="The desk of Smile Dental is paused" lead="The payment of 24,000 AMD for November did not pass on 1 November. Data is kept for 60 days." />
+              <AuthHeading icon="lucide:lock" tone="negative" center title="The desk of Smile Dental is paused" lead="The payment of 24,000 AMD for November did not pass on 1 November. Data is kept for 60 days." />
               <Alert tone="negative" title="Card •••• 4417 declined">The bank said the card expired.</Alert>
               <Button block size="lg">Pay now</Button>
             </div>
             <div v-else key="staff" class="sb-stack">
-              <AuthHeading icon="lock" tone="warning" center title="The desk is paused for now" lead="Lusine Grigoryan, the owner, needs to update the payment. Nothing of yours is lost." />
+              <AuthHeading icon="lucide:lock" tone="warning" center title="The desk is paused for now" lead="Lusine Grigoryan, the owner, needs to update the payment. Nothing of yours is lost." />
               <Button block variant="outline" tone="neutral">Tell Lusine</Button>
             </div>
           </Motion>
@@ -170,9 +170,9 @@ export const Offline: Story = {
     template: `
       <AuthLayout variant="centered">
         <AuthCard>
-          <AuthHeading icon="globe" tone="warning" center title="No connection" lead="Check the cable or Wi-Fi. What you typed is kept on this computer." />
+          <AuthHeading icon="lucide:globe" tone="warning" center title="No connection" lead="Check the cable or Wi-Fi. What you typed is kept on this computer." />
           <Progress :value="(10 - left) * 10" size="sm" tone="warning" :label="left > 0 ? 'Next try in ' + left + ' s' : 'Trying'" />
-          <Button block @click="start"><template #leading><Icon name="refresh" /></template>Try now</Button>
+          <Button block @click="start"><template #leading><Icon name="lucide:refresh-cw" /></template>Try now</Button>
         </AuthCard>
       </AuthLayout>`,
   }),

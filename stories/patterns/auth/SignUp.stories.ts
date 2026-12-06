@@ -54,8 +54,8 @@ const signUpForm = `
     <ProviderButtons layout="grid" verb="Sign up with" />
     <Divider align="center">or with email</Divider>
     <Grid :columns="2" gap="md" min="11rem">
-      <Field label="Full name" :error="errors.name" required><Input v-model="form.name" autocomplete="name"><template #leading><Icon name="user" /></template></Input></Field>
-      <Field label="Work email" :error="errors.email" required><Input v-model="form.email" type="email" autocomplete="email"><template #leading><Icon name="mail" /></template></Input></Field>
+      <Field label="Full name" :error="errors.name" required><Input v-model="form.name" autocomplete="name"><template #leading><Icon name="lucide:user" /></template></Input></Field>
+      <Field label="Work email" :error="errors.email" required><Input v-model="form.email" type="email" autocomplete="email"><template #leading><Icon name="lucide:mail" /></template></Input></Field>
     </Grid>
     <PasswordField v-model="form.password" :error="errors.password" autocomplete="new-password" meter rules required />
     <div class="sb-stack-sm">
@@ -69,7 +69,7 @@ const signUpForm = `
 
 const verifyState = `
   <div class="sb-stack">
-    <AuthHeading icon="mail" pulse center title="Confirm your email">We sent a code to <strong>{{ form.email }}</strong></AuthHeading>
+    <AuthHeading icon="lucide:mail" pulse center title="Confirm your email">We sent a code to <strong>{{ form.email }}</strong></AuthHeading>
     <CodeForm label="Code from the email" type="alphanumeric" resend submit="Confirm" @verified="verified = true" />
     <Motion preset="unfold"><Alert v-if="verified" tone="positive" title="Email confirmed">The desk of your clinic is ready.</Alert></Motion>
   </div>`
@@ -208,7 +208,7 @@ export const Wizard: Story = {
                     <PasswordField v-model="data.password" :error="shown.password" autocomplete="new-password" meter rules required />
                   </div>
                   <div v-else-if="step === 1" key="1" class="sb-stack">
-                    <Field label="Name of the clinic" :error="shown.clinic" required><Input v-model="data.clinic" autocomplete="organization"><template #leading><Icon name="building" /></template></Input></Field>
+                    <Field label="Name of the clinic" :error="shown.clinic" required><Input v-model="data.clinic" autocomplete="organization"><template #leading><Icon name="lucide:building-2" /></template></Input></Field>
                     <Field label="Address of the desk" :error="shown.address" hint="Staff open the desk at this address"><Input v-model="data.address"><template #trailing><span style="color: var(--m-text-muted)">.momo.app</span></template></Input></Field>
                     <Field label="Kind of clinic"><RadioGroup v-model="data.kind" orientation="horizontal" :options="[{ value: 'dental', label: 'Dental' }, { value: 'general', label: 'General' }, { value: 'beauty', label: 'Beauty' }, { value: 'vet', label: 'Veterinary' }]" /></Field>
                     <Grid :columns="2" gap="md">
@@ -221,7 +221,7 @@ export const Wizard: Story = {
                     <div class="sb-row" style="align-items: end; flex-wrap: nowrap">
                       <Field label="Email of a colleague" style="flex: 1"><Input v-model="data.invite" type="email" autocomplete="off" @keydown.enter.prevent="addMember" /></Field>
                       <Field label="Role" style="width: 10rem"><Select v-model="data.role" :options="[{ value: 'operator', label: 'Operator' }, { value: 'doctor', label: 'Doctor' }, { value: 'admin', label: 'Administrator' }]" /></Field>
-                      <Button variant="outline" tone="neutral" @click="addMember"><template #leading><Icon name="plus" /></template>Add</Button>
+                      <Button variant="outline" tone="neutral" @click="addMember"><template #leading><Icon name="lucide:plus" /></template>Add</Button>
                     </div>
                     <MotionGroup tag="div" preset="pop" class="sb-row" style="min-height: 2rem">
                       <Tag v-for="member in data.team" :key="member" tone="primary" removable @remove="data.team = data.team.filter(m => m !== member)"><template #leading><Avatar :name="member" size="sm" /></template>{{ member }}</Tag>
@@ -242,21 +242,21 @@ export const Wizard: Story = {
                   </div>
                 </Motion>
                 <div class="sb-auth-between" style="margin-block-start: var(--m-space-xl)">
-                  <Button v-if="step > 0" variant="ghost" tone="neutral" @click="prev"><template #leading><Icon name="arrowLeft" /></template>Back</Button>
+                  <Button v-if="step > 0" variant="ghost" tone="neutral" @click="prev"><template #leading><Icon name="lucide:arrow-left" /></template>Back</Button>
                   <span v-else />
                   <div class="sb-row">
                     <Button v-if="step === 2" variant="ghost" tone="neutral" @click="next">Skip</Button>
-                    <Button type="submit" :loading="busy">{{ step === steps.length - 1 ? 'Create the clinic' : 'Continue' }}<template v-if="step < steps.length - 1" #trailing><Icon name="arrowRight" /></template></Button>
+                    <Button type="submit" :loading="busy">{{ step === steps.length - 1 ? 'Create the clinic' : 'Continue' }}<template v-if="step < steps.length - 1" #trailing><Icon name="lucide:arrow-right" /></template></Button>
                   </div>
                 </div>
               </form>
             </div>
             <div v-else key="done" class="sb-stack">
-              <AuthHeading icon="checkCircle" tone="positive" center :title="data.clinic + ' is ready'" lead="Here is what we set up for you." />
+              <AuthHeading icon="lucide:circle-check" tone="positive" center :title="data.clinic + ' is ready'" lead="Here is what we set up for you." />
               <MotionGroup tag="ul" preset="fade-start" :stagger="0.12" appear class="sb-auth-list" aria-label="Done">
-                <li v-for="item in ['Desk at ' + data.address + '.momo.app', data.chairs + ' chairs in the schedule', data.team.length + ' invitations sent', '14 days of the ' + data.plan + ' plan']" :key="item"><Icon name="checkCircle" style="color: var(--m-positive-text)" /><span>{{ item }}</span></li>
+                <li v-for="item in ['Desk at ' + data.address + '.momo.app', data.chairs + ' chairs in the schedule', data.team.length + ' invitations sent', '14 days of the ' + data.plan + ' plan']" :key="item"><Icon name="lucide:circle-check" style="color: var(--m-positive-text)" /><span>{{ item }}</span></li>
               </MotionGroup>
-              <Button v-magnetic block size="lg">Open the desk<template #trailing><Icon name="arrowRight" /></template></Button>
+              <Button v-magnetic block size="lg">Open the desk<template #trailing><Icon name="lucide:arrow-right" /></template></Button>
             </div>
           </Motion>
         </AuthCard>
@@ -326,8 +326,8 @@ export const InvitationExpired: Story = {
     template: `
       <AuthLayout variant="centered">
         <AuthCard>
-          <AuthHeading icon="clock" tone="warning" center title="This invitation expired">The link to Smile Dental worked for 7 days, until 30 October.</AuthHeading>
-          <Button block size="lg" :disabled="asked" @click="ask"><template #leading><Icon :name="asked ? 'check' : 'refresh'" /></template>{{ asked ? 'Request sent' : 'Ask for a new invitation' }}</Button>
+          <AuthHeading icon="lucide:clock" tone="warning" center title="This invitation expired">The link to Smile Dental worked for 7 days, until 30 October.</AuthHeading>
+          <Button block size="lg" :disabled="asked" @click="ask"><template #leading><Icon :name="asked ? 'lucide:check' : 'lucide:refresh-cw'" /></template>{{ asked ? 'Request sent' : 'Ask for a new invitation' }}</Button>
           <Button block variant="ghost" tone="neutral">Sign in with another account</Button>
         </AuthCard>
       </AuthLayout>`,
@@ -350,8 +350,8 @@ export const VerifyEmail: Story = {
           <Motion preset="zoom-in" mode="out-in">
             <div v-if="!verified && !elsewhere" key="wait">${verifyState}</div>
             <div v-else key="ok" class="sb-stack">
-              <AuthHeading icon="checkCircle" tone="positive" center title="Email confirmed" :lead="elsewhere && !verified ? 'You opened the link in another tab. This one can continue.' : 'Thank you. Let us finish the profile.'" />
-              <Button block size="lg">Continue<template #trailing><Icon name="arrowRight" /></template></Button>
+              <AuthHeading icon="lucide:circle-check" tone="positive" center title="Email confirmed" :lead="elsewhere && !verified ? 'You opened the link in another tab. This one can continue.' : 'Thank you. Let us finish the profile.'" />
+              <Button block size="lg">Continue<template #trailing><Icon name="lucide:arrow-right" /></template></Button>
             </div>
           </Motion>
           <Button variant="link" size="sm" style="justify-self: center">Wrong email? Change it</Button>
@@ -443,7 +443,7 @@ export const RequestAccess: Story = {
               <Button type="submit" block size="lg" :loading="busy">Send the request</Button>
             </form>
             <div v-else key="sent" class="sb-stack">
-              <AuthHeading icon="checkCircle" tone="positive" title="Request received" lead="We answer within one working day. Look for a letter from team@momo.app." />
+              <AuthHeading icon="lucide:circle-check" tone="positive" title="Request received" lead="We answer within one working day. Look for a letter from team@momo.app." />
               <Timeline :items="[{ id: 1, title: 'Request received', time: 'Now', tone: 'positive' }, { id: 2, title: 'Call with the team', time: 'Tomorrow' }, { id: 3, title: 'Desk opened', time: 'This week' }]" />
             </div>
           </Motion>

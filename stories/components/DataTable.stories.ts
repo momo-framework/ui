@@ -76,7 +76,7 @@ export const SelectionAndActions: StoryObj = {
           <template #cell-status="{ row }"><Badge :tone="tone(row.status)" dot>{{ row.status }}</Badge></template>
           <template #cell-actions="{ row }">
             <Menu :items="items" :label="'Actions for ' + row.name">
-              <template #trigger="{ props }"><Button v-bind="props" square size="sm" variant="ghost" tone="neutral" :aria-label="'Actions for ' + row.name"><Icon name="more" /></Button></template>
+              <template #trigger="{ props }"><Button v-bind="props" square size="sm" variant="ghost" tone="neutral" :aria-label="'Actions for ' + row.name"><Icon name="lucide:ellipsis" /></Button></template>
             </Menu>
           </template>
         </DataTable>
@@ -129,7 +129,7 @@ export const InAPanel: StoryObj = {
     setup: () => ({ columns, rows: patients.slice(0, 4), tone }),
     template: `
       <Panel title="Patients" description="Today and tomorrow">
-        <template #actions><Button size="sm" variant="soft"><template #leading><Icon name="plus" /></template>New</Button></template>
+        <template #actions><Button size="sm" variant="soft"><template #leading><Icon name="lucide:plus" /></template>New</Button></template>
         <DataTable :rows="rows" :columns="columns" row-key="id" label="Patients">
           <template #cell-status="{ row }"><Badge :tone="tone(row.status)" dot>{{ row.status }}</Badge></template>
         </DataTable>
@@ -171,5 +171,35 @@ export const Reorderable: StoryObj = {
     await expect(Math.abs(handle.left - frame.left)).toBeLessThan(2)
     await expect(Math.abs(select.left - handle.right)).toBeLessThan(1)
     await expect(Math.abs(frame.right - expand.right)).toBeLessThan(2)
+  },
+}
+
+export const TenThousandRows: StoryObj = {
+  parameters: note('`virtual` draws the rows in view and 6 more on each side, and keeps the height of the rest: of 10 000 rows the page holds fewer than 60. The table needs a height of its own, here 24rem; screen readers still hear the full count from `aria-rowcount`.'),
+  render: () => ({
+    components: kit,
+    setup() {
+      const rows = Array.from({ length: 10_000 }, (_, id) => ({ id: id + 1, name: `Patient ${id + 1}`, phone: `+374 91 ${String(100000 + id).slice(0, 3)} ${String(id).padStart(3, '0')}`, visits: (id * 7) % 23 }))
+      const selected = ref<number[]>([])
+      return { rows, selected }
+    },
+    template: `
+      <DataTable
+        v-model:selection="selected"
+        :rows="rows"
+        :columns="[{ key: 'id', label: 'No.', width: '6rem', align: 'end' }, { key: 'name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'visits', label: 'Visits', align: 'end', width: '7rem' }]"
+        row-key="id"
+        selectable="multiple"
+        sticky-header
+        virtual
+        label="All patients"
+        style="height: 24rem"
+      />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const table = canvasElement.querySelector<HTMLElement>('.m-table')!
+    await waitFor(() => expect(canvasElement.querySelectorAll('tbody tr[data-part="row"]').length).toBeLessThan(60))
+    table.scrollTop = table.scrollHeight
+    await waitFor(() => expect(canvasElement.querySelector('tbody tr[aria-rowindex="10001"]')).not.toBeNull())
   },
 }

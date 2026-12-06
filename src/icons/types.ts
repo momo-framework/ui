@@ -13,6 +13,23 @@ export interface IconifyIcon {
   top?: number
 }
 
+export interface IconifyAlias extends Partial<IconifyIcon> {
+  parent: string
+  hFlip?: boolean
+  vFlip?: boolean
+  rotate?: number
+}
+
+export interface IconifyJSON {
+  prefix?: string
+  icons: Record<string, IconifyIcon>
+  aliases?: Record<string, IconifyAlias>
+  width?: number
+  height?: number
+}
+
+export type IconCollection = Record<string, IconData | IconifyIcon> | IconifyJSON
+
 export type IconProp = string | IconData | IconifyIcon
 
 export type IconSource = IconProp | Component

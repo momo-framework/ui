@@ -41,7 +41,7 @@ export const WithMedia: Story = {
       <Grid min="16rem" gap="lg">
         <Card title="Weekend in Dilijan" description="Forest, lake and old town" :level="2">
           <template #media><AspectRatio :ratio="16 / 9" style="background: var(--m-primary-subtle)" /></template>
-          <template #actions><Button variant="ghost" tone="neutral" size="sm" square aria-label="Save"><Icon name="plus" /></Button></template>
+          <template #actions><Button variant="ghost" tone="neutral" size="sm" square aria-label="Save"><Icon name="lucide:plus" /></Button></template>
           <template #footer><Button size="sm">Book</Button><Button size="sm" variant="ghost">Details</Button></template>
         </Card>
         <Card title="Pro plan" description="For teams up to 20" orientation="horizontal" variant="filled" :level="2">

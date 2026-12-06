@@ -160,7 +160,7 @@ export const PasswordField = defineComponent({
   template: `
     <Field :label="label" :hint="hint" :error="error" :required="required" :disabled="disabled">
       <PasswordInput v-model="value" :autocomplete="autocomplete" :meter="meter" :rules="rules">
-        <template #leading><Icon name="lock" /></template>
+        <template #leading><Icon name="lucide:lock" /></template>
       </PasswordInput>
     </Field>`,
 })
@@ -277,10 +277,10 @@ export const RecoveryCodes = defineComponent({
       </MotionGroup>
       <div class="sb-row">
         <Button size="sm" variant="outline" tone="neutral" @click="copy">
-          <template #leading><Motion preset="pop" mode="out-in"><Icon :key="String(copied)" :name="copied ? 'check' : 'copy'" /></Motion></template>
+          <template #leading><Motion preset="pop" mode="out-in"><Icon :key="String(copied)" :name="copied ? 'lucide:check' : 'lucide:copy'" /></Motion></template>
           {{ copied ? 'Copied' : 'Copy' }}
         </Button>
-        <Button size="sm" variant="outline" tone="neutral" @click="download"><template #leading><Icon name="download" /></template>Download</Button>
+        <Button size="sm" variant="outline" tone="neutral" @click="download"><template #leading><Icon name="lucide:download" /></template>Download</Button>
         <Button size="sm" variant="ghost" tone="neutral" @click="download">Print</Button>
       </div>
     </div>`,
@@ -344,7 +344,7 @@ export const CodeForm = defineComponent({
         </Field>
       </div>
       <Button type="submit" block :size="size === 'lg' ? 'lg' : 'md'" :loading="busy" :disabled="done || tries === 0" :tone="done ? 'positive' : 'primary'">
-        <template v-if="done" #leading><Motion preset="pop" appear><Icon name="check" /></Motion></template>
+        <template v-if="done" #leading><Motion preset="pop" appear><Icon name="lucide:check" /></Motion></template>
         {{ done ? 'Verified' : submit }}
       </Button>
       <ResendTimer v-if="resend" :seconds="30" @resend="tries = 3" />

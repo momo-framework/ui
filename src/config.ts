@@ -11,14 +11,14 @@ import { installMotion } from './motion/install.ts'
 import type { MotionOptions } from './motion/install.ts'
 import type { OverlayMotion } from './motion/overlays.ts'
 import { registerIconCollection } from './icons/registry.ts'
-import type { IconData, IconifyIcon } from './icons/types.ts'
+import type { IconCollection } from './icons/types.ts'
 import type { GlobalPassThrough } from './pt.ts'
 
 export interface IconOptions {
   bridge?: string | null
   fallbackToApi?: boolean
   apiEndpoint?: string
-  collections?: Record<string, Record<string, IconData | IconifyIcon>>
+  collections?: Record<string, IconCollection>
 }
 
 export interface IconConfig {
@@ -27,7 +27,7 @@ export interface IconConfig {
   apiEndpoint: string
 }
 
-const ICON_DEFAULTS: IconConfig = { bridge: null, fallbackToApi: true, apiEndpoint: 'https://api.iconify.design' }
+const ICON_DEFAULTS: IconConfig = { bridge: null, fallbackToApi: false, apiEndpoint: 'https://api.iconify.design' }
 
 function iconConfig(options: IconOptions = {}): IconConfig {
   return {

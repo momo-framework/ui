@@ -17,17 +17,17 @@ type Story = StoryObj
 const components = { ...parts, SignedIn }
 
 const methods = [
-  { value: 'app', label: 'Authenticator app', description: 'A code of 6 digits from Google Authenticator, 1Password or Aegis', icon: 'smartphone' },
-  { value: 'push', label: 'Approve on the phone', description: 'A notification in the Momo app on Pixel 8', icon: 'checkCircle' },
-  { value: 'key', label: 'Security key or passkey', description: 'YubiKey or the fingerprint of this computer', icon: 'key' },
-  { value: 'sms', label: 'SMS to +374 •• ••• 118', description: 'Slower, depends on the operator', icon: 'message' },
-  { value: 'email', label: 'Email to a•••@smile.am', description: 'A code of 8 characters', icon: 'mail' },
-  { value: 'recovery', label: 'Recovery code', description: 'One of the codes you saved when you turned it on', icon: 'lock' },
+  { value: 'app', label: 'Authenticator app', description: 'A code of 6 digits from Google Authenticator, 1Password or Aegis', icon: 'lucide:smartphone' },
+  { value: 'push', label: 'Approve on the phone', description: 'A notification in the Momo app on Pixel 8', icon: 'lucide:circle-check' },
+  { value: 'key', label: 'Security key or passkey', description: 'YubiKey or the fingerprint of this computer', icon: 'lucide:key-round' },
+  { value: 'sms', label: 'SMS to +374 •• ••• 118', description: 'Slower, depends on the operator', icon: 'lucide:message-square' },
+  { value: 'email', label: 'Email to a•••@smile.am', description: 'A code of 8 characters', icon: 'lucide:mail' },
+  { value: 'recovery', label: 'Recovery code', description: 'One of the codes you saved when you turned it on', icon: 'lucide:lock' },
 ]
 
 const otherWays = `
   <Menu :items="[{ label: 'Code by SMS' }, { label: 'Security key' }, { label: 'Recovery code' }, { label: 'I lost access to all of them', separated: true }]" label="Other ways">
-    <template #trigger="{ props }"><Button v-bind="props" variant="link" size="sm">Use another way<template #trailing><Icon name="chevronDown" /></template></Button></template>
+    <template #trigger="{ props }"><Button v-bind="props" variant="link" size="sm">Use another way<template #trailing><Icon name="lucide:chevron-down" /></template></Button></template>
   </Menu>`
 
 export const AuthenticatorCode: Story = {
@@ -40,7 +40,7 @@ export const AuthenticatorCode: Story = {
         <AuthCard>
           <Motion preset="blur-up" mode="out-in">
             <div v-if="!done" key="code" class="sb-stack">
-              <AuthHeading icon="shieldCheck" title="Two factor check" lead="Open the authenticator app and enter the code for Momo Desk." />
+              <AuthHeading icon="lucide:shield-check" title="Two factor check" lead="Open the authenticator app and enter the code for Momo Desk." />
               <CodeForm @verified="done = true" />
               <Checkbox v-model="trust" label="Trust this computer for 30 days" />
               <div class="sb-auth-between">${otherWays}<Button variant="link" size="sm">Sign out</Button></div>
@@ -62,7 +62,7 @@ export const SmsCode: Story = {
         <AuthCard :boxed="false">
           <Motion preset="fade-start" mode="out-in">
             <div v-if="!done" key="code" class="sb-stack">
-              <AuthHeading icon="message" title="Enter the code from the SMS">We sent it to <strong dir="ltr">+374 •• ••• 118</strong></AuthHeading>
+              <AuthHeading icon="lucide:message-square" title="Enter the code from the SMS">We sent it to <strong dir="ltr">+374 •• ••• 118</strong></AuthHeading>
               <CodeForm label="Code from the SMS" resend @verified="done = true" />
               ${otherWays}
             </div>
@@ -81,7 +81,7 @@ export const EmailCode: Story = {
     template: `
       <AuthLayout variant="cover">
         <AuthCard>
-          <AuthHeading icon="mail" title="Check your email">A code of 8 characters went to <strong>a•••@smile.am</strong></AuthHeading>
+          <AuthHeading icon="lucide:mail" title="Check your email">A code of 8 characters went to <strong>a•••@smile.am</strong></AuthHeading>
           <CodeForm :length="8" type="alphanumeric" :mask="masked" size="md" label="Code from the email" resend @verified="done = true" />
           <Switch v-model="masked" label="Hide the characters" />
         </AuthCard>
@@ -116,7 +116,7 @@ export const ChooseMethod: Story = {
               <Button type="submit" block size="lg">Continue</Button>
             </form>
             <div v-else key="form" class="sb-stack">
-              <Button variant="ghost" tone="neutral" size="sm" style="justify-self: start" @click="chosen = null"><template #leading><Icon name="arrowLeft" /></template>All ways</Button>
+              <Button variant="ghost" tone="neutral" size="sm" style="justify-self: start" @click="chosen = null"><template #leading><Icon name="lucide:arrow-left" /></template>All ways</Button>
               <AuthHeading :icon="label.icon" :title="label.label" :lead="label.description" />
               <CodeForm v-if="chosen === 'app' || chosen === 'sms'" :resend="chosen === 'sms'" />
               <CodeForm v-else-if="chosen === 'email'" :length="8" type="alphanumeric" size="md" resend />
@@ -143,10 +143,10 @@ export const SecurityKey: Story = {
         state.value = tries.value === 1 ? 'failed' : 'done'
       }
       const copy = computed(() => ({
-        idle: { icon: 'key', tone: 'primary', title: 'Use your security key', lead: 'Insert the key into the USB port, or hold it next to the phone.' },
-        waiting: { icon: 'key', tone: 'primary', title: 'Touch the key', lead: 'The light on the key blinks. Touch the metal part.' },
-        failed: { icon: 'alert', tone: 'negative', title: 'The key did not answer', lead: 'The browser waited 60 seconds. Try again, or use another key of the account.' },
-        done: { icon: 'checkCircle', tone: 'positive', title: 'Key accepted', lead: 'YubiKey 5C, added on 2 March.' },
+        idle: { icon: 'lucide:key-round', tone: 'primary', title: 'Use your security key', lead: 'Insert the key into the USB port, or hold it next to the phone.' },
+        waiting: { icon: 'lucide:key-round', tone: 'primary', title: 'Touch the key', lead: 'The light on the key blinks. Touch the metal part.' },
+        failed: { icon: 'lucide:triangle-alert', tone: 'negative', title: 'The key did not answer', lead: 'The browser waited 60 seconds. Try again, or use another key of the account.' },
+        done: { icon: 'lucide:circle-check', tone: 'positive', title: 'Key accepted', lead: 'YubiKey 5C, added on 2 March.' },
       })[state.value])
       return { state, ask, copy }
     },
@@ -157,7 +157,7 @@ export const SecurityKey: Story = {
             <AuthHeading :key="state" :icon="copy.icon" :tone="copy.tone" :pulse="state === 'waiting'" center :title="copy.title" :lead="copy.lead" />
           </Motion>
           <Button v-if="state !== 'done'" block size="lg" :loading="state === 'waiting'" @click="ask">{{ state === 'failed' ? 'Try again' : 'Use the key' }}</Button>
-          <Button v-else block size="lg">Continue<template #trailing><Icon name="arrowRight" /></template></Button>
+          <Button v-else block size="lg">Continue<template #trailing><Icon name="lucide:arrow-right" /></template></Button>
           ${otherWays}
         </AuthCard>
       </AuthLayout>`,
@@ -204,18 +204,18 @@ export const PushApproval: Story = {
         <AuthCard>
           <Motion preset="blur-up" mode="out-in">
             <div v-if="state === 'waiting'" key="wait" class="sb-stack" style="justify-items: center; text-align: center">
-              <AuthHeading icon="smartphone" pulse center title="Approve on your phone" lead="We sent a notification to Pixel 8. Tap this number there:" />
+              <AuthHeading icon="lucide:smartphone" pulse center title="Approve on your phone" lead="We sent a notification to Pixel 8. Tap this number there:" />
               <Motion preset="flip-x" appear><span class="sb-auth-number" dir="ltr" aria-live="polite">{{ number }}</span></Motion>
               <Progress style="width: 100%" :value="left / total * 100" size="sm" :label="'Waiting, ' + left + ' seconds left'" />
               <div class="sb-row"><Spinner size="sm" label="Waiting for the phone" /><span class="sb-caption">Waiting for the phone</span></div>
-              <div class="sb-row" style="justify-content: center"><Button variant="outline" tone="neutral" @click="start"><template #leading><Icon name="refresh" /></template>Send again</Button><Button variant="ghost" tone="negative" @click="deny">It was not me</Button></div>
+              <div class="sb-row" style="justify-content: center"><Button variant="outline" tone="neutral" @click="start"><template #leading><Icon name="lucide:refresh-cw" /></template>Send again</Button><Button variant="ghost" tone="negative" @click="deny">It was not me</Button></div>
             </div>
             <div v-else-if="state === 'approved'" key="ok" class="sb-stack">
-              <AuthHeading icon="checkCircle" tone="positive" center title="Approved" lead="Signed in from Pixel 8 at 10:42." />
+              <AuthHeading icon="lucide:circle-check" tone="positive" center title="Approved" lead="Signed in from Pixel 8 at 10:42." />
               <Progress label="Opening the desk" size="sm" />
             </div>
             <div v-else key="no" class="sb-stack">
-              <AuthHeading :icon="state === 'denied' ? 'shield' : 'clock'" :tone="state === 'denied' ? 'negative' : 'warning'" center :title="state === 'denied' ? 'Sign in blocked' : 'The request expired'" :lead="state === 'denied' ? 'We blocked this attempt and told the administrator. Change the password if you did not sign in.' : 'Nobody answered on the phone within a minute.'" />
+              <AuthHeading :icon="state === 'denied' ? 'lucide:shield' : 'lucide:clock'" :tone="state === 'denied' ? 'negative' : 'warning'" center :title="state === 'denied' ? 'Sign in blocked' : 'The request expired'" :lead="state === 'denied' ? 'We blocked this attempt and told the administrator. Change the password if you did not sign in.' : 'Nobody answered on the phone within a minute.'" />
               <Button block size="lg" @click="start">Try again</Button>
               <Button v-if="state === 'denied'" block variant="outline" tone="negative">Change the password</Button>
             </div>
@@ -266,7 +266,7 @@ export const RecoveryCode: Story = {
         <AuthCard>
           <Motion preset="blur-up" mode="out-in">
             <form v-if="!done" key="form" ref="box" class="sb-stack" novalidate @submit.prevent="submit">
-              <AuthHeading icon="lock" title="Use a recovery code" lead="One of the codes you saved when you turned on the second factor." />
+              <AuthHeading icon="lucide:lock" title="Use a recovery code" lead="One of the codes you saved when you turned on the second factor." />
               <Field label="Recovery code" :error="error" hint="Try M8XN-3T6R, or 4F7K-92QD which is used">
                 <Input v-model="code" autocomplete="off" spellcheck="false" size="lg" style="font-family: var(--m-font-mono); letter-spacing: .08em" />
               </Field>
@@ -274,7 +274,7 @@ export const RecoveryCode: Story = {
               <p class="sb-auth-foot">No codes either? <Button variant="link" size="sm">Ask the administrator of the clinic</Button></p>
             </form>
             <div v-else key="done" class="sb-stack">
-              <AuthHeading icon="checkCircle" tone="positive" title="Signed in" />
+              <AuthHeading icon="lucide:circle-check" tone="positive" title="Signed in" />
               <Alert tone="warning" title="6 codes left">Each code works once. Set up the authenticator again or make new codes soon.<template #actions><Button size="sm" variant="outline" tone="neutral">Make new codes</Button></template></Alert>
               <Button block>Continue to the desk</Button>
             </div>
@@ -325,7 +325,7 @@ export const SetupAuthenticator: Story = {
                   <span class="sb-row"><Avatar :name="app" size="sm" /><strong style="font-size: var(--m-font-size-sm)">{{ app }}</strong></span>
                 </Card>
               </Grid>
-              <div class="sb-auth-between"><span /><Button @click="go(1)">I have an app<template #trailing><Icon name="arrowRight" /></template></Button></div>
+              <div class="sb-auth-between"><span /><Button @click="go(1)">I have an app<template #trailing><Icon name="lucide:arrow-right" /></template></Button></div>
             </div>
             <div v-else-if="step === 1" key="1" class="sb-stack">
               <Split side="start" aside-width="12rem" gap="xl" align="center">
@@ -334,15 +334,15 @@ export const SetupAuthenticator: Story = {
                   <strong>Scan the code with the app</strong>
                   <p class="sb-auth-lead">In the app tap Add, then Scan a QR code. Momo Desk with your email shows up in the list.</p>
                   <span class="sb-caption">Cannot scan? Type this key:</span>
-                  <div class="sb-auth-secret"><span dir="ltr">{{ secret }}</span><Tooltip :text="copied ? 'Copied' : 'Copy the key'"><Button square size="sm" variant="ghost" tone="neutral" :aria-label="copied ? 'Copied' : 'Copy the key'" @click="copy"><Icon :name="copied ? 'check' : 'copy'" /></Button></Tooltip></div>
+                  <div class="sb-auth-secret"><span dir="ltr">{{ secret }}</span><Tooltip :text="copied ? 'Copied' : 'Copy the key'"><Button square size="sm" variant="ghost" tone="neutral" :aria-label="copied ? 'Copied' : 'Copy the key'" @click="copy"><Icon :name="copied ? 'lucide:check' : 'lucide:copy'" /></Button></Tooltip></div>
                 </div>
               </Split>
-              <div class="sb-auth-between"><Button variant="ghost" tone="neutral" @click="go(0)"><template #leading><Icon name="arrowLeft" /></template>Back</Button><Button @click="go(2)">Next<template #trailing><Icon name="arrowRight" /></template></Button></div>
+              <div class="sb-auth-between"><Button variant="ghost" tone="neutral" @click="go(0)"><template #leading><Icon name="lucide:arrow-left" /></template>Back</Button><Button @click="go(2)">Next<template #trailing><Icon name="lucide:arrow-right" /></template></Button></div>
             </div>
             <div v-else-if="step === 2" key="2" class="sb-stack">
               <p class="sb-auth-lead">Enter the code the app shows now, so we know it works.</p>
               <CodeForm submit="Check the code" @verified="verified = true; go(3)" />
-              <Button variant="ghost" tone="neutral" style="justify-self: start" @click="go(1)"><template #leading><Icon name="arrowLeft" /></template>Back</Button>
+              <Button variant="ghost" tone="neutral" style="justify-self: start" @click="go(1)"><template #leading><Icon name="lucide:arrow-left" /></template>Back</Button>
             </div>
             <div v-else-if="step === 3" key="3" class="sb-stack">
               <Alert tone="warning" title="Save these codes now">Each opens the account once if the phone is lost. We do not show them again.</Alert>
@@ -351,7 +351,7 @@ export const SetupAuthenticator: Story = {
               <Button block size="lg" :disabled="!saved" @click="finish">Finish</Button>
             </div>
             <div v-else key="4" class="sb-stack">
-              <AuthHeading icon="shieldCheck" tone="positive" center title="Two factors are on" lead="Next time after the password the desk asks for a code from the app." />
+              <AuthHeading icon="lucide:shield-check" tone="positive" center title="Two factors are on" lead="Next time after the password the desk asks for a code from the app." />
               <DescriptionList layout="inline" :columns="1" :items="[{ key: 'm', label: 'Method', value: 'Authenticator app' }, { key: 'c', label: 'Recovery codes', value: '8 left' }, { key: 'd', label: 'Turned on', value: 'Today, 10:42' }]" />
               <Button v-magnetic block>Back to the settings</Button>
             </div>
@@ -382,7 +382,7 @@ export const SetupSms: Story = {
         <AuthCard>
           <Motion preset="slide-start" mode="out-in">
             <form v-if="step === 'phone'" key="phone" class="sb-stack" novalidate @submit.prevent="send">
-              <AuthHeading icon="message" title="Add a phone" lead="Codes come by SMS when you sign in from a new device." />
+              <AuthHeading icon="lucide:message-square" title="Add a phone" lead="Codes come by SMS when you sign in from a new device." />
               <Field label="Mobile number" hint="Only for codes, never for ads"><Input v-model="phone" type="tel" autocomplete="tel-national" size="lg"><template #leading>+374</template></Input></Field>
               <Alert tone="info">An authenticator app is safer than SMS. You can add both.</Alert>
               <Button type="submit" block size="lg" :loading="busy">Send a code</Button>
@@ -392,7 +392,7 @@ export const SetupSms: Story = {
               <CodeForm resend submit="Add the phone" @verified="step = 'done'" />
             </div>
             <div v-else key="done" class="sb-stack">
-              <AuthHeading icon="checkCircle" tone="positive" center title="Phone added" />
+              <AuthHeading icon="lucide:circle-check" tone="positive" center title="Phone added" />
               <Button block @click="step = 'phone'">Done</Button>
             </div>
           </Motion>
@@ -434,7 +434,7 @@ export const ManageRecoveryCodes: Story = {
             <Progress :value="left / codes.length * 100" :tone="left > 4 ? 'positive' : 'warning'" size="sm" label="Codes left" />
             <Motion preset="blur" mode="out-in"><RecoveryCodes :key="codes[0]" :codes="codes" :used="used" /></Motion>
           </div>
-          <template #footer><Button variant="outline" tone="negative" :loading="busy" @click="regenerate"><template #leading><Icon name="refresh" /></template>Make new codes</Button></template>
+          <template #footer><Button variant="outline" tone="negative" :loading="busy" @click="regenerate"><template #leading><Icon name="lucide:refresh-cw" /></template>Make new codes</Button></template>
         </Panel>
       </div>`,
   }),
@@ -448,9 +448,9 @@ export const TrustDevice: Story = {
     template: `
       <AuthLayout variant="centered">
         <AuthCard>
-          <AuthHeading icon="monitor" title="Remember this computer?" lead="Chrome on Windows, Yerevan" />
+          <AuthHeading icon="lucide:monitor" title="Remember this computer?" lead="Chrome on Windows, Yerevan" />
           <RadioGroup v-model="choice" label="Remember" :options="[{ value: 'trust', label: 'Yes, it is mine', description: 'No code here for 30 days' }, { value: 'once', label: 'No, it is shared', description: 'Ask for a code every time and sign out when the browser closes' }]" />
-          <Button block size="lg" :tone="done ? 'positive' : 'primary'" @click="done = true"><template v-if="done" #leading><Icon name="check" /></template>{{ done ? 'Saved' : 'Continue' }}</Button>
+          <Button block size="lg" :tone="done ? 'positive' : 'primary'" @click="done = true"><template v-if="done" #leading><Icon name="lucide:check" /></template>{{ done ? 'Saved' : 'Continue' }}</Button>
         </AuthCard>
       </AuthLayout>`,
   }),
@@ -463,11 +463,11 @@ export const EnforcedByAdmin: Story = {
     template: `
       <AuthLayout variant="centered">
         <AuthCard wide>
-          <AuthHeading icon="shield" tone="warning" title="Smile Dental asks for two factors" lead="Lusine Grigoryan, the owner, turned it on for all staff on 1 November." />
+          <AuthHeading icon="lucide:shield" tone="warning" title="Smile Dental asks for two factors" lead="Lusine Grigoryan, the owner, turned it on for all staff on 1 November." />
           <Alert tone="warning" title="4 days left">After 10 November the desk opens only with a second factor.</Alert>
           <Progress :value="60" tone="warning" size="sm" label="6 of 10 days passed" />
           <MotionGroup tag="div" preset="fade-up" :stagger="0.08" appear class="sb-stack-sm">
-            <Card v-for="m in [{ i: 'smartphone', t: 'Authenticator app', d: 'Recommended. Works offline.' }, { i: 'key', t: 'Passkey or security key', d: 'The fastest, nothing to type.' }, { i: 'message', t: 'SMS', d: 'If there is no smartphone.' }]" :key="m.t" interactive padding="md" orientation="horizontal" as="button" type="button">
+            <Card v-for="m in [{ i: 'lucide:smartphone', t: 'Authenticator app', d: 'Recommended. Works offline.' }, { i: 'lucide:key-round', t: 'Passkey or security key', d: 'The fastest, nothing to type.' }, { i: 'lucide:message-square', t: 'SMS', d: 'If there is no smartphone.' }]" :key="m.t" interactive padding="md" orientation="horizontal" as="button" type="button">
               <span class="sb-auth-option"><span class="sb-auth-badge" style="width: 2.5rem; height: 2.5rem; font-size: 1.25rem" aria-hidden="true"><Icon :name="m.i" /></span><span><strong>{{ m.t }}</strong><small>{{ m.d }}</small></span></span>
             </Card>
           </MotionGroup>

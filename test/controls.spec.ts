@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
-import { Button, Checkbox, DatePicker, Field as MField, Input as MInput, RadioGroup, Select as MSelect, Switch } from '../src/index.ts'
+import { Button, Checkbox, ColorPicker, Combobox, DatePicker, Field as MField, FileUpload, Input as MInput, RadioGroup, Rating, Select as MSelect, Slider, Switch, TagsInput, Textarea } from '../src/index.ts'
 
 describe('Button', () => {
   it('shows a spinner, stays its width and blocks clicks while loading', async () => {
@@ -127,5 +127,69 @@ describe('direction', () => {
 
     expect(tel.find('.m-input').attributes('dir')).toBe('ltr')
     expect(text.find('.m-input').attributes('dir')).toBeUndefined()
+  })
+})
+
+describe('the size of every field', () => {
+  it.each([
+    ['Textarea', Textarea, {}],
+    ['TagsInput', TagsInput, {}],
+    ['FileUpload', FileUpload, {}],
+    ['ColorPicker', ColorPicker, {}],
+    ['Rating', Rating, {}],
+    ['Slider', Slider, { modelValue: 5 }],
+  ] as const)('%s takes its size from the nearest Field', (_, component, props) => {
+    const wrapper = mount({
+      components: { MField, Control: component },
+      setup: () => ({ props }),
+      template: `<MField label="Value" size="lg"><Control v-bind="props" /></MField>`,
+    })
+
+    expect(wrapper.find('[data-scope][data-part="root"][data-size]').attributes('data-size')).toBe('lg')
+  })
+
+  it('marks a slider in an error as invalid and required', () => {
+    const wrapper = mount({
+      components: { MField, Slider },
+      template: `<MField label="Volume" error="Too loud" required><Slider :model-value="90" /></MField>`,
+    })
+    const input = wrapper.find('input[type="range"]')
+
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-required')).toBe('true')
+    expect(wrapper.find('.m-slider').attributes()).toHaveProperty('data-invalid')
+  })
+
+  it('gives the id of the field to the native colour input when there is no hex input', () => {
+    const wrapper = mount({
+      components: { MField, ColorPicker },
+      template: `<MField id="brand" label="Brand colour"><ColorPicker :hex="false" /></MField>`,
+    })
+
+    expect(wrapper.find('input[type="color"]').attributes('id')).toBe('brand')
+    expect(wrapper.find('label').attributes('for')).toBe('brand')
+  })
+})
+
+describe('names of open lists', () => {
+  it('names the list of a select and a combobox by the label of the field', async () => {
+    const wrapper = mount({
+      components: { MField, MSelect, Combobox },
+      setup: () => ({ query: ref('an') }),
+      template: `
+        <MField label="Doctor"><MSelect :options="[{ value: 1, label: 'Ani' }]" /></MField>
+        <MField label="Patient"><Combobox v-model:query="query" :options="[{ value: 1, label: 'Ani' }]" :debounce="0" /></MField>
+        <Combobox :options="[{ value: 1, label: 'Ani' }]" placeholder="Search" :debounce="0" />`,
+    }, { attachTo: document.body })
+    await wrapper.find('[role="combobox"]').trigger('click')
+    const inputs = wrapper.findAll('input')
+    await inputs[0]!.setValue('ani')
+    await inputs[1]!.setValue('ani')
+    await new Promise(resolve => setTimeout(resolve, 10))
+    await nextTick()
+
+    const names = [...document.querySelectorAll('[role="listbox"]')].map(list => list.getAttribute('aria-label') ?? document.getElementById(list.getAttribute('aria-labelledby') ?? '')?.textContent?.trim())
+    expect(names).toEqual(['Doctor', 'Patient', 'Search'])
+    wrapper.unmount()
   })
 })

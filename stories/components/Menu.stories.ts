@@ -34,7 +34,7 @@ export const Playground: Story = {
     setup: () => ({ args, items: items() }),
     template: `
       <Menu v-bind="args" :items="items">
-        <template #trigger="{ props }"><Button v-bind="props" variant="outline" tone="neutral">Actions<template #trailing><Icon name="chevronDown" /></template></Button></template>
+        <template #trigger="{ props }"><Button v-bind="props" variant="outline" tone="neutral">Actions<template #trailing><Icon name="lucide:chevron-down" /></template></Button></template>
       </Menu>`,
   }),
   play: async ({ canvasElement }) => {
@@ -59,8 +59,35 @@ export const RowActions: Story = {
       <div class="sb-card sb-row" style="justify-content: space-between; max-width: 28rem">
         <span>Ani Petrosyan</span>
         <Menu :items="items" label="Actions for Ani Petrosyan">
-          <template #trigger="{ props }"><Button v-bind="props" square size="sm" variant="ghost" tone="neutral" aria-label="Actions for Ani Petrosyan"><Icon name="more" /></Button></template>
+          <template #trigger="{ props }"><Button v-bind="props" square size="sm" variant="ghost" tone="neutral" aria-label="Actions for Ani Petrosyan"><Icon name="lucide:ellipsis" /></Button></template>
         </Menu>
       </div>`,
   }),
+}
+
+export const GroupsAndLinks: Story = {
+  parameters: note('Items with the same `group` sit under its heading. An item with `href` is a link that opens a page, and `kind: \'checkbox\'` turns `checked` into a toggle instead of a choice of one.'),
+  render: () => ({
+    components: { Menu, Button, Icon },
+    setup: () => ({
+      items: [
+        { label: 'Profile', group: 'Account', href: '#profile', icon: 'lucide:user' },
+        { label: 'Help centre', group: 'Account', href: 'https://momo-framework.github.io/ui/', target: '_blank', icon: 'lucide:circle-help' },
+        { label: 'Compact rows', group: 'View', kind: 'checkbox' as const, checked: true },
+        { label: 'Show archived', group: 'View', kind: 'checkbox' as const, checked: false },
+        { label: 'Sign out', tone: 'negative' as const, separated: true },
+      ],
+    }),
+    template: `
+      <Menu :items="items" label="Account">
+        <template #trigger="{ props }"><Button v-bind="props" variant="outline" tone="neutral">Account<template #trailing><Icon name="lucide:chevron-down" /></template></Button></template>
+      </Menu>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: /Account/ }))
+    const menu = await within(document.body).findByRole('menu')
+    await waitFor(() => expect(within(menu).getByRole('group', { name: 'View' })).toBeVisible())
+    await expect(within(menu).getByRole('menuitem', { name: /Profile/ })).toHaveAttribute('href', '#profile')
+    await userEvent.keyboard('{Escape}')
+  },
 }

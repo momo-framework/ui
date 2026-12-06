@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watchEffect } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { useT } from '../config.ts'
 import { useDismiss } from '../composables/dismiss.ts'
 import { useModalOrder } from '../composables/layers.ts'
 import { focusable, useFocusTrap } from '../composables/focus.ts'
 import { useScrollLock } from '../composables/scroll-lock.ts'
+import { useInertOutside } from '../composables/inert.ts'
+import { warnOnce } from '../composables/warn-once.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
 import Icon from './Icon.vue'
 import OverlayTransition from './OverlayTransition.vue'
+import { useTopLayer } from '../composables/top-layer.ts'
 
 const props = withDefaults(defineProps<{
   title?: string
@@ -34,10 +37,20 @@ defineSlots<{
   footer?: (props: { close: () => void }) => unknown
 }>()
 
+const LOGICAL = { left: 'start', right: 'end' } as const
+
+watchEffect(() => {
+  if (props.position === 'left' || props.position === 'right') {
+    warnOnce(`dialog-position-${props.position}`, `Dialog position "${props.position}" is deprecated and goes away in 1.0: use "${LOGICAL[props.position]}", which follows the reading direction.`)
+  }
+})
+
 const part = usePart('dialog', props)
 const t = useT()
 const id = useId()
 const panel = ref<HTMLElement>()
+const layer = ref<HTMLElement>()
+useTopLayer(() => layer.value, () => !part.unstyled.value)
 const mounted = useMounted()
 const visible = computed(() => open.value && mounted.value)
 
@@ -47,6 +60,7 @@ function close(reason: 'escape' | 'outside' | 'button') {
 }
 
 useDismiss(visible, () => [panel.value], reason => props.dismissible && close(reason))
+useInertOutside(visible, () => layer.value)
 useFocusTrap(panel, visible, () => {
   const root = panel.value
   const region = (name: string) => root?.querySelector<HTMLElement>(`[data-scope='dialog'][data-part='${name}']`)
@@ -66,7 +80,7 @@ const order = useModalOrder(visible)
 <template>
   <Teleport to="body" :disabled="!mounted">
     <OverlayTransition :kind="position === 'center' ? 'dialog' : 'sheet'" :position="position">
-      <div v-if="open" v-bind="part('root', { size, position })" :style="{ '--_order': order }">
+      <div v-if="open" ref="layer" v-bind="part('root', { size, position })" :style="{ '--_order': order }">
         <div v-bind="part('backdrop')" aria-hidden="true" />
         <div
           ref="panel"

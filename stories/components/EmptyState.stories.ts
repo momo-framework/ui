@@ -10,7 +10,7 @@ const meta = {
   render: args => ({
     components: kit,
     setup: () => ({ args }),
-    template: '<div class="sb-card sb-narrow"><EmptyState v-bind="args"><template #icon><Icon name="phone" /></template><template #actions><Button variant="outline" tone="neutral">Open all calls</Button></template></EmptyState></div>',
+    template: '<div class="sb-card sb-narrow"><EmptyState v-bind="args"><template #icon><Icon name="lucide:phone" /></template><template #actions><Button variant="outline" tone="neutral">Open all calls</Button></template></EmptyState></div>',
   }),
 } satisfies Meta<typeof EmptyState>
 
@@ -24,6 +24,6 @@ export const AfterFilter: Story = {
   render: args => ({
     components: kit,
     setup: () => ({ args }),
-    template: '<div class="sb-card sb-narrow"><EmptyState v-bind="args"><template #icon><Icon name="filter" /></template><template #actions><Button variant="soft">Reset filters</Button></template></EmptyState></div>',
+    template: '<div class="sb-card sb-narrow"><EmptyState v-bind="args"><template #icon><Icon name="lucide:funnel" /></template><template #actions><Button variant="soft">Reset filters</Button></template></EmptyState></div>',
   }),
 }

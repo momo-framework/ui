@@ -7,14 +7,15 @@ import MomoUI, { controlSizes, ThemeScope } from '../src/index.ts'
 const dir = join(process.cwd(), 'src/styles')
 const css = readdirSync(dir).map(file => readFileSync(join(dir, file), 'utf8')).join('\n')
 
-const CONTROLS = ['m-button', 'm-input', 'm-segmented', 'm-pin-input']
+const CONTROLS = ['m-button', 'm-input', 'm-segmented', 'm-pin-input', 'm-tags-input', 'm-textarea']
 
 function heightOf(block: string, size: string): string | undefined {
-  const own = new RegExp(`\\.${block}\\[data-size='${size}'\\][^{]*\\{[^}]*--_h:\\s*([^;]+);`).exec(css)
+  const selector = `(?:\\.${block}|:is\\([^)]*\\.${block}\\b[^)]*\\))`
+  const own = new RegExp(`${selector}\\[data-size='${size}'\\][^{]*\\{[^}]*--_h:\\s*([^;]+);`).exec(css)
   if (own) {
     return own[1]!.trim()
   }
-  const base = new RegExp(`\\.${block}\\s*\\{[^}]*--_h:\\s*([^;]+);`).exec(css)
+  const base = new RegExp(`${selector}\\s*\\{[^}]*--_h:\\s*([^;]+);`).exec(css)
   return size === 'md' ? base?.[1]!.trim() : undefined
 }
 

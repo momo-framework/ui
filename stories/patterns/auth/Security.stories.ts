@@ -17,10 +17,10 @@ type Story = StoryObj
 const components = parts
 
 const sessionList = [
-  { id: 1, device: 'Chrome on Windows', place: 'Yerevan, Armenia', ip: '37.252.81.14', when: 'Now', kind: 'monitor', current: true },
-  { id: 2, device: 'Safari on iPhone 15', place: 'Yerevan, Armenia', ip: '5.77.204.19', when: '2 hours ago', kind: 'smartphone', current: false },
-  { id: 3, device: 'Momo Desk for Windows', place: 'Gyumri, Armenia', ip: '46.162.193.4', when: 'Yesterday, 18:20', kind: 'monitor', current: false },
-  { id: 4, device: 'Firefox on Linux', place: 'Frankfurt, Germany', ip: '91.204.12.7', when: '3 days ago', kind: 'globe', current: false },
+  { id: 1, device: 'Chrome on Windows', place: 'Yerevan, Armenia', ip: '37.252.81.14', when: 'Now', kind: 'lucide:monitor', current: true },
+  { id: 2, device: 'Safari on iPhone 15', place: 'Yerevan, Armenia', ip: '5.77.204.19', when: '2 hours ago', kind: 'lucide:smartphone', current: false },
+  { id: 3, device: 'Momo Desk for Windows', place: 'Gyumri, Armenia', ip: '46.162.193.4', when: 'Yesterday, 18:20', kind: 'lucide:monitor', current: false },
+  { id: 4, device: 'Firefox on Linux', place: 'Frankfurt, Germany', ip: '91.204.12.7', when: '3 days ago', kind: 'lucide:globe', current: false },
 ]
 
 const history = [
@@ -98,16 +98,16 @@ export const Overview: Story = {
             <Progress :value="score" :tone="score >= 80 ? 'positive' : 'warning'" size="sm" label="Protection of the account" />
             <Panel title="Ways to sign in" :level="2">
               <ul class="sb-auth-list" aria-label="Ways to sign in">
-                <li><Icon name="lock" /><span class="sb-auth-list__text"><strong>Password</strong><small>Changed 4 months ago</small></span><Button size="sm" variant="outline" tone="neutral">Change</Button></li>
-                <li><Icon name="smartphone" /><span class="sb-auth-list__text"><strong>Authenticator app</strong><small>{{ app ? 'On since 2 March' : 'Off' }}</small></span><Switch :model-value="app" label="Authenticator app" @update:model-value="toggleApp" /></li>
-                <li><Icon name="message" /><span class="sb-auth-list__text"><strong>SMS codes</strong><small>+374 •• ••• 118</small></span><Switch v-model="sms" label="SMS codes" /></li>
-                <li><Icon name="lock" /><span class="sb-auth-list__text"><strong>Recovery codes</strong><small>6 of 8 left</small></span><Button size="sm" variant="outline" tone="neutral">Show</Button></li>
+                <li><Icon name="lucide:lock" /><span class="sb-auth-list__text"><strong>Password</strong><small>Changed 4 months ago</small></span><Button size="sm" variant="outline" tone="neutral">Change</Button></li>
+                <li><Icon name="lucide:smartphone" /><span class="sb-auth-list__text"><strong>Authenticator app</strong><small>{{ app ? 'On since 2 March' : 'Off' }}</small></span><Switch :model-value="app" label="Authenticator app" @update:model-value="toggleApp" /></li>
+                <li><Icon name="lucide:message-square" /><span class="sb-auth-list__text"><strong>SMS codes</strong><small>+374 •• ••• 118</small></span><Switch v-model="sms" label="SMS codes" /></li>
+                <li><Icon name="lucide:lock" /><span class="sb-auth-list__text"><strong>Recovery codes</strong><small>6 of 8 left</small></span><Button size="sm" variant="outline" tone="neutral">Show</Button></li>
               </ul>
             </Panel>
             <Panel title="Passkeys" description="Sign in with a fingerprint, a face or a key" :level="2">
-              <template #actions><Button size="sm" @click="addKey"><template #leading><Icon name="plus" /></template>Add a passkey</Button></template>
+              <template #actions><Button size="sm" @click="addKey"><template #leading><Icon name="lucide:plus" /></template>Add a passkey</Button></template>
               <MotionGroup tag="ul" preset="fade-start" class="sb-auth-list" aria-label="Passkeys">
-                <li v-for="key in passkeys" :key="key.id"><Icon name="key" /><span class="sb-auth-list__text"><strong>{{ key.name }}</strong><small>Added {{ key.added }}</small></span><Button size="sm" variant="ghost" tone="negative" @click="removeKey(key)">Remove</Button></li>
+                <li v-for="key in passkeys" :key="key.id"><Icon name="lucide:key-round" /><span class="sb-auth-list__text"><strong>{{ key.name }}</strong><small>Added {{ key.added }}</small></span><Button size="sm" variant="ghost" tone="negative" @click="removeKey(key)">Remove</Button></li>
               </MotionGroup>
               <EmptyState v-if="!passkeys.length" title="No passkeys" description="A passkey is faster than a password and cannot be phished." />
             </Panel>
@@ -152,7 +152,7 @@ export const Sessions: Story = {
       <div style="padding: 2rem; min-height: 100vh; background: var(--m-surface-canvas)">
         <h1 class="sb-auth-title" style="margin-block-end: 1.5rem">Devices</h1>
         <Panel title="Where you are signed in" :description="list.length + ' sessions'" :level="2" style="max-width: 44rem">
-          <template #actions><Button size="sm" variant="outline" tone="negative" :disabled="list.length < 2" @click="endAll"><template #leading><Icon name="logOut" /></template>Sign out everywhere else</Button></template>
+          <template #actions><Button size="sm" variant="outline" tone="negative" :disabled="list.length < 2" @click="endAll"><template #leading><Icon name="lucide:log-out" /></template>Sign out everywhere else</Button></template>
           <MotionGroup tag="ul" preset="fade-start" :stagger="0.05" appear class="sb-auth-list" aria-label="Sessions">
             <li v-for="s in list" :key="s.id">
               <span class="sb-auth-badge" :data-tone="s.place.includes('Germany') ? 'warning' : 'info'" style="width: 2.5rem; height: 2.5rem; font-size: 1.25rem" aria-hidden="true"><Icon :name="s.kind" /></span>
@@ -160,7 +160,7 @@ export const Sessions: Story = {
                 <span class="sb-row"><strong>{{ s.device }}</strong><Badge v-if="s.current" tone="positive" dot>This device</Badge><Badge v-else-if="s.place.includes('Germany')" tone="warning">New place</Badge></span>
                 <small>{{ s.place }}, <span dir="ltr">{{ s.ip }}</span>, {{ s.when }}</small>
               </span>
-              <Tooltip v-if="!s.current" text="End this session"><Button square size="sm" variant="ghost" tone="negative" :aria-label="'Sign out of ' + s.device" @click="end(s.id)"><Icon name="logOut" /></Button></Tooltip>
+              <Tooltip v-if="!s.current" text="End this session"><Button square size="sm" variant="ghost" tone="negative" :aria-label="'Sign out of ' + s.device" @click="end(s.id)"><Icon name="lucide:log-out" /></Button></Tooltip>
             </li>
           </MotionGroup>
         </Panel>
@@ -188,7 +188,7 @@ export const SignInHistory: Story = {
       <div style="padding: 2rem; min-height: 100vh; background: var(--m-surface-canvas)">
         <h1 class="sb-auth-title" style="margin-block-end: 1.5rem">Sign in history</h1>
         <Panel title="Last 30 days" :level="2" flush>
-          <template #actions><Button size="sm" variant="outline" tone="neutral"><template #leading><Icon name="download" /></template>Export CSV</Button></template>
+          <template #actions><Button size="sm" variant="outline" tone="neutral"><template #leading><Icon name="lucide:download" /></template>Export CSV</Button></template>
           <div class="sb-stack-sm" style="padding-inline: var(--m-space-lg)">
             <Tabs v-model="tab" label="Filter" :items="[{ value: 'all', label: 'All', count: history.length }, { value: 'failed', label: 'Failed', count: history.filter(h => h.result !== 'Success').length }]" />
           </div>
@@ -238,7 +238,7 @@ export const ConfirmIdentity: Story = {
           <form ref="box" class="sb-stack" novalidate @submit.prevent="confirmIt">
             <PasswordField v-model="password" :error="error" hint='Any password works, "wrong" fails' />
             <Divider align="center">or</Divider>
-            <Button block variant="outline" tone="neutral"><template #leading><Icon name="fingerprint" /></template>Use a passkey</Button>
+            <Button block variant="outline" tone="neutral"><template #leading><Icon name="lucide:fingerprint" /></template>Use a passkey</Button>
           </form>
           <template #footer="{ close }"><Button variant="ghost" tone="neutral" @click="close">Cancel</Button><Button :loading="busy" @click="confirmIt">Confirm</Button></template>
         </Dialog>
@@ -292,18 +292,18 @@ export const AddPasskey: Story = {
         <AuthCard>
           <Motion preset="blur-up" mode="out-in">
             <div v-if="state === 'intro' || state === 'waiting'" key="intro" class="sb-stack">
-              <AuthHeading icon="fingerprint" :pulse="state === 'waiting'" title="Add a passkey" lead="Sign in with the fingerprint or face of this device. Nothing to remember, nothing to steal." />
+              <AuthHeading icon="lucide:fingerprint" :pulse="state === 'waiting'" title="Add a passkey" lead="Sign in with the fingerprint or face of this device. Nothing to remember, nothing to steal." />
               <MotionGroup tag="ul" preset="fade-up" :stagger="0.08" appear class="sb-auth-rules">
-                <li v-for="p in ['Faster than a password and a code', 'Works only on momo.app, phishing pages get nothing', 'Syncs between your devices of one account']" :key="p" data-met><Icon name="checkCircle" />{{ p }}</li>
+                <li v-for="p in ['Faster than a password and a code', 'Works only on momo.app, phishing pages get nothing', 'Syncs between your devices of one account']" :key="p" data-met><Icon name="lucide:circle-check" />{{ p }}</li>
               </MotionGroup>
               <Button block size="lg" :loading="state === 'waiting'" @click="start">Continue</Button>
             </div>
             <form v-else-if="state === 'name'" key="name" class="sb-stack" novalidate @submit.prevent="state = 'done'">
-              <AuthHeading icon="key" title="Name the passkey" lead="So you know it in the list later." />
+              <AuthHeading icon="lucide:key-round" title="Name the passkey" lead="So you know it in the list later." />
               <Field label="Name"><Input v-model="name" /></Field>
               <Button type="submit" block size="lg">Save</Button>
             </form>
-            <div v-else key="done" class="sb-stack"><AuthHeading icon="checkCircle" tone="positive" center title="Passkey added" :lead="name + ' can sign you in now.'" /></div>
+            <div v-else key="done" class="sb-stack"><AuthHeading icon="lucide:circle-check" tone="positive" center title="Passkey added" :lead="name + ' can sign you in now.'" /></div>
           </Motion>
         </AuthCard>
       </AuthLayout>`,
@@ -334,13 +334,13 @@ export const DeleteAccount: Story = {
           <Panel v-if="!done" key="form" title="This cannot be undone" :level="2" style="max-width: 36rem">
             <div class="sb-stack">
               <Grid :columns="2" gap="md" min="12rem">
-                <div class="sb-stack-sm"><strong>Goes away</strong><ul class="sb-auth-rules"><li><Icon name="close" />Your sign in and passkeys</li><li><Icon name="close" />Your settings and drafts</li></ul></div>
-                <div class="sb-stack-sm"><strong>Stays with the clinic</strong><ul class="sb-auth-rules"><li data-met><Icon name="check" />Visits you booked</li><li data-met><Icon name="check" />Notes in the cards</li></ul></div>
+                <div class="sb-stack-sm"><strong>Goes away</strong><ul class="sb-auth-rules"><li><Icon name="lucide:x" />Your sign in and passkeys</li><li><Icon name="lucide:x" />Your settings and drafts</li></ul></div>
+                <div class="sb-stack-sm"><strong>Stays with the clinic</strong><ul class="sb-auth-rules"><li data-met><Icon name="lucide:check" />Visits you booked</li><li data-met><Icon name="lucide:check" />Notes in the cards</li></ul></div>
               </Grid>
               <Field label="Why are you leaving?" optional><Select v-model="reason" placeholder="Pick a reason" :options="[{ value: 'job', label: 'I left the clinic' }, { value: 'dup', label: 'I have another account' }, { value: 'other', label: 'Something else' }]" /></Field>
               <Field label="Type anna@smile.am to confirm"><Input v-model="typed" type="email" autocomplete="off" /></Field>
             </div>
-            <template #footer><Button variant="ghost" tone="neutral">Keep the account</Button><Button tone="negative" :disabled="typed !== 'anna@smile.am'" :loading="busy" @click="remove"><template #leading><Icon name="trash" /></template>Delete forever</Button></template>
+            <template #footer><Button variant="ghost" tone="neutral">Keep the account</Button><Button tone="negative" :disabled="typed !== 'anna@smile.am'" :loading="busy" @click="remove"><template #leading><Icon name="lucide:trash-2" /></template>Delete forever</Button></template>
           </Panel>
           <EmptyState v-else key="done" title="Account deleted" description="We sent a copy of your data to anna@smile.am. Goodbye." />
         </Motion>

@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, typecheck, size, test]
+        task: [lint, typecheck, size, test, visual]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -28,11 +28,16 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - if: matrix.task == 'test'
+      - if: matrix.task == 'test' || matrix.task == 'visual'
         run: pnpm exec playwright install --with-deps chromium
       - if: matrix.task == 'size'
         run: pnpm run build
       - run: pnpm run ${{ matrix.task }}
+      - if: failure() && matrix.task == 'visual'
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff
+          path: .vitest/attachments
 
   release:
     if: github.event_name == 'push'

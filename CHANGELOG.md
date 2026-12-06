@@ -11,20 +11,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `Switch` takes `size`, `invalid` and `required`, from its props, the nearest `Field` or the defaults, as `Checkbox` does. Inside a `Field` with an error the track gets a red edge and the switch is announced as invalid and required.
+- `Form` checks every `Field` inside it before `submit`: a field with `:value` and `required` or `:rules` shows its error after the focus leaves it or after the first try, a failed submit fires `invalid` with the problems in the order of the page and moves the focus to the first wrong control.
+- `DateRangePicker`: a start and an end date in one control, typed or picked in one calendar. `Calendar` takes `range` and lights the days up to the pointer while the end is open.
+- `HoverCard`: more about a link or a name on hover or focus, with delays to move the pointer into the card. A touch does not open it.
+- `ContextMenu`, `Toolbar` with one tab stop and arrow keys, `Heading`, `Text` and `Link` that goes through `RouterLink` inside the app and opens other sites in a new tab.
+- `virtual` on `DataTable`, `Select`, `Tree` and `Combobox` draws the rows in view and 6 more on each side. Screen readers keep the full count from `aria-rowcount`, `aria-setsize` and `aria-posinset`.
+- `Menu`: submenus through `items` on an item, headings through `group`, links through `href`, checkboxes through `kind: 'checkbox'`, and the `select` event.
+- `size` and the defaults of `useDefaults` on `Textarea`, `TagsInput`, `FileUpload`, `ColorPicker`, `Rating` and `Slider`; `Slider` also takes `invalid` and `required`.
+- `registerIconCollection()` and `icons.collections` take a whole set of `@iconify-json/*` with its aliases and sizes. Names such as `lucide:trash-2` are aliases there and were drawn empty before.
 - `SECURITY.md`: how to report a vulnerability privately on GitHub.
+- Screenshots of `material`, `carbon` and `fluent`, light and dark, in `pnpm run visual` and in CI; the workflow Visual references draws them again.
 
 ### Changed
 
+- Dialogs, menus, selects, popovers, tooltips, hover cards and toasts open in the top layer of the browser through `popover="manual"`, above any `z-index` of the app. Unstyled mode and browsers without `popover` keep the layers of `--m-layer-*`.
+- The kit needs `@momo-framework/themes` 0.4.0. The thumb of a checked `Switch` takes its size from `switch.thumbChecked`: 24 px instead of 16 px in `material`.
+- An error toast stays until it is closed, WCAG 2.2.1. Other toasts still close after 2 seconds; `duration` gives an error a timer back.
+- `icons.fallbackToApi` is off: an unknown icon name no longer sends a request to `api.iconify.design`. Vue warns once in development about an unregistered name and about a name without a collection, such as `"check"`.
+- An open `Dialog` makes the rest of the page `inert`, a dialog under a nested one included; toasts stay reachable.
+- `styles.css` is minified with Lightning CSS: 20.7 KB gzip instead of 21.6 KB with the new components in it.
 - The kit is described as Vue components for web applications, not only for CRM: the README in three languages, the description of the package, the Storybook introduction, the skill and `DESIGN.md`. `DESIGN.md` lists all 23 presets instead of 7.
 - A tooltip no longer opens from a touch: a finger has no hover to close it, and the tooltip stayed over the screen until the next tap.
 - The last crumb of `Breadcrumbs` shows its full text on hover when it is cut with an ellipsis.
 
+### Deprecated
+
+- `Dialog` `position: 'left'` and `'right'`: use `'start'` and `'end'`, which follow the reading direction. Vue warns once in development; the physical sides go away in 1.0.
+
 ### Fixed
 
+- The stories drew more than 160 icons empty: their names had no collection (`"arrowLeft"`, `"checkCircle"`). A story now fails on any warning of Vue.
 - `DataTable`, `Select` and `Tree` find the selected and the expanded rows in a set instead of searching the array for every row. A table of 5 000 rows with all of them selected made 25 million comparisons per render.
 - `DataTable` sorts text by the language of the kit instead of the language of the browser.
 - An open menu, select or popover reads the layers of the parents of its anchor once when it opens, instead of on every frame of a scroll.
-- The story of `Toast` said an error stays until it is closed. Every toast closes after 2 seconds, an error one included, and `duration: 0` keeps one open; the story shows both.
 
 
 ## [0.16.5] - 2026-12-05

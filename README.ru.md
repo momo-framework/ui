@@ -43,7 +43,7 @@
 
 ## Возможности
 
-- 82 компонента, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
+- 88 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
   `MField`
 - В режиме со стилями `styles.css` рисует каждый компонент из токенов
 - `unstyled: true` оставляет поведение, ARIA и клавиатуру, а внешний вид
@@ -54,7 +54,14 @@
   `data-open` или `data-invalid`
 - Клавиатура и ARIA по шаблонам WAI-ARIA для listbox, меню, вкладок, диалога
   и переключателя
-- Диалог держит фокус внутри и возвращает его после закрытия
+- Диалог держит фокус внутри, делает страницу за собой `inert` и возвращает
+  фокус после закрытия
+- Диалоги, меню, поповеры, подсказки и тосты открываются в top layer
+  браузера, выше любого `z-index` приложения
+- `virtual` у `DataTable`, `Select`, `Tree` и `Combobox` рисует только видимые
+  строки и ещё по 6 с каждой стороны
+- `Form` проверяет каждое `Field` перед отправкой и переводит фокус на первую
+  ошибку
 - Попапы стоят с фиксированным позиционированием и переворотом, поэтому
   `overflow: hidden` таблицы не обрезает меню
 - 23 пресета `@momo-framework/themes`, по умолчанию `material`
@@ -181,7 +188,9 @@ app.use(MomoUI, {
   `{ Button: { variant: 'outline' } }`
 - **`motion`.** Пресет для каждого оверлея, или `false` для CSS-переходов
 - **`reset`.** `false` выключает reset кита в слое `momo.reset`
-- **`icons`.** Дополнительные коллекции иконок и API Iconify
+- **`icons`.** Коллекции иконок сверх 38 встроенных иконок Lucide, например
+  `@iconify-json/lucide`. `fallbackToApi: true` грузит незнакомое имя из API
+  Iconify, по умолчанию выключено
 - **`prefix`, `components`.** Префикс компонентов, по умолчанию `M`, или
   `false`, чтобы ничего не регистрировать глобально
 
@@ -210,14 +219,18 @@ pnpm run lint
 pnpm run typecheck
 pnpm run size
 pnpm run test
+pnpm run visual
 pnpm run storybook
 pnpm run build
 ```
 
 `pnpm run test` гоняет unit-тесты в happy-dom и каждую историю в Chromium с
-axe, затем падает при покрытии строк, веток и функций ниже 100%. CI
-запускает `lint`, `typecheck`, `size` и `test` на каждый pull request и push
-в `main`.
+axe, затем падает при покрытии строк, веток и функций ниже 100%.
+`pnpm run visual` сравнивает 12 снимков `material`, `carbon` и `fluent` в
+светлой и тёмной схеме с `test/visual/__screenshots__`. CI запускает `lint`,
+`typecheck`, `size`, `test` и `visual` на каждый pull request и push в
+`main`. Workflow Visual references заново снимает экраны в CI после
+задуманной смены вида.
 
 ## Статус
 

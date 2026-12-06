@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { useEnterMotion } from '../motion/enter.ts'
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useT } from '../config.ts'
 import { provideField } from '../composables/field.ts'
+import { firstProblem, useForm } from '../composables/form.ts'
+import type { Rule } from '../composables/form.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   label?: string
   hint?: string
   error?: string | null
@@ -16,9 +18,14 @@ const props = defineProps<{
   disabled?: boolean
   size?: ControlSize
   id?: string
+  name?: string
+  value?: unknown
+  rules?: Rule[]
   pt?: PassThrough<'root' | 'label' | 'marker' | 'control' | 'hint' | 'error'>
   unstyled?: boolean
-}>()
+}>(), { disabled: undefined })
+
+const NO_RULES: Rule[] = []
 
 const slots = defineSlots<{
   default?: (props: { id: string, invalid: boolean, describedBy: string | undefined }) => unknown
@@ -31,7 +38,27 @@ const vEnter = useEnterMotion(() => part.unstyled.value)
 const t = useT()
 const own = useId()
 const id = computed(() => props.id ?? own)
-const invalid = computed(() => Boolean(props.error))
+const form = useForm()
+const touched = ref(false)
+const root = ref<HTMLElement>()
+const disabled = computed(() => props.disabled ?? form?.disabled.value ?? false)
+const problem = computed(() => (form && !disabled.value ? firstProblem(props.value, props.rules ?? NO_RULES, props.required, t('fill_in')) : null))
+const shown = computed(() => props.error || ((touched.value || form?.submitted.value) ? problem.value : null))
+const invalid = computed(() => Boolean(shown.value))
+
+function left(event: FocusEvent) {
+  if (form && !root.value?.contains(event.relatedTarget as Node | null)) {
+    touched.value = true
+  }
+}
+
+form?.register({
+  id,
+  element: () => root.value,
+  name: computed(() => props.name ?? props.label ?? id.value),
+  problem,
+  untouch: () => (touched.value = false),
+})
 const describedBy = computed(() => (invalid.value ? `${id.value}-error` : props.hint ? `${id.value}-hint` : undefined))
 
 provideField({
@@ -40,13 +67,13 @@ provideField({
   labelledBy: computed(() => (props.label || slots.label ? `${id.value}-label` : undefined)),
   invalid,
   required: computed(() => props.required),
-  disabled: computed(() => props.disabled),
+  disabled,
   size: computed(() => props.size),
 })
 </script>
 
 <template>
-  <div v-bind="part('root', { invalid, disabled, required })">
+  <div ref="root" v-bind="part('root', { invalid, disabled, required })" @focusout="left">
     <label v-if="label || $slots.label" :id="`${id}-label`" v-bind="part('label')" :for="id">
       <slot name="label">{{ label }}</slot>
       <span v-if="required" v-bind="part('marker')" aria-hidden="true">*</span>
@@ -55,7 +82,7 @@ provideField({
     <div v-bind="part('control')">
       <slot :id="id" :invalid="invalid" :described-by="describedBy" />
     </div>
-    <p v-if="invalid" :id="`${id}-error`" v-enter="'fade-down'" v-bind="part('error')">{{ error }}</p>
+    <p v-if="invalid" :id="`${id}-error`" v-enter="'fade-down'" v-bind="part('error')">{{ shown }}</p>
     <p v-else-if="hint || $slots.hint" :id="`${id}-hint`" v-bind="part('hint')">
       <slot name="hint">{{ hint }}</slot>
     </p>

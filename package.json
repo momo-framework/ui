@@ -44,7 +44,9 @@
     "size": "node scripts/check-size.mjs",
     "lint": "node scripts/build-icons.mjs --check && eslint .",
     "typecheck": "vue-tsc --noEmit",
-    "test": "vitest run --coverage",
+    "test": "vitest run --coverage --project unit --project storybook",
+    "visual": "vitest run --project visual",
+    "visual:update": "vitest run --project visual --update",
     "prepack": "pnpm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
@@ -57,13 +59,15 @@
   },
   "dependencies": {
     "@momo-framework/motion": "^0.2.0",
-    "@momo-framework/themes": "^0.3.3",
+    "@momo-framework/themes": "^0.4.0",
     "uqr": "0.1.3"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
+    "@fontsource/geist-mono": "^5.3.0",
+    "@fontsource/geist-sans": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/noto-sans": "^5.3.0",
@@ -87,6 +91,7 @@
     "eslint-plugin-vue": "^10.13.0",
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
+    "lightningcss": "1.33.0",
     "playwright": "1.65.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

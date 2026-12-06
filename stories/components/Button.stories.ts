@@ -71,12 +71,12 @@ export const WithIcons: Story = {
     components: { Button, Icon },
     template: `
       <div class="sb-row">
-        <Button><template #leading><Icon name="plus" /></template>New patient</Button>
-        <Button variant="outline" tone="neutral"><template #leading><Icon name="phone" /></template>Call</Button>
-        <Button variant="soft">Next<template #trailing><Icon name="chevronRight" /></template></Button>
-        <Button square variant="ghost" tone="neutral" aria-label="Edit"><Icon name="edit" /></Button>
-        <Button square variant="outline" tone="negative" aria-label="Delete"><Icon name="trash" /></Button>
-        <Button square size="sm" variant="ghost" tone="neutral" aria-label="More actions"><Icon name="more" /></Button>
+        <Button><template #leading><Icon name="lucide:plus" /></template>New patient</Button>
+        <Button variant="outline" tone="neutral"><template #leading><Icon name="lucide:phone" /></template>Call</Button>
+        <Button variant="soft">Next<template #trailing><Icon name="lucide:chevron-right" /></template></Button>
+        <Button square variant="ghost" tone="neutral" aria-label="Edit"><Icon name="lucide:pencil" /></Button>
+        <Button square variant="outline" tone="negative" aria-label="Delete"><Icon name="lucide:trash-2" /></Button>
+        <Button square size="sm" variant="ghost" tone="neutral" aria-label="More actions"><Icon name="lucide:ellipsis" /></Button>
       </div>`,
   }),
 }

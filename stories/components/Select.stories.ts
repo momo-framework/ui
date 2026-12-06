@@ -74,3 +74,24 @@ export const States: StoryObj = {
       </div>`,
   }),
 }
+
+export const LongList: StoryObj = {
+  parameters: note('`virtual` draws only the options in view. Arrows, Home, End and the search walk all 5 000 codes, the list scrolls to the active one.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      options: Array.from({ length: 5000 }, (_, at) => ({ value: at + 1, label: `Service code ${String(at + 1).padStart(4, '0')}` })),
+      value: ref<number | null>(null),
+    }),
+    template: '<div class="sb-form"><Field label="Service code"><Select v-model="value" :options="options" virtual placeholder="Pick a code" /></Field></div>',
+  }),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('combobox')
+    trigger.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await userEvent.keyboard('{End}')
+    const last = await within(document.body).findByRole('option', { name: /5000/ })
+    await expect(last).toHaveAttribute('data-active')
+    await userEvent.keyboard('{Escape}')
+  },
+}
