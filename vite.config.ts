@@ -26,7 +26,11 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ['vue', 'uqr', /^@momo-framework\/(themes|motion)/],
-      output: { preserveModules: true, preserveModulesRoot: 'src', entryFileNames: '[name].js' },
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        entryFileNames: ({ name, facadeModuleId }) => facadeModuleId?.includes('?vue&type=') ? `${name}_vue_type_part.js` : `${name.replace(/\.vue$/, '')}.js`,
+      },
     },
     sourcemap: true,
     minify: false,

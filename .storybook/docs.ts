@@ -41,21 +41,9 @@ function Parts() {
   if (parts.length === 0) {
     return null
   }
-  return h(Fragment, null,
-    h('h2', { id: 'parts' }, 'Parts'),
-    h('p', null, 'Each part carries data-part and its state as data attributes. Style it from the app with [data-part=…] or pass attributes and classes to it through pt.'),
-    h('div', { className: 'sb-parts' }, parts.map(part => h('code', { key: part }, part))),
-  )
+  return h(Fragment, null, h('h2', { id: 'parts' }, 'Parts'), h('p', null, 'Each part carries data-part and its state as data attributes. Style it from the app with [data-part=…] or pass attributes and classes to it through pt.'), h('div', { className: 'sb-parts' }, parts.map(part => h('code', { key: part }, part))))
 }
 
 export function MomoDocsPage() {
-  return h(Fragment, null,
-    h(Title),
-    h(Subtitle),
-    h(Description),
-    h(Primary),
-    h(Controls, { sort: 'none' }),
-    h(Stories, { includePrimary: false, title: 'Examples' }),
-    h(Parts),
-  )
+  return h(Fragment, null, h(Title), h(Subtitle), h(Description), h(Primary), h(Controls, { sort: 'none' }), h(Stories, { includePrimary: false, title: 'Examples' }), h(Parts))
 }

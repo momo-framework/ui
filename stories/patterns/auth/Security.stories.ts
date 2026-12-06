@@ -67,7 +67,14 @@ export const Overview: Story = {
       return {
         nav: nav.map(n => ({ ...n, active: false })),
         settings: [{ label: 'Profile', icon: icon('user') }, { label: 'Security', icon: icon('settings'), active: true }],
-        app, sms, alerts, passkeys, score, toggleApp, removeKey, addKey,
+        app,
+        sms,
+        alerts,
+        passkeys,
+        score,
+        toggleApp,
+        removeKey,
+        addKey,
         sessions: sessionList.slice(0, 3),
       }
     },
