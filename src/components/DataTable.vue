@@ -269,13 +269,15 @@ function listen(on: boolean) {
 function drag(event: PointerEvent) {
   const key = dragging.value as Key
   const list = draft.value as Row[]
-  const others = [...(body.value as HTMLElement).querySelectorAll<HTMLElement>(':scope > tr[data-part="row"]')]
-    .filter((_, i) => list[i] && keyOf(list[i]) !== key)
-  const to = others.filter((tr) => {
-    const box = tr.getBoundingClientRect()
-    return box.top + box.height / 2 < event.clientY
-  }).length
-  draft.value = moved(list, key, to)
+  const { start } = virtualizer.range.value
+  const from = list.findIndex(row => keyOf(row) === key)
+  const above = [...(body.value as HTMLElement).querySelectorAll<HTMLElement>(':scope > tr[data-part="row"]')]
+    .filter((tr, i) => {
+      const row = list[start + i]
+      const box = tr.getBoundingClientRect()
+      return row && keyOf(row) !== key && box.top + box.height / 2 < event.clientY
+    })
+  draft.value = moved(list, key, start - (from < start ? 1 : 0) + above.length)
 }
 
 function drop() {

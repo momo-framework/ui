@@ -1,30 +1,71 @@
 import { onDispose } from './dispose.ts'
+import { useTopLayer } from './top-layer.ts'
 import { ref, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 
 export type Placement = 'bottom-start' | 'bottom-end' | 'bottom' | 'top-start' | 'top-end' | 'top' | 'right-start' | 'left-start'
 
-interface Options {
+export interface FloatingOptions {
   placement?: Placement
   offset?: number
   matchWidth?: boolean
   width?: string
+  topLayer?: boolean
 }
 
-export function useFloating(anchor: Ref<HTMLElement | null | undefined>, floating: Ref<HTMLElement | null | undefined>, open: Ref<boolean>, input: MaybeRefOrGetter<Options> = {}) {
+type Element = HTMLElement | null | undefined
+
+const AREA: Record<Placement, string> = {
+  'bottom-start': 'block-end span-inline-end',
+  'bottom-end': 'block-end span-inline-start',
+  'bottom': 'block-end',
+  'top-start': 'block-start span-inline-end',
+  'top-end': 'block-start span-inline-start',
+  'top': 'block-start',
+  'right-start': 'inline-end span-block-end',
+  'left-start': 'inline-start span-block-end',
+}
+
+const BLOCK_FIRST = 'flip-block, flip-inline, flip-block flip-inline'
+const INLINE_FIRST = 'flip-inline, flip-block, flip-inline flip-block'
+
+export function anchorPositioning(): boolean {
+  return typeof CSS !== 'undefined' && CSS.supports('position-area: block-end') && CSS.supports('position-try-fallbacks: flip-block')
+}
+
+let anchors = 0
+
+export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: Ref<boolean>, input: MaybeRefOrGetter<FloatingOptions> = {}) {
   const style = ref<Record<string, string>>({ position: 'fixed', top: '0px', left: '0px' })
   const placement = ref<Placement>(toValue(input).placement ?? 'bottom-start')
   let frame = 0
   let ceiling: number | undefined
+  let named: { el: HTMLElement, before: string } | undefined
 
-  const update = () => {
-    const a = anchor.value
-    const f = floating.value
-    if (!a || !f) {
-      return
+  useTopLayer(() => floating.value, () => toValue(input).topLayer === true && open.value)
+
+  const anchored = (a: HTMLElement, f: HTMLElement, options: FloatingOptions) => {
+    if (!named) {
+      named = { el: a, before: a.style.getPropertyValue('anchor-name') }
+      a.style.setProperty('anchor-name', `--m-anchor-${++anchors}`)
     }
-    const options = toValue(input)
+    const wanted = options.placement ?? 'bottom-start'
+    const block = !wanted.startsWith('right') && !wanted.startsWith('left')
+    style.value = {
+      'position': 'fixed',
+      'position-anchor': named.el.style.getPropertyValue('anchor-name'),
+      'position-area': AREA[wanted],
+      'position-try-fallbacks': block ? BLOCK_FIRST : INLINE_FIRST,
+      'inset': 'auto',
+      'margin': block ? `${options.offset ?? 4}px 0` : `0 ${options.offset ?? 4}px`,
+      ...(options.width ? { width: options.width } : options.matchWidth ? { width: 'anchor-size(width)' } : {}),
+      ...layerAbove(ceiling ??= highestLayer(a), f, style.value.zIndex),
+    }
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => (placement.value = drawnSide(a.getBoundingClientRect(), f.getBoundingClientRect(), block)))
+  }
 
+  const computed = (a: HTMLElement, f: HTMLElement, options: FloatingOptions) => {
     const rect = a.getBoundingClientRect()
     const size = { width: f.offsetWidth, height: f.offsetHeight }
     const gap = options.offset ?? 4
@@ -73,6 +114,14 @@ export function useFloating(anchor: Ref<HTMLElement | null | undefined>, floatin
     }
   }
 
+  const update = () => {
+    const a = anchor.value
+    const f = floating.value
+    if (a && f) {
+      ;(anchorPositioning() ? anchored : computed)(a, f, toValue(input))
+    }
+  }
+
   const schedule = () => {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(update)
@@ -87,6 +136,9 @@ export function useFloating(anchor: Ref<HTMLElement | null | undefined>, floatin
   let resized: ResizeObserver | null = null
 
   const listen = () => {
+    if (anchorPositioning()) {
+      return
+    }
     window.addEventListener('scroll', scrolled, true)
     window.addEventListener('resize', schedule)
     if (typeof ResizeObserver !== 'undefined' && floating.value) {
@@ -101,6 +153,10 @@ export function useFloating(anchor: Ref<HTMLElement | null | undefined>, floatin
   const stop = () => {
     cancelAnimationFrame(frame)
     ceiling = undefined
+    if (named) {
+      named.el.style.setProperty('anchor-name', named.before)
+      named = undefined
+    }
     window.removeEventListener('scroll', scrolled, true)
     window.removeEventListener('resize', schedule)
     resized?.disconnect()
@@ -123,6 +179,15 @@ export function useFloating(anchor: Ref<HTMLElement | null | undefined>, floatin
   onDispose(stop)
 
   return { style, placement, update }
+}
+
+function drawnSide(anchor: DOMRect, floating: DOMRect, block: boolean): Placement {
+  if (!block) {
+    return floating.left >= anchor.right - 1 ? 'right-start' : 'left-start'
+  }
+  const side = floating.top >= anchor.bottom - 1 ? 'bottom' : 'top'
+  const align = Math.abs(floating.left - anchor.left) < 1 ? '-start' : Math.abs(floating.right - anchor.right) < 1 ? '-end' : ''
+  return `${side}${align}` as Placement
 }
 
 function ownLayer(floating: HTMLElement, raisedTo: string | undefined): number {

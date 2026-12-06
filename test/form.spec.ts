@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { Checkbox, Field, Form, Input } from '../src/index.ts'
+import { rules } from '../src/index.ts'
 import type { FormProblem, Rule } from '../src/index.ts'
 import { firstProblem, isEmpty } from '../src/composables/form.ts'
 
@@ -146,5 +147,51 @@ describe('form rules', () => {
     expect([0, 'a', [1], true].some(isEmpty)).toBe(false)
     expect(firstProblem('', [], false, 'Fill')).toBeNull()
     expect(firstProblem('x', [() => true, () => null, () => '', () => 'Second'], true, 'Fill')).toBe('Second')
+  })
+})
+
+describe('Form values', () => {
+  it('reads the value of a field by its name from the values of the form', async () => {
+    const state = ref({ email: '', code: '12' })
+    const invalid: FormProblem[][] = []
+    const wrapper = mount(defineComponent({
+      components: { MForm: Form, Field, MInput: Input },
+      setup: () => ({ state, invalid, mail: [rules.email('Write a real email')], code: [rules.minLength(4, 'Four digits')] }),
+      template: `
+        <MForm :values="state" @invalid="invalid.push($event)">
+          <Field label="Email" name="email" :rules="mail" required><MInput v-model="state.email" /></Field>
+          <Field label="Code" name="code" :rules="code"><MInput v-model="state.code" /></Field>
+          <Field label="Note" name="note" :value="'given'"><MInput /></Field>
+          <Field label="Nameless" required><MInput /></Field>
+          <Field :value="false" required><MInput /></Field>
+          <button id="send" type="submit">Send</button>
+        </MForm>`,
+    }), { attachTo: document.body })
+    await wrapper.find('#send').trigger('click')
+    await flushPromises()
+    expect(invalid[0]!.map(p => p.message)).toEqual(['Fill in this field', 'Four digits', 'Fill in this field', 'Fill in this field'])
+    expect(invalid[0]!.map(p => p.name).slice(2, 3)).toEqual(['Nameless'])
+    expect(invalid[0]![3]!.name).toBe(document.querySelectorAll('[data-scope="field"] input')[4]!.id)
+    state.value.email = 'ani@momo'
+    state.value.code = '1234'
+    await nextTick()
+    expect(errors()).toEqual(['Write a real email', 'Fill in this field', 'Fill in this field'])
+    wrapper.unmount()
+  })
+})
+
+describe('rules', () => {
+  it('checks a pattern, an email, a length and a number', () => {
+    expect(rules.email('bad')('ani@momo.am')).toBe(true)
+    expect(rules.email('bad')('ani@momo')).toBe('bad')
+    expect(rules.pattern(/^\d+$/, 'digits')('12a')).toBe('digits')
+    expect(rules.minLength(3, 'short')('ab')).toBe('short')
+    expect(rules.minLength(2, 'short')(['a', 'b'])).toBe(true)
+    expect(rules.maxLength(2, 'long')('abc')).toBe('long')
+    expect(rules.maxLength(3, 'long')(1234)).toBe('long')
+    expect(rules.min(18, 'young')(17)).toBe('young')
+    expect(rules.min(18, 'young')('18')).toBe(true)
+    expect(rules.max(5, 'many')(6)).toBe('many')
+    expect(rules.max(5, 'many')(5)).toBe(true)
   })
 })

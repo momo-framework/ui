@@ -7,7 +7,6 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import { inheritFieldSize, useField } from '../composables/field.ts'
-import { useTopLayer } from '../composables/top-layer.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
@@ -60,11 +59,10 @@ const open = ref(false)
 const active = ref(-1)
 const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
-useTopLayer(() => popup.value, () => !part.unstyled.value)
 const field = ref<InstanceType<typeof Input>>()
 const anchor = computed(() => root.value)
 
-const { style, placement: side } = useFloating(anchor, popup, open, () => ({ placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
+const { style, placement: side } = useFloating(anchor, popup, open, () => ({ topLayer: !part.unstyled.value, placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
 useDismiss(open, () => [root.value, popup.value], () => (open.value = false))
 
 const short = computed(() => query.value.trim().length < props.minLength)

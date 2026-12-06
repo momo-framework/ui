@@ -2,6 +2,9 @@ import { useMotion } from '@momo-framework/motion'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, beforeAll } from 'vitest'
 
+const css = CSS
+Object.defineProperty(globalThis, 'CSS', { configurable: true, writable: true, value: { ...css, escape: css.escape, supports: (...args: [string] | [string, string]) => !args[0].startsWith('position-') && css.supports(...(args as [string])) } })
+
 beforeAll(() => {
   useMotion().gsap.globalTimeline.timeScale(40)
   globalThis.fetch = () => Promise.reject(new TypeError('unit tests do not reach the network'))

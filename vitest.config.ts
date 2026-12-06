@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config'
 
 const storybook = fileURLToPath(new URL('./.storybook', import.meta.url))
 
+const screenshots = { comparatorName: 'pixelmatch', comparatorOptions: { threshold: 0.1, allowedMismatchedPixelRatio: 0.002 } } as const
+
 export default defineConfig({
   plugins: [vue()],
   optimizeDeps: {
@@ -56,7 +58,28 @@ export default defineConfig({
             headless: true,
             provider: playwright(),
             instances: [{ browser: 'chromium', viewport: { width: 800, height: 1200 } }],
-            expect: { toMatchScreenshot: { comparatorName: 'pixelmatch', comparatorOptions: { threshold: 0.1, allowedMismatchedPixelRatio: 0.002 } } },
+            expect: { toMatchScreenshot: screenshots },
+          },
+        },
+      },
+      {
+        extends: true,
+        plugins: [storybookTest({ configDir: storybook, storybookScript: 'pnpm storybook --no-open' })],
+        test: {
+          name: 'visual-stories',
+          setupFiles: ['test/visual/stories.setup.ts'],
+          api: { allowWrite: true },
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),
+            instances: [{ browser: 'chromium' }],
+            expect: {
+              toMatchScreenshot: {
+                ...screenshots,
+                resolveScreenshotPath: ({ root, arg, browserName, platform, ext }) => `${root}/test/visual/__screenshots__/stories/${arg}-${browserName}-${platform}${ext}`,
+              },
+            },
           },
         },
       },

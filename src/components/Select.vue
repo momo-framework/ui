@@ -7,7 +7,6 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { inheritFieldSize, useField } from '../composables/field.ts'
 import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
-import { useTopLayer } from '../composables/top-layer.ts'
 import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import type { PassThrough } from '../pt.ts'
@@ -69,10 +68,9 @@ const active = ref(-1)
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const popup = ref<HTMLElement>()
-useTopLayer(() => popup.value, () => !part.unstyled.value)
 const search = ref<HTMLInputElement>()
 
-const { style, placement: side } = useFloating(trigger, popup, open, () => ({ placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
+const { style, placement: side } = useFloating(trigger, popup, open, () => ({ topLayer: !part.unstyled.value, placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
 useDismiss(open, () => [root.value, popup.value], reason => close(reason === 'escape'))
 
 const chipped = computed(() => Boolean(props.multiple && props.chips))

@@ -6,6 +6,7 @@ import { createTheme, presets } from '@momo-framework/themes'
 import { applyPreset, focusable, useColorMode, useDismiss, useFloating, useFocusTrap, useFullscreen, useScrollLock, useTheme, useToast, vRipple, withViewTransition } from '../src/index.ts'
 import { useColorModeSource } from '../src/composables/theme.ts'
 import type { ColorMode } from '../src/composables/theme.ts'
+import type { FloatingOptions } from '../src/composables/floating.ts'
 
 const tick = async () => {
   await flushPromises()
@@ -487,6 +488,77 @@ describe('useFloating', () => {
     const fixed = await place({ placement: 'bottom-start', matchWidth: true, width: '18rem' }, rect(300, 100))
     expect(fixed.api.style.value.width).toBe('18rem')
     for (const item of [below, above, right, left, centre, fixed]) item.wrapper.unmount()
+  })
+
+  it('leaves the place to CSS anchor positioning where the browser has it', async () => {
+    vi.stubGlobal('CSS', { supports: () => true })
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
+      fn()
+      return 1
+    })
+    const listen = vi.spyOn(window, 'addEventListener')
+    const anchor = document.createElement('button')
+    anchor.style.setProperty('anchor-name', '--own')
+    document.body.append(anchor)
+    const floating = document.createElement('div')
+    document.body.append(floating)
+    const anchorAt = vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(rect(100, 300))
+    const floatingAt = vi.spyOn(floating, 'getBoundingClientRect').mockReturnValue(rect(100, 334, 200, 150))
+    const options = ref<FloatingOptions>({ placement: 'bottom-start', matchWidth: true })
+    const open = ref(true)
+    let api!: ReturnType<typeof useFloating>
+    const wrapper = host(() => {
+      api = useFloating(ref(anchor), ref(floating), open, options)
+    })
+    await tick()
+    const name = anchor.style.getPropertyValue('anchor-name')
+    expect(name).toMatch(/^--m-anchor-\d+$/)
+    expect(api.style.value).toMatchObject({ 'position': 'fixed', 'position-anchor': name, 'position-area': 'block-end span-inline-end', 'position-try-fallbacks': 'flip-block, flip-inline, flip-block flip-inline', 'inset': 'auto', 'margin': '4px 0', 'width': 'anchor-size(width)' })
+    expect(api.style.value.top).toBeUndefined()
+    expect(api.placement.value).toBe('bottom-start')
+    expect(listen.mock.calls.some(([type]) => type === 'scroll' || type === 'resize')).toBe(false)
+
+    floatingAt.mockReturnValue(rect(0, 100, 100, 150))
+    anchorAt.mockReturnValue(rect(0, 300))
+    options.value = { placement: 'top-end', width: '18rem', offset: 8 }
+    await tick()
+    expect(api.style.value).toMatchObject({ 'position-area': 'block-start span-inline-start', 'width': '18rem', 'margin': '8px 0' })
+    expect(api.placement.value).toBe('top-start')
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
+
+    floatingAt.mockReturnValue(rect(40, 100, 20, 150))
+    options.value = { placement: 'top' }
+    await tick()
+    expect(api.placement.value).toBe('top')
+
+    floatingAt.mockReturnValue(rect(204, 300, 200, 150))
+    options.value = { placement: 'right-start' }
+    await tick()
+    expect(api.style.value).toMatchObject({ 'position-area': 'inline-end span-block-end', 'position-try-fallbacks': 'flip-inline, flip-block, flip-inline flip-block', 'margin': '0 4px' })
+    expect(api.style.value.width).toBeUndefined()
+    expect(api.placement.value).toBe('right-start')
+
+    floatingAt.mockReturnValue(rect(-210, 300, 200, 150))
+    options.value = { placement: 'left-start' }
+    await tick()
+    expect(api.placement.value).toBe('left-start')
+
+    floatingAt.mockReturnValue(rect(0, 300, 100, 150))
+    anchorAt.mockReturnValue(rect(0, 100, 100, 30))
+    options.value = { placement: 'bottom-end' }
+    await tick()
+    expect(api.placement.value).toBe('bottom-start')
+    floatingAt.mockReturnValue(rect(-20, 300, 120, 150))
+    api.update()
+    expect(api.placement.value).toBe('bottom-end')
+    options.value = {}
+    await tick()
+    expect(api.style.value['position-area']).toBe('block-end span-inline-end')
+
+    open.value = false
+    await tick()
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe('--own')
+    wrapper.unmount()
   })
 
   it('mirrors the sides in RTL', async () => {

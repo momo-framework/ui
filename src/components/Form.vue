@@ -12,6 +12,7 @@ export interface FormProblem {
 }
 
 const props = withDefaults(defineProps<{
+  values?: Readonly<Record<string, unknown>>
   disabled?: boolean
   pt?: PassThrough<'root'>
   unstyled?: boolean
@@ -32,7 +33,7 @@ const root = ref<HTMLFormElement>()
 const submitted = ref(false)
 const { fields, register } = useFormRegistry()
 
-provideForm({ submitted, disabled: computed(() => props.disabled), register })
+provideForm({ submitted, disabled: computed(() => props.disabled), values: computed(() => props.values), register })
 
 const ordered = () => [...fields].sort((a, b) => ((a.element() as Node).compareDocumentPosition(b.element() as Node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
 

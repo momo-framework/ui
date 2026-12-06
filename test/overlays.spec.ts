@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { Alert, Button as MButton, Dialog as MDialog, Menu, Select, Tabs, ToastViewport, useToast } from '../src/index.ts'
+import { Alert, Button as MButton, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast } from '../src/index.ts'
 
 const tick = async () => {
   await flushPromises()
@@ -322,5 +322,61 @@ describe('popups inside a layer', () => {
     await nextTick()
     const popup = document.querySelector<HTMLElement>('[data-scope="select"][data-part="popup"]')
     expect(popup?.style.zIndex).toBe('1301')
+  })
+})
+
+describe('Escape inside a dialog', () => {
+  it('closes the tooltip first and the dialog with the next press', async () => {
+    const wrapper = mount(defineComponent({
+      components: { MDialog, Tooltip },
+      setup: () => ({ open: ref(true) }),
+      template: `<MDialog v-model:open="open" title="Call"><Tooltip text="Mute the call"><button id="mute">Mute</button></Tooltip></MDialog>`,
+    }), { attachTo: document.body })
+    await tick()
+    document.getElementById('mute')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await tick()
+    const tip = () => document.querySelector<HTMLElement>('[role="tooltip"]')!
+    expect(tip().style.display).not.toBe('none')
+    const escape = () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    escape()
+    await tick()
+    expect(tip().style.display).toBe('none')
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    escape()
+    await tick()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    wrapper.unmount()
+  })
+})
+
+describe('A hover card inside a dialog', () => {
+  it('stays usable: not inert, and the focus may enter its links', async () => {
+    const card = ref(false)
+    const wrapper = mount(defineComponent({
+      components: { MDialog, HoverCard, Tooltip },
+      setup: () => ({ open: ref(true), card }),
+      template: `
+        <MDialog v-model:open="open" title="Visit">
+          <HoverCard v-model:open="card"><a id="who" href="#ani">Ani</a><template #content><a id="profile" href="#profile">Profile</a></template></HoverCard>
+          <Tooltip text="Mute"><button id="mute">Mute</button></Tooltip>
+        </MDialog>`,
+    }), { attachTo: document.body, global: { stubs: { transition: false } } })
+    await tick()
+    card.value = true
+    await tick()
+    const content = document.querySelector<HTMLElement>('[data-scope="hover-card"][data-part="content"]')!
+    expect(content.closest('[inert]')).toBeNull()
+    const link = document.getElementById('profile')!
+    link.focus()
+    link.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await tick()
+    expect(document.activeElement).toBe(link)
+    document.getElementById('mute')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await tick()
+    const tip = document.querySelector<HTMLElement>('[role="tooltip"]')!
+    tip.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await tick()
+    expect(document.activeElement).not.toBe(document.body)
+    wrapper.unmount()
   })
 })
