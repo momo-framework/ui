@@ -288,6 +288,17 @@ describe('Tag', () => {
 })
 
 describe('Tooltip', () => {
+  it('does not open from a touch, which has no hover to close it', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(Tooltip, { props: { text: 'Call back', delay: 0 }, slots: { default: '<button>Call</button>' }, attachTo: document.body })
+
+    wrapper.find('[data-part="root"]').element.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }))
+    vi.runAllTimers()
+    await nextTick()
+    expect(document.querySelector<HTMLElement>('[role="tooltip"]')?.style.display).toBe('none')
+    vi.useRealTimers()
+  })
+
   it('opens after a delay on hover and closes on Escape', async () => {
     vi.useFakeTimers()
     const wrapper = mount(Tooltip, { props: { text: 'Call back', delay: 300 }, slots: { default: '<button>Call</button>' }, attachTo: document.body })

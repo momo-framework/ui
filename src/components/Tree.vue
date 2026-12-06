@@ -43,12 +43,14 @@ const part = usePart('tree', props)
 const root = ref<HTMLElement>()
 const focused = ref<string | null>(null)
 
+const opened = computed(() => new Set(expanded.value))
+
 const rows = computed<Row[]>(() => {
   const out: Row[] = []
   const walk = (nodes: TreeNode[], level: number, parent: string | null) => {
     nodes.forEach((node, index) => {
       out.push({ node, level, position: index + 1, siblings: nodes.length, parent })
-      if (node.children?.length && expanded.value.includes(node.id)) {
+      if (node.children?.length && opened.value.has(node.id)) {
         walk(node.children, level + 1, node.id)
       }
     })
@@ -60,7 +62,7 @@ const rows = computed<Row[]>(() => {
 const current = computed(() => focused.value ?? selected.value ?? rows.value.find(row => !row.node.disabled)?.node.id ?? null)
 
 function isOpen(node: TreeNode): boolean {
-  return expanded.value.includes(node.id)
+  return opened.value.has(node.id)
 }
 
 function toggle(node: TreeNode, open = !isOpen(node)): void {

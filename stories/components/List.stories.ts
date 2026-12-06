@@ -31,3 +31,32 @@ Rows read as a whole: an icon of what it is, a title, one line under it and an a
 export default meta
 
 export const Playground: StoryObj = {}
+
+export const Plain: StoryObj = {
+  args: { items: [{ key: 1, title: 'Reminders by SMS' }, { key: 2, title: 'Reminders by email' }, { key: 3, title: 'Weekly report' }], label: 'Notifications' },
+  parameters: { docs: { description: { story: 'Rows with a title only, without an icon or a line under it.' } } },
+}
+
+export const LongText: StoryObj = {
+  args: {
+    items: [
+      { key: 1, title: 'Firefox 140 on a shared computer at the reception desk of the second floor of the clinic', description: '2a02:4780:10:5::1 · 14 days ago, last activity in the schedule of Dr. Hakobyan', icon: 'lucide:monitor' },
+      { key: 2, title: 'Safari · iOS', description: '37.252.80.4 · 2 hours ago', icon: 'lucide:smartphone' },
+    ],
+    label: 'Devices',
+  },
+  parameters: { docs: { description: { story: 'A long title and a long line under it wrap inside the row, the action stays on the end.' } } },
+}
+
+export const Empty: StoryObj = {
+  parameters: { docs: { description: { story: 'An empty List is an empty list element with no rows. Put an EmptyState in its place that says why it is empty.' } } },
+  render: () => ({
+    components: kit,
+    setup: () => ({ devices: [] }),
+    template: `
+      <div class="sb-card" style="max-width: 44rem">
+        <List v-if="devices.length" :items="devices" label="Devices" />
+        <EmptyState v-else title="No other devices" description="You are signed in only on this one." />
+      </div>`,
+  }),
+}

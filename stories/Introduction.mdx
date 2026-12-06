@@ -4,9 +4,10 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Momo UI
 
-Vue components for CRMs and work interfaces built on Momo: the desk of a clinic, the panel of a
-seller, the back office of a service. The person on the screen keeps it open for a working day and
-repeats the same ten actions hundreds of times, so the kit is quiet, dense and checkable.
+Vue components for web applications built on Momo: a CRM, an admin panel, a booking page, a
+personal account, a dashboard. 82 components keep behaviour, keyboard and ARIA in one layer and the
+look in tokens of 23 presets, so the same screen can read as Material, Carbon or Fluent without a
+line of CSS.
 
 ## The toolbar
 
@@ -14,7 +15,7 @@ Every story follows the toolbar above it, the same way an app follows its theme.
 
 | Control | What it changes |
 | --- | --- |
-| Preset | the design language: shape, shadows or lines, focus, fields, menus, navigation. `material` by default, also `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant` |
+| Preset | the design language: shape, shadows or lines, focus, fields, menus, navigation. 23 presets, `material` by default, also `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic` |
 | Primary | the accent of the main action, selection and focus: 17 colours, `noir` or any colour of the app |
 | Surface | the greys of surfaces, text and lines |
 | Density | the height of controls and table rows |
@@ -68,6 +69,7 @@ export default defineNuxtConfig({
 
 - **Foundations**: colours, type, sizes, shadows and icons of the preset on screen.
 - **Components**: each with a playground, every state and notes on when to use it.
-- **Patterns**: whole screens of a clinic CRM put together from the kit.
+- **Patterns**: whole screens put together from the kit: sign-in and sign-up, settings, onboarding,
+  errors and the desk of a clinic as one worked example of a CRM.
 - **Theming**: presets side by side, a theme for a part of the page, runtime changes, `pt` and
   `unstyled`.

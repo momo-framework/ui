@@ -14,3 +14,17 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {}
+
+export const InMenuAndHint: Story = {
+  parameters: { docs: { description: { story: 'Shortcuts inside text, a single key and a key with a long name. On an RTL page the order of the keys stays the same.' } } },
+  render: () => ({
+    components: { Kbd },
+    template: `
+      <div class="sb-stack-sm">
+        <p style="margin:0">Save <Kbd :keys="['Ctrl', 'S']" /></p>
+        <p style="margin:0">Next field <Kbd>Tab</Kbd>, previous <Kbd :keys="['Shift', 'Tab']" /></p>
+        <p style="margin:0">Open the palette <Kbd :keys="['Ctrl', 'Shift', 'P']" /></p>
+        <p style="margin:0">Confirm <Kbd>Enter</Kbd></p>
+      </div>`,
+  }),
+}

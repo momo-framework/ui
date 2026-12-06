@@ -30,3 +30,13 @@ export const Playground: StoryObj = {
     await expect(canvas.getAllByRole('button', { name: /of/ })[1]).toHaveAttribute('aria-current', 'true')
   },
 }
+
+export const OnePerViewLoop: StoryObj = {
+  args: { perView: 1, loop: true },
+  parameters: { docs: { description: { story: 'One card at a time on a narrow screen, and the buttons wrap from the last card to the first.' } } },
+}
+
+export const WithoutDots: StoryObj = {
+  args: { perView: 3, dots: false },
+  parameters: { docs: { description: { story: 'Three cards at once and no dots: the buttons and the native scroll are enough when the row is short.' } } },
+}

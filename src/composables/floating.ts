@@ -15,6 +15,7 @@ export function useFloating(anchor: Ref<HTMLElement | null | undefined>, floatin
   const style = ref<Record<string, string>>({ position: 'fixed', top: '0px', left: '0px' })
   const placement = ref<Placement>(toValue(input).placement ?? 'bottom-start')
   let frame = 0
+  let ceiling: number | undefined
 
   const update = () => {
     const a = anchor.value
@@ -68,7 +69,7 @@ export function useFloating(anchor: Ref<HTMLElement | null | undefined>, floatin
       top: `${Math.round(top)}px`,
       left: `${Math.round(left)}px`,
       ...(options.width ? { width: options.width } : options.matchWidth ? { width: `${Math.round(rect.width)}px` } : {}),
-      ...layerAbove(a, f, style.value.zIndex),
+      ...layerAbove(ceiling ??= highestLayer(a), f, style.value.zIndex),
     }
   }
 
@@ -99,6 +100,7 @@ export function useFloating(anchor: Ref<HTMLElement | null | undefined>, floatin
 
   const stop = () => {
     cancelAnimationFrame(frame)
+    ceiling = undefined
     window.removeEventListener('scroll', scrolled, true)
     window.removeEventListener('resize', schedule)
     resized?.disconnect()
@@ -136,7 +138,7 @@ function ownLayer(floating: HTMLElement, raisedTo: string | undefined): number {
   return own
 }
 
-function layerAbove(anchor: HTMLElement, floating: HTMLElement, raisedTo: string | undefined): Record<string, string> {
+function highestLayer(anchor: HTMLElement): number {
   let highest = 0
   for (let el: HTMLElement | null = anchor.parentElement; el; el = el.parentElement) {
     const z = Number.parseInt(getComputedStyle(el).zIndex, 10)
@@ -144,6 +146,10 @@ function layerAbove(anchor: HTMLElement, floating: HTMLElement, raisedTo: string
       highest = z
     }
   }
+  return highest
+}
+
+function layerAbove(highest: number, floating: HTMLElement, raisedTo: string | undefined): Record<string, string> {
   const own = ownLayer(floating, raisedTo)
   return highest > 0 && (!Number.isFinite(own) || own <= highest) ? { zIndex: String(highest + 1) } : {}
 }

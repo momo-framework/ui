@@ -1,7 +1,7 @@
 {
   "name": "@momo-framework/ui",
-  "version": "0.16.5",
-  "description": "Vue components of Momo UI for CRM and work interfaces: styled by tokens or unstyled with pass-through",
+  "version": "0.17.0",
+  "description": "Vue components of Momo UI for web applications: styled by tokens or unstyled with pass-through",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
   "homepage": "https://github.com/momo-framework/ui",
