@@ -15,6 +15,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    server: { deps: { inline: ['@momo-framework/motion'] } },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,vue}'],
