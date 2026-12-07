@@ -15,7 +15,7 @@ Vue 3 components for web applications, drawn from the tokens of `@momo-framework
 4. **Colours come from `tone`** (`primary`, `neutral`, `positive`, `warning`, `negative`, `info`) or from tokens (`var(--m-…)`). Never a hex value.
 5. **Icons are names**: `<MIcon name="lucide:trash-2" />`. The kit carries only the 38 Lucide icons it draws itself. Any other name needs its collection in `icons.collections`, for example `lucide` from `@iconify-json/lucide`, or the icon stays empty and Vue warns in development. Buttons take icons in the `leading` and `trailing` slots. A button with an icon only gets `square` and an `aria-label`.
 6. **Texts of the kit translate themselves** (en, ru, hy). Do not pass your own "Close", "Loading", "Select all" texts unless they mean something else.
-7. **Read the component file before using a component you have not used in this task**: `components/<Name>.md` next to this file. It lists the real props, events, slots and parts. Do not guess props. The same for functions: `api/<name>.md` has the real signature.
+7. **Read the component file before using a component you have not used in this task**: `references/components/<Name>.md` next to this file. It lists the real props, events, slots and parts. Do not guess props. The same for functions: `references/functions/<name>.md` has the real signature.
 
 ## Setup
 
@@ -126,4 +126,4 @@ Each row links to the file with the full API and the notes of the component.
 
 Composables, the directive and helpers. Each row links to the signature and the notes. The lower ones (`usePart`, `useDefaults`, `useFloating`, …) are for components built on top of the kit.
 
-{{api}}
+{{functions}}

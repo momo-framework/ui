@@ -9,7 +9,8 @@ import '../src/styles/index.css'
 import '@momo-framework/qrcode/styles.css'
 import '../stories/stories.css'
 import './docs.css'
-import { storedScheme } from './brand.ts'
+import { NEUTRAL, storedScheme } from './brand.ts'
+import { storedLanguage } from './language.ts'
 import { MomoDocsContainer, MomoDocsPage } from './docs.ts'
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
@@ -31,7 +32,7 @@ import '@fontsource/noto-sans-armenian/500.css'
 
 registerIconCollection('lucide', lucide)
 
-applyPreset(createTheme(presets.material, {}))
+applyPreset(createTheme(presets.material, NEUTRAL))
 
 const configs = new Set<MomoUIConfig>()
 const TEST_SPEED = 1000
@@ -62,7 +63,7 @@ const preview: Preview = {
     dir: { description: 'Direction of the text', toolbar: { title: 'Direction', icon: 'transfer', items: [item('ltr', 'LTR'), item('rtl', 'RTL')], dynamicTitle: true } },
     locale: { description: 'Words the components say', toolbar: { title: 'Language', icon: 'globe', items: [item('en', 'English'), item('ru', 'Русский'), item('hy', 'Հայերեն')], dynamicTitle: true } },
   },
-  initialGlobals: { preset: 'material', primary: 'default', surface: 'default', density: 'default', ripple: 'default', inputVariant: 'outlined', scheme: storedScheme(), dir: 'ltr', locale: 'en' },
+  initialGlobals: { preset: 'material', primary: NEUTRAL.primary, surface: NEUTRAL.surface, density: 'default', ripple: 'default', inputVariant: 'outlined', scheme: storedScheme(), dir: 'ltr', locale: storedLanguage() },
   argTypesEnhancers: [quietControls],
   decorators: [
     (story, context) => {

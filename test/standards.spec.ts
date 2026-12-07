@@ -110,3 +110,20 @@ describe('standards of the components', () => {
     expect(components.filter(c => /<!--|^\s*\/\/|\/\*/m.test(c.source)).map(c => c.file)).toEqual([])
   })
 })
+
+describe('locales', () => {
+  type Messages = { [key: string]: string | Messages }
+  const read = (name: string) => JSON.parse(readFileSync(join(process.cwd(), 'src/locales', `${name}.json`), 'utf8')) as Messages
+  const flat = (messages: Messages, prefix = ''): [string, string][] => Object.entries(messages).flatMap(([key, value]) => (typeof value === 'string' ? [[`${prefix}${key}`, value] as [string, string]] : flat(value, `${prefix}${key}.`)))
+  const english = new Map(flat(read('en')))
+  const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort()
+
+  it.each(['ru', 'hy'])('%s says every message of English with the same placeholders', (name) => {
+    const own = new Map(flat(read(name)))
+    expect([...own.keys()].sort()).toEqual([...english.keys()].sort())
+    for (const [key, text] of english) {
+      expect(placeholders(own.get(key) ?? ''), key).toEqual(placeholders(text))
+      expect(own.get(key), key).not.toBe('')
+    }
+  })
+})

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/ui
   </h1>
@@ -202,19 +202,26 @@ Options of `app.use(MomoUI, options)`:
 
 ## Skill for AI agents
 
-The package ships a skill for Claude Code and other agents that read
-`.claude/skills`: the rules of the kit, the layout and form patterns, and a
-file per component with its props, events, slots, parts and types.
+The package ships the skill `momo-ui` for Claude Code, Codex, Cursor and other
+agents that read the [Agent Skills](https://agentskills.io/specification)
+format: the rules of the kit, the layout and form patterns, and a page per
+component with its props, events, slots, parts and types. The installer also
+copies the skills of `@momo-framework/phone`, `charts`, `maps`, `media`,
+`qrcode` and `motion` when they are installed.
 
 ```bash
-pnpm exec momo-ui-skills          # copies the skill to .claude/skills/momo-ui
-pnpm exec momo-ui-skills --list   # prints the components inside
+pnpm exec momo-ui-skills            # copies the skill of every @momo-framework package to .claude/skills
+pnpm exec momo-ui-skills --agents   # also to .agents/skills
+pnpm exec momo-ui-skills --list     # prints the skills it would copy
+pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into dist/skills/<skill>
 ```
 
-Run it again after an update of the kit. The reference part of each
-component file is generated from the code at build time. The notes are
-written by hand in `skills/momo-ui/notes/<Name>.md`, and a test fails when a
-component has no note.
+Run it again after an update. The skill sits in the npm tarball at
+`dist/skills/momo-ui`, so `npx skills-npm` finds it too. The API part of each
+page is generated from the code at build time. The note of a component is
+written by hand next to it, in `src/components/<Name>.md`, and the build stops
+when a component has no note. The rules for every package are in
+[SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md).
 
 ## Development
 
@@ -242,7 +249,7 @@ after a planned change of the look.
 
 ## Status
 
-0.18, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
+0.19, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
 Public API: the plugin and
 its options, the components with their props, slots and `pt` parts, and the
 exports of `src/index.ts`. Design decisions are in [DESIGN.md](DESIGN.md).

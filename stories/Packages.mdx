@@ -1,6 +1,9 @@
 import { Meta } from '@storybook/addon-docs/blocks'
+import { Lang } from '../.storybook/docs.ts'
 
 <Meta title="Packages" />
+
+<Lang is="en">
 
 # Packages
 
@@ -52,3 +55,60 @@ app.use(MomoPhone)
 - A dashboard, a KPI tile, a trend in a table cell: `@momo-framework/charts`.
 - A code for an authenticator app, a link to scan, a device to pair: `MQrCode` from
   `@momo-framework/qrcode`. Up to 0.17 it was part of the kit.
+
+</Lang>
+
+<Lang is="ru">
+
+# Пакеты
+
+`@momo-framework/ui` держит компоненты, которые нужны почти каждому экрану. Компонент, который
+тянет большую библиотеку, живёт в отдельном пакете, поэтому приложение без телефонов не грузит
+`libphonenumber-js`, а приложение без графиков не грузит ECharts. У каждого пакета свой Storybook,
+он показан в боковой панели под своим именем.
+
+| Пакет | Компоненты | Что тянет | Storybook |
+| --- | --- | --- | --- |
+| `@momo-framework/phone` | `PhoneInput` | `libphonenumber-js` | [ui-phone](https://momo-framework.github.io/ui-phone/) |
+| `@momo-framework/media` | `ImageField`, `ImageEditor` | кроппер, нужен только там, где загружают картинки | [ui-media](https://momo-framework.github.io/ui-media/) |
+| `@momo-framework/maps` | `Map`, `LocationInput` | MapLibre, PMTiles, подложки Protomaps | [ui-maps](https://momo-framework.github.io/ui-maps/) |
+| `@momo-framework/charts` | 13 графиков, `Sparkline`, `ChartCard`, `StatTrend` | ECharts, грузится на первом графике | [ui-charts](https://momo-framework.github.io/ui-charts/) |
+| `@momo-framework/qrcode` | `QrCode` | `uqr` | [ui-qrcode](https://momo-framework.github.io/ui-qrcode/) |
+
+Ещё два пакета приходят вместе с китом и не ставятся отдельно:
+
+- `@momo-framework/themes`: токены и 23 пресета. [Исходники](https://github.com/momo-framework/ui-themes)
+- `@momo-framework/motion`: пресеты анимации на GSAP, `Motion`, `v-reveal`, плавная прокрутка на
+  Lenis. [Storybook](https://momo-framework.github.io/ui-motion/)
+
+## Установка пакета
+
+Каждому пакету нужны `@momo-framework/ui` и Vue 3.5. В Nuxt его модуль ставится рядом с
+`@momo-framework/nuxt` и регистрирует компоненты с префиксом кита:
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@momo-framework/nuxt', '@momo-framework/phone/nuxt', '@momo-framework/charts/nuxt'],
+})
+```
+
+Без Nuxt пакет подключается как плагин Vue со своими стилями:
+
+```ts
+import MomoPhone from '@momo-framework/phone'
+import '@momo-framework/phone/styles.css'
+
+app.use(MomoPhone)
+```
+
+## Какой пакет для чего
+
+- Номер телефона в форме: `MPhoneInput` из `@momo-framework/phone` внутри `MField`.
+- Аватар, логотип или обложка с обрезкой: `MImageField` из `@momo-framework/media`.
+- Адрес на карте или точка, выбранная в форме: `MMap` и `MLocationInput` из
+  `@momo-framework/maps`.
+- Дашборд, плитка KPI, тренд в ячейке таблицы: `@momo-framework/charts`.
+- Код для приложения-аутентификатора, ссылка для сканирования, привязка устройства: `MQrCode` из
+  `@momo-framework/qrcode`. До 0.17 он был частью кита.
+
+</Lang>

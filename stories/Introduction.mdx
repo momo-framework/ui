@@ -1,6 +1,9 @@
 import { Meta } from '@storybook/addon-docs/blocks'
+import { Lang } from '../.storybook/docs.ts'
 
 <Meta title="Introduction" />
+
+<Lang is="en">
 
 # Momo UI
 
@@ -16,14 +19,14 @@ Every story follows the toolbar above it, the same way an app follows its theme.
 | Control | What it changes |
 | --- | --- |
 | Preset | the design language: shape, shadows or lines, focus, fields, menus, navigation. 23 presets, `material` by default, also `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic` |
-| Primary | the accent of the main action, selection and focus: 17 colours, `noir` or any colour of the app |
-| Surface | the greys of surfaces, text and lines |
+| Primary | the accent of the main action, selection and focus: 17 colours, `noir` or any colour of the app. Storybook opens on `noir` |
+| Surface | the greys of surfaces, text and lines. Storybook opens on `neutral` |
 | Density | the height of controls and table rows |
 | Ripple | the wave from the pointer on press |
 | Fields | outlined or filled inputs |
 | Scheme | light or dark |
 | Direction | LTR or RTL: menus, side panels, switches and arrows mirror, phones and numbers stay left to right |
-| Language | the words the components say themselves: English, Russian, Armenian |
+| Language | the words the components say themselves: English, Russian, Armenian. Russian also translates Storybook itself |
 
 The **Accessibility** panel under each story runs axe on what is on screen. A story fails it when
 the contrast, the names or the roles are wrong.
@@ -69,7 +72,79 @@ export default defineNuxtConfig({
 
 - **Foundations**: colours, type, sizes, shadows and icons of the preset on screen.
 - **Components**: each with a playground, every state and notes on when to use it.
-- **Patterns**: whole screens put together from the kit: sign-in and sign-up, settings, onboarding,
-  errors and the desk of a clinic as one worked example of a CRM.
 - **Theming**: presets side by side, a theme for a part of the page, runtime changes, `pt` and
   `unstyled`.
+
+</Lang>
+
+<Lang is="ru">
+
+# Momo UI
+
+Vue-компоненты для веб-приложений на Momo: CRM, админки, страницы записи, личного кабинета,
+дашборда. 87 компонентов держат поведение, клавиатуру и ARIA в одном слое, а внешний вид в токенах
+23 пресетов, поэтому один и тот же экран выглядит как Material, Carbon или Fluent без строчки CSS.
+
+## Панель инструментов
+
+Каждая история следует панели над ней, так же как приложение следует своей теме.
+
+| Параметр | Что меняет |
+| --- | --- |
+| Пресет | язык дизайна: форму, тени или линии, фокус, поля, меню, навигацию. 23 пресета, по умолчанию `material`, ещё `aura`, `lara`, `nora`, `fluent`, `carbon`, `ant`, `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal`, `classic` |
+| Основной цвет | акцент главного действия, выбора и фокуса: 17 цветов, `noir` или любой цвет приложения. Storybook открывается на `noir` |
+| Поверхности | серые поверхностей, текста и линий. Storybook открывается на `neutral` |
+| Плотность | высота контролов и строк таблицы |
+| Волна | волна от указателя при нажатии |
+| Поля | поля с рамкой или с заливкой |
+| Схема | светлая или тёмная |
+| Направление | LTR или RTL: меню, боковые панели, переключатели и стрелки отражаются, телефоны и числа остаются слева направо |
+| Язык | слова, которые компоненты говорят сами: английский, русский, армянский. Русский переводит и сам Storybook |
+
+Панель **Доступность** под каждой историей прогоняет axe по тому, что на экране. История не
+проходит проверку, если неверны контраст, имена или роли.
+
+## Установка
+
+```sh
+pnpm add @momo-framework/ui @momo-framework/themes
+```
+
+```ts
+import MomoUI from '@momo-framework/ui'
+import '@momo-framework/ui/styles.css'
+
+app.use(MomoUI, { theme: { primary: 'teal', density: 'compact' }, locale: 'hy' })
+```
+
+В Nuxt модуль `@momo-framework/nuxt` кладёт токены в HTML на сервере, грузит шрифты пресета и
+регистрирует компоненты.
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@momo-framework/nuxt'],
+  momoUI: { preset: 'material', theme: { primary: 'teal' }, dir: 'ltr' },
+})
+```
+
+## Как устроен кит
+
+- **Токены, а не значения.** Компоненты читают CSS-переменные `@momo-framework/themes`. Тест
+  падает, если стиль читает токен, которого нет ни в одном пресете.
+- **Части.** Каждый элемент несёт `data-scope`, `data-part` и своё состояние в data-атрибутах:
+  `data-checked`, `data-invalid`. CSS и тесты читают один источник.
+- **Со стилями или без.** Стили лежат в `@layer momo.components`, поэтому правила приложения
+  побеждают без `!important`. `unstyled` убирает классы кита и оставляет поведение, ARIA и части;
+  `pt` добавляет атрибуты и классы любой части.
+- **Доступность по умолчанию.** Нативные элементы, где они есть, роли и клавиатура паттернов
+  WAI-ARIA, где их нет, фокус возвращается туда, откуда пришёл.
+- **Слова, а не цвета.** У статуса всегда есть слово, ошибка называет причину и выход,
+  разрушительное действие красное и сначала спрашивает.
+
+## С чего начать
+
+- **Основы**: цвета, шрифты, размеры, тени и иконки пресета на экране.
+- **Компоненты**: у каждого песочница, все состояния и заметки, когда его брать.
+- **Темы**: пресеты рядом, тема для части страницы, смена во время работы, `pt` и `unstyled`.
+
+</Lang>

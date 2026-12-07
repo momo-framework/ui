@@ -1,6 +1,7 @@
 import { createTheme, presets, resolve, toHex } from '@momo-framework/themes'
 import { create } from 'storybook/theming'
 import type { ThemeVars } from 'storybook/theming'
+import { site } from './site.ts'
 
 export type Scheme = 'light' | 'dark'
 
@@ -26,6 +27,8 @@ export function storeScheme(scheme: Scheme): void {
   }
 }
 
+export const NEUTRAL = { primary: 'noir', surface: 'neutral' } as const
+
 const cache = new Map<Scheme, ThemeVars>()
 
 export function momoTheme(scheme: Scheme): ThemeVars {
@@ -34,14 +37,14 @@ export function momoTheme(scheme: Scheme): ThemeVars {
     return cached
   }
 
-  const tokens = resolve(createTheme(presets.material, {}), scheme)
+  const tokens = resolve(createTheme(presets.material, NEUTRAL), scheme)
   const raw = (name: string) => tokens.get(`--m-${name}`) ?? ''
   const color = (name: string) => toHex(raw(name))
 
   const theme = create({
     base: scheme,
-    brandTitle: `<span style="display:inline-flex;align-items:center;gap:10px;font:600 15px/1 ${raw('font-sans').replaceAll('"', '\'')}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="${color('primary-solid')}"/><path d="M6 17V8l6 5 6-5v9" fill="none" stroke="${color('primary-contrast')}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Momo UI</span>`,
-    brandUrl: 'https://github.com/momo-framework/ui',
+    brandTitle: `<span style="display:inline-flex;align-items:center;gap:10px;font:600 15px/1 ${raw('font-sans').replaceAll('"', '\'')}"><img src="./momo-logo.webp" width="28" height="28" alt="">${site.title}</span>`,
+    brandUrl: site.url,
     brandTarget: '_blank',
 
     colorPrimary: color('primary-solid'),
