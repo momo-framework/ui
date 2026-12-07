@@ -43,7 +43,7 @@
 
 ## Features
 
-- 87 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
+- 88 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
 - Styled mode draws every component from tokens through `styles.css`
 - `unstyled: true` keeps behaviour, ARIA and keyboard, and the app draws the
   look

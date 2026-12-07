@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 export type Tone = 'primary' | 'neutral' | 'positive' | 'negative' | 'warning' | 'info'
 
@@ -14,68 +14,129 @@ export interface Toast {
   tone: Tone
   duration: number
   action?: ToastAction
+  count: number
 }
 
-export type ToastInput = Omit<Toast, 'id' | 'tone' | 'duration'> & Partial<Pick<Toast, 'tone' | 'duration'>>
+export type ToastInput = Omit<Toast, 'id' | 'tone' | 'duration' | 'count'> & Partial<Pick<Toast, 'tone' | 'duration'>>
+
+type HoldReason = 'person' | 'queue'
 
 const TOAST_DURATION = 2000
+const TOAST_LIMIT = 3
 
 interface Countdown {
   handle: ReturnType<typeof setTimeout> | undefined
-  endsAt: number
   left: number
+  endsAt: number
+  holds: Set<HoldReason>
 }
 
 const toasts = reactive<Toast[]>([])
 const timers = new Map<number, Countdown>()
+const limit = ref(TOAST_LIMIT)
+const shown = computed(() => toasts.slice(-limit.value))
 let next = 1
 
+const waits = (toast: Toast) => toast.duration === 0 || toast.action !== undefined
+
+const sameAs = (input: ToastInput & { tone: Tone }) => (toast: Toast) =>
+  toast.tone === input.tone && toast.title === input.title && toast.description === input.description && !toast.action && !input.action
+
+function run(id: number, countdown: Countdown) {
+  countdown.endsAt = Date.now() + countdown.left
+  countdown.handle = setTimeout(() => dismiss(id), countdown.left)
+}
+
+function stop(countdown: Countdown) {
+  clearTimeout(countdown.handle)
+  countdown.handle = undefined
+  countdown.left = Math.max(0, countdown.endsAt - Date.now())
+}
+
+function hold(id: number, reason: HoldReason) {
+  const countdown = timers.get(id)
+  if (!countdown || countdown.holds.has(reason)) {
+    return
+  }
+  countdown.holds.add(reason)
+  if (countdown.handle !== undefined) {
+    stop(countdown)
+  }
+}
+
+function release(id: number, reason: HoldReason) {
+  const countdown = timers.get(id)
+  if (countdown?.holds.delete(reason) && countdown.holds.size === 0) {
+    run(id, countdown)
+  }
+}
+
+function settle() {
+  const visible = new Set(shown.value)
+  for (const toast of [...toasts]) {
+    if (visible.has(toast)) {
+      release(toast.id, 'queue')
+    }
+    else if (waits(toast)) {
+      hold(toast.id, 'queue')
+    }
+    else {
+      dismiss(toast.id)
+    }
+  }
+}
+
+function dismiss(id: number) {
+  clearTimeout(timers.get(id)?.handle)
+  timers.delete(id)
+  const index = toasts.findIndex(t => t.id === id)
+  if (index >= 0) {
+    toasts.splice(index, 1)
+    settle()
+  }
+}
+
+function time(toast: Toast) {
+  if (toast.duration > 0) {
+    const countdown: Countdown = { handle: undefined, left: toast.duration, endsAt: 0, holds: new Set() }
+    timers.set(toast.id, countdown)
+    run(toast.id, countdown)
+  }
+}
+
+function add(input: ToastInput): number {
+  const tone = input.tone ?? 'neutral'
+  const duration = input.duration ?? (tone === 'negative' ? 0 : TOAST_DURATION)
+  const twin = toasts.find(sameAs({ ...input, tone }))
+  if (twin) {
+    twin.count++
+    clearTimeout(timers.get(twin.id)?.handle)
+    timers.delete(twin.id)
+    time(twin)
+    settle()
+    return twin.id
+  }
+  const toast: Toast = { ...input, tone, duration, id: next++, count: 1 }
+  toasts.push(toast)
+  time(toast)
+  settle()
+  return toast.id
+}
+
+function showAtMost(count: number) {
+  limit.value = Math.max(1, Math.floor(count))
+  settle()
+}
+
 export function useToast() {
-  const start = (id: number, ms: number) => {
-    timers.set(id, { handle: setTimeout(() => dismiss(id), ms), endsAt: Date.now() + ms, left: ms })
-  }
-
-  const dismiss = (id: number) => {
-    clearTimeout(timers.get(id)?.handle)
-    timers.delete(id)
-    const index = toasts.findIndex(t => t.id === id)
-    if (index >= 0) {
-      toasts.splice(index, 1)
-    }
-  }
-
-  const add = (input: ToastInput): number => {
-    const tone = input.tone ?? 'neutral'
-    const toast: Toast = { duration: tone === 'negative' ? 0 : TOAST_DURATION, ...input, tone, id: next++ }
-    toasts.push(toast)
-    if (toast.duration > 0) {
-      start(toast.id, toast.duration)
-    }
-    return toast.id
-  }
-
-  const hold = (id: number) => {
-    const countdown = timers.get(id)
-    if (countdown?.handle !== undefined) {
-      clearTimeout(countdown.handle)
-      countdown.handle = undefined
-      countdown.left = Math.max(0, countdown.endsAt - Date.now())
-    }
-  }
-
-  const release = (id: number) => {
-    const countdown = timers.get(id)
-    if (countdown && countdown.handle === undefined) {
-      start(id, countdown.left)
-    }
-  }
-
   return {
     toasts,
+    shown,
     add,
     dismiss,
-    hold,
-    release,
+    hold: (id: number) => hold(id, 'person'),
+    release: (id: number) => release(id, 'person'),
+    showAtMost,
     clear: () => [...toasts].forEach(t => dismiss(t.id)),
     success: (title: string, rest: Omit<ToastInput, 'title'> = {}) => add({ ...rest, title, tone: 'positive' }),
     error: (title: string, rest: Omit<ToastInput, 'title'> = {}) => add({ ...rest, title, tone: 'negative' }),
