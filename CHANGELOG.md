@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-07
+
+### Added
+
+- Storybook shows the packages next to the kit: Charts, Maps, Media, Phone, QR code and Motion open in the sidebar from their own Storybooks, and the page Packages says which package holds which component and what it brings.
+
+### Changed
+
+- The kit runs on `@momo-framework/motion` 0.3: GSAP loads when the browser is idle or on the first animation, and a page with one button gets 34 KB gzip of JS instead of 63 KB. `useMotion().gsap` is a function now: `const gsap = await useMotion().gsap()`.
+- A `DataTable` wider than its frame takes the keyboard focus and is a named region, so the arrow keys scroll it. Before, a keyboard user could not reach the hidden columns.
+- The hint of `FileUpload` in English is `or drop here`, for one file and for many.
+
+### Removed
+
+- Source maps in `dist`: the package is 234 kB instead of 414 kB and 559 files instead of 787. The code in `dist` stays unminified and readable.
+- `QrCode` and the `uqr` dependency moved to `@momo-framework/qrcode`. Install it and register `MQrCode` from there: the props, the parts and the tokens `--m-qr-dark`, `--m-qr-light` and `--m-qr-size` stay the same.
+- The words `qr_code`, `rows_per_page`, `sort_ascending` and `sort_descending`: no component of the kit said them.
+
+### Fixed
+
+- An `EmptyState` in the aside of an `AppShell` panel sits in the middle of the free height: the rule for it pointed at a class `m-empty-state` that the component never had.
+
 ## [0.17.1] - 2026-12-06
 
 ### Added

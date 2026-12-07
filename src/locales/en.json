@@ -73,7 +73,6 @@
     "previous_year": "Previous year",
     "previous_years": "Earlier years",
     "progress": "Progress",
-    "qr_code": "QR code",
     "range": "{from}-{to} of {total}",
     "rating": "Rating",
     "rating_value": "{value} of {max}",
@@ -82,7 +81,6 @@
     "reveal_always": "Always visible",
     "reveal_hover": "Show on hover",
     "reveal_scroll": "Hide on scroll",
-    "rows_per_page": "Rows per page",
     "rule_met": ", done",
     "rule_unmet": ", not yet",
     "search": "Search",
@@ -92,8 +90,6 @@
     "selected": "Selected: {count}",
     "show_password": "Show password",
     "slide": "{index} of {count}",
-    "sort_ascending": "Sort ascending",
-    "sort_descending": "Sort descending",
     "step_complete": "completed",
     "step_current": "current step",
     "step_upcoming": "not started",
@@ -110,6 +106,6 @@
     "time_start": "Start",
     "type_more": "Type at least {min} characters",
     "upload_choose": "Choose files",
-    "upload_drop": "or drop them here"
+    "upload_drop": "or drop here"
   }
 }

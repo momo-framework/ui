@@ -103,6 +103,7 @@ const SIDE = 2.5
 const DEFAULT_WIDTH = 8
 const root = useTemplateRef<HTMLElement>('root')
 const room = ref(Number.POSITIVE_INFINITY)
+const scrolls = ref(false)
 const expanded = shallowRef<Key[]>([])
 let watcher: ResizeObserver | undefined
 
@@ -110,10 +111,15 @@ onMounted(() => {
   if (typeof ResizeObserver === 'undefined') {
     return
   }
-  watcher = new ResizeObserver(([entry]) => {
-    room.value = entry ? entry.contentRect.width : room.value
+  const element = root.value as HTMLElement
+  const table = element.firstElementChild as Element
+  watcher = new ResizeObserver((entries) => {
+    const frame = entries.find(entry => entry.target !== table)
+    room.value = frame ? frame.contentRect.width : room.value
+    scrolls.value = element.scrollWidth > element.clientWidth
   })
-  watcher.observe(root.value as HTMLElement)
+  watcher.observe(element)
+  watcher.observe(table)
 })
 
 onBeforeUnmount(() => watcher?.disconnect())
@@ -315,7 +321,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
 </script>
 
 <template>
-  <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: dragging !== null })">
+  <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: dragging !== null, scrolls })" :tabindex="scrolls ? 0 : undefined" :role="scrolls ? 'region' : undefined" :aria-label="scrolls ? label : undefined">
     <table v-bind="part('table')" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined" :aria-rowcount="virtual ? shown.length + 1 : undefined">
       <colgroup>
         <col v-if="reorderable" style="width: var(--m-table-select-width)" />

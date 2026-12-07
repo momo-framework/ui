@@ -58,7 +58,6 @@ import PasswordInput from './components/PasswordInput.vue'
 import PinInput from './components/PinInput.vue'
 import Popover from './components/Popover.vue'
 import Progress from './components/Progress.vue'
-import QrCode from './components/QrCode.vue'
 import RadioGroup from './components/RadioGroup.vue'
 import Rating from './components/Rating.vue'
 import ScrollArea from './components/ScrollArea.vue'
@@ -150,7 +149,6 @@ export const components = {
   PinInput,
   Popover,
   Progress,
-  QrCode,
   RadioGroup,
   Rating,
   ScrollArea,
@@ -194,7 +192,7 @@ export const MomoUI: Plugin<[MomoUIOptions?]> = {
 
 export default MomoUI
 
-export { Accordion, Alert, AppShell, AspectRatio, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Calendar, Card, Carousel, Checkbox, Clock, Collapsible, ColorPicker, Combobox, CommandPalette, ConfirmDialog, Container, ContextMenu, ConversationItem, DataTable, DateDivider, DatePicker, DateRangePicker, Defaults, DescriptionList, Dialog, Divider, EmptyState, Field, FileUpload, Form, FullscreenButton, Grid, Heading, HoverCard, Icon, Input, Kbd, Link, List, LocaleSwitcher, Menu, Message, MessageGroup, Motion, MotionGroup, NavigationSwitcher, NavList, NumberInput, Pagination, Panel, PasswordInput, PinInput, Popover, Progress, QrCode, RadioGroup, Rating, ScrollArea, SegmentedControl, Select, SelectionBar, Skeleton, Slider, Spacer, Spinner, Split, Stack, Stat, Stepper, Switch, Tabs, Tag, TagsInput, Text, Textarea, ThemeScope, ThemeSwitcher, Timeline, TimePicker, TimeRangePicker, ToastViewport, ToggleButton, Toolbar, Tooltip, Tree, VisuallyHidden }
+export { Accordion, Alert, AppShell, AspectRatio, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Calendar, Card, Carousel, Checkbox, Clock, Collapsible, ColorPicker, Combobox, CommandPalette, ConfirmDialog, Container, ContextMenu, ConversationItem, DataTable, DateDivider, DatePicker, DateRangePicker, Defaults, DescriptionList, Dialog, Divider, EmptyState, Field, FileUpload, Form, FullscreenButton, Grid, Heading, HoverCard, Icon, Input, Kbd, Link, List, LocaleSwitcher, Menu, Message, MessageGroup, Motion, MotionGroup, NavigationSwitcher, NavList, NumberInput, Pagination, Panel, PasswordInput, PinInput, Popover, Progress, RadioGroup, Rating, ScrollArea, SegmentedControl, Select, SelectionBar, Skeleton, Slider, Spacer, Spinner, Split, Stack, Stat, Stepper, Switch, Tabs, Tag, TagsInput, Text, Textarea, ThemeScope, ThemeSwitcher, Timeline, TimePicker, TimeRangePicker, ToastViewport, ToggleButton, Toolbar, Tooltip, Tree, VisuallyHidden }
 export { applyPreset, CONFIG, createConfig, install, useConfig, useT } from './config.ts'
 export { useTheme } from './composables/use-theme.ts'
 export { vRipple } from './directives/ripple.ts'

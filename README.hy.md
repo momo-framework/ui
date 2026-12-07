@@ -43,7 +43,7 @@
 
 ## Հնարավորություններ
 
-- 88 կոմպոնենտ, գրանցվում են որպես `M<Name>`՝ `MButton`, `MDataTable`,
+- 87 կոմպոնենտ, գրանցվում են որպես `M<Name>`՝ `MButton`, `MDataTable`,
   `MField`
 - Ոճավորված ռեժիմում `styles.css`-ը նկարում է յուրաքանչյուր կոմպոնենտ
   թոքեններից
@@ -160,7 +160,7 @@ app.use(MomoUI, {
 - **Հաղորդագրություններ.** `Message`, `MessageGroup`, `ConversationItem`,
   `DateDivider`
 - **Արձագանք.** `Alert`, `ToastViewport`, `ConfirmDialog`, `Progress`,
-  `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `Kbd`, `QrCode`
+  `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `Kbd`
 - **Հավելվածի շրջանակ.** `AppShell`, `NavList`, `NavigationSwitcher`,
   `Breadcrumbs`, `LocaleSwitcher`, `ThemeSwitcher`
 - **Դասավորություն.** `Stack`, `Grid`, `Container`, `Split`, `Spacer`,
@@ -170,8 +170,18 @@ app.use(MomoUI, {
 - **Կոնտեքստ.** `Defaults`, `ThemeScope`, `Motion`, `MotionGroup`
 
 Յուրաքանչյուրի props-ը, սլոթերը և մասերը Storybook-ում են և ներքևի սքիլում։
-Հեռախոսի դաշտը գտնվում է
-[`@momo-framework/phone`](https://github.com/momo-framework/ui-phone)-ում։
+Սեփական մեծ գրադարան ունեցող կոմպոնենտներն առանձին փաթեթներում են, յուրաքանչյուրն
+իր Storybook-ով՝
+[`@momo-framework/phone`](https://github.com/momo-framework/ui-phone)՝
+`PhoneInput`-ի համար,
+[`@momo-framework/media`](https://github.com/momo-framework/ui-media)՝
+`ImageField`-ի և `ImageEditor`-ի համար,
+[`@momo-framework/maps`](https://github.com/momo-framework/ui-maps)՝ `Map`-ի
+և `LocationInput`-ի համար,
+[`@momo-framework/charts`](https://github.com/momo-framework/ui-charts)՝
+գրաֆիկների համար և
+[`@momo-framework/qrcode`](https://github.com/momo-framework/ui-qrcode)՝
+`QrCode`-ի համար։
 
 ## Կարգավորում
 
@@ -241,7 +251,7 @@ pnpm run build
 
 ## Կարգավիճակ
 
-0.17, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
+0.18, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
 [CHANGELOG.md](CHANGELOG.md)-ում են։ Հանրային API՝ պլագինը և դրա
 կարգավորումները, կոմպոնենտները իրենց props-ով, սլոթերով և `pt` մասերով, և
 `src/index.ts`-ի արտահանումները։ Տեսքի որոշումները [DESIGN.md](DESIGN.md)-ում

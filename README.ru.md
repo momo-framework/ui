@@ -43,7 +43,7 @@
 
 ## Возможности
 
-- 88 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
+- 87 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
   `MField`
 - В режиме со стилями `styles.css` рисует каждый компонент из токенов
 - `unstyled: true` оставляет поведение, ARIA и клавиатуру, а внешний вид
@@ -158,7 +158,7 @@ app.use(MomoUI, {
   `Collapsible`
 - **Сообщения.** `Message`, `MessageGroup`, `ConversationItem`, `DateDivider`
 - **Обратная связь.** `Alert`, `ToastViewport`, `ConfirmDialog`, `Progress`,
-  `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `Kbd`, `QrCode`
+  `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `Kbd`
 - **Каркас приложения.** `AppShell`, `NavList`, `NavigationSwitcher`,
   `Breadcrumbs`, `LocaleSwitcher`, `ThemeSwitcher`
 - **Раскладка.** `Stack`, `Grid`, `Container`, `Split`, `Spacer`, `Divider`,
@@ -168,8 +168,18 @@ app.use(MomoUI, {
 - **Контекст.** `Defaults`, `ThemeScope`, `Motion`, `MotionGroup`
 
 Пропсы, слоты и части каждого компонента есть в Storybook и в скилле ниже.
-Поле телефона живёт в
-[`@momo-framework/phone`](https://github.com/momo-framework/ui-phone).
+Компоненты с большой собственной библиотекой живут в отдельных пакетах, у
+каждого свой Storybook:
+[`@momo-framework/phone`](https://github.com/momo-framework/ui-phone) для
+`PhoneInput`,
+[`@momo-framework/media`](https://github.com/momo-framework/ui-media) для
+`ImageField` и `ImageEditor`,
+[`@momo-framework/maps`](https://github.com/momo-framework/ui-maps) для `Map`
+и `LocationInput`,
+[`@momo-framework/charts`](https://github.com/momo-framework/ui-charts) для
+графиков и
+[`@momo-framework/qrcode`](https://github.com/momo-framework/ui-qrcode) для
+`QrCode`.
 
 ## Настройка
 
@@ -236,7 +246,7 @@ axe, затем падает при покрытии строк, веток и �
 
 ## Статус
 
-0.17, поддерживается. Изменения по версиям в [CHANGELOG.md](CHANGELOG.md).
+0.18, поддерживается. Изменения по версиям в [CHANGELOG.md](CHANGELOG.md).
 Публичный API: плагин и его опции, компоненты с пропсами, слотами и частями
 `pt`, и экспорты `src/index.ts`. Решения по внешнему виду в
 [DESIGN.md](DESIGN.md).

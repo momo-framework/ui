@@ -43,7 +43,7 @@
 
 ## Features
 
-- 88 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
+- 87 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
 - Styled mode draws every component from tokens through `styles.css`
 - `unstyled: true` keeps behaviour, ARIA and keyboard, and the app draws the
   look
@@ -154,7 +154,7 @@ app.use(MomoUI, {
   `Collapsible`
 - **Messages.** `Message`, `MessageGroup`, `ConversationItem`, `DateDivider`
 - **Feedback.** `Alert`, `ToastViewport`, `ConfirmDialog`, `Progress`,
-  `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `Kbd`, `QrCode`
+  `Spinner`, `Skeleton`, `EmptyState`, `Badge`, `Tag`, `Kbd`
 - **App frame.** `AppShell`, `NavList`, `NavigationSwitcher`, `Breadcrumbs`,
   `LocaleSwitcher`, `ThemeSwitcher`
 - **Layout.** `Stack`, `Grid`, `Container`, `Split`, `Spacer`, `Divider`,
@@ -164,8 +164,18 @@ app.use(MomoUI, {
 - **Context.** `Defaults`, `ThemeScope`, `Motion`, `MotionGroup`
 
 Props, slots and parts of each one are in Storybook and in the skill below.
-The phone input lives in
-[`@momo-framework/phone`](https://github.com/momo-framework/ui-phone).
+Components with a large library of their own live in separate packages, each
+with its own Storybook:
+[`@momo-framework/phone`](https://github.com/momo-framework/ui-phone) for
+`PhoneInput`,
+[`@momo-framework/media`](https://github.com/momo-framework/ui-media) for
+`ImageField` and `ImageEditor`,
+[`@momo-framework/maps`](https://github.com/momo-framework/ui-maps) for `Map`
+and `LocationInput`,
+[`@momo-framework/charts`](https://github.com/momo-framework/ui-charts) for
+charts and
+[`@momo-framework/qrcode`](https://github.com/momo-framework/ui-qrcode) for
+`QrCode`.
 
 ## Configuration
 
@@ -232,7 +242,7 @@ after a planned change of the look.
 
 ## Status
 
-0.17, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
+0.18, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
 Public API: the plugin and
 its options, the components with their props, slots and `pt` parts, and the
 exports of `src/index.ts`. Design decisions are in [DESIGN.md](DESIGN.md).

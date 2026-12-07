@@ -80,7 +80,7 @@ export const Headings: Story = {
 }
 
 export const QrAndCodes: Story = {
-  parameters: note('`QrCode` draws a code from any text, `RecoveryCodes` lists codes with copy and download; used codes are struck out.'),
+  parameters: note('`QrCode` of `@momo-framework/qrcode` draws a code from any text, `RecoveryCodes` lists codes with copy and download; used codes are struck out.'),
   render: () => ({
     components,
     template: `
