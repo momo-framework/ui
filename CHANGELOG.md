@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-07
+
+### Changed
+
+- `@momo-framework/motion` ^0.4.0 instead of ^0.3.0.
+- The logo in the READMEs is the mark of Momo again, `png/mark/momo-mark-480.png` from `momo-framework/design-assets`.
+
+### Fixed
+
+- Storybook opens the stories on the colours of the preset again: Primary and Surface start on `default` and switch the colours of the components. `noir` and `neutral` stay in the sidebar, the toolbar and the docs pages of Storybook.
+
 ## [0.19.0] - 2026-12-07
 
 ### Added
