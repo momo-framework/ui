@@ -15,7 +15,7 @@ for (const file of walk('dist').filter(path => path.endsWith('.d.ts'))) {
 }
 
 const components = join('dist', 'components')
-const modules = readdirSync(components).filter(name => name.endsWith('.js') && !name.includes('_vue_type_')).map(name => name.slice(0, -3))
+const modules = readdirSync(components).filter(name => name.endsWith('.js') && !name.includes('_vue_type_')).map(name => name.slice(0, -3)).filter(name => !name.includes('.'))
 const bare = modules.filter(name => !readdirSync(components).includes(`${name}.vue.d.ts`))
 if (bare.length) {
   console.error(`Component modules without declarations: ${bare.join(', ')}`)
