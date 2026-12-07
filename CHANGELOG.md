@@ -19,6 +19,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Dragging a row of a `reorderable` `DataTable` lifts it: the row follows the pointer with a shadow, the rows it passes slide out of its way, the place it will land stays open, and on release it settles into the place instead of jumping. Near the top or the bottom of its scrolling frame the list scrolls by itself, faster closer to the edge. Escape puts the row back. A screen reader hears the new place, `Row moved to place 3 of 10`, also after the arrows. Reduced motion keeps the places and drops the movement. Before, the rows swapped under the pointer without any movement.
 
+### Fixed
+
+- A closing `MSelect`, `MCombobox`, `MMenu`, `MPopover`, `MTooltip` or `MHoverCard` no longer jumps to the top left corner of the screen for the length of its leaving animation in browsers with CSS anchor positioning. `useFloating` took the anchor name off the field as soon as `open` turned false, while the popup was still on screen in the top layer; the name now lives as long as the component and moves when the anchor element changes.
+- The side a popup leaves towards is read from the middles of the field and the popup, so a popup measured while it still slides in no longer counts as standing above its field and leaves downwards.
+
 ## [0.19.1] - 2026-12-07
 
 0.19.1 never reached the registry: it ships inside 0.20.0.

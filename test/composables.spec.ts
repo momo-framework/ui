@@ -627,8 +627,71 @@ describe('useFloating', () => {
 
     open.value = false
     await tick()
-    expect(anchor.style.getPropertyValue('anchor-name')).toBe('--own')
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
+    open.value = true
+    await tick()
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
+    expect(api.style.value['position-anchor']).toBe(name)
     wrapper.unmount()
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe('--own')
+  })
+
+  it('reads the side of a popup that is still sliding in', async () => {
+    vi.stubGlobal('CSS', { supports: () => true })
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
+      fn()
+      return 1
+    })
+    const anchor = document.createElement('button')
+    const floating = document.createElement('div')
+    document.body.append(anchor, floating)
+    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(rect(100, 300, 100, 30))
+    const floatingAt = vi.spyOn(floating, 'getBoundingClientRect').mockReturnValue(rect(100, 327, 200, 150))
+    let api!: ReturnType<typeof useFloating>
+    const wrapper = host(() => {
+      api = useFloating(ref(anchor), ref(floating), ref(true), { placement: 'bottom-start' })
+    })
+    await tick()
+    expect(api.placement.value).toBe('bottom-start')
+    floatingAt.mockReturnValue(rect(100, 140, 200, 150))
+    api.update()
+    expect(api.placement.value).toBe('top-start')
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps the anchor while the popup leaves and moves the name to a new anchor', async () => {
+    vi.stubGlobal('CSS', { supports: () => true })
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
+      fn()
+      return 1
+    })
+    const first = document.createElement('button')
+    const second = document.createElement('button')
+    document.body.append(first, second)
+    const floating = document.createElement('div')
+    document.body.append(floating)
+    const anchor = ref<HTMLElement>(first)
+    const open = ref(true)
+    let api!: ReturnType<typeof useFloating>
+    const wrapper = host(() => {
+      api = useFloating(anchor, ref(floating), open)
+    })
+    await tick()
+    const name = first.style.getPropertyValue('anchor-name')
+    open.value = false
+    await tick()
+    expect(api.style.value['position-anchor']).toBe(name)
+    expect(first.style.getPropertyValue('anchor-name')).toBe(name)
+
+    anchor.value = second
+    open.value = true
+    await tick()
+    expect(first.style.getPropertyValue('anchor-name')).toBe('')
+    expect(second.style.getPropertyValue('anchor-name')).toBe(api.style.value['position-anchor'])
+    wrapper.unmount()
+    expect(second.style.getPropertyValue('anchor-name')).toBe('')
+    vi.unstubAllGlobals()
   })
 
   it('mirrors the sides in RTL', async () => {
