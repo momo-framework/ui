@@ -7,12 +7,21 @@ import { components } from '../src/index.ts'
 
 const root = join(import.meta.dirname, '..')
 const skill = join(root, 'skills', 'momo-ui')
+const componentsDir = join(root, 'src', 'components')
 const index = readFileSync(join(root, 'src', 'index.ts'), 'utf8')
 const own = Object.keys(components).filter(name => new RegExp(`^import ${name} from '\\./components/${name}\\.vue'`, 'm').test(index)).sort()
 const markdownIn = (folder: string) => readdirSync(folder).filter(file => file.endsWith('.md')).map(file => file.replace(/\.md$/, '')).sort()
-const notes = markdownIn(join(skill, 'notes'))
-const functionNotes = markdownIn(join(skill, 'notes', 'api'))
+const notes = markdownIn(componentsDir)
+const functionNotes = markdownIn(join(skill, 'functions'))
 const composables = Object.keys(kit).filter(name => /^use[A-Z]/.test(name)).filter(name => !(name in motion)).sort()
+
+describe('the numbers in the docs', () => {
+  it.each(['README.md', 'README.ru.md', 'README.hy.md', 'stories/Introduction.mdx'])('%s counts the components of the kit itself', (file) => {
+    const counts = [...readFileSync(join(root, file), 'utf8').matchAll(/(\d+) (?:components|компонент|կոմպոնենտ)/g)].map(match => Number(match[1]))
+    expect(counts.length).toBeGreaterThan(0)
+    expect(new Set(counts)).toEqual(new Set([own.length]))
+  })
+})
 
 describe('the skill of the kit', () => {
   it('has notes for every component of the kit and for nothing else', () => {
@@ -21,7 +30,7 @@ describe('the skill of the kit', () => {
 
   it('opens every note with a one-line summary', () => {
     const bad = notes.filter((name) => {
-      const first = readFileSync(join(skill, 'notes', `${name}.md`), 'utf8').split('\n')[0] ?? ''
+      const first = readFileSync(join(componentsDir, `${name}.md`), 'utf8').split('\n')[0] ?? ''
       return first.trim() === '' || first.startsWith('#') || first.startsWith('-')
     })
     expect(bad).toEqual([])
@@ -31,14 +40,14 @@ describe('the skill of the kit', () => {
     const text = readFileSync(join(skill, 'SKILL.md'), 'utf8')
     expect(text).toMatch(/^---\nname: momo-ui\ndescription: .{80,}\n---\n/)
     expect(text).toContain('{{components}}')
-    expect(text).toContain('{{api}}')
+    expect(text).toContain('{{functions}}')
   })
 
   it('names in the notes only props the component has', () => {
     const missing: string[] = []
     for (const name of notes) {
       const code = readFileSync(join(root, 'src', 'components', `${name}.vue`), 'utf8')
-      const note = readFileSync(join(skill, 'notes', `${name}.md`), 'utf8')
+      const note = readFileSync(join(componentsDir, `${name}.md`), 'utf8')
       for (const [, prop] of note.matchAll(/v-model:(\w+)/g)) {
         if (!new RegExp(`defineModel[^(]*\\(\\s*'${prop}'`).test(code)) {
           missing.push(`${name}: v-model:${prop}`)
@@ -55,7 +64,7 @@ describe('the skill of the kit', () => {
 
   it('opens every function note with a one-line summary', () => {
     const bad = functionNotes.filter((name) => {
-      const first = readFileSync(join(skill, 'notes', 'api', `${name}.md`), 'utf8').split('\n')[0] ?? ''
+      const first = readFileSync(join(skill, 'functions', `${name}.md`), 'utf8').split('\n')[0] ?? ''
       return first.trim() === '' || first.startsWith('#') || first.startsWith('-')
     })
     expect(bad).toEqual([])

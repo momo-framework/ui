@@ -6,6 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-07
+
+### Added
+
+- Russian for Storybook itself: the Language switch translates the sidebar, the toolbar, the addon panels, the docs blocks and the pages Introduction, Packages and Accessibility, and Storybook keeps the choice. Armenian keeps the chrome of Storybook in English.
+- `momo-ui-skills build` writes the skill of a package into `dist/skills/momo-<package>`: the note of each component from `src/components/<Name>.md`, its props, events, slots and parts from `vue-component-meta`, a page per function with the signature from TypeScript. It stops when a component has no note, a `use*` export has no page, a link is broken or `SKILL.md` is over 500 lines.
+- `momo-ui-skills --agents` copies the skills into `.agents/skills` too, `--list` prints them. The installer finds the skills of phone, charts, maps, media, qrcode and motion next to the skill of the kit.
+- `@momo-framework/ui/skills` exports `buildSkill`, `checkSkill`, `findSkills` and `installSkills` for the packages and their tests.
+- A test checks that the Russian and Armenian words of the kit have every key and placeholder of English.
+
+### Changed
+
+- Storybook opens on `noir` and `neutral` instead of the blue and grey of Material, and shows the drawn logo of Momo instead of the logo in code.
+- The notes of the skill moved next to the components, from `skills/momo-ui/notes/*.md` to `src/components/*.md`, and the pages of the functions to `skills/momo-ui/functions`. The built skill links `references/components/<Name>.md` and `references/functions/<name>.md`.
+- The logo in the READMEs is the PNG from `momo-framework/design-assets`.
+
+### Removed
+
+- The Patterns stories of Storybook and their screenshots.
+
+### Fixed
+
+- The sidebar of Storybook lists Motion and QR code once: the refs the packages declared in `package.json` no longer add a second copy.
+- The overlay tests on GSAP waited for nothing and failed in some runs: they load GSAP before the first test.
+
 ## [0.18.0] - 2026-12-07
 
 ### Added

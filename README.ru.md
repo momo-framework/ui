@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/ui
   </h1>
@@ -206,19 +206,26 @@ app.use(MomoUI, {
 
 ## Скилл для ИИ-агентов
 
-Пакет поставляет скилл для Claude Code и других агентов, которые читают
-`.claude/skills`: правила кита, шаблоны раскладки и форм, и файл на каждый
-компонент с его пропсами, событиями, слотами, частями и типами.
+Пакет поставляет скилл `momo-ui` для Claude Code, Codex, Cursor и других
+агентов, которые читают формат [Agent Skills](https://agentskills.io/specification):
+правила кита, шаблоны раскладки и форм и страницу на каждый компонент с его
+пропсами, событиями, слотами, частями и типами. Установщик копирует и скиллы
+`@momo-framework/phone`, `charts`, `maps`, `media`, `qrcode` и `motion`, если
+они установлены.
 
 ```bash
-pnpm exec momo-ui-skills          # copies the skill to .claude/skills/momo-ui
-pnpm exec momo-ui-skills --list   # prints the components inside
+pnpm exec momo-ui-skills            # copies the skill of every @momo-framework package to .claude/skills
+pnpm exec momo-ui-skills --agents   # also to .agents/skills
+pnpm exec momo-ui-skills --list     # prints the skills it would copy
+pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into dist/skills/<skill>
 ```
 
-После обновления кита команду запускают снова. Справочная часть файла
-компонента генерируется из кода при сборке. Заметки пишутся вручную в
-`skills/momo-ui/notes/<Name>.md`, и тест падает, если у компонента нет
-заметки.
+После обновления команду запускают снова. Скилл лежит в npm-архиве в
+`dist/skills/momo-ui`, поэтому его находит и `npx skills-npm`. Часть страницы
+с API генерируется из кода при сборке. Заметка компонента пишется вручную
+рядом с ним, в `src/components/<Name>.md`, и сборка останавливается, если у
+компонента нет заметки. Правила для всех пакетов в
+[SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md).
 
 ## Разработка
 
@@ -246,7 +253,7 @@ axe, затем падает при покрытии строк, веток и �
 
 ## Статус
 
-0.18, поддерживается. Изменения по версиям в [CHANGELOG.md](CHANGELOG.md).
+0.19, поддерживается. Изменения по версиям в [CHANGELOG.md](CHANGELOG.md).
 Публичный API: плагин и его опции, компоненты с пропсами, слотами и частями
 `pt`, и экспорты `src/index.ts`. Решения по внешнему виду в
 [DESIGN.md](DESIGN.md).

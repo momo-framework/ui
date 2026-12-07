@@ -1,10 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref, withDirectives } from 'vue'
 import OverlayTransition from '../src/components/OverlayTransition.vue'
 import { useEnterMotion } from '../src/motion/enter.ts'
 import type { EnterValue } from '../src/motion/enter.ts'
-import { Dialog, Menu, MomoUI, ToastViewport, useToast } from '../src/index.ts'
+import { Dialog, Menu, MomoUI, ToastViewport, useMotion, useToast } from '../src/index.ts'
 
 const settle = async () => {
   await flushPromises()
@@ -15,6 +15,10 @@ const settle = async () => {
 const kit = (motion?: object | false) => ({ stubs: { 'transition': false, 'transition-group': false }, plugins: [[MomoUI, { preset: false, motion }]] as never })
 
 describe('overlays on GSAP', () => {
+  beforeAll(async () => {
+    await useMotion().gsap()
+  })
+
   it('opens and closes a menu by GSAP and removes it at the end', async () => {
     const wrapper = mount(Menu, {
       attachTo: document.body,

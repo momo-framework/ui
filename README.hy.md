@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/ui
   </h1>
@@ -209,20 +209,27 @@ app.use(MomoUI, {
 
 ## Սքիլ ԱԲ գործակալների համար
 
-Փաթեթում կա սքիլ Claude Code-ի և այլ գործակալների համար, որոնք կարդում են
-`.claude/skills`՝ կիտի կանոնները, դասավորության և ձևերի օրինաչափությունները,
-և ֆայլ յուրաքանչյուր կոմպոնենտի համար՝ իր props-ով, իրադարձություններով,
-սլոթերով, մասերով և տիպերով։
+Փաթեթում կա `momo-ui` սքիլը Claude Code-ի, Codex-ի, Cursor-ի և այլ
+գործակալների համար, որոնք կարդում են [Agent Skills](https://agentskills.io/specification)
+ձևաչափը՝ կիտի կանոնները, դասավորության և ձևերի օրինաչափությունները և էջ
+յուրաքանչյուր կոմպոնենտի համար՝ իր props-ով, իրադարձություններով, սլոթերով,
+մասերով և տիպերով։ Տեղադրիչը պատճենում է նաև `@momo-framework/phone`,
+`charts`, `maps`, `media`, `qrcode` և `motion` փաթեթների սքիլները, եթե դրանք
+տեղադրված են։
 
 ```bash
-pnpm exec momo-ui-skills          # copies the skill to .claude/skills/momo-ui
-pnpm exec momo-ui-skills --list   # prints the components inside
+pnpm exec momo-ui-skills            # copies the skill of every @momo-framework package to .claude/skills
+pnpm exec momo-ui-skills --agents   # also to .agents/skills
+pnpm exec momo-ui-skills --list     # prints the skills it would copy
+pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into dist/skills/<skill>
 ```
 
-Կիտը թարմացնելուց հետո հրամանը կրկին են գործարկում։ Կոմպոնենտի ֆայլի
-տեղեկատու մասը ստեղծվում է կոդից build-ի ժամանակ։ Նշումները գրվում են
-ձեռքով `skills/momo-ui/notes/<Name>.md`-ում, և թեստը ձախողվում է, եթե
-կոմպոնենտը նշում չունի։
+Թարմացումից հետո հրամանը կրկին են գործարկում։ Սքիլը npm արխիվում է՝
+`dist/skills/momo-ui`-ում, ուստի այն գտնում է նաև `npx skills-npm`-ը։ Էջի API
+մասը ստեղծվում է կոդից build-ի ժամանակ։ Կոմպոնենտի նշումը գրվում է ձեռքով
+նրա կողքին՝ `src/components/<Name>.md`-ում, և build-ը կանգ է առնում, եթե
+կոմպոնենտը նշում չունի։ Բոլոր փաթեթների կանոնները
+[SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md)-ում են։
 
 ## Մշակում
 
@@ -251,7 +258,7 @@ pnpm run build
 
 ## Կարգավիճակ
 
-0.18, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
+0.19, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
 [CHANGELOG.md](CHANGELOG.md)-ում են։ Հանրային API՝ պլագինը և դրա
 կարգավորումները, կոմպոնենտները իրենց props-ով, սլոթերով և `pt` մասերով, և
 `src/index.ts`-ի արտահանումները։ Տեսքի որոշումները [DESIGN.md](DESIGN.md)-ում
