@@ -1,36 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { encode } from 'uqr'
 import { describe, expect, it } from 'vitest'
 import { defineComponent } from 'vue'
-import { Field, PasswordInput, QrCode } from '../src/index.ts'
-
-const area = (d: string) => [...d.matchAll(/h(\d+)v1/g)].reduce((sum, match) => sum + Number(match[1]), 0)
-
-describe('QrCode', () => {
-  it('draws every dark module of a real code inside a quiet zone', () => {
-    const value = 'otpauth://totp/Momo:anna@smile.am?secret=JBSWY3DPEHPK3PXP'
-    const wrapper = mount(QrCode, { props: { value } })
-    const svg = wrapper.find('svg')
-    const expected = encode(value, { ecc: 'M', border: 4 })
-    expect(svg.classes()).toContain('m-qr-code')
-    expect(svg.attributes('viewBox')).toBe(`0 0 ${expected.size} ${expected.size}`)
-    expect(svg.attributes('role')).toBe('img')
-    expect(svg.attributes('aria-label')).toBe('QR code')
-    expect(area(wrapper.find('path').attributes('d')!)).toBe(expected.data.flat().filter(Boolean).length)
-    expect(wrapper.find('path').attributes('d')).toContain('M4 4h7v1h-7z')
-  })
-
-  it('takes a label, a level of correction and a margin, and closes a run at the edge', async () => {
-    const wrapper = mount(QrCode, { props: { value: 'MOMO', label: 'Scan to pair', correction: 'H', margin: 0 } })
-    expect(wrapper.attributes('aria-label')).toBe('Scan to pair')
-    expect(wrapper.attributes('data-correction')).toBe('H')
-    const size = encode('MOMO', { ecc: 'H', border: 0 }).size
-    expect(wrapper.attributes('viewBox')).toBe(`0 0 ${size} ${size}`)
-    expect(wrapper.find('path').attributes('d')).toContain(`M${size - 7} 0h7v1h-7z`)
-    await wrapper.setProps({ value: 'MOMO-2' })
-    expect(wrapper.find('path').attributes('d')).not.toBe('')
-  })
-})
+import { Field, PasswordInput } from '../src/index.ts'
 
 describe('PasswordInput', () => {
   it('hides the password and shows it by the eye', async () => {

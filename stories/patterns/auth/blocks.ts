@@ -1,6 +1,7 @@
 import type { Component, PropType, Ref } from 'vue'
 import { computed, defineComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { useMotion, useToast } from '../../../src/index.ts'
+import { QrCode } from '@momo-framework/qrcode'
 import { kit } from '../../kit.ts'
 
 export const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
@@ -13,7 +14,7 @@ export function useShake(target: Ref<HTMLElement | { $el: HTMLElement } | null |
     if (!element || reduced()) {
       return
     }
-    gsap.fromTo(element, { x: 0 }, { keyframes: { x: [-10, 9, -7, 5, -2, 0] }, duration: 0.45, ease: 'power2.out', clearProps: 'transform' })
+    void gsap().then(engine => engine.fromTo(element, { x: 0 }, { keyframes: { x: [-10, 9, -7, 5, -2, 0] }, duration: 0.45, ease: 'power2.out', clearProps: 'transform' }))
   }
 }
 
@@ -353,4 +354,4 @@ export const CodeForm = defineComponent({
 
 export const auth: Record<string, Component> = { AuthBrand, AuthHeading, AuthCard, AuthHero, AuthLayout, PasswordField, ProviderButtons, ResendTimer, RecoveryCodes, CodeForm }
 
-export const parts = { ...kit, ...auth }
+export const parts = { ...kit, ...auth, QrCode }

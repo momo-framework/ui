@@ -164,7 +164,4 @@
   .m-password-input [data-scope='password-input'][data-part='rule'][data-met] { color: var(--m-text-default); }
   .m-password-input [data-scope='password-input'][data-part='rule'][data-met] > svg { color: var(--m-positive-text); }
 
-  .m-qr-code { display: block; inline-size: var(--m-qr-size); max-inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: var(--m-radius-sm); }
-  .m-qr-code > [data-part='background'] { fill: var(--m-qr-light); }
-  .m-qr-code > [data-part='modules'] { fill: var(--m-qr-dark); }
 }

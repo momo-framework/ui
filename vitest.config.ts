@@ -11,7 +11,7 @@ const screenshots = { comparatorName: 'pixelmatch', comparatorOptions: { thresho
 export default defineConfig({
   plugins: [vue()],
   optimizeDeps: {
-    include: ['uqr', '@momo-framework/motion > gsap/ScrollTrigger', '@momo-framework/motion > gsap/SplitText', '@momo-framework/motion > lenis'],
+    include: ['@momo-framework/motion > gsap/ScrollTrigger', '@momo-framework/motion > gsap/SplitText', '@momo-framework/motion > lenis'],
   },
   test: {
     globals: true,

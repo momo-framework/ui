@@ -179,7 +179,7 @@ describe('FileUpload', () => {
     expect(refused).toEqual(['type:virus.exe', 'size:huge.pdf', 'count:fourth.pdf'])
     expect(wrapper.findAll('[data-part="size"]').map(size => size.text())).toEqual(['10 B', '1.5 KB', '10 B'])
     expect(wrapper.get('[data-part="label"]').text()).toBe('Choose files')
-    expect(wrapper.get('[data-part="hint"]').text()).toBe('or drop them here')
+    expect(wrapper.get('[data-part="hint"]').text()).toBe('or drop here')
     await wrapper.findAll('[data-part="remove"]')[1]!.trigger('click')
     expect(files.value.map(f => f.name)).toEqual(['scan.pdf', 'notes.txt'])
   })

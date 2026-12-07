@@ -1,0 +1,54 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Packages" />
+
+# Packages
+
+`@momo-framework/ui` holds the components that almost every screen needs. A component that brings a
+large library of its own lives in a separate package, so an app without phone numbers does not
+load `libphonenumber-js` and an app without charts does not load ECharts. Each package has its own
+Storybook, shown in the sidebar under its name.
+
+| Package | Components | Brings | Storybook |
+| --- | --- | --- | --- |
+| `@momo-framework/phone` | `PhoneInput` | `libphonenumber-js` | [ui-phone](https://momo-framework.github.io/ui-phone/) |
+| `@momo-framework/media` | `ImageField`, `ImageEditor` | the cropper, needed only where images are uploaded | [ui-media](https://momo-framework.github.io/ui-media/) |
+| `@momo-framework/maps` | `Map`, `LocationInput` | MapLibre, PMTiles, Protomaps basemaps | [ui-maps](https://momo-framework.github.io/ui-maps/) |
+| `@momo-framework/charts` | 13 charts, `Sparkline`, `ChartCard`, `StatTrend` | ECharts, loaded on the first chart | [ui-charts](https://momo-framework.github.io/ui-charts/) |
+| `@momo-framework/qrcode` | `QrCode` | `uqr` | [ui-qrcode](https://momo-framework.github.io/ui-qrcode/) |
+
+Two more packages come with the kit and need no install of their own:
+
+- `@momo-framework/themes`: tokens and the 23 presets. [Source](https://github.com/momo-framework/ui-themes)
+- `@momo-framework/motion`: presets of motion on GSAP, `Motion`, `v-reveal`, smooth scroll on
+  Lenis. [Storybook](https://momo-framework.github.io/ui-motion/)
+
+## Install a package
+
+Every package needs `@momo-framework/ui` and Vue 3.5. In Nuxt its module goes next to
+`@momo-framework/nuxt` and registers the components with the prefix of the kit:
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@momo-framework/nuxt', '@momo-framework/phone/nuxt', '@momo-framework/charts/nuxt'],
+})
+```
+
+Without Nuxt the package is a Vue plugin with its own styles:
+
+```ts
+import MomoPhone from '@momo-framework/phone'
+import '@momo-framework/phone/styles.css'
+
+app.use(MomoPhone)
+```
+
+## Which package for what
+
+- A phone number in a form: `MPhoneInput` from `@momo-framework/phone` inside `MField`.
+- An avatar, a logo or a cover with cropping: `MImageField` from `@momo-framework/media`.
+- An address on a map or a point picked in a form: `MMap` and `MLocationInput` from
+  `@momo-framework/maps`.
+- A dashboard, a KPI tile, a trend in a table cell: `@momo-framework/charts`.
+- A code for an authenticator app, a link to scan, a device to pair: `MQrCode` from
+  `@momo-framework/qrcode`. Up to 0.17 it was part of the kit.

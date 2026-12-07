@@ -225,7 +225,7 @@
   .m-app-shell > [data-part='aside'] > .m-panel { flex: 1 1 auto; min-block-size: 0; border: 0; border-radius: 0; box-shadow: none; }
   .m-app-shell > [data-part='aside'] > .m-panel > [data-part='header'] { flex: none; align-items: center; block-size: var(--_header); padding-block: 0; border-block-end: var(--m-border-width) solid var(--m-border-subtle); }
   .m-app-shell > [data-part='aside'] > .m-panel > [data-part='body'] { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--m-space-lg); min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  .m-app-shell > [data-part='aside'] > .m-panel > [data-part='body'] > .m-empty-state { margin-block: auto; }
+  .m-app-shell > [data-part='aside'] > .m-panel > [data-part='body'] > .m-empty { margin-block: auto; }
   .m-app-shell > [data-part='aside'] > .m-panel > [data-part='footer'] { flex: none; padding-block: var(--m-space-sm); }
   .m-app-shell > [data-part='aside'] > .m-panel > [data-part='footer'] > * { flex: 1 1 auto; min-inline-size: 0; }
 

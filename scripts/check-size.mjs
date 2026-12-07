@@ -3,7 +3,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-const CORE_BUDGET = 35 * 1024
+const CORE_BUDGET = 34 * 1024
 const COMPONENT_BUDGET = 6 * 1024
 const STYLES_BUDGET = 22 * 1024
 

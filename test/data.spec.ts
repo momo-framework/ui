@@ -302,6 +302,38 @@ describe('DataTable in a narrow place', () => {
     vi.unstubAllGlobals()
   })
 
+  it('lets the keyboard scroll a table wider than its frame', async () => {
+    const { resize } = sized()
+    const wrapper = mount(DataTable<Patient>, { props: { rows, columns: wide, rowKey: 'id', label: 'Patients' } })
+    const root = wrapper.element as HTMLElement
+    expect(wrapper.attributes('tabindex')).toBeUndefined()
+    Object.defineProperty(root, 'scrollWidth', { configurable: true, value: 900 })
+    Object.defineProperty(root, 'clientWidth', { configurable: true, value: 600 })
+    await resize(2000)
+    expect(wrapper.attributes()).toMatchObject({ 'tabindex': '0', 'role': 'region', 'aria-label': 'Patients', 'data-scrolls': '' })
+    expect(wrapper.findAll('th')).toHaveLength(3)
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  it('measures the frame, not the table, when only the table grows', async () => {
+    let report: ResizeObserverCallback = () => undefined
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(run: ResizeObserverCallback) {
+        report = run
+      }
+
+      observe = vi.fn()
+      disconnect = vi.fn()
+    })
+    const wrapper = mount(DataTable<Patient>, { props: { rows, columns: wide, rowKey: 'id' } })
+    report([{ target: wrapper.find('table').element, contentRect: { width: 100 } } as unknown as ResizeObserverEntry], {} as ResizeObserver)
+    await nextTick()
+    expect(wrapper.findAll('th')).toHaveLength(3)
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
   it('keeps every column where the page cannot measure', () => {
     vi.stubGlobal('ResizeObserver', undefined)
     const wrapper = mount(DataTable<Patient>, { props: { rows, columns: wide, rowKey: 'id' } })

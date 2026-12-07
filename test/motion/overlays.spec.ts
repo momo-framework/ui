@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { overlayEnter, overlayLeave, useMotion } from '../../src/index.ts'
 import type { OverlayContext } from '../../src/index.ts'
 
-const { gsap } = useMotion()
+const gsap = await useMotion().gsap()
 
 const overlay = (dialog = false) => {
   const root = document.createElement('div')
