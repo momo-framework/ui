@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.3] - 2026-12-08
+
+### Added
+
+- `PaletteCommand.description`: a second muted line under the label (part `description`, the label and it sit in part `label`), searched like the label.
+
 ## [0.20.2] - 2026-12-08
 
 ### Added

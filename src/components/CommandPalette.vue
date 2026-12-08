@@ -13,6 +13,7 @@ export interface PaletteCommand {
   id: string
   label: string
   group?: string
+  description?: string
   hint?: string
   keywords?: string[]
   disabled?: boolean
@@ -23,7 +24,7 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   shortcut?: string | false
   loading?: boolean
-  pt?: PassThrough<'root' | 'search' | 'input' | 'spinner' | 'list' | 'group' | 'option' | 'hint' | 'empty'>
+  pt?: PassThrough<'root' | 'search' | 'input' | 'spinner' | 'list' | 'group' | 'option' | 'label' | 'description' | 'hint' | 'empty'>
   unstyled?: boolean
 }>(), { shortcut: 'k' })
 
@@ -46,7 +47,7 @@ const found = computed(() => {
   }
   const words = query.value.toLowerCase().split(/\s+/).filter(Boolean)
   return props.commands.filter((command) => {
-    const text = [command.label, command.group ?? '', ...(command.keywords ?? [])].join(' ').toLowerCase()
+    const text = [command.label, command.group ?? '', command.description ?? '', ...(command.keywords ?? [])].join(' ').toLowerCase()
     return words.every(word => text.includes(word))
   })
 })
@@ -184,7 +185,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
           @click="run(command)"
           @mousemove="command.disabled || (active = at)"
         >
-          <span>{{ command.label }}</span>
+          <span v-bind="part('label')">
+            <span>{{ command.label }}</span>
+            <span v-if="command.description" v-bind="part('description')">{{ command.description }}</span>
+          </span>
           <Kbd v-if="command.hint">{{ command.hint }}</Kbd>
         </div>
       </div>
