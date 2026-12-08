@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<{
   required?: boolean
   ariaLabel?: string
   ariaLabelledby?: string
-  pt?: PassThrough<'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty' | 'spacer'>
+  pt?: PassThrough<'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty' | 'footer' | 'spacer'>
   popupWidth?: string
   virtual?: boolean
   unstyled?: boolean
@@ -54,6 +54,7 @@ defineSlots<{
   value?: (props: { selected: SelectOption<T>[] }) => unknown
   chip?: (props: { option: SelectOption<T> }) => unknown
   empty?: () => unknown
+  footer?: (props: { close: () => void }) => unknown
 }>()
 
 const ui = useDefaults('Select', props, { size: 'md' as ControlSize }, inheritFieldSize())
@@ -363,6 +364,9 @@ const mounted = useMounted()
               <slot name="empty">{{ query ? t('no_results') : t('no_options') }}</slot>
             </li>
           </ul>
+          <div v-if="$slots.footer" v-bind="part('footer')" @pointerdown.prevent>
+            <slot name="footer" :close="() => close(false)" />
+          </div>
         </div>
       </OverlayTransition>
     </Teleport>
