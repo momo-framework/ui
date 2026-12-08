@@ -45,7 +45,8 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
   useTopLayer(() => floating.value, () => toValue(input).topLayer === true && open.value)
 
   const anchored = (a: HTMLElement, f: HTMLElement, options: FloatingOptions) => {
-    if (!named) {
+    if (named?.el !== a) {
+      release()
       named = { el: a, before: a.style.getPropertyValue('anchor-name') }
       a.style.setProperty('anchor-name', `--m-anchor-${++anchors}`)
     }
@@ -150,13 +151,16 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
     }
   }
 
-  const stop = () => {
-    cancelAnimationFrame(frame)
-    ceiling = undefined
+  const release = () => {
     if (named) {
       named.el.style.setProperty('anchor-name', named.before)
       named = undefined
     }
+  }
+
+  const stop = () => {
+    cancelAnimationFrame(frame)
+    ceiling = undefined
     window.removeEventListener('scroll', scrolled, true)
     window.removeEventListener('resize', schedule)
     resized?.disconnect()
@@ -176,18 +180,25 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
 
   watch(() => toValue(input).placement, () => open.value && schedule())
 
-  onDispose(stop)
+  onDispose(() => {
+    stop()
+    release()
+  })
 
   return { style, placement, update }
 }
 
 function drawnSide(anchor: DOMRect, floating: DOMRect, block: boolean): Placement {
   if (!block) {
-    return floating.left >= anchor.right - 1 ? 'right-start' : 'left-start'
+    return middle(floating.left, floating.width) >= middle(anchor.left, anchor.width) ? 'right-start' : 'left-start'
   }
-  const side = floating.top >= anchor.bottom - 1 ? 'bottom' : 'top'
+  const side = middle(floating.top, floating.height) >= middle(anchor.top, anchor.height) ? 'bottom' : 'top'
   const align = Math.abs(floating.left - anchor.left) < 1 ? '-start' : Math.abs(floating.right - anchor.right) < 1 ? '-end' : ''
   return `${side}${align}` as Placement
+}
+
+function middle(start: number, size: number): number {
+  return start + size / 2
 }
 
 function ownLayer(floating: HTMLElement, raisedTo: string | undefined): number {

@@ -340,6 +340,76 @@ describe('useToast', () => {
   })
 })
 
+describe('useToast on a crowded screen', () => {
+  it('shows at most three, drops the stale ones and lets the waiting ones in as others close', () => {
+    vi.useFakeTimers()
+    const toast = useToast()
+    toast.clear()
+    toast.showAtMost(3)
+    const failed = toast.error('Not saved')
+    const undo = toast.info('Removed', { duration: 1000, action: { label: 'Undo', onClick: () => {} } })
+    toast.success('One')
+    toast.success('Two')
+    const three = toast.success('Three')
+    expect(toast.shown.value.map(t => t.title)).toEqual(['One', 'Two', 'Three'])
+    expect(toast.toasts.map(t => t.title)).toEqual(['Not saved', 'Removed', 'One', 'Two', 'Three'])
+
+    vi.advanceTimersByTime(1999)
+    toast.dismiss(three)
+    expect(toast.shown.value.map(t => t.title)).toEqual(['Removed', 'One', 'Two'])
+    vi.advanceTimersByTime(1)
+    expect(toast.shown.value.map(t => t.id)).toEqual([failed, undo])
+    vi.advanceTimersByTime(998)
+    expect(toast.toasts.some(t => t.id === undo)).toBe(true)
+    vi.advanceTimersByTime(1)
+    expect(toast.toasts.map(t => t.id)).toEqual([failed])
+    toast.clear()
+    vi.useRealTimers()
+  })
+
+  it('counts a repeated toast instead of stacking it and restarts its time', () => {
+    vi.useFakeTimers()
+    const toast = useToast()
+    toast.clear()
+    toast.showAtMost(2.7)
+    const first = toast.success('Saved')
+    vi.advanceTimersByTime(1500)
+    const again = toast.success('Saved')
+    toast.success('Saved', { description: 'Other' })
+    expect(again).toBe(first)
+    expect(toast.toasts.map(t => t.count)).toEqual([2, 1])
+    vi.advanceTimersByTime(1999)
+    expect(toast.toasts.some(t => t.id === first)).toBe(true)
+    toast.hold(first)
+    toast.hold(first)
+    vi.advanceTimersByTime(5000)
+    expect(toast.toasts.some(t => t.id === first)).toBe(true)
+    toast.release(first)
+    vi.advanceTimersByTime(1)
+    expect(toast.toasts.some(t => t.id === first)).toBe(false)
+    const held = toast.info('Held', { duration: 1000, action: { label: 'Undo', onClick: () => {} } })
+    toast.hold(held)
+    toast.showAtMost(1)
+    toast.success('Pushes out')
+    toast.success('And again')
+    expect(toast.toasts.map(t => t.title)).toEqual(['Held', 'And again'])
+    toast.release(held)
+    vi.advanceTimersByTime(1500)
+    expect(toast.toasts.some(t => t.id === held)).toBe(true)
+    vi.advanceTimersByTime(1500)
+    expect(toast.toasts.some(t => t.id === held)).toBe(false)
+    toast.clear()
+    toast.showAtMost(0)
+    expect(toast.shown.value).toHaveLength(0)
+    toast.error('Down')
+    toast.error('Down')
+    expect(toast.shown.value.map(t => t.count)).toEqual([2])
+    toast.clear()
+    toast.showAtMost(3)
+    vi.useRealTimers()
+  })
+})
+
 describe('useColorMode', () => {
   afterEach(() => {
     useColorModeSource(null)
@@ -557,8 +627,71 @@ describe('useFloating', () => {
 
     open.value = false
     await tick()
-    expect(anchor.style.getPropertyValue('anchor-name')).toBe('--own')
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
+    open.value = true
+    await tick()
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
+    expect(api.style.value['position-anchor']).toBe(name)
     wrapper.unmount()
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe('--own')
+  })
+
+  it('reads the side of a popup that is still sliding in', async () => {
+    vi.stubGlobal('CSS', { supports: () => true })
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
+      fn()
+      return 1
+    })
+    const anchor = document.createElement('button')
+    const floating = document.createElement('div')
+    document.body.append(anchor, floating)
+    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(rect(100, 300, 100, 30))
+    const floatingAt = vi.spyOn(floating, 'getBoundingClientRect').mockReturnValue(rect(100, 327, 200, 150))
+    let api!: ReturnType<typeof useFloating>
+    const wrapper = host(() => {
+      api = useFloating(ref(anchor), ref(floating), ref(true), { placement: 'bottom-start' })
+    })
+    await tick()
+    expect(api.placement.value).toBe('bottom-start')
+    floatingAt.mockReturnValue(rect(100, 140, 200, 150))
+    api.update()
+    expect(api.placement.value).toBe('top-start')
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps the anchor while the popup leaves and moves the name to a new anchor', async () => {
+    vi.stubGlobal('CSS', { supports: () => true })
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
+      fn()
+      return 1
+    })
+    const first = document.createElement('button')
+    const second = document.createElement('button')
+    document.body.append(first, second)
+    const floating = document.createElement('div')
+    document.body.append(floating)
+    const anchor = ref<HTMLElement>(first)
+    const open = ref(true)
+    let api!: ReturnType<typeof useFloating>
+    const wrapper = host(() => {
+      api = useFloating(anchor, ref(floating), open)
+    })
+    await tick()
+    const name = first.style.getPropertyValue('anchor-name')
+    open.value = false
+    await tick()
+    expect(api.style.value['position-anchor']).toBe(name)
+    expect(first.style.getPropertyValue('anchor-name')).toBe(name)
+
+    anchor.value = second
+    open.value = true
+    await tick()
+    expect(first.style.getPropertyValue('anchor-name')).toBe('')
+    expect(second.style.getPropertyValue('anchor-name')).toBe(api.style.value['position-anchor'])
+    wrapper.unmount()
+    expect(second.style.getPropertyValue('anchor-name')).toBe('')
+    vi.unstubAllGlobals()
   })
 
   it('mirrors the sides in RTL', async () => {

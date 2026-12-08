@@ -6,6 +6,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-07
+
+### Added
+
+- `MDurationInput`: a length of time in minutes. It takes `90`, `1:30`, `1 h 30 min`, `1,5 ч`, `1ժ 30ր`, shows the length in words of the language (`1 hr 30 min`), steps by `step` on the arrows and by an hour with Shift, and offers the usual lengths behind a button (`presets`). `parseDuration` reads the same text. The kit has 88 components.
+
+- `MToastViewport limit` (3 by default): at most three toasts on screen, the newest ones. A plain toast pushed out by newer ones closes; an error, a toast with `duration: 0` or with an action waits behind with its time stopped and comes back as others close. `useToast().shown` and `showAtMost(n)`.
+- A repeated toast no longer stacks: the shown one counts up, `×2`, and its time starts over. `Toast.count`, the part `count`.
+
+### Changed
+
+- Dragging a row of a `reorderable` `DataTable` lifts it: the row follows the pointer with a shadow, the rows it passes slide out of its way, the place it will land stays open, and on release it settles into the place instead of jumping. Near the top or the bottom of its scrolling frame the list scrolls by itself, faster closer to the edge. Escape puts the row back. A screen reader hears the new place, `Row moved to place 3 of 10`, also after the arrows. Reduced motion keeps the places and drops the movement. Before, the rows swapped under the pointer without any movement.
+
+### Fixed
+
+- A closing `MSelect`, `MCombobox`, `MMenu`, `MPopover`, `MTooltip` or `MHoverCard` no longer jumps to the top left corner of the screen for the length of its leaving animation in browsers with CSS anchor positioning. `useFloating` took the anchor name off the field as soon as `open` turned false, while the popup was still on screen in the top layer; the name now lives as long as the component and moves when the anchor element changes.
+- The side a popup leaves towards is read from the middles of the field and the popup, so a popup measured while it still slides in no longer counts as standing above its field and leaves downwards.
+
+## [0.19.1] - 2026-12-07
+
+0.19.1 never reached the registry: it ships inside 0.20.0.
+
+### Changed
+
+- `@momo-framework/motion` ^0.4.0 instead of ^0.3.0.
+- The logo in the READMEs is the mark of Momo again, `png/mark/momo-mark-480.png` from `momo-framework/design-assets`.
+
+### Fixed
+
+- Storybook opens the stories on the colours of the preset again: Primary and Surface start on `default` and switch the colours of the components. `noir` and `neutral` stay in the sidebar, the toolbar and the docs pages of Storybook.
+
 ## [0.19.0] - 2026-12-07
 
 ### Added

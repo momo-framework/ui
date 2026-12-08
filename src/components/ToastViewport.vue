@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { useT } from '../config.ts'
 import { useToast } from '../composables/toast.ts'
@@ -12,13 +12,15 @@ import OverlayTransition from './OverlayTransition.vue'
 
 const props = withDefaults(defineProps<{
   placement?: 'top-end' | 'top-center' | 'bottom-end' | 'bottom-center'
-  pt?: PassThrough<'root' | 'toast' | 'icon' | 'title' | 'description' | 'action' | 'close'>
+  limit?: number
+  pt?: PassThrough<'root' | 'toast' | 'icon' | 'title' | 'count' | 'description' | 'action' | 'close'>
   unstyled?: boolean
-}>(), { placement: 'top-center' })
+}>(), { placement: 'top-center', limit: 3 })
 
 const part = usePart('toast', props)
 const t = useT()
-const { toasts, dismiss, hold, release } = useToast()
+const { toasts, shown, dismiss, hold, release, showAtMost } = useToast()
+watch(() => props.limit, showAtMost, { immediate: true })
 const viewport = ref<HTMLElement>()
 useTopLayer(() => viewport.value, () => !part.unstyled.value && toasts.length)
 
@@ -30,7 +32,7 @@ const mounted = useMounted()
     <ol ref="viewport" v-bind="part('root', { placement })" :aria-label="t('notifications')" aria-live="polite" aria-relevant="additions">
       <OverlayTransition kind="toast" group :placement="placement">
         <li
-          v-for="toast in toasts"
+          v-for="toast in shown"
           :key="toast.id"
           v-bind="part('toast', { tone: toast.tone })"
           :role="toast.tone === 'negative' ? 'alert' : undefined"
@@ -43,7 +45,7 @@ const mounted = useMounted()
             <Icon :name="toast.tone === 'negative' || toast.tone === 'warning' ? ICON.triangleAlert : toast.tone === 'positive' ? ICON.circleCheck : ICON.info" />
           </span>
           <div>
-            <p v-bind="part('title')">{{ toast.title }}</p>
+            <p v-bind="part('title')">{{ toast.title }}<span v-if="toast.count > 1" v-bind="part('count')">×{{ toast.count }}</span></p>
             <p v-if="toast.description" v-bind="part('description')">{{ toast.description }}</p>
           </div>
           <button v-if="toast.action" v-bind="part('action')" type="button" @click="toast.action.onClick(); dismiss(toast.id)">

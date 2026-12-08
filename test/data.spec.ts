@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import MomoUI, { DataTable, Pagination, SelectionBar } from '../src/index.ts'
+import { edgeSpeed } from '../src/components/DataTable.drag.ts'
 import type { Column } from '../src/index.ts'
 
 interface Patient {
@@ -107,6 +108,116 @@ describe('DataTable', () => {
 
     expect(wrapper.emitted('reorder')).toBeUndefined()
     expect(names(wrapper)).toEqual(['Narek', 'anna', 'Karen'])
+    wrapper.unmount()
+  })
+
+  it('lifts the dragged row under the pointer, moves the rows it passes and lands it with a settle', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(DataTable, { props: { rows, columns, rowKey: 'id', reorderable: true }, attachTo: document.body })
+    wrapper.findAll('tbody tr').forEach((tr) => {
+      tr.element.getBoundingClientRect = () => {
+        const shift = Number(/translate3d\(0, (-?[\d.]+)px/.exec((tr.element as HTMLElement).style.transform)?.[1] ?? 0)
+        const top = [...(tr.element.parentElement as HTMLElement).children].indexOf(tr.element) * 40 + shift
+        return { top, height: 40, bottom: top + 40, left: 0, right: 100, width: 100, x: 0, y: top, toJSON: () => ({}) }
+      }
+    })
+    const row = (key: string) => wrapper.find(`tbody tr[data-key="${key}"]`)
+
+    await wrapper.find('[data-part="grip"][data-key="1"]').trigger('pointerdown', { button: 0, clientY: 20 })
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 110 }))
+    await nextTick()
+    expect(wrapper.find('[data-scope="table"][data-part="root"]').attributes('data-reordering')).toBeDefined()
+    expect([row('1').attributes('style'), row('2').attributes('style'), row('3').attributes('style')]).toEqual([
+      'transform: translate3d(0, 90px, 0);',
+      'transform: translate3d(0, -40px, 0);',
+      'transform: translate3d(0, -40px, 0);',
+    ])
+
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    await nextTick()
+    await nextTick()
+    expect(wrapper.emitted('reorder')).toEqual([[[2, 3, 1]]])
+    expect(row('1').attributes('style')).toBe('transform: translate3d(0, 10px, 0);')
+    expect(wrapper.find('[data-part="root"]').attributes('data-instant')).toBeDefined()
+    expect(wrapper.find('[aria-live="assertive"]').text()).toBe('Row moved to place 3 of 3')
+
+    vi.advanceTimersByTime(20)
+    await nextTick()
+    expect(row('1').attributes('style')).toBeUndefined()
+    expect(row('1').attributes('data-settling')).toBeDefined()
+    vi.advanceTimersByTime(300)
+    await nextTick()
+    expect(row('1').attributes('data-settling')).toBeUndefined()
+    vi.useRealTimers()
+    wrapper.unmount()
+  })
+
+  it('puts the row back on Escape and ignores other keys', async () => {
+    const wrapper = mount(DataTable, { props: { rows, columns, rowKey: 'id', reorderable: true }, attachTo: document.body })
+    wrapper.findAll('tbody tr').forEach((tr, i) => {
+      tr.element.getBoundingClientRect = () => ({ top: i * 40, height: 40, bottom: i * 40 + 40, left: 0, right: 100, width: 100, x: 0, y: i * 40, toJSON: () => ({}) })
+    })
+    await wrapper.find('[data-part="grip"][data-key="3"]').trigger('pointerdown', { button: 0, clientY: 100 })
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 10 }))
+    await nextTick()
+    expect(wrapper.find('tbody tr[data-key="1"]').attributes('style')).toBe('transform: translate3d(0, 40px, 0);')
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA' }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }))
+    await nextTick()
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    await nextTick()
+
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+    expect(wrapper.find('tbody tr[data-key="1"]').attributes('style')).toBeUndefined()
+    expect(wrapper.find('tbody tr[data-key="3"]').attributes('data-settling')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('scrolls its scrolling frame while the pointer rests near an edge', async () => {
+    const frames: FrameRequestCallback[] = []
+    const ask = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback)
+      return frames.length
+    })
+    const host = document.createElement('div')
+    host.style.overflowY = 'auto'
+    Object.defineProperties(host, { scrollHeight: { value: 1000 }, clientHeight: { value: 200 } })
+    host.getBoundingClientRect = () => ({ top: 0, height: 200, bottom: 200, left: 0, right: 100, width: 100, x: 0, y: 0, toJSON: () => ({}) })
+    document.body.append(host)
+    const wrapper = mount(DataTable, { props: { rows, columns, rowKey: 'id', reorderable: true }, attachTo: host })
+    wrapper.findAll('tbody tr').forEach((tr, i) => {
+      tr.element.getBoundingClientRect = () => ({ top: i * 40 - host.scrollTop, height: 40, bottom: i * 40 + 40 - host.scrollTop, left: 0, right: 100, width: 100, x: 0, y: i * 40, toJSON: () => ({}) })
+    })
+
+    await wrapper.find('[data-part="grip"][data-key="1"]').trigger('pointerdown', { button: 0, clientY: 20 })
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 100 }))
+    frames.shift()?.(0)
+    expect(host.scrollTop).toBe(0)
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 199 }))
+    frames.shift()?.(0)
+    expect(host.scrollTop).toBeGreaterThan(0)
+    window.dispatchEvent(new MouseEvent('pointercancel'))
+    await nextTick()
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+
+    ask.mockRestore()
+    wrapper.unmount()
+    host.remove()
+  })
+
+  it('speeds the scroll up the closer the pointer gets to an edge', () => {
+    const frame = { top: 100, bottom: 500 }
+    expect(edgeSpeed(300, frame)).toBe(0)
+    expect(edgeSpeed(124, frame)).toBe(-8)
+    expect(edgeSpeed(40, frame)).toBe(-16)
+    expect(edgeSpeed(476, frame)).toBe(8)
+    expect(edgeSpeed(900, frame)).toBe(16)
+  })
+
+  it('tells the new place of a row moved with the arrows', async () => {
+    const wrapper = mount(DataTable, { props: { rows, columns, rowKey: 'id', reorderable: true }, attachTo: document.body })
+    await wrapper.find('[data-part="grip"][data-key="1"]').trigger('keydown', { key: 'ArrowDown' })
+    expect(wrapper.find('[aria-live="assertive"]').text()).toBe('Row moved to place 2 of 3')
     wrapper.unmount()
   })
 

@@ -27,7 +27,7 @@ export function storeScheme(scheme: Scheme): void {
   }
 }
 
-export const NEUTRAL = { primary: 'noir', surface: 'neutral' } as const
+const NEUTRAL = { primary: 'noir', surface: 'neutral' } as const
 
 const cache = new Map<Scheme, ThemeVars>()
 

@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTem
 import { useConfig, useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
+import { useRowDrag } from './DataTable.drag.ts'
 import type { PassThrough } from '../pt.ts'
 import Checkbox from './Checkbox.vue'
 import { ICON } from '../icons/lucide.ts'
@@ -67,7 +68,6 @@ const keyOf = (row: Row) => field(row, props.rowKey) as Key
 const value = (row: Row, column: Column<Row>) => (column.format ? column.format(row) : field(row, column.key))
 
 const draft = shallowRef<Row[] | null>(null)
-const dragging = ref<Key | null>(null)
 const body = useTemplateRef<HTMLElement>('body')
 
 watch(() => props.rows, () => {
@@ -240,65 +240,28 @@ function moved(list: Row[], key: Key, to: number): Row[] {
 }
 
 function commit(list: Row[]) {
-  const before = props.rows.map(keyOf)
-  const order = list.map(keyOf)
-  if (order.every((key, i) => key === before[i])) {
-    draft.value = null
-    return
-  }
   draft.value = list
-  emit('reorder', order)
+  emit('reorder', list.map(keyOf))
 }
 
-function grab(row: Row, event: PointerEvent) {
-  if (event.button !== 0) {
-    return
-  }
-  event.preventDefault()
-  dragging.value = keyOf(row)
-  draft.value = [...shown.value]
-  listen(true)
-}
+const keyByText = computed(() => new Map(shown.value.map(row => [String(keyOf(row)), keyOf(row)] as const)))
 
-function listen(on: boolean) {
-  if (on) {
-    window.addEventListener('pointermove', drag)
-    window.addEventListener('pointerup', drop)
-    window.addEventListener('pointercancel', cancel)
-    return
-  }
-  window.removeEventListener('pointermove', drag)
-  window.removeEventListener('pointerup', drop)
-  window.removeEventListener('pointercancel', cancel)
-}
+const drag = useRowDrag<Key>({
+  rows: () => (body.value ? [...body.value.querySelectorAll<HTMLElement>(':scope > tr[data-part="row"]')] : []),
+  keyOf: row => keyByText.value.get(row.dataset.key as string) as Key,
+  order: () => shown.value.map(keyOf),
+  drop: (key, to) => {
+    commit(moved(shown.value, key, to))
+    tell(key)
+  },
+})
 
-function drag(event: PointerEvent) {
-  const key = dragging.value as Key
-  const list = draft.value as Row[]
-  const { start } = virtualizer.range.value
-  const from = list.findIndex(row => keyOf(row) === key)
-  const above = [...(body.value as HTMLElement).querySelectorAll<HTMLElement>(':scope > tr[data-part="row"]')]
-    .filter((tr, i) => {
-      const row = list[start + i]
-      const box = tr.getBoundingClientRect()
-      return row && keyOf(row) !== key && box.top + box.height / 2 < event.clientY
-    })
-  draft.value = moved(list, key, start - (from < start ? 1 : 0) + above.length)
-}
+const told = ref('')
 
-function drop() {
-  listen(false)
-  dragging.value = null
-  commit(draft.value as Row[])
+function tell(key: Key) {
+  const list = shown.value
+  told.value = t('row_moved', { position: list.findIndex(row => keyOf(row) === key) + 1, total: list.length })
 }
-
-function cancel() {
-  listen(false)
-  dragging.value = null
-  draft.value = null
-}
-
-onBeforeUnmount(() => listen(false))
 
 async function step(row: Row, by: -1 | 1) {
   const key = keyOf(row)
@@ -308,6 +271,7 @@ async function step(row: Row, by: -1 | 1) {
     return
   }
   commit(moved(list, key, to))
+  tell(key)
   await nextTick()
   body.value?.querySelector<HTMLElement>(`[data-part="grip"][data-key="${CSS.escape(String(key))}"]`)?.focus()
 }
@@ -321,7 +285,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
 </script>
 
 <template>
-  <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: dragging !== null, scrolls })" :tabindex="scrolls ? 0 : undefined" :role="scrolls ? 'region' : undefined" :aria-label="scrolls ? label : undefined">
+  <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: drag.dragging.value !== null, settling: drag.settling.value !== null, instant: drag.instant.value, scrolls })" :tabindex="scrolls ? 0 : undefined" :role="scrolls ? 'region' : undefined" :aria-label="scrolls ? label : undefined">
     <table v-bind="part('table')" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined" :aria-rowcount="virtual ? shown.length + 1 : undefined">
       <colgroup>
         <col v-if="reorderable" style="width: var(--m-table-select-width)" />
@@ -378,7 +342,9 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
           <tr v-if="virtualizer.before.value > 0" v-bind="part('spacer')" aria-hidden="true" :style="{ height: `${virtualizer.before.value}px` }"><td :colspan="span" /></tr>
           <template v-for="{ row, index } in windowed" :key="String(keyOf(row))">
             <tr
-              v-bind="part('row', { selected: chosen.has(keyOf(row)), dragging: dragging === keyOf(row) })"
+              v-bind="part('row', { selected: chosen.has(keyOf(row)), dragging: drag.dragging.value === keyOf(row), settling: drag.settling.value === keyOf(row) })"
+              :data-key="reorderable ? String(keyOf(row)) : undefined"
+              :style="reorderable ? drag.shift(keyOf(row)) : undefined"
               :aria-rowindex="virtual ? index + 2 : undefined"
               :aria-selected="selectable !== 'none' ? chosen.has(keyOf(row)) : undefined"
               :tabindex="clickable ? 0 : undefined"
@@ -392,7 +358,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
                   :data-key="String(keyOf(row))"
                   :aria-label="t('move_row')"
                   :title="t('move_row')"
-                  @pointerdown="grab(row, $event)"
+                  @pointerdown="drag.grab(keyOf(row), $event)"
                   @keydown.up.prevent="step(row, -1)"
                   @keydown.down.prevent="step(row, 1)"
                 >
@@ -448,5 +414,6 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
         </template>
       </tbody>
     </table>
+    <VisuallyHidden v-if="reorderable" as="p" aria-live="assertive" :unstyled="unstyled">{{ told }}</VisuallyHidden>
   </div>
 </template>

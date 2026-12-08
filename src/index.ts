@@ -82,6 +82,7 @@ import ThemeScope from './components/ThemeScope.vue'
 import ThemeSwitcher from './components/ThemeSwitcher.vue'
 import Timeline from './components/Timeline.vue'
 import TimePicker from './components/TimePicker.vue'
+import DurationInput from './components/DurationInput.vue'
 import TimeRangePicker from './components/TimeRangePicker.vue'
 import ToastViewport from './components/ToastViewport.vue'
 import ToggleButton from './components/ToggleButton.vue'
@@ -173,6 +174,7 @@ export const components = {
   ThemeSwitcher,
   Timeline,
   TimePicker,
+  DurationInput,
   TimeRangePicker,
   ToastViewport,
   ToggleButton,
@@ -192,7 +194,7 @@ export const MomoUI: Plugin<[MomoUIOptions?]> = {
 
 export default MomoUI
 
-export { Accordion, Alert, AppShell, AspectRatio, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Calendar, Card, Carousel, Checkbox, Clock, Collapsible, ColorPicker, Combobox, CommandPalette, ConfirmDialog, Container, ContextMenu, ConversationItem, DataTable, DateDivider, DatePicker, DateRangePicker, Defaults, DescriptionList, Dialog, Divider, EmptyState, Field, FileUpload, Form, FullscreenButton, Grid, Heading, HoverCard, Icon, Input, Kbd, Link, List, LocaleSwitcher, Menu, Message, MessageGroup, Motion, MotionGroup, NavigationSwitcher, NavList, NumberInput, Pagination, Panel, PasswordInput, PinInput, Popover, Progress, RadioGroup, Rating, ScrollArea, SegmentedControl, Select, SelectionBar, Skeleton, Slider, Spacer, Spinner, Split, Stack, Stat, Stepper, Switch, Tabs, Tag, TagsInput, Text, Textarea, ThemeScope, ThemeSwitcher, Timeline, TimePicker, TimeRangePicker, ToastViewport, ToggleButton, Toolbar, Tooltip, Tree, VisuallyHidden }
+export { Accordion, Alert, AppShell, AspectRatio, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Calendar, Card, Carousel, Checkbox, Clock, Collapsible, ColorPicker, Combobox, CommandPalette, ConfirmDialog, Container, ContextMenu, ConversationItem, DataTable, DateDivider, DatePicker, DateRangePicker, Defaults, DescriptionList, Dialog, Divider, DurationInput, EmptyState, Field, FileUpload, Form, FullscreenButton, Grid, Heading, HoverCard, Icon, Input, Kbd, Link, List, LocaleSwitcher, Menu, Message, MessageGroup, Motion, MotionGroup, NavigationSwitcher, NavList, NumberInput, Pagination, Panel, PasswordInput, PinInput, Popover, Progress, RadioGroup, Rating, ScrollArea, SegmentedControl, Select, SelectionBar, Skeleton, Slider, Spacer, Spinner, Split, Stack, Stat, Stepper, Switch, Tabs, Tag, TagsInput, Text, Textarea, ThemeScope, ThemeSwitcher, Timeline, TimePicker, TimeRangePicker, ToastViewport, ToggleButton, Toolbar, Tooltip, Tree, VisuallyHidden }
 export { applyPreset, CONFIG, createConfig, install, useConfig, useT } from './config.ts'
 export { useTheme } from './composables/use-theme.ts'
 export { vRipple } from './directives/ripple.ts'
@@ -220,6 +222,7 @@ export { useLocale } from './composables/locale.ts'
 export { withViewTransition } from './composables/view-transition.ts'
 export type { ViewTransitionKind } from './composables/view-transition.ts'
 export { formatDuration, formatTime, hourCycleOf, parseTime } from './composables/times.ts'
+export { parseDuration } from './components/DurationInput.text.ts'
 export type { DayMinute, HourCycle } from './composables/times.ts'
 export type { ClockView } from './components/Clock.vue'
 export { useShell } from './composables/shell.ts'

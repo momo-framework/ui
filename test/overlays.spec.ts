@@ -310,6 +310,26 @@ describe('toasts', () => {
   })
 })
 
+describe('a crowded toast viewport', () => {
+  it('draws only the newest toasts up to its limit and a count on a repeated one', async () => {
+    const toast = useToast()
+    toast.clear()
+    const wrapper = mount(ToastViewport, { attachTo: document.body, props: { limit: 2 } })
+    toast.error('First')
+    toast.error('Second')
+    toast.error('Third')
+    toast.error('Third')
+    await nextTick()
+    const drawn = [...document.querySelectorAll('[data-part="toast"]')]
+    expect(drawn.map(li => li.querySelector('[data-part="title"]')?.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Second', 'Third×2'])
+    expect(toast.toasts).toHaveLength(3)
+    await wrapper.setProps({ limit: 3 })
+    expect(document.querySelectorAll('[data-part="toast"]')).toHaveLength(3)
+    toast.clear()
+    wrapper.unmount()
+  })
+})
+
 describe('popups inside a layer', () => {
   it('open above the dialog their trigger sits in', async () => {
     const Host = defineComponent(() => () => h('div', { style: 'position: fixed; z-index: 1300' }, [

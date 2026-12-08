@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/ui",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "Vue components of Momo UI for web applications: styled by tokens or unstyled with pass-through",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
@@ -62,7 +62,7 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
-    "@momo-framework/motion": "^0.3.0",
+    "@momo-framework/motion": "^0.4.0",
     "@momo-framework/themes": "^0.4.0"
   },
   "publishConfig": {
@@ -79,7 +79,7 @@
     "@fontsource/source-sans-3": "^5.3.1",
     "@iconify-json/lucide": "^1.2.164",
     "@iconify/utils": "^3.1.8",
-    "@momo-framework/qrcode": "^0.1.0",
+    "@momo-framework/qrcode": "^0.2.0",
     "@storybook/addon-a11y": "^11.0.2",
     "@storybook/addon-docs": "^11.0.2",
     "@storybook/addon-vitest": "^11.0.2",

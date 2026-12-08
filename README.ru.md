@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/ui
   </h1>
@@ -43,7 +43,7 @@
 
 ## Возможности
 
-- 87 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
+- 88 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
   `MField`
 - В режиме со стилями `styles.css` рисует каждый компонент из токенов
 - `unstyled: true` оставляет поведение, ARIA и клавиатуру, а внешний вид
