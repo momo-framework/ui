@@ -654,4 +654,41 @@ describe('CommandPalette', () => {
     expect(off.emitted('update:open')).toBeUndefined()
     off.unmount()
   })
+
+  it('leaves the search to the server when search is bound and waits for it quietly', async () => {
+    const searched: string[] = []
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: {
+      'commands': [],
+      'query': '',
+      'loading': true,
+      'shortcut': false as const,
+      'open': false,
+      'onUpdate:open': (value: boolean) => wrapper.setProps({ open: value }),
+      'onUpdate:query': (value: string) => wrapper.setProps({ query: value }),
+      'onSearch': (value: string) => searched.push(value),
+    } })
+    await wrapper.setProps({ open: true })
+    await tick()
+    expect(searched).toEqual([''])
+    expect(document.querySelector('[data-part="spinner"]')).not.toBeNull()
+    expect(document.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe('true')
+    expect(document.querySelector('[data-part="empty"]')).toBeNull()
+    const input = document.querySelector<HTMLInputElement>('[data-part="input"]')!
+    input.value = 'zzz'
+    input.dispatchEvent(new Event('input'))
+    await tick()
+    expect(searched).toEqual(['', 'zzz'])
+    await wrapper.setProps({ loading: false, commands: [{ id: 'x', label: 'Anna', group: 'People', disabled: true }, { id: 'y', label: 'Aram', group: 'People' }] })
+    await tick()
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(2)
+    expect(input.getAttribute('aria-activedescendant')).toMatch(/-option-1$/)
+    input.dispatchEvent(key('Enter'))
+    expect(wrapper.emitted('run')).toEqual([[{ id: 'y', label: 'Aram', group: 'People' }]])
+    await tick()
+    expect(wrapper.props('open')).toBe(false)
+    await wrapper.setProps({ open: true })
+    await tick()
+    expect(searched).toEqual(['', 'zzz', ''])
+    wrapper.unmount()
+  })
 })

@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.2] - 2026-12-08
+
+### Added
+
+- `CommandPalette` searches on the server: with a `search` listener bound it no longer filters `commands` itself and emits `search` with the text on every change and with `''` on opening, like `MSelect`. `v-model:query` holds the text, `loading` shows a spinner (part `spinner`), sets `aria-busy` on the list and holds back "Nothing found" until the answer comes.
+
 ## [0.20.1] - 2026-12-08
 
 ### Added
