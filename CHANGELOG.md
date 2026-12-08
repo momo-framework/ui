@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.4] - 2026-12-08
+
+### Fixed
+
+- Dragging a row of `MDataTable reorderable` no longer brings a scroll bar across the table: the lifted row is no longer scaled up (it is lifted by its shadow only), and it stays between the first and the last row instead of following the pointer past the frame.
+
 ## [0.20.3] - 2026-12-08
 
 ### Added

@@ -128,16 +128,19 @@ describe('DataTable', () => {
     await nextTick()
     expect(wrapper.find('[data-scope="table"][data-part="root"]').attributes('data-reordering')).toBeDefined()
     expect([row('1').attributes('style'), row('2').attributes('style'), row('3').attributes('style')]).toEqual([
-      'transform: translate3d(0, 90px, 0);',
+      'transform: translate3d(0, 80px, 0);',
       'transform: translate3d(0, -40px, 0);',
       'transform: translate3d(0, -40px, 0);',
     ])
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 400 }))
+    await nextTick()
+    expect(row('1').attributes('style')).toBe('transform: translate3d(0, 80px, 0);')
 
     window.dispatchEvent(new MouseEvent('pointerup'))
     await nextTick()
     await nextTick()
     expect(wrapper.emitted('reorder')).toEqual([[[2, 3, 1]]])
-    expect(row('1').attributes('style')).toBe('transform: translate3d(0, 10px, 0);')
+    expect(row('1').attributes('style')).toBe('transform: translate3d(0, 0px, 0);')
     expect(wrapper.find('[data-part="root"]').attributes('data-instant')).toBeDefined()
     expect(wrapper.find('[aria-live="assertive"]').text()).toBe('Row moved to place 3 of 3')
 
@@ -161,6 +164,9 @@ describe('DataTable', () => {
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 10 }))
     await nextTick()
     expect(wrapper.find('tbody tr[data-key="1"]').attributes('style')).toBe('transform: translate3d(0, 40px, 0);')
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: -300 }))
+    await nextTick()
+    expect(wrapper.find('tbody tr[data-key="3"]').attributes('style')).toBe('transform: translate3d(0, -80px, 0);')
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA' }))
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }))
     await nextTick()
