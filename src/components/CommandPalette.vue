@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -7,6 +7,7 @@ import { ICON } from '../icons/lucide.ts'
 import Dialog from './Dialog.vue'
 import Icon from './Icon.vue'
 import Kbd from './Kbd.vue'
+import Spinner from './Spinner.vue'
 
 export interface PaletteCommand {
   id: string
@@ -21,21 +22,28 @@ const props = withDefaults(defineProps<{
   commands: PaletteCommand[]
   placeholder?: string
   shortcut?: string | false
-  pt?: PassThrough<'root' | 'search' | 'input' | 'list' | 'group' | 'option' | 'hint' | 'empty'>
+  loading?: boolean
+  pt?: PassThrough<'root' | 'search' | 'input' | 'spinner' | 'list' | 'group' | 'option' | 'hint' | 'empty'>
   unstyled?: boolean
 }>(), { shortcut: 'k' })
 
 const open = defineModel<boolean>('open', { default: false })
 
-const emit = defineEmits<{ run: [command: PaletteCommand] }>()
+const query = defineModel<string>('query', { default: '' })
+
+const emit = defineEmits<{ run: [command: PaletteCommand], search: [query: string] }>()
+
+const searchedOutside = !!getCurrentInstance()?.vnode.props?.onSearch
 
 const part = usePart('command-palette', props)
 const t = useT()
 const id = useId()
-const query = ref('')
 const active = ref(0)
 
 const found = computed(() => {
+  if (searchedOutside) {
+    return props.commands
+  }
   const words = query.value.toLowerCase().split(/\s+/).filter(Boolean)
   return props.commands.filter((command) => {
     const text = [command.label, command.group ?? '', ...(command.keywords ?? [])].join(' ').toLowerCase()
@@ -52,7 +60,14 @@ const groups = computed(() => {
   return [...out.entries()].map(([name, items]) => ({ name, items }))
 })
 
-watch(query, () => {
+watch(query, (value) => {
+  active.value = firstEnabled()
+  if (searchedOutside) {
+    emit('search', value)
+  }
+})
+
+watch(() => props.commands, () => {
   active.value = firstEnabled()
 })
 
@@ -60,6 +75,9 @@ const firstEnabled = () => Math.max(0, found.value.findIndex(command => !command
 
 watch(open, (value) => {
   if (value) {
+    if (searchedOutside && query.value === '') {
+      emit('search', '')
+    }
     query.value = ''
     active.value = firstEnabled()
   }
@@ -150,8 +168,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
         :aria-activedescendant="found.length > 0 ? `${id}-option-${active}` : undefined"
         @keydown="keydown"
       />
+      <Spinner v-if="loading" v-bind="part('spinner')" size="sm" :unstyled="unstyled" />
     </div>
-    <div :id="`${id}-list`" v-bind="part('list')" role="listbox" :aria-label="t('command_palette')">
+    <div :id="`${id}-list`" v-bind="part('list')" role="listbox" :aria-label="t('command_palette')" :aria-busy="loading ? 'true' : undefined">
       <div v-for="group in groups" :key="group.name" v-bind="part('group')" role="group" :aria-label="group.name || undefined">
         <div v-if="group.name" v-bind="part('hint', { heading: true })" aria-hidden="true">{{ group.name }}</div>
         <div
@@ -169,7 +188,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
           <Kbd v-if="command.hint">{{ command.hint }}</Kbd>
         </div>
       </div>
-      <p v-if="found.length === 0" v-bind="part('empty')" role="status">{{ t('no_results') }}</p>
+      <p v-if="found.length === 0 && !loading" v-bind="part('empty')" role="status">{{ t('no_results') }}</p>
     </div>
   </Dialog>
 </template>
