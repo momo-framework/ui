@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   disabled?: boolean
   required?: boolean
-  pt?: PassThrough<'root' | 'input' | 'separator' | 'trigger' | 'icon' | 'clear'>
+  pt?: PassThrough<'root' | 'end' | 'input' | 'separator' | 'trigger' | 'icon' | 'clear'>
   unstyled?: boolean
 }>(), { firstDay: undefined, clearable: false, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -118,28 +118,30 @@ function clear(): void {
     <input :id="field.id.value" v-model="texts.from.value" v-bind="inputAttrs('from')" @blur="commit('from')" @keydown.enter.prevent="commit('from')" />
     <span v-bind="part('separator')" aria-hidden="true">–</span>
     <input v-model="texts.to.value" v-bind="inputAttrs('to')" @blur="commit('to')" @keydown.enter.prevent="commit('to')" />
-    <button v-if="clearable && (from || to) && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="clear">
-      <Icon :name="ICON.x" />
-    </button>
-    <Popover v-model:open="open" :title="t('choose_dates')">
-      <template #trigger="{ props: trigger }">
-        <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_dates')" :disabled="field.disabled.value">
-          <Icon v-bind="part('icon')" :name="ICON.calendar" />
-        </button>
-      </template>
-      <template #default="{ close }">
-        <Calendar
-          :range="{ from, to }"
-          :min="min"
-          :max="max"
-          :first-day="firstDay"
-          :locale="locale"
-          :unavailable="unavailable"
-          :label="t('choose_dates')"
-          autofocus
-          @pick="picked($event, close)"
-        />
-      </template>
-    </Popover>
+    <span v-bind="part('end')">
+      <button v-if="clearable && (from || to) && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="clear">
+        <Icon :name="ICON.x" />
+      </button>
+      <Popover v-model:open="open" :title="t('choose_dates')">
+        <template #trigger="{ props: trigger }">
+          <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_dates')" :disabled="field.disabled.value">
+            <Icon v-bind="part('icon')" :name="ICON.calendar" />
+          </button>
+        </template>
+        <template #default="{ close }">
+          <Calendar
+            :range="{ from, to }"
+            :min="min"
+            :max="max"
+            :first-day="firstDay"
+            :locale="locale"
+            :unavailable="unavailable"
+            :label="t('choose_dates')"
+            autofocus
+            @pick="picked($event, close)"
+          />
+        </template>
+      </Popover>
+    </span>
   </div>
 </template>

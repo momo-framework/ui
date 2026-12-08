@@ -77,6 +77,10 @@ export const ICON = {
     viewBox: '0 0 24 24',
     body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></g>',
   },
+  listFilter: {
+    viewBox: '0 0 24 24',
+    body: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 5h20M6 12h12m-9 7h6"/>',
+  },
   maximize: {
     viewBox: '0 0 24 24',
     body: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/>',
@@ -177,6 +181,7 @@ export const LUCIDE: Record<string, IconData> = {
   'globe': ICON.globe,
   'grip-vertical': ICON.gripVertical,
   'info': ICON.info,
+  'list-filter': ICON.listFilter,
   'maximize': ICON.maximize,
   'menu': ICON.menu,
   'minimize': ICON.minimize,
