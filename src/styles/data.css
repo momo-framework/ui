@@ -49,7 +49,7 @@
   .m-table[data-reordering] [data-part='grip'] { cursor: grabbing; }
   .m-table:is([data-reordering], [data-settling]) tbody > tr[data-part='row'] { transition: transform var(--m-motion-normal) var(--m-motion-easing), filter var(--m-motion-fast) var(--m-motion-easing), scale var(--m-motion-fast) var(--m-motion-easing); }
   .m-table tbody > tr:is([data-dragging], [data-settling]) { position: relative; z-index: 4; }
-  .m-table tbody > tr[data-dragging] { scale: 1.015; filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--m-text-default) 24%, transparent)); transition: filter var(--m-motion-fast) var(--m-motion-easing), scale var(--m-motion-fast) var(--m-motion-easing); }
+  .m-table tbody > tr[data-dragging] { filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--m-text-default) 24%, transparent)); transition: filter var(--m-motion-fast) var(--m-motion-easing), scale var(--m-motion-fast) var(--m-motion-easing); }
   .m-table tbody > tr[data-part='row']:is([data-dragging], [data-settling]) > td { background: var(--m-surface-base); }
   .m-table tbody > tr[data-dragging] > td { border-block-end-color: transparent; }
   .m-table tbody > tr[data-dragging] > td:first-child { border-start-start-radius: var(--m-radius-control); border-end-start-radius: var(--m-radius-control); }

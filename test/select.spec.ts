@@ -46,6 +46,27 @@ describe('Select', () => {
     wrapper.unmount()
   })
 
+  it('keeps a footer under the list that can close it without taking the focus', async () => {
+    const wrapper = mount(Select, {
+      attachTo: document.body,
+      props: { options: doctors, modelValue: null },
+      slots: { footer: ({ close }: { close: () => void }) => h('a', { href: '#doctors', onClick: close }, 'Edit the list') },
+    })
+    const trigger = wrapper.find('button')
+    await trigger.trigger('click')
+    await tick()
+    const footer = document.querySelector<HTMLElement>('[data-scope="select"][data-part="footer"]')!
+    expect(footer.textContent).toBe('Edit the list')
+    const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true })
+    footer.dispatchEvent(down)
+    expect(down.defaultPrevented).toBe(true)
+    footer.querySelector('a')!.click()
+    await tick()
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).not.toBe(trigger.element)
+    wrapper.unmount()
+  })
+
   it('jumps to an option by its first letters', async () => {
     const wrapper = open()
     const trigger = wrapper.find('button')

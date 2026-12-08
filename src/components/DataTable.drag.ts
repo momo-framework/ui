@@ -56,6 +56,8 @@ export function useRowDrag<Key extends string | number>(options: RowDragOptions<
   let startY = 0
   let pointerY = 0
   let startScroll = 0
+  let above = 0
+  let below = 0
   let scroller = undefined as unknown as HTMLElement
   let frame = 0
   let rest: ReturnType<typeof setTimeout> | undefined
@@ -73,7 +75,7 @@ export function useRowDrag<Key extends string | number>(options: RowDragOptions<
     const start = (drawn[0] as { index: number }).index
     const passed = drawn.filter(row => row.key !== key && row.middle < pointerY).length
     target = start - (from < start ? 1 : 0) + passed
-    const next = new Map<Key, number>([[key, pointerY - startY + scrolled()]])
+    const next = new Map<Key, number>([[key, Math.min(below, Math.max(-above, pointerY - startY + scrolled()))]])
     drawn.forEach(({ key: at, index }) => {
       if (index > from && index <= target) {
         next.set(at, -height)
@@ -132,7 +134,11 @@ export function useRowDrag<Key extends string | number>(options: RowDragOptions<
     event.preventDefault()
     from = options.order().indexOf(key)
     target = from
-    height = (rowOf(key) as HTMLElement).getBoundingClientRect().height
+    const box = (rowOf(key) as HTMLElement).getBoundingClientRect()
+    const rows = options.rows()
+    height = box.height
+    above = box.top - (rows[0] as HTMLElement).getBoundingClientRect().top
+    below = (rows.at(-1) as HTMLElement).getBoundingClientRect().bottom - box.bottom
     startY = event.clientY
     pointerY = event.clientY
     scroller = scrollerOf(event.currentTarget as HTMLElement)

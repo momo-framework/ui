@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.4] - 2026-12-08
+
+### Added
+
+- `PaletteCommand.icon` (any icon source, as in `NavItem`), drawn before the label in part `icon`.
+- `MSelect` slot `footer` (part `footer`, props `close`): a line under the list that stays in view while the list scrolls, such as a link to the page where the list is kept (as in Odoo "Create and edit…" and Salesforce "+ New"). Pressing it does not take the focus from the field.
+- `MCommandPalette` shows the keys under the list (part `footer`, parts `key`): ↑ ↓ to move, ↵ to open, Esc to close; hidden on touch screens and from screen readers (the list already says it).
+
+### Changed
+
+- `MCommandPalette` stands at the top of the screen (`--m-palette-offset`, `min(12vh, 8rem)`) with a list up to `--m-palette-list-height`, so the window no longer jumps while results come and go, and takes the corners of a popup (`--m-overlay-radius`) instead of a dialog.
+- Rows, group headings and the search field of `MCommandPalette` share the insets of select and menu popups (`--m-overlay-padding-*`, `--m-overlay-item-padding-x`, `--m-overlay-item-radius`): the text of a row starts under the text of the field, the list keeps a gap at the bottom instead of running into the corner, the active row is the neutral hover colour.
+- `--m-shell-search` is 29rem (was 32rem).
+
+### Fixed
+
+- Dragging a row of `MDataTable reorderable` no longer brings a scroll bar across the table: the lifted row is no longer scaled up (it is lifted by its shadow only), and it stays between the first and the last row instead of following the pointer past the frame.
+
 ## [0.20.3] - 2026-12-08
 
 ### Added

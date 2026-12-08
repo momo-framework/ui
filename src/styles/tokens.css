@@ -20,6 +20,8 @@
     --m-slider-thumb: 1.125rem;
     --m-popup-min-width: 12rem;
     --m-popup-max-height: 22rem;
+    --m-palette-offset: min(12vh, 8rem);
+    --m-palette-list-height: min(26rem, 60vh);
     --m-popover-max-width: 24rem;
     --m-table-select-width: 2.5rem;
     --m-indicator-size: 1.25rem;
@@ -31,7 +33,7 @@
     --m-shell-rail: 5rem;
     --m-shell-rail-icons: 4.5rem;
     --m-shell-aside: 22rem;
-    --m-shell-search: 32rem;
+    --m-shell-search: 29rem;
     --m-shell-edge: 0.75rem;
     --m-shell-handle: 0.25rem;
     --m-shell-handle-length: 3rem;

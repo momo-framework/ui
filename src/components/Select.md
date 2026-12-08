@@ -6,3 +6,4 @@ A dropdown to choose one or several values from a known list.
 - Options from the server as the person types: `MCombobox`. A list that opens with its first page and searches on the server as the person types: `MSelect` with a `search` listener (it then shows `options` as they come, without its own filtering) and `v-model:open` to ask for them only once it opens.
 - The list is as wide as the field; a description stops at two lines. For a narrow field whose list needs room (a country code), pass `popup-width` (a CSS length), never a style from the app.
 - `virtual` draws only the options in view, for lists of thousands. Arrows, Home, End and the search still walk every option; screen readers hear the position from `aria-posinset`.
+- Slot `footer` (gets `close`) stands under the list and stays in view while it scrolls: a link to the page where the list is kept, instead of a hint that names the menu path.

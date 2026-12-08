@@ -583,6 +583,19 @@ describe('CommandPalette', () => {
     { id: 'help', label: 'Help' },
   ]
 
+  it('stands at the top of the screen with an icon on a command and the keys under the list', async () => {
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: { commands: [{ id: 'card', label: 'Card', icon: 'lucide:user' }, { id: 'plain', label: 'Plain' }], open: true } })
+    await tick()
+    expect(document.querySelector('[data-palette]')).not.toBeNull()
+    expect(document.querySelectorAll('[data-scope="command-palette"][data-part="icon"]')).toHaveLength(1)
+    const footer = document.querySelector('[data-scope="command-palette"][data-part="footer"]')!
+    expect(footer.getAttribute('aria-hidden')).toBe('true')
+    expect(footer.textContent).toContain('Move')
+    expect(footer.textContent).toContain('Open')
+    expect(footer.textContent).toContain('Close')
+    wrapper.unmount()
+  })
+
   it('filters, walks past disabled commands and runs one', async () => {
     const wrapper = mount(CommandPalette, { attachTo: document.body, props: { 'commands': commands, 'open': true, 'onUpdate:open': (value: boolean) => wrapper.setProps({ open: value }) } })
     await tick()

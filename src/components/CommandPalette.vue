@@ -4,7 +4,9 @@ import { useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
+import type { IconSource } from '../icons/types.ts'
 import Dialog from './Dialog.vue'
+import Glyph from './Glyph.vue'
 import Icon from './Icon.vue'
 import Kbd from './Kbd.vue'
 import Spinner from './Spinner.vue'
@@ -14,6 +16,7 @@ export interface PaletteCommand {
   label: string
   group?: string
   description?: string
+  icon?: IconSource
   hint?: string
   keywords?: string[]
   disabled?: boolean
@@ -24,7 +27,7 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   shortcut?: string | false
   loading?: boolean
-  pt?: PassThrough<'root' | 'search' | 'input' | 'spinner' | 'list' | 'group' | 'option' | 'label' | 'description' | 'hint' | 'empty'>
+  pt?: PassThrough<'root' | 'search' | 'input' | 'spinner' | 'list' | 'group' | 'option' | 'label' | 'description' | 'icon' | 'hint' | 'empty' | 'footer' | 'key'>
   unstyled?: boolean
 }>(), { shortcut: 'k' })
 
@@ -151,7 +154,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
 </script>
 
 <template>
-  <Dialog v-model:open="open" :closable="false" size="md" :pt="{ panel: { 'aria-label': t('command_palette') }, body: part('root') }">
+  <Dialog v-model:open="open" :closable="false" size="md" :pt="{ root: { 'data-palette': '' }, panel: { 'aria-label': t('command_palette') }, body: part('root') }">
     <div v-bind="part('search')">
       <Icon :name="ICON.search" />
       <input
@@ -185,6 +188,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
           @click="run(command)"
           @mousemove="command.disabled || (active = at)"
         >
+          <span v-if="command.icon" v-bind="part('icon')"><Glyph :source="command.icon" /></span>
           <span v-bind="part('label')">
             <span>{{ command.label }}</span>
             <span v-if="command.description" v-bind="part('description')">{{ command.description }}</span>
@@ -193,6 +197,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
         </div>
       </div>
       <p v-if="found.length === 0 && !loading" v-bind="part('empty')" role="status">{{ t('no_results') }}</p>
+    </div>
+    <div v-bind="part('footer')" aria-hidden="true">
+      <span v-bind="part('key')"><Kbd :keys="['↑', '↓']" />{{ t('command_move') }}</span>
+      <span v-bind="part('key')"><Kbd :keys="['↵']" />{{ t('command_open') }}</span>
+      <span v-bind="part('key')"><Kbd :keys="['Esc']" />{{ t('close') }}</span>
     </div>
   </Dialog>
 </template>
