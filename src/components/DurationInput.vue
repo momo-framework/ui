@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   disabled?: boolean
   required?: boolean
-  pt?: PassThrough<'root' | 'input' | 'trigger' | 'icon' | 'clear'>
+  pt?: PassThrough<'root' | 'end' | 'input' | 'trigger' | 'icon' | 'clear'>
   unstyled?: boolean
 }>(), { min: 0, max: undefined, step: 5, presets: () => [15, 30, 45, 60, 90, 120], clearable: false, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -64,15 +64,17 @@ const items = computed<MenuItem[]>(() => props.presets
       @keydown.enter.prevent="commit"
       @keydown="nudge"
     />
-    <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
-      <Icon :name="ICON.x" />
-    </button>
-    <Menu v-if="items.length" :items="items" :label="t('choose_duration')" :unstyled="unstyled">
-      <template #trigger="{ props: trigger }">
-        <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_duration')" :disabled="field.disabled.value">
-          <Icon v-bind="part('icon')" :name="ICON.clock" />
-        </button>
-      </template>
-    </Menu>
+    <span v-bind="part('end')">
+      <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
+        <Icon :name="ICON.x" />
+      </button>
+      <Menu v-if="items.length" :items="items" :label="t('choose_duration')" :unstyled="unstyled">
+        <template #trigger="{ props: trigger }">
+          <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_duration')" :disabled="field.disabled.value">
+            <Icon v-bind="part('icon')" :name="ICON.clock" />
+          </button>
+        </template>
+      </Menu>
+    </span>
   </div>
 </template>

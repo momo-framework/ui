@@ -28,7 +28,7 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   disabled?: boolean
   required?: boolean
-  pt?: PassThrough<'root' | 'input' | 'trigger' | 'icon' | 'clear'>
+  pt?: PassThrough<'root' | 'end' | 'input' | 'trigger' | 'icon' | 'clear'>
   unstyled?: boolean
 }>(), { firstDay: undefined, startView: 'days', clearable: false, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -90,18 +90,20 @@ function commit(): void {
       @blur="commit"
       @keydown.enter.prevent="commit"
     />
-    <button v-if="clearable && model && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
-      <Icon :name="ICON.x" />
-    </button>
-    <Popover v-model:open="open" :title="t('choose_date')">
-      <template #trigger="{ props: trigger }">
-        <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_date')" :disabled="field.disabled.value">
-          <Icon v-bind="part('icon')" :name="ICON.calendar" />
-        </button>
-      </template>
-      <template #default="{ close }">
-        <Calendar v-model="model" :min="min" :max="max" :first-day="firstDay" :locale="locale" :unavailable="unavailable" :start-view="startView" autofocus @pick="close()" />
-      </template>
-    </Popover>
+    <span v-bind="part('end')">
+      <button v-if="clearable && model && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
+        <Icon :name="ICON.x" />
+      </button>
+      <Popover v-model:open="open" :title="t('choose_date')">
+        <template #trigger="{ props: trigger }">
+          <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_date')" :disabled="field.disabled.value">
+            <Icon v-bind="part('icon')" :name="ICON.calendar" />
+          </button>
+        </template>
+        <template #default="{ close }">
+          <Calendar v-model="model" :min="min" :max="max" :first-day="firstDay" :locale="locale" :unavailable="unavailable" :start-view="startView" autofocus @pick="close()" />
+        </template>
+      </Popover>
+    </span>
   </div>
 </template>

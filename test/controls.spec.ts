@@ -118,6 +118,13 @@ describe('Checkbox and Switch', () => {
     expect(track.attributes('aria-required')).toBeUndefined()
     expect(mount(Switch, { props: { size: 'sm' } }).attributes('data-size')).toBe('sm')
   })
+
+  it('names a switch without a visible label on its track and draws no empty label', () => {
+    const wrapper = mount(Switch, { props: { ariaLabel: 'Active: Holiday' } })
+
+    expect(wrapper.find('[role="switch"]').attributes('aria-label')).toBe('Active: Holiday')
+    expect(wrapper.find('[data-part="label"]').exists()).toBe(false)
+  })
 })
 
 describe('direction', () => {

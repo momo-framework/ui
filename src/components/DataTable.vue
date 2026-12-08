@@ -9,6 +9,8 @@ import type { PassThrough } from '../pt.ts'
 import Checkbox from './Checkbox.vue'
 import { ICON } from '../icons/lucide.ts'
 import Icon from './Icon.vue'
+import Menu from './Menu.vue'
+import type { MenuItem } from './Menu.vue'
 import Skeleton from './Skeleton.vue'
 import VisuallyHidden from './VisuallyHidden.vue'
 
@@ -20,7 +22,13 @@ export interface Column<R> {
   width?: string
   hideLabel?: boolean
   priority?: number
+  filter?: ColumnFilter
   format?(row: R): string | number | null | undefined
+}
+
+export interface ColumnFilter {
+  options: { value: string, label: string }[]
+  multiple?: boolean
 }
 
 export interface Sort {
@@ -43,12 +51,13 @@ const props = withDefaults(defineProps<{
   reorderable?: boolean
   virtual?: boolean
   label?: string
-  pt?: PassThrough<'root' | 'table' | 'head' | 'headerRow' | 'header' | 'sort' | 'body' | 'row' | 'cell' | 'select' | 'handle' | 'grip' | 'empty' | 'loading' | 'expand' | 'toggle' | 'detailsRow' | 'details' | 'detailsList' | 'detail' | 'spacer'>
+  pt?: PassThrough<'root' | 'table' | 'head' | 'headerRow' | 'header' | 'sort' | 'filter' | 'body' | 'row' | 'cell' | 'select' | 'handle' | 'grip' | 'empty' | 'loading' | 'expand' | 'toggle' | 'detailsRow' | 'details' | 'detailsList' | 'detail' | 'spacer'>
   unstyled?: boolean
 }>(), { selectable: 'none', sorting: 'local', density: 'normal', loadingRows: 5 })
 
 const selection = defineModel<Key[]>('selection', { default: () => [] })
 const sort = defineModel<Sort | null>('sort', { default: null })
+const filters = defineModel<Record<string, string[]>>('filters', { default: () => ({}) })
 
 const emit = defineEmits<{ rowClick: [row: Row, event: MouseEvent | KeyboardEvent], reorder: [keys: Key[]] }>()
 
@@ -209,6 +218,34 @@ function toggleSort(column: Column<Row>) {
   sort.value = current === null ? { key: column.key, direction: 'asc' } : current === 'asc' ? { key: column.key, direction: 'desc' } : null
 }
 
+function chosenOf(column: Column<Row>): string[] {
+  return filters.value[column.key] ?? []
+}
+
+function choose(column: Column<Row>, values: string[]): void {
+  const rest = Object.fromEntries(Object.entries(filters.value).filter(([key]) => key !== column.key))
+  filters.value = values.length ? { ...rest, [column.key]: values } : rest
+}
+
+function filterItems(column: Column<Row>, filter: ColumnFilter): MenuItem[] {
+  const chosen = chosenOf(column)
+  if (filter.multiple) {
+    return [
+      ...filter.options.map(option => ({
+        label: option.label,
+        kind: 'checkbox' as const,
+        checked: chosen.includes(option.value),
+        onSelect: () => choose(column, chosen.includes(option.value) ? chosen.filter(v => v !== option.value) : [...chosen, option.value]),
+      })),
+      { label: t('filter_clear'), separated: true, disabled: chosen.length === 0, onSelect: () => choose(column, []) },
+    ]
+  }
+  return [
+    { label: t('filter_all'), kind: 'radio' as const, checked: chosen.length === 0, onSelect: () => choose(column, []) },
+    ...filter.options.map(option => ({ label: option.label, kind: 'radio' as const, checked: chosen[0] === option.value, onSelect: () => choose(column, [option.value]) })),
+  ]
+}
+
 function ariaSort(column: Column<Row>) {
   if (!column.sortable) {
     return undefined
@@ -310,7 +347,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
             <td v-if="!column.label && !$slots[`header-${column.key}`]" v-bind="part('header', { align: column.align ?? 'start', blank: true })" />
             <th
               v-else
-              v-bind="part('header', { align: column.align ?? 'start', sortable: column.sortable, sorted: sort?.key === column.key ? sort.direction : undefined })"
+              v-bind="part('header', { align: column.align ?? 'start', sortable: column.sortable, sorted: sort?.key === column.key ? sort.direction : undefined, filtered: chosenOf(column).length > 0 })"
               scope="col"
               :aria-sort="ariaSort(column)"
             >
@@ -322,6 +359,13 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
                 <VisuallyHidden v-if="column.hideLabel" :unstyled="unstyled">{{ column.label }}</VisuallyHidden>
                 <template v-else>{{ column.label }}</template>
               </slot>
+              <Menu v-if="column.filter" :items="filterItems(column, column.filter)" :label="t('filter_column', { column: column.label })" placement="bottom-start" :unstyled="unstyled">
+                <template #trigger="{ props: trigger }">
+                  <button v-bind="{ ...trigger, ...part('filter', { active: chosenOf(column).length > 0 }) }" type="button" :aria-label="t('filter_column', { column: column.label })">
+                    <Icon :name="ICON.listFilter" />
+                  </button>
+                </template>
+              </Menu>
             </th>
           </template>
           <td v-if="hidden.length" v-bind="part('expand')" />

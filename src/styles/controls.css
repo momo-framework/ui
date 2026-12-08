@@ -156,6 +156,7 @@
   .m-switch { --_k: 1; --_text: var(--m-font-size-md); --_width: calc(var(--m-switch-width) * var(--_k)); --_height: calc(var(--m-switch-height) * var(--_k)); --_thumb: calc(var(--m-switch-thumb) * var(--_k)); display: inline-flex; align-items: center; gap: var(--m-space-sm); color: var(--m-text-default); font-size: var(--_text); cursor: pointer; }
   .m-switch[data-size='sm'] { --_k: 0.8; --_text: var(--m-control-font-size-sm); }
   .m-switch[data-size='lg'] { --_k: 1.2; --_text: var(--m-control-font-size-lg); }
+  .m-table td .m-switch[data-size='md'] { --_k: 0.8; vertical-align: middle; }
   .m-switch > [data-part='track'] {
     position: relative;
     flex: none;

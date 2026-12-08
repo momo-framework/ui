@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   disabled?: boolean
   required?: boolean
-  pt?: PassThrough<'root' | 'input' | 'trigger' | 'icon' | 'clear'>
+  pt?: PassThrough<'root' | 'end' | 'input' | 'trigger' | 'icon' | 'clear'>
   unstyled?: boolean
 }>(), { step: 5, hourCycle: undefined, clearable: false, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -73,18 +73,20 @@ function opened(value: boolean): void {
       @keydown.enter.prevent="commit"
       @keydown="nudge"
     />
-    <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
-      <Icon :name="ICON.x" />
-    </button>
-    <Popover :open="open" :title="t('choose_time')" @update:open="opened">
-      <template #trigger="{ props: trigger }">
-        <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_time')" :disabled="field.disabled.value">
-          <Icon v-bind="part('icon')" :name="ICON.clock" />
-        </button>
-      </template>
-      <template #default="{ close }">
-        <Clock v-model="model" v-model:view="view" :min="min" :max="max" :step="step" :hour-cycle="cycle" :locale="lang" :unavailable="unavailable" autofocus @pick="close()" />
-      </template>
-    </Popover>
+    <span v-bind="part('end')">
+      <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
+        <Icon :name="ICON.x" />
+      </button>
+      <Popover :open="open" :title="t('choose_time')" @update:open="opened">
+        <template #trigger="{ props: trigger }">
+          <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_time')" :disabled="field.disabled.value">
+            <Icon v-bind="part('icon')" :name="ICON.clock" />
+          </button>
+        </template>
+        <template #default="{ close }">
+          <Clock v-model="model" v-model:view="view" :min="min" :max="max" :step="step" :hour-cycle="cycle" :locale="lang" :unavailable="unavailable" autofocus @pick="close()" />
+        </template>
+      </Popover>
+    </span>
   </div>
 </template>

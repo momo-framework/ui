@@ -7,6 +7,7 @@ import type { ControlSize } from '../scale.ts'
 
 const props = withDefaults(defineProps<{
   label?: string
+  ariaLabel?: string
   id?: string
   size?: ControlSize
   invalid?: boolean
@@ -29,6 +30,7 @@ const ui = useDefaults('Switch', props, { size: 'md' as ControlSize }, inheritFi
       v-bind="part('track', { checked: model })"
       type="button"
       role="switch"
+      :aria-label="ariaLabel"
       :aria-checked="model"
       :aria-invalid="field.invalid.value ? 'true' : undefined"
       :aria-required="field.required.value ? 'true' : undefined"

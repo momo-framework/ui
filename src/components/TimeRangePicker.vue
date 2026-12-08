@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   disabled?: boolean
   required?: boolean
-  pt?: PassThrough<'root' | 'input' | 'separator' | 'panel' | 'duration' | 'trigger' | 'icon' | 'tabs' | 'tab' | 'tabLabel' | 'tabValue' | 'total'>
+  pt?: PassThrough<'root' | 'end' | 'input' | 'separator' | 'panel' | 'duration' | 'trigger' | 'icon' | 'tabs' | 'tab' | 'tabLabel' | 'tabValue' | 'total'>
   unstyled?: boolean
 }>(), { step: 5, hourCycle: undefined, duration: 60, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -164,37 +164,39 @@ function picked(close: () => void): void {
       @keydown.enter.prevent="end.commit"
       @keydown="end.nudge"
     />
-    <span v-if="!hideDuration && total" v-bind="part('duration')">{{ total }}</span>
-    <Popover :open="open" :title="t('choose_time')" @update:open="opened">
-      <template #trigger="{ props: trigger }">
-        <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_time')" :disabled="field.disabled.value">
-          <Icon v-bind="part('icon')" :name="ICON.clock" />
-        </button>
-      </template>
-      <template #default="{ close }">
-        <div v-bind="part('panel')" :class="part.styled('m-time-range-popup')">
-          <div v-bind="part('tabs')" role="group" :aria-label="t('choose_time')">
-            <button v-for="which in (['from', 'to'] as End[])" :key="which" v-bind="part('tab', { active: active === which, end: which })" type="button" :aria-pressed="active === which" @click="edit(which)">
-              <span v-bind="part('tabLabel')">{{ t(which === 'from' ? 'time_start' : 'time_end') }}</span>
-              <span v-bind="part('tabValue')">{{ shown(which === 'from' ? from : to) }}</span>
-            </button>
-            <span v-if="total" v-bind="part('total')">{{ total }}</span>
+    <span v-bind="part('end')">
+      <span v-if="!hideDuration && total" v-bind="part('duration')">{{ total }}</span>
+      <Popover :open="open" :title="t('choose_time')" @update:open="opened">
+        <template #trigger="{ props: trigger }">
+          <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_time')" :disabled="field.disabled.value">
+            <Icon v-bind="part('icon')" :name="ICON.clock" />
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div v-bind="part('panel')" :class="part.styled('m-time-range-popup')">
+            <div v-bind="part('tabs')" role="group" :aria-label="t('choose_time')">
+              <button v-for="which in (['from', 'to'] as End[])" :key="which" v-bind="part('tab', { active: active === which, end: which })" type="button" :aria-pressed="active === which" @click="edit(which)">
+                <span v-bind="part('tabLabel')">{{ t(which === 'from' ? 'time_start' : 'time_end') }}</span>
+                <span v-bind="part('tabValue')">{{ shown(which === 'from' ? from : to) }}</span>
+              </button>
+              <span v-if="total" v-bind="part('total')">{{ total }}</span>
+            </div>
+            <Clock
+              v-model="clock"
+              v-model:view="view"
+              :min="active === 'from' ? min : undefined"
+              :max="active === 'from' ? Math.min(ceiling, DAY - 1) : undefined"
+              :step="step"
+              :hour-cycle="cycle"
+              :locale="lang"
+              :unavailable="active === 'from' ? unavailable : endBlocked"
+              :label="t(active === 'from' ? 'time_start' : 'time_end')"
+              autofocus
+              @pick="picked(close)"
+            />
           </div>
-          <Clock
-            v-model="clock"
-            v-model:view="view"
-            :min="active === 'from' ? min : undefined"
-            :max="active === 'from' ? Math.min(ceiling, DAY - 1) : undefined"
-            :step="step"
-            :hour-cycle="cycle"
-            :locale="lang"
-            :unavailable="active === 'from' ? unavailable : endBlocked"
-            :label="t(active === 'from' ? 'time_start' : 'time_end')"
-            autofocus
-            @pick="picked(close)"
-          />
-        </div>
-      </template>
-    </Popover>
+        </template>
+      </Popover>
+    </span>
   </div>
 </template>

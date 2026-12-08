@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-08
+
+### Added
+
+- `DataTable` filters in the header: a column with `filter: { options, multiple? }` gets a funnel button after its label with a menu of values (one or several), `v-model:filters` holds the chosen values by column key, the header of a filtered column is marked `data-filtered`. The icon `list-filter`.
+- `MSwitch aria-label`: names the track of a switch without visible text.
+
+### Fixed
+
+- The calendar, clock and duration buttons of `DatePicker`, `DateRangePicker`, `TimePicker`, `TimeRangePicker` and `DurationInput` stand at the end of a field of any width, with the clear button beside them: both sit in the new part `end`. Before, the popover wrapper kept the button of a range picker right after the dates.
+- A switch in a table cell is drawn small and centred in the row instead of taller than the other cells.
+
 ## [0.20.0] - 2026-12-07
 
 ### Added
