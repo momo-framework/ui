@@ -232,6 +232,7 @@ describe('Stat', () => {
     expect(up.find('[data-part="delta"]').attributes()).toMatchObject({ 'data-tone': 'positive', 'data-trend': 'up' })
     expect(up.find('[data-part="delta"]').text()).toBe('+4.2%')
     expect(up.find('[data-part="icon"]').exists()).toBe(true)
+    expect(up.findAll('dl > *').map(part => part.attributes('data-part'))).toEqual(['label', 'hint', 'value', 'delta'])
 
     const down = mount(Stat, { props: { label: 'Wait', value: '4 min', delta: -10, invert: true, deltaLabel: '-10 s' } })
     expect(down.find('[data-part="delta"]').attributes('data-tone')).toBe('positive')

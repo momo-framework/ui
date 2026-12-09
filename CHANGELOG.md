@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.5] - 2026-12-09
+
+### Changed
+
+- `MStat` puts its hint under the label, so the value always sits at the bottom of the tile: in a row of tiles the figures stand on one line whether a tile has a hint or not, as in Fiori KPI tiles.
+
 ## [0.20.4] - 2026-12-08
 
 ### Added
