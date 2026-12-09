@@ -48,6 +48,7 @@ const change = computed(() => props.deltaLabel ?? new Intl.NumberFormat(config.i
     <div v-if="$slots.icon" v-bind="part('icon')" aria-hidden="true"><slot name="icon" /></div>
     <dl>
       <dt v-bind="part('label')">{{ label }}</dt>
+      <dd v-if="hint && !loading" v-bind="part('hint')">{{ hint }}</dd>
       <dd v-bind="part('value')">
         <Skeleton v-if="loading" width="4em" height="1lh" :unstyled="unstyled" />
         <template v-else>{{ shown }}</template>
@@ -56,7 +57,6 @@ const change = computed(() => props.deltaLabel ?? new Intl.NumberFormat(config.i
         <Icon v-if="trend !== 'flat'" :name="trend === 'up' ? ICON.trendingUp : ICON.trendingDown" />
         <span>{{ change }}</span>
       </dd>
-      <dd v-if="hint && !loading" v-bind="part('hint')">{{ hint }}</dd>
     </dl>
   </div>
 </template>
