@@ -78,13 +78,18 @@
   .m-dialog [data-scope='dialog'][data-part='close'] {
     display: inline-flex;
     flex: none;
-    padding: var(--m-space-xs);
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--m-control-height-lg);
+    block-size: var(--m-control-height-lg);
+    margin: calc((var(--m-control-icon-size-lg) - var(--m-control-height-lg)) / 2);
+    padding: 0;
     border: 0;
     border-radius: var(--m-radius-control);
     background: none;
     color: var(--m-text-subtle);
     cursor: pointer;
-    font-size: var(--m-font-size-lg);
+    font-size: var(--m-control-icon-size-lg);
   }
   .m-dialog [data-scope='dialog'][data-part='close']:hover {
     background: var(--m-surface-hover);

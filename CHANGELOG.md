@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.8] - 2026-12-10
+
+### Changed
+
+- The close button of `Dialog` (and of a side panel) is a square of `--m-control-height-lg` with an icon of `--m-control-icon-size-lg`: 40–44 px to press and an 18–20 px cross by density, like the close of dialogs in Fluent, Carbon and Primer. It was about 26 px. A negative margin keeps the cross on the edge of the header, so the header does not grow.
+
+### Tests
+
+- The dialog story measures its close button: square, at least 40 px. The geometry guard of stories checks every open dialog in every preset and density.
+
 ## [0.20.7] - 2026-12-10
 
 0.20.6 never reached the registry: a unit test that depended on GSAP timing failed on `main`.

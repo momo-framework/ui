@@ -81,3 +81,22 @@ export function sizedHeights(root: ParentNode): string[] {
   }
   return found
 }
+
+export function smallCloses(root: ParentNode): string[] {
+  const found: string[] = []
+  for (const element of root.querySelectorAll('.m-dialog [data-scope="dialog"][data-part="close"]')) {
+    const box = element.getBoundingClientRect()
+    if (box.width === 0) {
+      continue
+    }
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:absolute;visibility:hidden;block-size:var(--m-control-height-lg)'
+    element.parentElement!.append(probe)
+    const token = probe.getBoundingClientRect().height
+    probe.remove()
+    if (Math.abs(box.width - token) > 0.5 || Math.abs(box.height - token) > 0.5) {
+      found.push(`CLOSE ${name(element)} ${box.width.toFixed(2)}x${box.height.toFixed(2)} vs ${token.toFixed(2)}`)
+    }
+  }
+  return found
+}

@@ -40,6 +40,9 @@ export const Playground: Story = {
     await userEvent.click(opener)
     const dialog = await within(document.body).findByRole('dialog', { name: 'Cancel the visit?' })
     await expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    const close = dialog.querySelector('[data-part="close"]')!.getBoundingClientRect()
+    await expect(close.width).toBe(close.height)
+    await expect(close.width).toBeGreaterThanOrEqual(40)
     await userEvent.keyboard('{Escape}')
     await expect(opener).toHaveFocus()
   },
