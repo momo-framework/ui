@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
 import { createTheme, presets } from '@momo-framework/themes'
 import { current } from '../src/config.ts'
-import { createTranslator, directionOf, fromVueI18n, install, nameOf, registerMessages, tokens, usePart } from '../src/index.ts'
+import { createConfig, createTranslator, directionOf, fromVueI18n, install, nameOf, registerMessages, tokens, usePart } from '../src/index.ts'
 
 afterEach(() => {
   document.documentElement.removeAttribute('dir')
@@ -28,6 +28,18 @@ describe('install', () => {
     const app = createApp({ render: () => null })
     app.config.globalProperties.$i18n = { locale: 'ru', availableLocales: ['ru'], t: () => 'from app' } as never
     expect(install(app, { i18n: false, preset: false }).i18n.t('close')).toBe('Close')
+  })
+})
+
+describe('createConfig', () => {
+  it('takes the motion of overlays like install does', () => {
+    const own = { dialog: 'fade' as const }
+
+    expect(createConfig().motion).toEqual({})
+    expect(createConfig({ motion: false }).motion).toBe(false)
+    expect(createConfig({ unstyled: true }).motion).toBe(false)
+    expect(createConfig({ motion: { overlays: false } }).motion).toBe(false)
+    expect(createConfig({ motion: { overlays: own } }).motion).toEqual(own)
   })
 })
 

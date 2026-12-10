@@ -7,7 +7,7 @@ import type { ColorModeSource } from './composables/theme.ts'
 import type { ComponentDefaults } from './composables/defaults.ts'
 import { createTranslator, directionOf, fromVueI18n } from './i18n.ts'
 import type { Translator, VueI18nLike } from './i18n.ts'
-import { installMotion } from './motion/install.ts'
+import { installMotion, overlayMotion } from './motion/install.ts'
 import type { MotionOptions } from './motion/install.ts'
 import type { OverlayMotion } from './motion/overlays.ts'
 import { registerIconCollection } from './icons/registry.ts'
@@ -87,13 +87,14 @@ const fallback: MomoUIConfig = reactive({
 })
 
 export function createConfig(options: MomoUIOptions = {}): MomoUIConfig {
+  const unstyled = options.unstyled ?? false
   return reactive({
-    unstyled: options.unstyled ?? false,
+    unstyled,
     dir: options.dir ?? null,
     pt: options.pt ?? {},
     ptOptions: { mergeSections: true, mergeProps: true, ...options.ptOptions },
     i18n: markRaw(createTranslator(options.locale)),
-    motion: {},
+    motion: overlayMotion(options.motion, unstyled),
     defaults: options.defaults ?? {},
     icons: iconConfig(options.icons),
   })
@@ -128,7 +129,7 @@ export function applyPreset(preset: Preset, options: CssOptions = {}): void {
 export const current: { preset: Preset, css: CssOptions } = shallowReactive({ preset: material, css: {} })
 
 export function install(app: App, options: MomoUIOptions = {}, components: Record<string, object> = {}): MomoUIConfig {
-  const config = createConfig(options)
+  const config = createConfig({ ...options, motion: false })
   for (const [prefix, icons] of Object.entries(options.icons?.collections ?? {})) {
     registerIconCollection(prefix, icons)
   }

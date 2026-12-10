@@ -8,11 +8,19 @@ export interface MotionOptions extends Omit<MomoMotionOptions, 'components' | 'd
   overlays?: OverlayMotion | false
 }
 
+export function overlayMotion(options: MotionOptions | false | undefined, unstyled: boolean): OverlayMotion | false {
+  if (options === false) {
+    return false
+  }
+  const overlays = options?.overlays ?? (unstyled ? false : {})
+  return overlays === false ? false : checkOverlayMotion(overlays)
+}
+
 export function installMotion(app: App, options: MotionOptions | false | undefined, unstyled: boolean): OverlayMotion | false {
   if (options === false) {
     return false
   }
-  const { overlays = unstyled ? false : {}, ...engine } = options ?? {}
+  const { overlays, ...engine } = options ?? {}
   installEngine(app, { ...engine, components: false })
-  return overlays === false ? false : checkOverlayMotion(overlays)
+  return overlayMotion({ overlays }, unstyled)
 }
