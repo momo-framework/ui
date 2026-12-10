@@ -1,0 +1,22 @@
+@layer momo.components {
+  .m-ripple {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .m-ripple > span {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.12;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m-ripple {
+      display: none;
+    }
+  }
+}

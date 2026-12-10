@@ -1,10 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { aura, createTheme, flatten, material, presets } from '@momo-framework/themes'
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import MomoUI, { applyPreset, Button, usePart } from '../src/index.ts'
+import { allCss, sheet } from './sheets.ts'
 
 describe('pass-through', () => {
   const Probe = defineComponent({
@@ -71,9 +70,8 @@ describe('styles', () => {
   it.each(Object.values(presets).flatMap(p => [p, createTheme(p, { primary: 'noir', inputVariant: 'filled' })]))('read only tokens that $name defines', (preset) => {
     const flat = flatten(preset)
     const known = new Set([...flat.common.keys(), ...flat.light.keys()])
-    const dir = join(process.cwd(), 'src/styles')
-    const css = readdirSync(dir).map(file => readFileSync(join(dir, file), 'utf8')).join('\n')
-    const kit = readFileSync(join(dir, 'tokens.css'), 'utf8')
+    const css = allCss
+    const kit = sheet('tokens.css')
     const local = new Set([...css.matchAll(/(--(?:_|m-tone-)[\w-]+):/g), ...kit.matchAll(/(--m-[\w-]+):/g)].map(m => m[1]))
     const used = [...new Set([...css.matchAll(/var\((--[\w-]+)/g)].map(m => m[1]!))]
 

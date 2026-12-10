@@ -1,0 +1,89 @@
+@layer momo.components {
+  :is(.m-stack, .m-grid, .m-split) {
+    --_gap: var(--m-space-md);
+  }
+  :is(.m-stack, .m-grid, .m-split, .m-container)[data-gap='none'],
+  .m-container[data-padding='none'] {
+    --_gap: 0;
+  }
+  :is(.m-stack, .m-grid, .m-split)[data-gap='xxs'],
+  .m-container[data-padding='xxs'] {
+    --_gap: var(--m-space-xxs);
+  }
+  :is(.m-stack, .m-grid, .m-split)[data-gap='xs'],
+  .m-container[data-padding='xs'] {
+    --_gap: var(--m-space-xs);
+  }
+  :is(.m-stack, .m-grid, .m-split)[data-gap='sm'],
+  .m-container[data-padding='sm'] {
+    --_gap: var(--m-space-sm);
+  }
+  :is(.m-stack, .m-grid, .m-split)[data-gap='md'],
+  .m-container[data-padding='md'] {
+    --_gap: var(--m-space-md);
+  }
+  :is(.m-stack, .m-grid, .m-split)[data-gap='lg'],
+  .m-container[data-padding='lg'] {
+    --_gap: var(--m-space-lg);
+  }
+  :is(.m-stack, .m-grid, .m-split)[data-gap='xl'],
+  .m-container[data-padding='xl'] {
+    --_gap: var(--m-space-xl);
+  }
+  :is(.m-stack, .m-grid, .m-split)[data-gap='xxl'],
+  .m-container[data-padding='xxl'] {
+    --_gap: var(--m-space-xxl);
+  }
+
+  .m-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_gap);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-stack[data-direction='row'] {
+    flex-direction: row;
+  }
+  .m-stack[data-direction='row-reverse'] {
+    flex-direction: row-reverse;
+  }
+  .m-stack[data-direction='column-reverse'] {
+    flex-direction: column-reverse;
+  }
+  .m-stack[data-inline] {
+    display: inline-flex;
+  }
+  .m-stack[data-wrap] {
+    flex-wrap: wrap;
+  }
+  :is(.m-stack, .m-grid)[data-align='start'] {
+    align-items: start;
+  }
+  :is(.m-stack, .m-grid)[data-align='center'] {
+    align-items: center;
+  }
+  :is(.m-stack, .m-grid)[data-align='end'] {
+    align-items: end;
+  }
+  :is(.m-stack, .m-grid)[data-align='baseline'] {
+    align-items: baseline;
+  }
+  .m-stack[data-justify='center'] {
+    justify-content: center;
+  }
+  .m-stack[data-justify='end'] {
+    justify-content: end;
+  }
+  .m-stack[data-justify='between'] {
+    justify-content: space-between;
+  }
+  .m-stack[data-justify='around'] {
+    justify-content: space-around;
+  }
+  .m-stack[data-justify='evenly'] {
+    justify-content: space-evenly;
+  }
+}

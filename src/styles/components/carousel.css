@@ -1,0 +1,87 @@
+@layer momo.components {
+  .m-carousel {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--m-space-sm);
+  }
+  .m-carousel > [data-part='viewport']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: var(--m-focus-offset);
+  }
+  .m-carousel > [data-part='viewport'] {
+    grid-column: 2;
+    grid-row: 1;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .m-carousel > [data-part='viewport']::-webkit-scrollbar {
+    display: none;
+  }
+  .m-carousel [data-part='track'] {
+    display: flex;
+    gap: var(--m-space-md);
+  }
+  .m-carousel [data-part='slide'] {
+    flex: 0 0 calc((100% - var(--m-space-md) * (var(--_per-view) - 1)) / var(--_per-view));
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+  .m-carousel > [data-part='nav'] {
+    grid-row: 1;
+    display: inline-flex;
+    padding: var(--m-space-xs);
+    border: var(--m-border-width) solid var(--m-border-subtle);
+    border-radius: var(--m-radius-full);
+    background: var(--m-surface-base);
+    color: var(--m-text-default);
+    box-shadow: var(--m-shadow-raised);
+    cursor: pointer;
+  }
+  .m-carousel > [data-part='nav'][data-direction='previous'] {
+    grid-column: 1;
+  }
+  .m-carousel > [data-part='nav'][data-direction='next'] {
+    grid-column: 3;
+  }
+  .m-carousel > [data-part='nav']:disabled {
+    color: var(--m-text-disabled);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .m-carousel > [data-part='nav']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+  }
+  [dir='rtl'] .m-carousel > [data-part='nav'] svg {
+    transform: scaleX(-1);
+  }
+  .m-carousel > [data-part='dots'] {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: var(--m-space-xs);
+  }
+  .m-carousel [data-part='dot'] {
+    inline-size: var(--m-dot-size);
+    block-size: var(--m-dot-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--m-radius-full);
+    background: var(--m-border-default);
+    cursor: pointer;
+    transition:
+      inline-size var(--m-motion-normal) var(--m-motion-easing),
+      background-color var(--m-motion-normal) var(--m-motion-easing);
+  }
+  .m-carousel [data-part='dot'][data-active] {
+    inline-size: calc(var(--m-dot-size) * 3);
+    background: var(--m-primary-solid);
+  }
+  .m-carousel [data-part='dot']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: var(--m-focus-offset);
+  }
+}

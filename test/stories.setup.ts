@@ -1,7 +1,7 @@
 import { afterEach, beforeEach } from 'vitest'
 import { createTheme, presets } from '@momo-framework/themes'
 import { applyPreset } from '../src/index.ts'
-import { offCentreIcons, sizedHeights } from './geometry.ts'
+import { offCentreIcons, sizedHeights } from './story-geometry.ts'
 
 const DENSITIES = ['compact', 'comfortable', 'spacious'] as const
 

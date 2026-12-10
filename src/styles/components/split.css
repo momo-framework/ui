@@ -1,0 +1,31 @@
+@layer momo.components {
+  .m-split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--_gap);
+  }
+  .m-split[data-align='center'] {
+    align-items: center;
+  }
+  .m-split[data-align='end'] {
+    align-items: end;
+  }
+  .m-split[data-align='stretch'] {
+    align-items: stretch;
+  }
+  .m-split > [data-part='aside'] {
+    flex-basis: var(--_aside, var(--m-split-aside));
+    flex-grow: 1;
+    min-inline-size: 0;
+  }
+  .m-split > [data-part='main'] {
+    flex-basis: 0;
+    flex-grow: 999;
+    min-inline-size: var(--_content, var(--m-split-content));
+  }
+  .m-split[data-sticky] > [data-part='aside'] {
+    position: sticky;
+    inset-block-start: var(--m-space-lg);
+  }
+}

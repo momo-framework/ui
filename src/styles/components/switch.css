@@ -1,0 +1,107 @@
+@layer momo.components {
+  .m-switch {
+    --_k: 1;
+    --_text: var(--m-font-size-md);
+    --_width: calc(var(--m-switch-width) * var(--_k));
+    --_height: calc(var(--m-switch-height) * var(--_k));
+    --_thumb: calc(var(--m-switch-thumb) * var(--_k));
+    display: inline-flex;
+    align-items: center;
+    gap: var(--m-space-sm);
+    color: var(--m-text-default);
+    font-size: var(--_text);
+    cursor: pointer;
+  }
+  .m-switch[data-size='sm'] {
+    --_k: 0.8;
+    --_text: var(--m-control-font-size-sm);
+  }
+  .m-switch[data-size='lg'] {
+    --_k: 1.2;
+    --_text: var(--m-control-font-size-lg);
+  }
+  .m-switch > [data-part='track'] {
+    position: relative;
+    flex: none;
+    width: var(--_width);
+    height: var(--_height);
+    padding: 0;
+    border: var(--m-switch-track-border-width) solid var(--m-switch-track-border-color);
+    border-radius: var(--m-radius-full);
+    background: var(--m-switch-track);
+    cursor: inherit;
+    transition:
+      background-color var(--m-motion-fast) var(--m-motion-easing),
+      border-color var(--m-motion-fast) var(--m-motion-easing);
+  }
+
+  .m-switch [data-part='thumb'] {
+    position: absolute;
+    --_inset: calc((var(--_height) - var(--_thumb)) / 2 - var(--m-switch-track-border-width));
+    --_travel: calc(var(--_width) - var(--_height));
+
+    inset-block-start: var(--_inset);
+    inset-inline-start: var(--_inset);
+    width: var(--_thumb);
+    height: var(--_thumb);
+    border-radius: var(--m-radius-full);
+    background: var(--m-switch-thumb-color);
+    box-shadow: var(--m-switch-thumb-shadow);
+    transition:
+      translate var(--m-motion-normal) var(--m-motion-easing),
+      scale var(--m-motion-fast) var(--m-motion-easing),
+      background-color var(--m-motion-fast) var(--m-motion-easing),
+      width var(--m-motion-normal) var(--m-motion-easing),
+      height var(--m-motion-normal) var(--m-motion-easing),
+      inset var(--m-motion-normal) var(--m-motion-easing);
+  }
+
+  .m-switch:active:not([data-disabled]) [data-part='thumb'] {
+    scale: 1.15;
+  }
+
+  .m-switch[data-checked] {
+    --_thumb: calc(var(--m-switch-thumb-checked) * var(--_k));
+  }
+  .m-switch[data-checked] > [data-part='track'] {
+    background: var(--m-switch-track-checked);
+    border-color: var(--m-switch-track-checked);
+  }
+  .m-switch[data-checked] [data-part='thumb'] {
+    translate: var(--_travel) 0;
+    background: var(--m-switch-thumb-color-checked);
+  }
+  .m-switch[data-checked]:dir(rtl) [data-part='thumb'] {
+    translate: calc(var(--_travel) * -1) 0;
+  }
+  .m-switch > [data-part='track']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: var(--m-focus-offset);
+  }
+  .m-switch[data-invalid]:not([data-checked]) > [data-part='track']:not(:focus-visible) {
+    outline: var(--m-border-width) solid var(--m-negative-solid);
+    outline-offset: 1px;
+  }
+  .m-switch[data-disabled] {
+    color: var(--m-text-disabled);
+    cursor: not-allowed;
+  }
+  .m-switch[data-disabled] > [data-part='track'] {
+    opacity: 0.5;
+  }
+  @media (forced-colors: active) {
+    .m-switch > [data-part='track'] {
+      border-color: ButtonText;
+    }
+    .m-switch [data-part='thumb'] {
+      background: ButtonText;
+    }
+    .m-switch[data-checked] > [data-part='track'] {
+      background: Highlight;
+      border-color: Highlight;
+    }
+    .m-switch[data-checked] [data-part='thumb'] {
+      background: HighlightText;
+    }
+  }
+}

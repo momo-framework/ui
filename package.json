@@ -46,7 +46,7 @@
     "dev": "pnpm storybook",
     "build": "node scripts/build-icons.mjs --check && rm -rf dist && vite build && vue-tsc -p tsconfig.build.json && node scripts/fix-declarations.mjs && node bin/momo-ui-skills.mjs build",
     "size": "node scripts/check-size.mjs",
-    "lint": "node scripts/build-icons.mjs --check && eslint .",
+    "lint": "node scripts/build-icons.mjs --check && eslint . && prettier --check \"src/styles/**/*.css\"",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run --coverage --project unit --project storybook",
     "visual": "vitest run --project visual --project visual-stories",
@@ -56,7 +56,8 @@
     "build-storybook": "storybook build -o storybook-static",
     "icons:build": "node scripts/build-icons.mjs",
     "icons:check": "node scripts/build-icons.mjs --check",
-    "skills": "node bin/momo-ui-skills.mjs build"
+    "skills": "node bin/momo-ui-skills.mjs build",
+    "format": "prettier --write \"src/styles/**/*.css\""
   },
   "peerDependencies": {
     "vue": "^3.5.0"
@@ -97,6 +98,8 @@
     "happy-dom": "^21.0.4",
     "lightningcss": "1.33.0",
     "playwright": "1.65.2",
+    "postcss": "^8.5.34",
+    "prettier": "^3.10.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remark-gfm": "4.0.1",

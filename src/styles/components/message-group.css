@@ -1,0 +1,46 @@
+@layer momo.components {
+  .m-message-group {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--m-space-sm);
+  }
+  .m-message-group[data-side='end'] {
+    flex-direction: row-reverse;
+  }
+  .m-message-group > [data-part='avatar'] {
+    flex: none;
+  }
+  .m-message-group > [data-part='content'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--m-space-xxs);
+    min-inline-size: 0;
+  }
+  .m-message-group[data-side='end'] > [data-part='content'] {
+    align-items: flex-end;
+  }
+  .m-message-group [data-scope='message-group'][data-part='header'] {
+    display: flex;
+    align-items: baseline;
+    gap: var(--m-space-xs);
+    color: var(--m-text-subtle);
+    font-size: var(--m-font-size-xs);
+  }
+  .m-message-group [data-scope='message-group'][data-part='author'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--m-space-xxs);
+    color: var(--m-text-muted);
+    font-weight: var(--m-font-weight-medium);
+  }
+  .m-message-group [data-scope='message-group'][data-part='time'] {
+    font-variant-numeric: tabular-nums;
+  }
+  .m-message-group [data-scope='message-group'][data-part='messages'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-xxs);
+    inline-size: 100%;
+  }
+}

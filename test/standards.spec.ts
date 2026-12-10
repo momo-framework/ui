@@ -1,11 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { sheets } from './sheets.ts'
 
-const stylesDir = join(process.cwd(), 'src/styles')
 const componentsDir = join(process.cwd(), 'src/components')
 
-const sheets = readdirSync(stylesDir).filter(file => file.endsWith('.css')).map(file => ({ file, css: readFileSync(join(stylesDir, file), 'utf8') }))
 const components = readdirSync(componentsDir).filter(file => file.endsWith('.vue')).map(file => ({ file, source: readFileSync(join(componentsDir, file), 'utf8') }))
 
 function declarations(css: string): { property: string, value: string, line: string }[] {

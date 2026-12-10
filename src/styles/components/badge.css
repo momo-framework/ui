@@ -1,0 +1,38 @@
+@layer momo.components {
+  .m-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--m-space-xs);
+    height: var(--m-badge-height);
+    padding-inline: var(--m-badge-padding-x);
+    border: var(--m-border-width) solid transparent;
+    border-radius: var(--m-badge-radius);
+    font-size: var(--m-badge-font-size);
+    font-weight: var(--m-badge-font-weight);
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m-badge[data-variant='soft'] {
+    background: var(--m-tone-subtle);
+    color: var(--m-tone-text);
+  }
+  .m-badge[data-variant='solid'] {
+    background: var(--m-tone-solid);
+    color: var(--m-tone-contrast);
+  }
+  .m-badge[data-variant='outline'] {
+    border-color: var(--m-tone-border);
+    color: var(--m-tone-text);
+  }
+  .m-badge > [data-part='dot'] {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: var(--m-radius-full);
+    background: var(--m-tone-solid);
+  }
+  .m-badge[data-variant='solid'] > [data-part='dot'] {
+    background: currentColor;
+  }
+}

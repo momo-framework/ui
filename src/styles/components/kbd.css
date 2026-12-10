@@ -1,0 +1,23 @@
+@layer momo.components {
+  .m-kbd {
+    display: inline-flex;
+    gap: 2px;
+    vertical-align: baseline;
+  }
+  .m-kbd > [data-part='key'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6em;
+    height: 1.6em;
+    padding: 0 0.4em;
+    border: var(--m-border-width) solid var(--m-border-default);
+    border-block-end-width: 2px;
+    border-radius: var(--m-radius-sm);
+    background: var(--m-surface-base);
+    color: var(--m-text-muted);
+    font-family: var(--m-font-mono);
+    font-size: 0.75em;
+    line-height: 1;
+  }
+}

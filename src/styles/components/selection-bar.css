@@ -1,0 +1,33 @@
+@layer momo.components {
+  .m-selection-bar {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-block-end: var(--m-space-sm);
+  }
+  .m-selection-bar > [data-part='body'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--m-space-sm);
+    min-block-size: var(--m-row-height-normal);
+    padding: var(--m-space-xs) var(--m-space-xs) var(--m-space-xs) var(--m-table-cell-padding-x);
+    border: var(--m-border-width) solid var(--m-table-frame-border-color);
+    border-radius: var(--m-table-radius);
+    background: var(--m-surface-base);
+    box-shadow: var(--m-table-shadow);
+    color: var(--m-text-default);
+    font-size: var(--m-font-size-md);
+  }
+
+  .m-selection-bar [data-scope='selection-bar'][data-part='count'] {
+    margin-inline-end: auto;
+    font-weight: var(--m-font-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-selection-bar [data-scope='selection-bar'][data-part='actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--m-space-xs);
+  }
+}

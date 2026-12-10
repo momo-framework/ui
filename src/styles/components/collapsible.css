@@ -1,0 +1,78 @@
+@layer momo.components {
+  .m-collapsible > [data-part='heading'] {
+    margin: 0;
+    font: inherit;
+  }
+  .m-collapsible > [data-part='heading'] > [data-part='trigger'] {
+    display: flex;
+    align-items: center;
+    gap: var(--m-space-sm);
+    inline-size: 100%;
+    min-block-size: var(--m-control-height-lg);
+    padding: var(--m-space-sm) var(--m-space-md);
+    border: 0;
+    border-radius: var(--m-radius-control);
+    background: none;
+    color: var(--m-text-default);
+    font: inherit;
+    font-weight: var(--m-font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--m-motion-fast) var(--m-motion-easing);
+  }
+  .m-collapsible > [data-part='heading'] > [data-part='trigger']:hover:not(:disabled) {
+    background: var(--m-surface-hover);
+  }
+  .m-collapsible > [data-part='heading'] > [data-part='trigger']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: calc(var(--m-focus-width) * -1);
+  }
+  .m-collapsible > [data-part='heading'] > [data-part='trigger']:disabled {
+    color: var(--m-text-disabled);
+    cursor: not-allowed;
+  }
+  .m-collapsible [data-scope='collapsible'][data-part='title'] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .m-collapsible [data-scope='collapsible'][data-part='indicator'] {
+    color: var(--m-text-subtle);
+    transition: rotate var(--m-motion-normal) var(--m-motion-easing);
+  }
+  .m-collapsible[data-open] [data-scope='collapsible'][data-part='indicator'] {
+    rotate: 180deg;
+  }
+  .m-collapsible > [data-part='content'] {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--m-motion-normal) var(--m-motion-easing),
+      visibility var(--m-motion-normal);
+  }
+  .m-collapsible > [data-part='content'][data-open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .m-collapsible > [data-part='content'] > [data-part='inner'] {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+  .m-collapsible > [data-part='content'] > [data-part='inner'] > :first-child {
+    margin-block-start: 0;
+  }
+  .m-collapsible > [data-part='content'] > [data-part='inner']::before {
+    content: '';
+    display: block;
+    block-size: var(--m-space-xs);
+  }
+  .m-collapsible > [data-part='content'] > [data-part='inner']::after {
+    content: '';
+    display: block;
+    block-size: var(--m-space-md);
+  }
+  .m-collapsible > [data-part='content'] > [data-part='inner'] {
+    padding-inline: var(--m-space-md);
+    color: var(--m-text-muted);
+  }
+}

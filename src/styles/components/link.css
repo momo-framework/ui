@@ -1,0 +1,39 @@
+@layer momo.components {
+  .m-link {
+    display: inline;
+    color: var(--m-primary-text);
+    text-decoration-line: none;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: from-font;
+    border-radius: var(--m-radius-sm);
+    cursor: pointer;
+    transition: color var(--m-motion-fast) var(--m-motion-easing);
+  }
+  .m-link[data-tone='neutral'] {
+    color: inherit;
+  }
+  .m-link[data-tone='negative'] {
+    color: var(--m-negative-text);
+  }
+  .m-link[data-underline='always'],
+  .m-link[data-underline='hover']:hover {
+    text-decoration-line: underline;
+  }
+  .m-link:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: var(--m-focus-offset);
+  }
+  .m-link[data-disabled] {
+    color: var(--m-text-disabled);
+    text-decoration-line: none;
+    cursor: not-allowed;
+  }
+  .m-link > [data-part='icon'] {
+    margin-inline-start: 0.2em;
+    font-size: 0.85em;
+    vertical-align: -0.05em;
+  }
+  .m-link > [data-part='icon']:dir(rtl) {
+    scale: -1 1;
+  }
+}

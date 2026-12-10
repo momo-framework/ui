@@ -119,6 +119,17 @@ Required states on every component: hover, `focus-visible` (ring of the preset, 
 without a replacement), pressed, disabled, loading, error next to the field, empty with an action,
 long text that truncates or wraps on purpose.
 
+## Stylesheets
+
+- One file per component, `src/styles/components/<block>.css`, named after its block class: every
+  rule of `.m-button` and its parts lives in `button.css`, its `@media` and forced-colors rules too.
+- `reset.css`, `tokens.css`, `base.css` and `utilities.css` hold only what no component owns: the
+  reset, tone variables, theme transitions, scrollbar and visually hidden helpers.
+- `index.css` only imports. Prettier formats every sheet, one declaration per line.
+- `test/sheets.spec.ts` checks where each rule lives, `pnpm lint` checks the format.
+- Every story is measured in every preset and density: an icon stands in the middle of its button,
+  a control of size `sm`, `md` or `lg` is as tall as the scale (`test/story-geometry.ts`).
+
 ## Forbidden here
 
 - Gradients and gradient text; glass and `backdrop-blur`; glow and blurred blobs.

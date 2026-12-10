@@ -1,0 +1,74 @@
+@layer momo.components {
+  .m-tabs > [data-part='list'] {
+    display: flex;
+    gap: var(--m-tabs-gap);
+    overflow-x: auto;
+    border-block-end: var(--m-border-width) solid var(--m-border-subtle);
+    scrollbar-width: none;
+  }
+  .m-tabs [data-scope='tabs'][data-part='tab'] {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--m-space-xs);
+    height: var(--m-tabs-height);
+    padding: 0 var(--m-tabs-padding-x);
+    border: 0;
+    background: none;
+    color: var(--m-tabs-color);
+    font: inherit;
+    font-size: var(--m-font-size-md);
+    font-weight: var(--m-font-weight-medium);
+    cursor: pointer;
+  }
+
+  .m-tabs [data-scope='tabs'][data-part='tab']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(var(--m-border-width) * -1);
+    height: var(--m-tabs-indicator);
+    border-radius: var(--m-tabs-indicator-radius);
+    background: var(--m-primary-solid);
+    scale: 0 1;
+    transition: scale var(--m-motion-normal) var(--m-motion-enter);
+  }
+  .m-tabs [data-scope='tabs'][data-part='tab']:hover:not(:disabled) {
+    color: var(--m-text-default);
+  }
+  .m-tabs [data-scope='tabs'][data-part='tab'][data-selected] {
+    color: var(--m-tabs-color-selected);
+  }
+  .m-tabs [data-scope='tabs'][data-part='tab'][data-selected]::after {
+    scale: 1 1;
+  }
+  .m-tabs [data-scope='tabs'][data-part='tab']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: calc(var(--m-focus-width) * -1);
+    border-radius: var(--m-radius-sm);
+  }
+  .m-tabs [data-scope='tabs'][data-part='tab']:disabled {
+    color: var(--m-text-disabled);
+    cursor: not-allowed;
+  }
+  .m-tabs [data-scope='tabs'][data-part='count'] {
+    min-width: var(--m-indicator-size);
+    padding: 1px var(--m-space-xs);
+    border-radius: var(--m-radius-full);
+    background: var(--m-neutral-subtle);
+    color: var(--m-neutral-text);
+    font-size: var(--m-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .m-tabs [data-scope='tabs'][data-part='panel'] {
+    padding-block-start: var(--m-space-lg);
+    outline: none;
+  }
+  @media (forced-colors: active) {
+    .m-tabs [data-scope='tabs'][data-part='tab'][data-selected] {
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+  }
+}

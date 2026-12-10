@@ -1,0 +1,5 @@
+@layer momo.components {
+  .m-context-menu {
+    display: contents;
+  }
+}

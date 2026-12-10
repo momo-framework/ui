@@ -1,0 +1,62 @@
+@layer momo.components {
+  .m-color-picker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--m-space-sm);
+  }
+  .m-color-picker [data-part='native'] {
+    inline-size: var(--_h);
+    block-size: var(--_h);
+    padding: var(--m-space-xxs);
+    border: var(--m-input-border-width) solid var(--m-input-border-color);
+    border-radius: var(--m-input-radius);
+    background: var(--m-input-background);
+    cursor: pointer;
+  }
+  .m-color-picker [data-part='native']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+  }
+  .m-color-picker [data-part='hex'] {
+    inline-size: calc(7.5ch + 2 * var(--m-control-padding-x-sm) + 2 * var(--m-input-border-width));
+    min-block-size: var(--_h);
+    padding-inline: var(--m-control-padding-x-sm);
+    border: var(--m-input-border-width) solid var(--m-input-border-color);
+    border-radius: var(--m-input-radius);
+    background: var(--m-input-background);
+    color: var(--m-text-default);
+    font: inherit;
+    font-family: var(--m-font-mono, monospace);
+    text-transform: lowercase;
+  }
+  .m-color-picker [data-part='hex']:focus {
+    border-color: var(--m-input-border-color-focus);
+    box-shadow: var(--m-input-focus-shadow);
+    outline: none;
+  }
+  .m-color-picker[data-invalid] [data-part='hex'] {
+    border-color: var(--m-negative-solid);
+  }
+  .m-color-picker [data-part='swatches'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--m-space-xs);
+  }
+  .m-color-picker [data-part='swatch'] {
+    inline-size: var(--m-control-height-sm);
+    block-size: var(--m-control-height-sm);
+    padding: 0;
+    border: var(--m-border-width) solid var(--m-border-subtle);
+    border-radius: var(--m-radius-full);
+    background: var(--_swatch);
+    cursor: pointer;
+  }
+  .m-color-picker [data-part='swatch'][data-selected] {
+    outline: var(--m-focus-width) solid var(--m-text-default);
+    outline-offset: var(--m-focus-offset);
+  }
+  .m-color-picker [data-part='swatch']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: var(--m-focus-offset);
+  }
+}

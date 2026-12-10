@@ -1,0 +1,34 @@
+@layer momo.components {
+  .m-avatar {
+    --_s: var(--m-avatar-size-md);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--_s);
+    height: var(--_s);
+    overflow: hidden;
+    border-radius: var(--m-avatar-radius);
+    background: var(--m-avatar-background);
+    color: var(--m-avatar-color);
+    font-size: max(0.6875rem, calc(var(--_s) * 0.4));
+    font-weight: var(--m-font-weight-medium);
+    line-height: 1;
+  }
+
+  .m-avatar[data-size='sm'] {
+    --_s: var(--m-avatar-size-sm);
+  }
+  .m-avatar[data-size='lg'] {
+    --_s: var(--m-avatar-size-lg);
+  }
+  .m-avatar[data-size='xl'] {
+    --_s: var(--m-avatar-size-xl);
+  }
+  .m-avatar > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

@@ -1,0 +1,30 @@
+@layer momo.components {
+  .m-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--m-space-sm);
+    color: var(--m-text-subtle);
+    font-size: var(--m-font-size-xs);
+    font-weight: var(--m-font-weight-medium);
+  }
+  .m-divider::before,
+  .m-divider::after {
+    content: '';
+    flex: 1;
+    border-block-start: var(--m-border-width) solid var(--m-border-subtle);
+  }
+  .m-divider:not([data-labelled])::after,
+  .m-divider[data-labelled][data-align='start']::before {
+    display: none;
+  }
+  .m-divider[data-orientation='vertical'] {
+    align-self: stretch;
+    width: 0;
+    min-height: 1em;
+    border-inline-start: var(--m-border-width) solid var(--m-border-subtle);
+  }
+  .m-divider[data-orientation='vertical']::before,
+  .m-divider[data-orientation='vertical']::after {
+    display: none;
+  }
+}

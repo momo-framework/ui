@@ -1,0 +1,60 @@
+@layer momo.components {
+  .m-progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-xs);
+    width: 100%;
+  }
+  .m-progress > [data-part='header'] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--m-space-sm);
+    color: var(--m-text-default);
+    font-size: var(--m-font-size-sm);
+  }
+  .m-progress [data-scope='progress'][data-part='value'] {
+    color: var(--m-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-progress > [data-part='track'] {
+    position: relative;
+    height: var(--m-track-size);
+    overflow: hidden;
+    border-radius: var(--m-radius-full);
+    background: var(--m-surface-active);
+  }
+  .m-progress[data-size='sm'] > [data-part='track'] {
+    height: var(--m-track-size-sm);
+  }
+  .m-progress [data-scope='progress'][data-part='bar'] {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--m-tone-solid);
+    transition: width var(--m-motion-normal) var(--m-motion-easing);
+  }
+  .m-progress[data-indeterminate] [data-scope='progress'][data-part='bar'] {
+    width: 40%;
+    animation: m-progress var(--m-motion-loop-progress) var(--m-motion-easing) infinite;
+  }
+  .m-progress[data-indeterminate]:dir(rtl) [data-scope='progress'][data-part='bar'] {
+    animation-direction: reverse;
+  }
+
+  @keyframes m-progress {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
+  @media (forced-colors: active) {
+    .m-progress > [data-part='track'] {
+      border: 1px solid CanvasText;
+    }
+    .m-progress [data-scope='progress'][data-part='bar'] {
+      background: Highlight;
+    }
+  }
+}
