@@ -62,6 +62,7 @@
   .m-button > [data-part='spinner'] { position: absolute; inset: 0; margin: auto; }
   .m-button > [data-part='leading'],
   .m-button > [data-part='trailing'] { display: inline-flex; font-size: 1.125em; }
+  .m-button > [data-part='label'] { display: inline-flex; align-items: center; gap: var(--m-control-gap); }
 
   .m-field { display: flex; flex-direction: column; gap: var(--m-space-xs); min-width: 0; }
   .m-field > [data-part='label'] { color: var(--m-text-default); font-size: var(--m-font-size-sm); font-weight: var(--m-font-weight-medium); line-height: var(--m-font-leading-tight); }
