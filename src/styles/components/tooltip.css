@@ -1,0 +1,16 @@
+@layer momo.components {
+  .m-tooltip {
+    display: inline-flex;
+  }
+  .m-tooltip-content {
+    z-index: var(--m-layer-tooltip);
+    width: max-content;
+    max-width: var(--m-tooltip-max-width);
+    padding: var(--m-tooltip-padding-y) var(--m-tooltip-padding-x);
+    border-radius: var(--m-tooltip-radius);
+    background: var(--m-tooltip-background);
+    color: var(--m-tooltip-color);
+    font-size: var(--m-tooltip-font-size);
+    line-height: var(--m-font-leading-tight);
+  }
+}

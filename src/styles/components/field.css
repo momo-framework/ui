@@ -1,0 +1,36 @@
+@layer momo.components {
+  .m-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-xs);
+    min-width: 0;
+  }
+  .m-field > [data-part='label'] {
+    color: var(--m-text-default);
+    font-size: var(--m-font-size-sm);
+    font-weight: var(--m-font-weight-medium);
+    line-height: var(--m-font-leading-tight);
+  }
+  .m-field [data-part='marker'] {
+    margin-inline-start: var(--m-space-xs);
+    color: var(--m-text-subtle);
+    font-weight: var(--m-font-weight-regular);
+  }
+  .m-field > [data-part='hint'],
+  .m-field > [data-part='error'] {
+    margin: 0;
+    font-size: var(--m-font-size-xs);
+    line-height: var(--m-font-leading-normal);
+  }
+  .m-field > [data-part='hint'] {
+    color: var(--m-text-subtle);
+  }
+  .m-field > [data-part='error'] {
+    color: var(--m-negative-text);
+  }
+  .m-field
+    > [data-part='control']
+    > :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input) {
+    display: flex;
+  }
+}

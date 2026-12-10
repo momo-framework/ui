@@ -1,0 +1,9 @@
+@layer momo.components {
+  .m-combobox {
+    display: block;
+    min-width: 0;
+  }
+  .m-combobox [data-part='spinner'] {
+    font-size: var(--m-font-size-sm);
+  }
+}

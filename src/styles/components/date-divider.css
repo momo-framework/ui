@@ -1,0 +1,24 @@
+@layer momo.components {
+  .m-date-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--m-space-sm);
+    color: var(--m-text-subtle);
+    font-size: var(--m-font-size-xs);
+    font-weight: var(--m-font-weight-medium);
+  }
+  .m-date-divider::before,
+  .m-date-divider::after {
+    content: '';
+    flex: 1;
+    block-size: var(--m-border-width);
+    background: var(--m-border-subtle);
+  }
+  .m-date-divider[data-tone='primary'] {
+    color: var(--m-primary-text);
+  }
+  .m-date-divider[data-tone='primary']::before,
+  .m-date-divider[data-tone='primary']::after {
+    background: var(--m-primary-border);
+  }
+}

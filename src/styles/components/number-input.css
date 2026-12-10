@@ -1,0 +1,50 @@
+@layer momo.components {
+  .m-number-input {
+    padding-inline: 0;
+  }
+  .m-number-input > [data-part='input'] {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 100%;
+    padding: 0 var(--m-space-xs);
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .m-number-input > :is([data-part='decrement'], [data-part='increment']) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--_h);
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--m-text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--m-motion-fast) var(--m-motion-easing),
+      color var(--m-motion-fast) var(--m-motion-easing);
+  }
+  .m-number-input > [data-part='decrement'] {
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+  }
+  .m-number-input > [data-part='increment'] {
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+  .m-number-input > :is([data-part='decrement'], [data-part='increment']):hover:not(:disabled) {
+    background: var(--m-surface-hover);
+    color: var(--m-text-default);
+  }
+  .m-number-input > :is([data-part='decrement'], [data-part='increment']):disabled {
+    color: var(--m-text-disabled);
+    cursor: not-allowed;
+  }
+}

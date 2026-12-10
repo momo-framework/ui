@@ -255,8 +255,8 @@ describe('Combobox', () => {
 
 describe('styles of the app frame', () => {
   it('reach only parts of their own component, not a table header inside the page', async () => {
-    const { readFileSync } = await import('node:fs')
-    const css = readFileSync(`${process.cwd()}/src/styles/layout.css`, 'utf8')
+    const { sheet } = await import('./sheets.ts')
+    const css = `${sheet('components/app-shell.css')}\n${sheet('components/nav-list.css')}`
     const loose = css.split('\n').filter(line => /\.m-(app-shell|nav-list)(\[[\w-]+\])* \[data-part=/.test(line))
     expect(loose).toEqual([])
   })

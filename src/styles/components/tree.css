@@ -1,0 +1,76 @@
+@layer momo.components {
+  .m-tree {
+    --_h: var(--m-control-height-md);
+    --_fs: var(--m-control-font-size-md);
+    --_toggle: 1.25em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--_fs);
+  }
+  .m-tree[data-virtual] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .m-tree[data-size='sm'] {
+    --_h: var(--m-control-height-sm);
+    --_fs: var(--m-control-font-size-sm);
+  }
+  .m-tree[data-size='lg'] {
+    --_h: var(--m-control-height-lg);
+    --_fs: var(--m-control-font-size-lg);
+  }
+  .m-tree > [data-part='item'] {
+    display: flex;
+    align-items: center;
+    gap: var(--m-space-xs);
+    min-block-size: var(--_h);
+    padding-block: var(--m-space-xxs);
+    padding-inline: calc(var(--m-space-sm) + (var(--_toggle) + var(--m-space-xs)) * var(--_level, 0)) var(--m-space-sm);
+    border-radius: var(--m-radius-control);
+    color: var(--m-text-default);
+    cursor: pointer;
+    outline: none;
+    transition: background-color var(--m-motion-fast) var(--m-motion-easing);
+  }
+  .m-tree > [data-part='item']:hover {
+    background: var(--m-surface-hover);
+  }
+  .m-tree > [data-part='item']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: calc(var(--m-focus-width) * -1);
+  }
+  .m-tree > [data-part='item'][data-selected] {
+    background: var(--m-primary-subtle);
+    color: var(--m-primary-text);
+    font-weight: var(--m-font-weight-medium);
+  }
+  .m-tree > [data-part='item'][data-disabled] {
+    color: var(--m-text-disabled);
+    cursor: not-allowed;
+  }
+  .m-tree [data-part='toggle'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--_toggle);
+    block-size: var(--_toggle);
+    font-size: var(--_toggle);
+    color: var(--m-text-subtle);
+    transition: transform var(--m-motion-fast) var(--m-motion-easing);
+  }
+  .m-tree [data-part='toggle'][data-open] {
+    transform: rotate(90deg);
+  }
+  .m-tree [data-part='label'] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  [dir='rtl'] .m-tree [data-part='toggle'] {
+    transform: scaleX(-1);
+  }
+  [dir='rtl'] .m-tree [data-part='toggle'][data-open] {
+    transform: rotate(90deg);
+  }
+}

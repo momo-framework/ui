@@ -1,0 +1,16 @@
+@layer momo.components {
+  .m-textarea {
+    display: block;
+    padding: calc((var(--_h) - 1lh) / 2) var(--_px);
+    font-family: inherit;
+    line-height: var(--m-font-leading-normal);
+    resize: vertical;
+  }
+  .m-textarea[data-autosize] {
+    resize: none;
+    overflow-y: auto;
+  }
+  :is(.m-textarea, .m-pin-input > [data-part='cell']):is(:autofill, :-webkit-autofill):focus {
+    box-shadow: var(--m-input-autofill-shadow), var(--m-input-focus-shadow);
+  }
+}

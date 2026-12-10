@@ -1,0 +1,7 @@
+@layer momo.components {
+  @supports not (field-sizing: content) {
+    .m-date-range-picker [data-part='input'] {
+      inline-size: 10.5ch;
+    }
+  }
+}

@@ -1,0 +1,33 @@
+@layer momo.components {
+  :is(.m-popover, .m-hover-card) {
+    display: inline-flex;
+  }
+  .m-popover-popup,
+  .m-hover-card-content {
+    z-index: var(--m-layer-dropdown);
+    max-width: min(var(--m-popover-max-width), calc(100vw - 2 * var(--m-space-md)));
+    padding: var(--m-space-md);
+    border: var(--m-border-width) solid var(--m-overlay-border-color);
+    border-radius: var(--m-overlay-radius);
+    background: var(--m-overlay-background);
+    box-shadow: var(--m-overlay-shadow);
+    color: var(--m-text-default);
+    font-size: var(--m-font-size-md);
+    outline: none;
+  }
+
+  .m-popover-popup > [data-part='title'] {
+    margin: 0 0 var(--m-space-sm);
+    font-weight: var(--m-font-weight-strong);
+  }
+
+  .m-popover-popup[data-nav-overflow] {
+    min-width: var(--m-popup-min-width);
+    padding: var(--m-space-xs);
+  }
+  .m-popover-popup[data-nav-overflow] .m-nav-list + .m-nav-list {
+    margin-block-start: var(--m-space-xs);
+    padding-block-start: var(--m-space-xs);
+    border-block-start: var(--m-border-width) solid var(--m-border-subtle);
+  }
+}

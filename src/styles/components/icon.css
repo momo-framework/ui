@@ -1,0 +1,22 @@
+@layer momo.components {
+  .m-icon {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+  }
+  .m-icon[data-spin] {
+    animation: m-icon-spin var(--m-motion-loop-spin) linear infinite;
+  }
+  @keyframes m-icon-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-icon[data-spin] {
+      animation-duration: calc(var(--m-motion-loop-spin) * 4);
+    }
+  }
+}

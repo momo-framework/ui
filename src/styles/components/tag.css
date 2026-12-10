@@ -1,0 +1,70 @@
+@layer momo.components {
+  .m-tag {
+    --_h: 1.75rem;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--m-space-xs);
+    max-width: 100%;
+    height: var(--_h);
+    padding-inline: var(--m-space-sm);
+    border: var(--m-border-width) solid var(--m-tone-border);
+    border-radius: var(--m-radius-sm);
+    background: var(--m-tone-subtle);
+    color: var(--m-tone-text);
+    font-size: var(--m-font-size-sm);
+    font-weight: var(--m-font-weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .m-tag[data-size='sm'] {
+    --_h: 1.375rem;
+    padding-inline: var(--m-space-xs);
+    font-size: var(--m-font-size-xs);
+  }
+  .m-tag:is([data-removable], [data-trailing]) {
+    padding-inline-end: 2px;
+  }
+  .m-tag[data-disabled] {
+    opacity: 0.6;
+  }
+  .m-tag > [data-part='leading'] {
+    display: inline-flex;
+  }
+  .m-tag > [data-part='label'] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .m-tag > [data-part='trailing'] {
+    display: inline-flex;
+    flex: none;
+  }
+  .m-tag > [data-part='remove'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--_h) - var(--m-space-sm));
+    height: calc(var(--_h) - var(--m-space-sm));
+    padding: 0;
+    border: 0;
+    border-radius: var(--m-radius-sm);
+    background: none;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+  }
+  .m-tag > [data-part='remove']:hover:not(:disabled) {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+    opacity: 1;
+  }
+  .m-tag > [data-part='remove']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    opacity: 1;
+  }
+  .m-tag > [data-part='remove']:disabled {
+    cursor: not-allowed;
+  }
+}

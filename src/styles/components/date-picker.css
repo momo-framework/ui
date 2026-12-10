@@ -1,0 +1,93 @@
+@layer momo.components {
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--m-space-xxs);
+    min-inline-size: 0;
+    min-block-size: var(--m-control-height-md);
+    padding-inline: var(--m-control-padding-x-sm) var(--m-space-xxs);
+    border: var(--m-input-border-width) solid var(--m-input-border-color);
+    border-radius: var(--m-input-radius);
+    background: var(--m-input-background);
+    color: var(--m-text-default);
+    font-size: var(--m-control-font-size-md);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)[data-size='sm'] {
+    min-block-size: var(--m-control-height-sm);
+    font-size: var(--m-control-font-size-sm);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)[data-size='lg'] {
+    min-block-size: var(--m-control-height-lg);
+    padding-inline-start: var(--m-control-padding-x-lg);
+    font-size: var(--m-control-font-size-lg);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input):hover:not(
+      [data-disabled]
+    ) {
+    border-color: var(--m-input-border-color-hover);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input):focus-within {
+    border-color: var(--m-input-border-color-focus);
+    box-shadow: var(--m-input-focus-shadow);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)[data-invalid] {
+    border-color: var(--m-negative-solid);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)[data-disabled] {
+    background: var(--m-input-background-disabled);
+    color: var(--m-text-disabled);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='input'] {
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    > [data-part='end'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--m-space-xxs);
+    margin-inline-start: auto;
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='input']::placeholder {
+    color: var(--m-text-subtle);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='trigger'],
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='clear'] {
+    display: inline-flex;
+    padding: var(--m-space-xxs);
+    border: 0;
+    border-radius: var(--m-radius-sm);
+    background: none;
+    color: var(--m-text-muted);
+    cursor: pointer;
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='trigger']:hover:not(:disabled),
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='clear']:hover {
+    background: var(--m-surface-hover);
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='trigger']:disabled {
+    cursor: not-allowed;
+  }
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='trigger']:focus-visible,
+  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+    [data-part='clear']:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+  }
+}

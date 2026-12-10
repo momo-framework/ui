@@ -1,0 +1,39 @@
+@layer momo.components {
+  .m-grid {
+    --_row-gap: var(--_gap);
+  }
+  .m-grid[data-row-gap='none'] {
+    --_row-gap: 0;
+  }
+  .m-grid[data-row-gap='xxs'] {
+    --_row-gap: var(--m-space-xxs);
+  }
+  .m-grid[data-row-gap='xs'] {
+    --_row-gap: var(--m-space-xs);
+  }
+  .m-grid[data-row-gap='sm'] {
+    --_row-gap: var(--m-space-sm);
+  }
+  .m-grid[data-row-gap='md'] {
+    --_row-gap: var(--m-space-md);
+  }
+  .m-grid[data-row-gap='lg'] {
+    --_row-gap: var(--m-space-lg);
+  }
+  .m-grid[data-row-gap='xl'] {
+    --_row-gap: var(--m-space-xl);
+  }
+  .m-grid[data-row-gap='xxl'] {
+    --_row-gap: var(--m-space-xxl);
+  }
+
+  .m-grid {
+    display: grid;
+    grid-template-columns: var(--_columns);
+    column-gap: var(--_gap);
+    row-gap: var(--_row-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

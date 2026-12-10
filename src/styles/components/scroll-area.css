@@ -1,0 +1,17 @@
+@layer momo.components {
+  .m-scroll-area {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .m-scroll-area[data-orientation='vertical'] {
+    overflow-x: hidden;
+  }
+  .m-scroll-area[data-orientation='horizontal'] {
+    overflow-y: hidden;
+  }
+  .m-scroll-area:focus-visible {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: calc(var(--m-focus-width) * -1);
+  }
+}

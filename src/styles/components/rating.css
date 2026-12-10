@@ -1,0 +1,48 @@
+@layer momo.components {
+  .m-rating {
+    font-size: var(--_fs);
+    display: inline-flex;
+    gap: var(--m-space-xxs);
+    color: var(--m-border-default);
+  }
+  .m-rating > [data-part='item'] {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+    transition:
+      color var(--m-motion-fast) var(--m-motion-easing),
+      transform var(--m-motion-fast) var(--m-motion-easing);
+  }
+  .m-rating > [data-part='item'][data-filled] {
+    color: var(--m-warning-solid, var(--m-primary-solid));
+  }
+  .m-rating > [data-part='item'] > input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .m-rating > [data-part='item']:has(input:focus-visible) {
+    border-radius: var(--m-radius-sm);
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: var(--m-focus-offset);
+  }
+  .m-rating > [data-part='item'] [data-part='icon'] {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+  .m-rating > [data-part='item'][data-filled] [data-part='icon'] {
+    fill: currentColor;
+  }
+  .m-rating[data-disabled] > [data-part='item'],
+  .m-rating[data-readonly] > [data-part='item'] {
+    cursor: default;
+  }
+  .m-rating[data-disabled] {
+    opacity: 0.6;
+  }
+  .m-rating:not([data-disabled], [data-readonly]) > [data-part='item']:hover {
+    transform: scale(1.1);
+  }
+}

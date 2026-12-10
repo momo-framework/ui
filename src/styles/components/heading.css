@@ -1,0 +1,24 @@
+@layer momo.components {
+  .m-heading {
+    margin: 0;
+    color: var(--m-text-default);
+    font-weight: var(--m-font-weight-strong);
+    line-height: var(--m-font-leading-tight);
+    text-wrap: balance;
+  }
+  .m-heading[data-size='sm'] {
+    font-size: var(--m-font-size-md);
+  }
+  .m-heading[data-size='md'] {
+    font-size: var(--m-font-size-lg);
+  }
+  .m-heading[data-size='lg'] {
+    font-size: var(--m-font-size-xl);
+  }
+  .m-heading[data-size='xl'] {
+    font-size: var(--m-font-size-xxl);
+  }
+  .m-heading[data-size='xxl'] {
+    font-size: var(--m-font-size-xxxl);
+  }
+}

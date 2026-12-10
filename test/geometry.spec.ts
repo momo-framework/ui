@@ -1,11 +1,9 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import MomoUI, { controlSizes, ThemeScope } from '../src/index.ts'
+import { allCss, sheet } from './sheets.ts'
 
-const dir = join(process.cwd(), 'src/styles')
-const css = readdirSync(dir).map(file => readFileSync(join(dir, file), 'utf8')).join('\n')
+const css = allCss
 
 const CONTROLS = ['m-button', 'm-input', 'm-segmented', 'm-pin-input', 'm-tags-input', 'm-textarea']
 
@@ -40,14 +38,14 @@ describe('one height for every control', () => {
 
 describe('reset', () => {
   it('lives in the lowest layer and can be turned off from the root', () => {
-    const reset = readFileSync(join(dir, 'reset.css'), 'utf8')
+    const reset = sheet('reset.css')
     expect(reset.startsWith('@layer momo.reset, momo.tokens, momo.components, momo.preset;')).toBe(true)
     expect(reset).toContain('@scope (:root:not([data-m-reset=\'off\']))')
-    expect(readFileSync(join(dir, 'index.css'), 'utf8').split('\n')[0]).toBe('@import \'./reset.css\';')
+    expect(sheet('index.css').split('\n')[0]).toBe('@import \'./reset.css\';')
   })
 
   it('does not hide the focus ring or swallow the clicks of disabled controls', () => {
-    const reset = readFileSync(join(dir, 'reset.css'), 'utf8')
+    const reset = sheet('reset.css')
     expect(reset).not.toMatch(/outline:\s*(none|0)/)
     expect(reset).not.toMatch(/pointer-events:\s*none/)
   })

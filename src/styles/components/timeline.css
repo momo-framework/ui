@@ -1,0 +1,65 @@
+@layer momo.components {
+  .m-timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-timeline > [data-part='item'] {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--m-indicator-size-sm) minmax(0, 1fr);
+    gap: var(--m-space-md);
+    padding-block-end: var(--m-space-lg);
+  }
+  .m-timeline > [data-part='item']:last-child {
+    padding-block-end: 0;
+  }
+  .m-timeline > [data-part='item']::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(1lh + var(--m-space-xs)) var(--m-space-xs);
+    inset-inline-start: calc(var(--m-indicator-size-sm) / 2 - 1px);
+    width: 2px;
+    border-radius: var(--m-radius-full);
+    background: var(--m-border-subtle);
+  }
+  .m-timeline > [data-part='item']:last-child::before {
+    display: none;
+  }
+  .m-timeline [data-scope='timeline'][data-part='marker'] {
+    width: var(--m-dot-size);
+    height: var(--m-dot-size);
+    margin: calc((1lh - var(--m-dot-size)) / 2) auto 0;
+    border-radius: var(--m-radius-full);
+    background: var(--m-tone-solid);
+  }
+  .m-timeline [data-scope='timeline'][data-part='content'] {
+    min-width: 0;
+  }
+  .m-timeline [data-scope='timeline'][data-part='header'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--m-space-xs) var(--m-space-md);
+  }
+  .m-timeline [data-scope='timeline'][data-part='title'] {
+    color: var(--m-text-default);
+    font-size: var(--m-font-size-md);
+    font-weight: var(--m-font-weight-medium);
+  }
+  .m-timeline [data-scope='timeline'][data-part='time'] {
+    color: var(--m-text-subtle);
+    font-size: var(--m-font-size-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-timeline [data-scope='timeline'][data-part='description'] {
+    margin: var(--m-space-xxs) 0 0;
+    color: var(--m-text-muted);
+    font-size: var(--m-font-size-sm);
+    line-height: var(--m-font-leading-normal);
+  }
+  .m-timeline [data-scope='timeline'][data-part='details'] {
+    margin-block-start: var(--m-space-sm);
+  }
+}

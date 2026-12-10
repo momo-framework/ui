@@ -1,4 +1,27 @@
 import { afterEach, beforeEach } from 'vitest'
+import { createTheme, presets } from '@momo-framework/themes'
+import { applyPreset } from '../src/index.ts'
+import { offCentreIcons, sizedHeights } from './story-geometry.ts'
+
+const DENSITIES = ['compact', 'comfortable', 'spacious'] as const
+
+function crooked() {
+  const found = new Set<string>()
+  try {
+    for (const preset of Object.values(presets)) {
+      for (const density of DENSITIES) {
+        applyPreset(createTheme(preset, { density }))
+        for (const fault of [...offCentreIcons(document, 0.3), ...sizedHeights(document)]) {
+          found.add(`${preset.name}/${density}: ${fault}`)
+        }
+      }
+    }
+  }
+  finally {
+    applyPreset(createTheme(presets.material, {}))
+  }
+  return [...found]
+}
 
 const heard: string[] = []
 const original = console.warn
@@ -15,6 +38,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  const faults = crooked()
+  if (faults.length > 0) {
+    throw new Error(`The story is crooked in some theme:\n${faults.join('\n')}`)
+  }
   console.warn = original
   if (heard.length > 0) {
     throw new Error(`The story made Vue warn: ${heard.join('; ')}`)

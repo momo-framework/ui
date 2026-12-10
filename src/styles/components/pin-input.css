@@ -1,0 +1,47 @@
+@layer momo.components {
+  .m-pin-input {
+    --_h: var(--m-control-height-md);
+    display: inline-flex;
+    gap: var(--m-space-sm);
+  }
+  .m-pin-input[data-size='sm'] {
+    --_h: var(--m-control-height-sm);
+  }
+  .m-pin-input[data-size='lg'] {
+    --_h: var(--m-control-height-lg);
+  }
+  .m-pin-input > [data-part='cell'] {
+    inline-size: var(--_h);
+    block-size: var(--_h);
+    padding: 0;
+    border: var(--m-input-border-width) solid var(--m-input-border-color);
+    border-radius: var(--m-input-radius);
+    background: var(--m-input-background);
+    color: var(--m-text-default);
+    font: inherit;
+    font-size: var(--m-font-size-lg);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    caret-color: var(--m-primary-solid);
+    transition:
+      background-color var(--m-motion-normal) var(--m-motion-easing),
+      border-color var(--m-motion-normal) var(--m-motion-easing),
+      box-shadow var(--m-motion-normal) var(--m-motion-easing);
+  }
+  .m-pin-input > [data-part='cell']:hover:not(:disabled) {
+    border-color: var(--m-input-border-color-hover);
+  }
+  .m-pin-input > [data-part='cell']:focus {
+    border-color: var(--m-input-border-color-focus);
+    box-shadow: var(--m-input-focus-shadow);
+    outline: none;
+  }
+  .m-pin-input[data-invalid] > [data-part='cell'] {
+    border-color: var(--m-negative-solid);
+  }
+  .m-pin-input > [data-part='cell']:disabled {
+    background: var(--m-input-background-disabled);
+    color: var(--m-text-disabled);
+    cursor: not-allowed;
+  }
+}

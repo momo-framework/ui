@@ -1,0 +1,24 @@
+@layer momo.components {
+  .m-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-sm);
+    width: 100%;
+  }
+  .m-skeleton > [data-part='line'] {
+    display: block;
+    height: 0.75em;
+    border-radius: var(--m-radius-sm);
+    background: var(--m-surface-active);
+    animation: m-pulse var(--m-motion-loop-pulse) var(--m-motion-easing) infinite;
+  }
+  .m-skeleton[data-circle] > [data-part='line'] {
+    border-radius: var(--m-radius-full);
+    aspect-ratio: 1;
+  }
+  @media (forced-colors: active) {
+    .m-skeleton [data-part='line'] {
+      background: GrayText;
+    }
+  }
+}

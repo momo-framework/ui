@@ -1,0 +1,11 @@
+@layer momo.components {
+  .m-aspect-ratio {
+    position: relative;
+    overflow: hidden;
+  }
+  .m-aspect-ratio > :is(img, video, iframe) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}

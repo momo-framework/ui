@@ -1,0 +1,72 @@
+@layer momo.components {
+  .m-container {
+    --_gap: var(--m-space-lg);
+    --_max: var(--m-container-lg);
+    box-sizing: content-box;
+    max-inline-size: var(--_max);
+    margin-inline: auto;
+    padding-inline: var(--_gap);
+  }
+  .m-container[data-size='xs'] {
+    --_max: var(--m-container-xs);
+  }
+  .m-container[data-size='sm'] {
+    --_max: var(--m-container-sm);
+  }
+  .m-container[data-size='md'] {
+    --_max: var(--m-container-md);
+  }
+  .m-container[data-size='xl'] {
+    --_max: var(--m-container-xl);
+  }
+  .m-container[data-size='xxl'] {
+    --_max: var(--m-container-xxl);
+  }
+  .m-container[data-size='prose'] {
+    --_max: var(--m-container-prose);
+  }
+  .m-container[data-size='full'] {
+    --_max: none;
+  }
+
+  @media (min-width: 64rem) {
+    .m-container[data-fill] {
+      display: flex;
+      flex-direction: column;
+      block-size: calc(100dvh - var(--_header, 0px) - var(--m-space-lg) * 2);
+    }
+    .m-container[data-fill] > .m-stack {
+      flex: 1 1 auto;
+      min-block-size: 0;
+    }
+    .m-container[data-fill] .m-split[data-fill] {
+      flex: 1 1 auto;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      min-block-size: 0;
+      block-size: 100%;
+    }
+    .m-container[data-fill] .m-split[data-fill] > [data-part='aside'] {
+      flex: 0 1 var(--_aside, var(--m-split-aside));
+    }
+    .m-container[data-fill] .m-split[data-fill] > [data-part='main'] {
+      min-inline-size: 0;
+    }
+    .m-container[data-fill] .m-split[data-fill] > :is([data-part='aside'], [data-part='main']) {
+      min-block-size: 0;
+    }
+    .m-container[data-fill] .m-panel[data-fill] {
+      block-size: 100%;
+    }
+    .m-container[data-fill] .m-panel[data-fill] > :is([data-part='header'], [data-part='footer']) {
+      flex: none;
+    }
+    .m-container[data-fill] .m-panel[data-fill] > [data-part='body'] {
+      flex: 1 1 auto;
+      min-block-size: 0;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+  }
+}
