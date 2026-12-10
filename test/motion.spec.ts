@@ -29,8 +29,9 @@ describe('overlays on GSAP', () => {
     await wrapper.find('#more').trigger('click')
     await nextTick()
     const popup = document.querySelector('[role="menu"]') as HTMLElement
+    const [tween] = (await useMotion().gsap()).getTweensOf(popup)
     expect(popup.className).not.toContain('m-pop-enter')
-    expect(popup.style.transformOrigin).toContain('0%')
+    expect(String(tween?.vars.transformOrigin)).toContain('0%')
     await settle()
     await wrapper.find('#more').trigger('click')
     await settle()
@@ -45,7 +46,9 @@ describe('overlays on GSAP', () => {
     }), { attachTo: document.body, global: kit({ overlays: { dialog: 'zoom-in' } }) })
     open.value = true
     await nextTick()
-    expect(document.querySelectorAll('[data-part="backdrop"]')[0]!.getAttribute('style')).toContain('opacity')
+    const gsap = await useMotion().gsap()
+    const backdrops = [...document.querySelectorAll('[data-part="backdrop"]')]
+    expect(backdrops.map(backdrop => gsap.getTweensOf(backdrop)[0]?.vars.opacity)).toEqual([1, 1])
     await settle()
     open.value = false
     await settle()

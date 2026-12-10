@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.7] - 2026-12-10
+
+0.20.6 never reached the registry: a unit test that depended on GSAP timing failed on `main`.
+
+### Fixed
+
+- `createConfig({ motion })` takes the motion of overlays as `install` does. It ignored the option, so `createConfig({ motion: false })` still animated popups and dialogs.
+
+### Tests
+
+- The tests of overlays on GSAP check the tweens the kit starts, not a frame GSAP may draw later; a focus test inside a dialog runs without motion. Both failed now and then.
+
 ## [0.20.6] - 2026-12-10
 
 ### Fixed

@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { Alert, Button as MButton, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast } from '../src/index.ts'
+import { Alert, Button as MButton, CONFIG, createConfig, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast } from '../src/index.ts'
 
 const tick = async () => {
   await flushPromises()
@@ -380,7 +380,7 @@ describe('A hover card inside a dialog', () => {
           <HoverCard v-model:open="card"><a id="who" href="#ani">Ani</a><template #content><a id="profile" href="#profile">Profile</a></template></HoverCard>
           <Tooltip text="Mute"><button id="mute">Mute</button></Tooltip>
         </MDialog>`,
-    }), { attachTo: document.body, global: { stubs: { transition: false } } })
+    }), { attachTo: document.body, global: { stubs: { transition: false }, provide: { [CONFIG as symbol]: createConfig({ motion: false }) } } })
     await tick()
     card.value = true
     await tick()
