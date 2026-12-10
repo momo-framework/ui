@@ -22,7 +22,7 @@
     max-height: calc(100dvh - 2 * var(--m-space-lg));
     border: var(--m-border-width) solid var(--m-overlay-border-color);
     border-radius: var(--m-dialog-radius);
-    background: var(--m-overlay-background);
+    background: var(--m-dialog-background);
     box-shadow: var(--m-dialog-shadow);
     color: var(--m-text-default);
     outline: none;

@@ -62,6 +62,15 @@ const OVERLAYS = `
     <div style="position: absolute; inset-inline-start: 360px; inset-block-start: 16px"><Calendar model-value="2025-03-12" /></div>
   </div>`
 
+const MODALS = (position: 'center' | 'end') => `
+  <div id="shot" style="position: relative; inline-size: 800px; block-size: 480px; padding: 16px; box-sizing: border-box; background: var(--m-surface-canvas); color: var(--m-text-default)">
+    <Panel title="Patients">Ani Petrosyan, Davit Hakobyan</Panel>
+    <Dialog :open="true" title="Clinic" description="Language of the clinic" position="${position}" size="sm">
+      <Field label="Language"><Select :options="[{ value: 'hy', label: 'Armenian' }]" model-value="hy" /></Field>
+      <template #footer><Button variant="outline" tone="neutral">Cancel</Button><Button>Save</Button></template>
+    </Dialog>
+  </div>`
+
 let wrapper: ReturnType<typeof mount> | undefined
 
 afterEach(() => {
@@ -97,5 +106,13 @@ describe.each(PRESETS)('%s', (preset) => {
       await new Promise(resolve => requestAnimationFrame(resolve))
     })
     await expect.element(shot).toMatchScreenshot(`overlays-${preset}-${scheme}`)
+  })
+})
+
+describe('a dialog and a side panel over the page', () => {
+  it.each(SCHEMES.flatMap(scheme => (['center', 'end'] as const).map(position => [position, scheme] as const)))('%s, %s', async (position, scheme) => {
+    await shoot(MODALS(position), 'material', scheme)
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    await expect.element(page.elementLocator(document.body)).toMatchScreenshot(`modals-${position}-${scheme}`)
   })
 })

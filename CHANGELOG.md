@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.6] - 2026-12-10
+
+### Fixed
+
+- An icon in the default slot of `MButton` stands in the middle of the button. The label part was an inline box, so the icon sat on the text baseline, half a pixel to a pixel low; it is now a flex box like the leading and trailing parts. Text with a key or an icon inside the label gets the gap of the button too.
+
+### Changed
+
+- `MDialog`, as a dialog and as a side panel, takes `--m-dialog-background` (`surface.modal` of themes 0.4.1) instead of the popup surface: in the dark scheme it is one step above the page instead of two, under a softer backdrop.
+- One stylesheet per component, `src/styles/components/<block>.css`, formatted by Prettier, instead of fourteen files that mixed components. `dist/styles.css` is the same.
+
+### Tests
+
+- Every story is measured in all 24 presets at three densities: an icon stands in the middle of its button, tab or menu item, and a button, field, select, segmented control or picker of size `sm`, `md` or `lg` is as tall as the control scale.
+- A dialog and a side panel over the page have screenshots in both schemes.
+
 ## [0.20.5] - 2026-12-09
 
 ### Changed
