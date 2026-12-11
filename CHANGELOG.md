@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A button inside a row of `Tree` keeps its icon in the middle: the tree styled every `label` and `toggle` part below it, so the label of a nested button stretched and pushed the icon to its start edge. The tree now styles only its own row parts.
+
+### Tests
+
+- A guard in `standards.spec.ts`: a stylesheet reaches a part shared by several components only by a direct path or with `data-scope`, not through any descendant. 17 older sheets are listed in `PART_LEAKS` until they are fixed.
+
 ## [0.20.8] - 2026-12-10
 
 ### Changed
