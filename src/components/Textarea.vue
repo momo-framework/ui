@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { inheritFieldSize, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import type { ControlSize } from '../scale.ts'
@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   readonly?: boolean
   required?: boolean
-  pt?: PassThrough<'root'>
+  pt?: PassThrough<'root' | 'group' | 'action'>
   unstyled?: boolean
 }>(), { rows: 3, maxRows: 12, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -27,6 +27,10 @@ const part = usePart('textarea', props)
 const field = useField(props)
 const ui = useDefaults('Textarea', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const area = ref<HTMLTextAreaElement>()
+const attrs = useAttrs()
+const slots = defineSlots<{ action?: () => unknown }>()
+const grouped = computed(() => !!slots.action)
+const own = computed(() => (grouped.value ? { ...attrs, class: undefined, style: undefined } : attrs))
 
 async function fit() {
   await nextTick()
@@ -62,11 +66,32 @@ defineExpose({ focus: () => area.value?.focus() })
 </script>
 
 <template>
+  <div
+    v-if="grouped"
+    v-bind="part('group', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value })"
+    :class="[part.styled('m-textarea-group'), $attrs.class]"
+    :style="$attrs.style as string"
+  >
+    <textarea
+      :id="field.id.value"
+      ref="area"
+      v-model="model"
+      v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value, autosize }, own)"
+      :rows="rows"
+      :disabled="field.disabled.value"
+      :readonly="readonly"
+      :required="field.required.value"
+      :aria-invalid="field.invalid.value ? 'true' : undefined"
+      :aria-describedby="field.describedBy.value"
+    />
+    <span v-bind="part('action')"><slot name="action" /></span>
+  </div>
   <textarea
+    v-else
     :id="field.id.value"
     ref="area"
     v-model="model"
-    v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value, autosize }, $attrs)"
+    v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value, autosize }, own)"
     :rows="rows"
     :disabled="field.disabled.value"
     :readonly="readonly"

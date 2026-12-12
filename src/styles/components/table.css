@@ -278,8 +278,10 @@
     color: var(--m-text-default);
   }
   .m-table [data-part='filter'][data-active] {
-    background: var(--m-primary-subtle);
     color: var(--m-primary-text);
+  }
+  .m-table [data-part='filter'][data-active] path {
+    fill: currentColor;
   }
   .m-table [data-part='filter']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

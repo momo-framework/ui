@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { Alert, Avatar, Breadcrumbs, Combobox, Dialog, Field, FullscreenButton, Input, MomoUI, Pagination, Panel, Popover, Progress, RadioGroup, SegmentedControl, Select, Skeleton, Tabs, Tag, Textarea, Tooltip } from '../src/index.ts'
+import { sheet } from './sheets.ts'
+import { Alert, Avatar, Breadcrumbs, Button, Combobox, Dialog, Field, FullscreenButton, Input, MomoUI, Pagination, Panel, Popover, Progress, RadioGroup, SegmentedControl, Select, Skeleton, Tabs, Tag, Textarea, Tooltip } from '../src/index.ts'
 
 const tick = async () => {
   await flushPromises()
@@ -139,6 +140,56 @@ describe('Input and Textarea', () => {
     ;(wrapper.vm as unknown as { focus: () => void }).focus()
     expect(document.activeElement).toBe(area)
     wrapper.unmount()
+  })
+})
+
+describe('a field with a button', () => {
+  const send = () => h(Button, { 'square': true, 'aria-label': 'Send' }, () => '↑')
+
+  it('keeps the button of an input inside its frame, so focus and border are one', () => {
+    const wrapper = mount(Input, { props: { modelValue: 'hi' }, slots: { action: send } })
+    const root = wrapper.find('.m-input')
+
+    expect(root.attributes('data-action')).toBeDefined()
+    expect(root.find('[data-part="action"] .m-button').attributes('aria-label')).toBe('Send')
+    expect(wrapper.find('[data-part="action"]').element.previousElementSibling?.tagName).toBe('INPUT')
+  })
+
+  it('groups a textarea and its button in one frame with the attributes of the page on the group', async () => {
+    const wrapper = mount(Textarea, { props: { 'modelValue': '', 'autosize': true, 'invalid': true, 'onUpdate:modelValue': (v?: string | null): unknown => wrapper.setProps({ modelValue: v }) }, attrs: { 'class': 'grow', 'style': 'flex: 1', 'aria-label': 'Message' }, slots: { action: send }, attachTo: document.body })
+    const group = wrapper.find('.m-textarea-group')
+
+    expect(group.classes()).toContain('grow')
+    expect(group.attributes('data-invalid')).toBeDefined()
+    expect(group.find('textarea').attributes('aria-label')).toBe('Message')
+    expect(group.find('textarea').classes()).not.toContain('grow')
+    expect(group.find('[data-part="action"] .m-button').exists()).toBe(true)
+    expect(group.attributes('style')).toContain('flex-grow: 1')
+    await group.find('textarea').setValue('Hello')
+    expect(wrapper.props('modelValue')).toBe('Hello')
+    ;(wrapper.vm as unknown as { focus: () => void }).focus()
+    expect(document.activeElement).toBe(group.find('textarea').element)
+    wrapper.unmount()
+  })
+
+  it('rounds only the outer corners and rings the whole group on focus', () => {
+    const input = sheet('components/input.css')
+    const textarea = sheet('components/textarea.css')
+
+    expect(input).toMatch(/\.m-input > \[data-part='action'\] > \.m-button \{[^}]*border-start-start-radius: 0;\s*border-end-start-radius: 0;/)
+    expect(textarea).toMatch(/\.m-textarea-group > \[data-part='action'\] > \.m-button \{[^}]*border-start-start-radius: 0;\s*border-end-start-radius: 0;/)
+    expect(textarea).toMatch(/\.m-textarea-group > \.m-textarea \{[^}]*border-start-end-radius: 0;\s*border-end-end-radius: 0;/)
+    expect(textarea).toMatch(/\.m-textarea-group:focus-within \{\s*box-shadow: var\(--m-input-focus-shadow\);/)
+    expect(textarea).toMatch(/\.m-textarea-group > \.m-textarea:focus \{\s*box-shadow: none;/)
+  })
+
+  it('leaves a field without a button as it was', () => {
+    const wrapper = mount(Textarea, { props: { modelValue: '' }, attrs: { class: 'grow' } })
+
+    const grouped = mount(Textarea, { props: { modelValue: '' }, slots: { action: () => h(Button, { 'aria-label': 'Send' }) } })
+    expect(grouped.find('textarea').attributes('aria-invalid')).toBeUndefined()
+    expect(wrapper.find('.m-textarea-group').exists()).toBe(false)
+    expect(wrapper.find('textarea').classes()).toContain('grow')
   })
 })
 

@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.9] - 2026-12-12
+
+### Added
+
+- `action` slot of `Input` and `Textarea`: a button flush at the end of the field, like `Input.Search` of Ant Design and connected fields of Carbon. In `Input` the button sits inside the frame, its height, with the outer corners of the field; `Textarea` with an action is wrapped in `.m-textarea-group` with one border and one focus ring, the field keeps only its start corners round and the button its end corners. Class and style of the page go to the group.
+
+### Changed
+
+- The repeat count of a toast is a `Badge` in the tone of the toast, centred on the line of the title with `--m-space-xs` from it and mono digits (Sonner, Fluent), instead of an inline span with its own padding that sat off the baseline.
+- An active filter in a column header of `DataTable` is a filled funnel in the primary colour, no background plate (AG Grid, Ant Design, SAP Fiori); the icon is `funnel` like the filter command of an app, `funnel` joins the icons of the kit.
+- The header of a dialog has a border below it: always in a side panel (`position` `start` or `end`), in a centred dialog only while its body is scrolled (`data-scrolled` on the header). The gap between the title and the body is split between the header and the body, so the border never moves the content (Carbon side panel, Fluent drawer).
+
 ### Fixed
 
 - A button inside a row of `Tree` keeps its icon in the middle: the tree styled every `label` and `toggle` part below it, so the label of a nested button stretched and pushed the icon to its start edge. The tree now styles only its own row parts.

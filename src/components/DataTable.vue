@@ -362,7 +362,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
               <Menu v-if="column.filter" :items="filterItems(column, column.filter)" :label="t('filter_column', { column: column.label })" placement="bottom-start" :unstyled="unstyled">
                 <template #trigger="{ props: trigger }">
                   <button v-bind="{ ...trigger, ...part('filter', { active: chosenOf(column).length > 0 }) }" type="button" :aria-label="t('filter_column', { column: column.label })">
-                    <Icon :name="ICON.listFilter" />
+                    <Icon :name="ICON.funnel" />
                   </button>
                 </template>
               </Menu>

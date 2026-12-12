@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { DataTable } from '../src/index.ts'
 import type { Column } from '../src/index.ts'
+import { sheet } from './sheets.ts'
 
 interface Holiday {
   id: number
@@ -79,6 +80,19 @@ describe('DataTable column filter', () => {
     await open(wrapper, 'Kind')
     await pick('Clear filter')
     expect(wrapper.props('filters')).toEqual({ active: ['yes'] })
+    wrapper.unmount()
+  })
+
+  it('marks an active filter by a filled funnel in the primary colour, never by a background', () => {
+    const css = sheet('components/table.css')
+    const rule = (selector: string) => new RegExp(`${selector.replace(/[[\]().*]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+    const active = rule('.m-table [data-part=\'filter\'][data-active]')
+    const wrapper = table({ kind: ['closed'] })
+
+    expect(active).toContain('color: var(--m-primary-text)')
+    expect(active).not.toContain('background')
+    expect(rule('.m-table [data-part=\'filter\'][data-active] path')).toContain('fill: currentColor')
+    expect(wrapper.find('[data-part="filter"][data-active] path').attributes('d')).toMatch(/^M10 20/)
     wrapper.unmount()
   })
 })

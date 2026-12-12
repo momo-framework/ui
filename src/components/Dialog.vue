@@ -50,6 +50,7 @@ const t = useT()
 const id = useId()
 const panel = ref<HTMLElement>()
 const layer = ref<HTMLElement>()
+const scrolled = ref(false)
 useTopLayer(() => layer.value, () => !part.unstyled.value)
 const mounted = useMounted()
 const visible = computed(() => open.value && mounted.value)
@@ -91,7 +92,7 @@ const order = useModalOrder(visible)
           :aria-describedby="description ? `${id}-description` : undefined"
           tabindex="-1"
         >
-          <div v-if="title || $slots.header || closable" v-bind="part('header')">
+          <div v-if="title || $slots.header || closable" v-bind="part('header', { scrolled })">
             <div>
               <div v-if="$slots.header" :id="`${id}-title`"><slot name="header" /></div>
               <h2 v-else-if="title" :id="`${id}-title`" v-bind="part('title')">{{ title }}</h2>
@@ -101,7 +102,7 @@ const order = useModalOrder(visible)
               <Icon :name="ICON.x" />
             </button>
           </div>
-          <div v-bind="part('body')"><slot /></div>
+          <div v-bind="part('body')" @scroll.passive="scrolled = ($event.target as HTMLElement).scrollTop > 0"><slot /></div>
           <div v-if="$slots.footer" v-bind="part('footer')">
             <slot name="footer" :close="() => close('button')" />
           </div>

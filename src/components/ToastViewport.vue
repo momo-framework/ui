@@ -7,6 +7,7 @@ import { useTopLayer } from '../composables/top-layer.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
+import Badge from './Badge.vue'
 import Icon from './Icon.vue'
 import OverlayTransition from './OverlayTransition.vue'
 
@@ -45,7 +46,10 @@ const mounted = useMounted()
             <Icon :name="toast.tone === 'negative' || toast.tone === 'warning' ? ICON.triangleAlert : toast.tone === 'positive' ? ICON.circleCheck : ICON.info" />
           </span>
           <div>
-            <p v-bind="part('title')">{{ toast.title }}<span v-if="toast.count > 1" v-bind="part('count')">×{{ toast.count }}</span></p>
+            <p v-bind="part('title')">
+              <span>{{ toast.title }}</span>
+              <Badge v-if="toast.count > 1" v-bind="part('count')" :tone="toast.tone" :unstyled="part.unstyled.value">×{{ toast.count }}</Badge>
+            </p>
             <p v-if="toast.description" v-bind="part('description')">{{ toast.description }}</p>
           </div>
           <button v-if="toast.action" v-bind="part('action')" type="button" @click="toast.action.onClick(); dismiss(toast.id)">

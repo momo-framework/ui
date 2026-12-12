@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { sheet } from './sheets.ts'
 import { Alert, Button as MButton, CONFIG, createConfig, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast } from '../src/index.ts'
 
 const tick = async () => {
@@ -40,6 +41,29 @@ describe('Dialog', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(document.body.style.overflow).toBe('')
     expect(document.activeElement).toBe(opener)
+    wrapper.unmount()
+  })
+
+  it('separates the header from a scrolled body, and a side panel always', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    await wrapper.find('#opener').trigger('click')
+    await tick()
+    const header = document.querySelector<HTMLElement>('[data-scope=\'dialog\'][data-part=\'header\']')!
+    const body = document.querySelector<HTMLElement>('[data-scope=\'dialog\'][data-part=\'body\']')!
+
+    expect(header.hasAttribute('data-scrolled')).toBe(false)
+    body.scrollTop = 40
+    body.dispatchEvent(new Event('scroll'))
+    await tick()
+    expect(header.hasAttribute('data-scrolled')).toBe(true)
+    body.scrollTop = 0
+    body.dispatchEvent(new Event('scroll'))
+    await tick()
+    expect(header.hasAttribute('data-scrolled')).toBe(false)
+
+    const css = sheet('components/dialog.css')
+    expect(css).toMatch(/\[data-part='header'\]\[data-scrolled\],\s*\.m-dialog:is\(\[data-position='end'\][^{]*\[data-part='header'\]\s*\{\s*border-block-end-color: var\(--m-border-subtle\)/)
+    expect(css).toMatch(/\[data-part='header'\] \{[^}]*padding: var\(--m-dialog-padding\) var\(--m-dialog-padding\) calc\(var\(--m-dialog-padding\) \/ 2\);[^}]*border-block-end: var\(--m-border-width\) solid transparent/)
     wrapper.unmount()
   })
 
@@ -321,7 +345,11 @@ describe('a crowded toast viewport', () => {
     toast.error('Third')
     await nextTick()
     const drawn = [...document.querySelectorAll('[data-part="toast"]')]
-    expect(drawn.map(li => li.querySelector('[data-part="title"]')?.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Second', 'Third×2'])
+    expect(drawn.map(li => li.querySelector('[data-part="title"]')?.textContent?.replace(/\s+/g, '').trim())).toEqual(['Second', 'Third×2'])
+    const count = drawn[1]!.querySelector<HTMLElement>('[data-scope="toast"][data-part="count"]')!
+    expect(count.classList.contains('m-badge')).toBe(true)
+    expect(count.dataset.tone).toBe('negative')
+    expect(sheet('components/toast.css')).toMatch(/\[data-part='title'\] \{\s*display: flex;\s*align-items: center;\s*gap: var\(--m-space-xs\)/)
     expect(toast.toasts).toHaveLength(3)
     await wrapper.setProps({ limit: 3 })
     expect(document.querySelectorAll('[data-part="toast"]')).toHaveLength(3)

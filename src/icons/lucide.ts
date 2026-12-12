@@ -65,6 +65,10 @@ export const ICON = {
     viewBox: '0 0 24 24',
     body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575a1 1 0 0 1 0 .696a10.8 10.8 0 0 1-1.444 2.49m-6.41-.679a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"/></g>',
   },
+  funnel: {
+    viewBox: '0 0 24 24',
+    body: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/>',
+  },
   globe: {
     viewBox: '0 0 24 24',
     body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20a14.5 14.5 0 0 0 0-20M2 12h20"/></g>',
@@ -76,10 +80,6 @@ export const ICON = {
   info: {
     viewBox: '0 0 24 24',
     body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></g>',
-  },
-  listFilter: {
-    viewBox: '0 0 24 24',
-    body: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 5h20M6 12h12m-9 7h6"/>',
   },
   maximize: {
     viewBox: '0 0 24 24',
@@ -178,10 +178,10 @@ export const LUCIDE: Record<string, IconData> = {
   'external-link': ICON.externalLink,
   'eye': ICON.eye,
   'eye-off': ICON.eyeOff,
+  'funnel': ICON.funnel,
   'globe': ICON.globe,
   'grip-vertical': ICON.gripVertical,
   'info': ICON.info,
-  'list-filter': ICON.listFilter,
   'maximize': ICON.maximize,
   'menu': ICON.menu,
   'minimize': ICON.minimize,
