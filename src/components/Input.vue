@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   readonly?: boolean
   required?: boolean
-  pt?: PassThrough<'root' | 'input' | 'leading' | 'trailing'>
+  pt?: PassThrough<'root' | 'input' | 'leading' | 'trailing' | 'action'>
   unstyled?: boolean
 }>(), { type: 'text', size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
@@ -25,6 +25,7 @@ const model = defineModel<string | number | null>()
 defineSlots<{
   leading?: () => unknown
   trailing?: () => unknown
+  action?: () => unknown
 }>()
 
 const LTR = new Set(['tel', 'email', 'url', 'number'])
@@ -39,7 +40,7 @@ defineExpose({ focus: () => input.value?.focus(), input })
 
 <template>
   <div
-    v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value, readonly })"
+    v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value, readonly, action: !!$slots.action })"
     :class="$attrs.class"
     :style="$attrs.style as string"
     :dir="LTR.has(type) ? 'ltr' : undefined"
@@ -58,5 +59,6 @@ defineExpose({ focus: () => input.value?.focus(), input })
       :aria-describedby="field.describedBy.value"
     />
     <span v-if="$slots.trailing" v-bind="part('trailing')"><slot name="trailing" /></span>
+    <span v-if="$slots.action" v-bind="part('action')"><slot name="action" /></span>
   </div>
 </template>

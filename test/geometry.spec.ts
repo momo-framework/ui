@@ -36,6 +36,16 @@ describe('one height for every control', () => {
   })
 })
 
+describe('the close button of a dialog', () => {
+  it('is a square of the large control with the large icon, its icon stays on the edge of the header', () => {
+    const rule = /\.m-dialog \[data-scope='dialog'\]\[data-part='close'\] \{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule).toContain('inline-size: var(--m-control-height-lg);')
+    expect(rule).toContain('block-size: var(--m-control-height-lg);')
+    expect(rule).toContain('font-size: var(--m-control-icon-size-lg);')
+    expect(rule).toContain('margin: calc((var(--m-control-icon-size-lg) - var(--m-control-height-lg)) / 2);')
+  })
+})
+
 describe('reset', () => {
   it('lives in the lowest layer and can be turned off from the root', () => {
     const reset = sheet('reset.css')

@@ -13,4 +13,35 @@
   :is(.m-textarea, .m-pin-input > [data-part='cell']):is(:autofill, :-webkit-autofill):focus {
     box-shadow: var(--m-input-autofill-shadow), var(--m-input-focus-shadow);
   }
+
+  .m-textarea-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border-radius: var(--m-input-radius);
+    transition: box-shadow var(--m-motion-normal) var(--m-motion-easing);
+  }
+  .m-textarea-group > .m-textarea {
+    flex: 1;
+    min-width: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .m-textarea-group > .m-textarea:focus {
+    box-shadow: none;
+  }
+  .m-textarea-group:focus-within {
+    box-shadow: var(--m-input-focus-shadow);
+  }
+  .m-textarea-group > [data-part='action'] {
+    display: flex;
+    margin-inline-start: calc(-1 * var(--m-input-border-width));
+  }
+  .m-textarea-group > [data-part='action'] > .m-button {
+    height: auto;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: var(--m-input-radius);
+    border-end-end-radius: var(--m-input-radius);
+  }
 }
