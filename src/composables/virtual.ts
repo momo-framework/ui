@@ -88,12 +88,6 @@ export function useVirtual(options: VirtualOptions) {
     measure()
   }
 
-  watch([options.enabled, options.scroller], () => {
-    void nextTick(start)
-  }, { immediate: true, flush: 'post' })
-
-  watch(options.count, schedule)
-
   const scrollTo = (index: number) => {
     const scroller = options.scroller()
     const list = options.list()
@@ -111,7 +105,14 @@ export function useVirtual(options: VirtualOptions) {
     measure()
   }
 
-  onDispose(stop)
+  if (typeof document !== 'undefined') {
+    watch([options.enabled, options.scroller], () => {
+      void nextTick(start)
+    }, { immediate: true, flush: 'post' })
+
+    watch(options.count, schedule)
+    onDispose(stop)
+  }
 
   return { range, before, after, scrollTo, measure }
 }

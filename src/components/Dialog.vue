@@ -27,6 +27,8 @@ const props = withDefaults(defineProps<{
   unstyled?: boolean
 }>(), { size: 'md', position: 'center', dismissible: true, closable: true, role: 'dialog' })
 
+defineOptions({ inheritAttrs: false })
+
 const open = defineModel<boolean>('open', { default: false })
 
 const emit = defineEmits<{ close: [reason: 'escape' | 'outside' | 'button'] }>()
@@ -81,7 +83,7 @@ const order = useModalOrder(visible)
 <template>
   <Teleport to="body" :disabled="!mounted">
     <OverlayTransition :kind="position === 'center' ? 'dialog' : 'sheet'" :position="position">
-      <div v-if="open" ref="layer" v-bind="part('root', { size, position })" :style="{ '--_order': order }">
+      <div v-if="open" ref="layer" v-bind="part('root', { size, position }, $attrs)" :style="{ '--_order': order }">
         <div v-bind="part('backdrop')" aria-hidden="true" />
         <div
           ref="panel"
