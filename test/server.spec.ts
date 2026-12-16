@@ -3,6 +3,7 @@ import { createSSRApp, defineComponent, effectScope, h, nextTick, ref } from 'vu
 import type { Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createTheme, presets } from '@momo-framework/themes'
+import { useVirtual } from '../src/composables/virtual.ts'
 import { AppShell, applyPreset, Combobox, DataTable, Dialog, install, Menu, Popover, Select, ToastViewport, Tooltip, useColorMode, useDismiss, useFloating, useFocusTrap, useLocale, useScrollLock, withViewTransition } from '../src/index.ts'
 
 const withoutPage = async <T>(run: () => T | Promise<T>): Promise<T> => {
@@ -10,6 +11,8 @@ const withoutPage = async <T>(run: () => T | Promise<T>): Promise<T> => {
   vi.stubGlobal('window', undefined)
   vi.stubGlobal('matchMedia', undefined)
   vi.stubGlobal('getComputedStyle', undefined)
+  vi.stubGlobal('requestAnimationFrame', undefined)
+  vi.stubGlobal('cancelAnimationFrame', undefined)
   try {
     return await run()
   }
@@ -69,6 +72,22 @@ describe('hydration', () => {
     warn.mockRestore()
     error.mockRestore()
   })
+
+  it('puts the attributes of the parent on the layer of a dialog and of the toasts', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const server = createSSRApp(defineComponent({
+      render: () => h('main', [
+        h(Dialog, { 'open': true, 'title': 'A', 'data-v-parent': '' }),
+        h(ToastViewport, { 'data-v-parent': '' }),
+      ]),
+    }))
+    install(server, { preset: false })
+    const html = await withoutPage(() => renderToString(server))
+    expect(warn.mock.calls.flat().join('\n')).not.toMatch(/Extraneous/)
+    expect(html).toMatch(/<div[^>]*data-scope="dialog"[^>]*data-part="root"[^>]*data-v-parent/)
+    expect(html).toMatch(/<ol[^>]*data-scope="toast"[^>]*data-part="root"[^>]*data-v-parent/)
+    warn.mockRestore()
+  })
 })
 
 describe('without a page', () => {
@@ -89,6 +108,17 @@ describe('without a page', () => {
         useDismiss(open, () => [], () => undefined)
         useFloating(ref(null), ref(null), open)
       })
+      scope.stop()
+    })
+  })
+
+  it('keeps a virtual list still until the page wakes up', async () => {
+    await withoutPage(async () => {
+      const scope = effectScope()
+      const state = scope.run(() => useVirtual({ enabled: () => true, count: () => 100, scroller: () => undefined, list: () => undefined, estimate: 40 }))
+      await nextTick()
+      await nextTick()
+      expect(state?.range.value).toEqual({ start: 0, end: 12 })
       scope.stop()
     })
   })

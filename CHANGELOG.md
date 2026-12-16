@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.10] - 2026-12-16
+
+### Fixed
+
+- `Dialog` and `ToastViewport` take the attributes of the parent (classes, the scoped-style id of the component around them) on their layer: their root is a `Teleport`, so Vue could not hand them on and warned "Extraneous non-props attributes" on every server render of a page with a dialog.
+- A virtual list (`DataTable`, `Select`, `Combobox`, `Tree`) does not start measuring on the server: it called `cancelAnimationFrame` there, and Nuxt logged an unhandled rejection on the first render of every such page. It starts once the page wakes up. `test/server.spec.ts` renders without `requestAnimationFrame` and `cancelAnimationFrame` now.
+- The storybook project gives `afterEach` 90 s: the side-by-side presets story is measured in every preset and density and ran past 30 s on a loaded machine.
+
 ## [0.20.9] - 2026-12-12
 
 ### Added

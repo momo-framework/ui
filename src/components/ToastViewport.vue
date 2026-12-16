@@ -18,6 +18,8 @@ const props = withDefaults(defineProps<{
   unstyled?: boolean
 }>(), { placement: 'top-center', limit: 3 })
 
+defineOptions({ inheritAttrs: false })
+
 const part = usePart('toast', props)
 const t = useT()
 const { toasts, shown, dismiss, hold, release, showAtMost } = useToast()
@@ -30,7 +32,7 @@ const mounted = useMounted()
 
 <template>
   <Teleport to="body" :disabled="!mounted">
-    <ol ref="viewport" v-bind="part('root', { placement })" :aria-label="t('notifications')" aria-live="polite" aria-relevant="additions">
+    <ol ref="viewport" v-bind="part('root', { placement }, $attrs)" :aria-label="t('notifications')" aria-live="polite" aria-relevant="additions">
       <OverlayTransition kind="toast" group :placement="placement">
         <li
           v-for="toast in shown"

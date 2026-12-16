@@ -38,6 +38,7 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: storybook, storybookScript: 'pnpm storybook --no-open' })],
         test: {
           name: 'storybook',
+          hookTimeout: 90_000,
           setupFiles: ['test/stories.setup.ts'],
           browser: {
             enabled: true,
