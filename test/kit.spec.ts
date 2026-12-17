@@ -272,6 +272,8 @@ describe('NumberInput', () => {
       expect(wrapper.props('modelValue'), key).toBe(value)
     }
     expect(wrapper.find('[data-part="decrement"]').attributes('disabled')).toBeDefined()
+    await input.trigger('keydown', { key: 'ArrowUp', isComposing: true })
+    expect(wrapper.props('modelValue')).toBe(0)
     await input.trigger('keydown', { key: 'a' })
     expect(wrapper.props('modelValue')).toBe(0)
   })

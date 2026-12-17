@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useConfig, useT } from '../config.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import { inheritFieldSize, useField } from '../composables/field.ts'
+import { composing } from '../composables/keys.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
@@ -88,6 +89,9 @@ const atMin = computed(() => model.value !== null && model.value <= props.min)
 const atMax = computed(() => model.value !== null && model.value >= props.max)
 
 function onKey(event: KeyboardEvent) {
+  if (composing(event)) {
+    return
+  }
   const big = props.bigStep ?? props.step * 10
   const moves: Record<string, () => void> = {
     ArrowUp: () => by(props.step),

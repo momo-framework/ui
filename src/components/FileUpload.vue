@@ -79,7 +79,9 @@ function take(files: FileList | File[] | null | undefined): void {
       kept.push(file)
     }
   }
-  model.value = kept
+  if (props.multiple || kept.length > 0) {
+    model.value = kept
+  }
 }
 
 function choose(event: Event): void {

@@ -88,6 +88,40 @@ describe('useVirtual', () => {
   })
 })
 
+describe('useVirtual disposed before it starts', () => {
+  it('leaves no scroll listener and no ResizeObserver on a scroller that outlives it', async () => {
+    const scroller = fakeScroller(400)
+    const added = vi.spyOn(scroller, 'addEventListener')
+    const observed = new Set<Element>()
+    const Observer = vi.fn(function (this: ResizeObserver) {
+      let target: Element | undefined
+      this.observe = (element: Element) => void observed.add(target = element)
+      this.disconnect = () => void (target && observed.delete(target))
+    })
+    vi.stubGlobal('ResizeObserver', Observer)
+    const scroller2 = ref<HTMLElement>(scroller)
+    const scope = effectScope()
+    scope.run(() => useVirtual({ enabled: () => true, count: () => 100, scroller: () => scroller2.value, list: () => fakeList(scroller, () => 0), estimate: ROW }))
+    scope.stop()
+    await nextTick()
+    await frames()
+    expect(added).not.toHaveBeenCalled()
+    expect(Observer).not.toHaveBeenCalled()
+    expect(observed.size).toBe(0)
+
+    const live = effectScope()
+    live.run(() => useVirtual({ enabled: () => true, count: () => 100, scroller: () => scroller2.value, list: () => fakeList(scroller, () => 0), estimate: ROW }))
+    const next = fakeScroller(300)
+    scroller2.value = next
+    await nextTick()
+    await nextTick()
+    expect([...observed]).toEqual([next])
+    live.stop()
+    expect(observed.size).toBe(0)
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('DataTable virtual', () => {
   it('renders a window of a long list with the row count and the row index for screen readers', async () => {
     const rows = Array.from({ length: 1000 }, (_, id) => ({ id, name: `Patient ${id}` }))

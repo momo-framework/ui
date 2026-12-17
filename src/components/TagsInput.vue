@@ -4,6 +4,7 @@ import { inheritFieldSize, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import type { ControlSize } from '../scale.ts'
 import { useT } from '../config.ts'
+import { composing } from '../composables/keys.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Tag from './Tag.vue'
@@ -60,6 +61,9 @@ function remove(index: number): void {
 }
 
 function keydown(event: KeyboardEvent): void {
+  if (composing(event)) {
+    return
+  }
   if (props.separators.includes(event.key)) {
     event.preventDefault()
     add(draft.value)

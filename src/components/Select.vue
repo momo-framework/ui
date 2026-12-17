@@ -7,6 +7,7 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { inheritFieldSize, useField } from '../composables/field.ts'
 import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
+import { composing } from '../composables/keys.ts'
 import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import type { PassThrough } from '../pt.ts'
@@ -77,14 +78,18 @@ useDismiss(open, () => [root.value, popup.value], reason => close(reason === 'es
 const chipped = computed(() => Boolean(props.multiple && props.chips))
 const values = computed<T[]>(() => (Array.isArray(model.value) ? model.value : model.value === null ? [] : [model.value]))
 const picked = computed(() => new Set(values.value))
-const selected = computed(() => {
-  const found = props.options.filter(o => picked.value.has(o.value))
-  return chipped.value ? values.value.map(v => found.find(o => o.value === v)).filter((o): o is SelectOption<T> => o !== undefined) : found
-})
-const visible = computed(() => {
+const byValue = computed(() => new Map(props.options.map(o => [o.value, o])))
+const selected = computed(() => (chipped.value
+  ? values.value.flatMap((v) => {
+      const option = byValue.value.get(v)
+      return option ? [option] : []
+    })
+  : props.options.filter(o => picked.value.has(o.value))))
+function shown(options: SelectOption<T>[]): SelectOption<T>[] {
   const q = query.value.trim().toLocaleLowerCase()
-  return q === '' || searchedOutside ? props.options : props.options.filter(o => `${o.label} ${o.description ?? ''}`.toLocaleLowerCase().includes(q))
-})
+  return q === '' || searchedOutside ? options : options.filter(o => `${o.label} ${o.description ?? ''}`.toLocaleLowerCase().includes(q))
+}
+const visible = computed(() => shown(props.options))
 const groups = computed(() => {
   const out: { name: string | undefined, items: { option: SelectOption<T>, index: number }[] }[] = []
   visible.value.forEach((option, index) => {
@@ -120,6 +125,17 @@ const optionId = (index: number) => `${listId}-${index}`
 watch(query, (value) => {
   active.value = visible.value.findIndex(o => !o.disabled)
   emit('search', value)
+})
+
+watch(() => props.options, (_, before) => {
+  const was = shown(before)[active.value]?.value
+  const list = visible.value
+  const kept = list.findIndex(o => !o.disabled && o.value === was)
+  const chosen = list.findIndex(o => !o.disabled && picked.value.has(o.value))
+  active.value = kept >= 0 ? kept : chosen >= 0 ? chosen : list.findIndex(o => !o.disabled)
+  if (open.value) {
+    scrollToActive()
+  }
 })
 
 async function show() {
@@ -208,6 +224,9 @@ function typeahead(key: string) {
 }
 
 function onKey(event: KeyboardEvent) {
+  if (composing(event)) {
+    return
+  }
   const option = visible.value[active.value]
   if (event.key === 'Backspace' && chipped.value && !open.value && selected.value.length) {
     event.preventDefault()

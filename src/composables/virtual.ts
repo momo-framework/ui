@@ -106,12 +106,17 @@ export function useVirtual(options: VirtualOptions) {
   }
 
   if (typeof document !== 'undefined') {
+    let planned = 0
     watch([options.enabled, options.scroller], () => {
-      void nextTick(start)
+      const plan = ++planned
+      void nextTick(() => plan === planned && start())
     }, { immediate: true, flush: 'post' })
 
     watch(options.count, schedule)
-    onDispose(stop)
+    onDispose(() => {
+      planned++
+      stop()
+    })
   }
 
   return { range, before, after, scrollTo, measure }
