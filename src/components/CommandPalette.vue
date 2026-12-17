@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useT } from '../config.ts'
+import { composing } from '../composables/keys.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
@@ -42,9 +43,9 @@ const searchedOutside = !!getCurrentInstance()?.vnode.props?.onSearch
 const part = usePart('command-palette', props)
 const t = useT()
 const id = useId()
-const active = ref(0)
+const active = ref(-1)
 
-const found = computed(() => {
+const matched = computed(() => {
   if (searchedOutside) {
     return props.commands
   }
@@ -56,13 +57,22 @@ const found = computed(() => {
 })
 
 const groups = computed(() => {
-  const out = new Map<string, { command: PaletteCommand, at: number }[]>()
-  found.value.forEach((command, at) => {
+  const out = new Map<string, PaletteCommand[]>()
+  for (const command of matched.value) {
     const name = command.group ?? ''
-    out.set(name, [...(out.get(name) ?? []), { command, at }])
-  })
-  return [...out.entries()].map(([name, items]) => ({ name, items }))
+    const items = out.get(name)
+    if (items) {
+      items.push(command)
+    }
+    else {
+      out.set(name, [command])
+    }
+  }
+  let at = 0
+  return [...out.entries()].map(([name, commands]) => ({ name, items: commands.map(command => ({ command, at: at++ })) }))
 })
+
+const found = computed(() => groups.value.flatMap(group => group.items.map(item => item.command)))
 
 watch(query, (value) => {
   active.value = firstEnabled()
@@ -75,7 +85,9 @@ watch(() => props.commands, () => {
   active.value = firstEnabled()
 })
 
-const firstEnabled = () => Math.max(0, found.value.findIndex(command => !command.disabled))
+const firstEnabled = () => found.value.findIndex(command => !command.disabled)
+
+active.value = firstEnabled()
 
 watch(open, (value) => {
   if (value) {
@@ -97,7 +109,7 @@ function run(command: PaletteCommand | undefined): void {
 
 function step(by: number): void {
   const list = found.value
-  if (list.length === 0) {
+  if (list.every(command => command.disabled)) {
     return
   }
   let next = active.value
@@ -123,6 +135,9 @@ function edge(direction: 1 | -1): void {
 }
 
 function keydown(event: KeyboardEvent): void {
+  if (composing(event)) {
+    return
+  }
   const actions: Record<string, () => void> = {
     ArrowDown: () => step(1),
     ArrowUp: () => step(-1),
@@ -169,7 +184,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
         :aria-label="t('command_palette')"
         aria-expanded="true"
         :aria-controls="`${id}-list`"
-        :aria-activedescendant="found.length > 0 ? `${id}-option-${active}` : undefined"
+        :aria-activedescendant="active >= 0 ? `${id}-option-${active}` : undefined"
         @keydown="keydown"
       />
       <Spinner v-if="loading" v-bind="part('spinner')" size="sm" :unstyled="unstyled" />

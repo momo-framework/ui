@@ -7,6 +7,7 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import { inheritFieldSize, useField } from '../composables/field.ts'
+import { composing } from '../composables/keys.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
@@ -98,12 +99,19 @@ watch(() => props.options, () => {
   active.value = props.options.findIndex(o => !o.disabled)
 })
 
+watch(open, (shown) => {
+  if (!shown) {
+    clearTimeout(timer)
+  }
+})
+
 onBeforeUnmount(() => clearTimeout(timer))
 
 function choose(option: SelectOption<T>) {
   if (option.disabled) {
     return
   }
+  clearTimeout(timer)
   model.value = option.value
   emit('select', option)
   open.value = false
@@ -130,6 +138,9 @@ function move(step: number) {
 }
 
 function onKey(event: KeyboardEvent) {
+  if (composing(event)) {
+    return
+  }
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp':

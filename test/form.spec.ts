@@ -139,6 +139,30 @@ describe('Form focus', () => {
     expect(document.activeElement).toBe(wrapper.find('input').element)
     wrapper.unmount()
   })
+
+  it('focuses the field still wrong after the page answers the invalid event, and nothing when none is left', async () => {
+    const shown = ref({ city: true, street: true })
+    const wrapper = mount(defineComponent({
+      components: { MForm: Form, Field, MInput: Input },
+      setup: () => ({ shown, hide: () => (shown.value = { ...shown.value, city: false }) }),
+      template: `<MForm @invalid="hide">
+        <Field v-if="shown.city" id="city" label="City" :value="''" required><MInput /></Field>
+        <Field v-if="shown.street" id="street" label="Street" :value="''" required><MInput /></Field>
+      </MForm>`,
+    }), { attachTo: document.body })
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(document.activeElement?.id).toBe('street')
+
+    shown.value = { city: true, street: false }
+    await nextTick()
+    ;(document.activeElement as HTMLElement).blur()
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.findAll('input')).toHaveLength(0)
+    expect(document.activeElement).toBe(document.body)
+    wrapper.unmount()
+  })
 })
 
 describe('form rules', () => {
@@ -181,6 +205,16 @@ describe('Form values', () => {
 })
 
 describe('rules', () => {
+  it('checks a global or sticky pattern the same way every time and leaves the caller\'s RegExp alone', () => {
+    for (const re of [/a/g, /a/y, /a/gy]) {
+      re.lastIndex = 0
+      const rule = rules.pattern(re, 'no a')
+      expect([rule('a'), rule('a'), rule('a')]).toEqual([true, true, true])
+      expect([rule('b'), rule('b')]).toEqual(['no a', 'no a'])
+      expect(re.lastIndex).toBe(0)
+    }
+  })
+
   it('checks a pattern, an email, a length and a number', () => {
     expect(rules.email('bad')('ani@momo.am')).toBe(true)
     expect(rules.email('bad')('ani@momo')).toBe('bad')

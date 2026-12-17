@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.11] - 2026-12-17
+
+### Fixed
+
+- `FileUpload` with one file keeps the chosen file when its replacement is refused (type, size) or the choice is cancelled; only the remove button clears it.
+- `rules.pattern` checks a global or sticky `RegExp` the same way every time: it works on its own copy without `g` and `y`, so `lastIndex` of one field no longer fails the next, and the caller's `RegExp` is left alone.
+- `useConfirm` answers no to the open question when the last `ConfirmDialog` leaves the page; a new host starts empty instead of holding a promise that never settles.
+- `Form` focuses the first field that is still wrong and still on the page after `invalid`: a field the page hid or fixed in its handler no longer throws a `TypeError`.
+- `Combobox` drops the search waiting for its pause when an option is picked or the list closes, so a late `search` no longer reopens stale results.
+- `Select` keeps the active option over a new answer of the server, falls back to the picked option, then to the first open one, and to none on an empty answer; Enter never picks a row that is gone.
+- `CommandPalette`, `Select`, `Combobox`, `TagsInput` and `NumberInput` ignore keys while a word is being composed (IME): the Enter that ends a composed word no longer runs a command or picks an option. One check, `composing()`, for the whole kit.
+- `CommandPalette` walks its groups in the order they stand on the screen, groups are built in one pass, and with every command disabled no command is active and `aria-activedescendant` is empty.
+- `Select` with chips finds each picked option in a map instead of searching the list per value.
+- A repeated toast keeps the holds on it (pointer, queue) and takes the duration of the repeat; a toast that waits forever keeps its hold when a repeat gives it a time.
+- `useVirtual` disposed before its first tick no longer attaches a scroll listener and a `ResizeObserver` to a scroller that outlives it; a start planned for an old scroller is skipped.
+
 ## [0.20.10] - 2026-12-16
 
 ### Fixed

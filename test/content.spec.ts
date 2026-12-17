@@ -251,4 +251,24 @@ describe('useConfirm', () => {
     await expect(third).resolves.toBe(false)
     wrapper.unmount()
   })
+
+  it('answers no once when the last dialog host leaves, and a new host starts empty', async () => {
+    const one = mount(ConfirmDialog, { attachTo: document.body })
+    const two = mount(ConfirmDialog, { attachTo: document.body })
+    const confirm = useConfirm()
+    const answers: boolean[] = []
+    const asked = confirm({ title: 'Delete the patient?' }).then(answer => answers.push(answer))
+    one.unmount()
+    await tick()
+    expect(answers).toEqual([])
+    two.unmount()
+    await asked
+    expect(answers).toEqual([false])
+
+    const host = mount(ConfirmDialog, { attachTo: document.body })
+    await tick()
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull()
+    expect(answers).toEqual([false])
+    host.unmount()
+  })
 })

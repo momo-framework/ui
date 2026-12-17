@@ -44,7 +44,9 @@ const sameAs = (input: ToastInput & { tone: Tone }) => (toast: Toast) =>
 
 function run(id: number, countdown: Countdown) {
   countdown.endsAt = Date.now() + countdown.left
-  countdown.handle = setTimeout(() => dismiss(id), countdown.left)
+  if (Number.isFinite(countdown.left)) {
+    countdown.handle = setTimeout(() => dismiss(id), countdown.left)
+  }
 }
 
 function stop(countdown: Countdown) {
@@ -96,10 +98,10 @@ function dismiss(id: number) {
   }
 }
 
-function time(toast: Toast) {
-  if (toast.duration > 0) {
-    const countdown: Countdown = { handle: undefined, left: toast.duration, endsAt: 0, holds: new Set() }
-    timers.set(toast.id, countdown)
+function time(toast: Toast, holds = new Set<HoldReason>()) {
+  const countdown: Countdown = { handle: undefined, left: toast.duration > 0 ? toast.duration : Number.POSITIVE_INFINITY, endsAt: 0, holds }
+  timers.set(toast.id, countdown)
+  if (holds.size === 0) {
     run(toast.id, countdown)
   }
 }
@@ -110,9 +112,10 @@ function add(input: ToastInput): number {
   const twin = toasts.find(sameAs({ ...input, tone }))
   if (twin) {
     twin.count++
-    clearTimeout(timers.get(twin.id)?.handle)
-    timers.delete(twin.id)
-    time(twin)
+    twin.duration = duration
+    const before = timers.get(twin.id)
+    clearTimeout(before?.handle)
+    time(twin, before?.holds)
     settle()
     return twin.id
   }

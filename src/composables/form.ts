@@ -59,7 +59,10 @@ export function useFormRegistry() {
 const lengthOf = (value: unknown) => (typeof value === 'string' || Array.isArray(value) ? value.length : String(value).length)
 
 export const rules = {
-  pattern: (re: RegExp, message: string): Rule => value => re.test(String(value)) || message,
+  pattern: (re: RegExp, message: string): Rule => {
+    const own = new RegExp(re.source, re.flags.replace(/[gy]/g, ''))
+    return value => own.test(String(value)) || message
+  },
   email: (message: string): Rule => rules.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, message),
   minLength: (length: number, message: string): Rule => value => lengthOf(value) >= length || message,
   maxLength: (length: number, message: string): Rule => value => lengthOf(value) <= length || message,

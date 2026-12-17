@@ -31,6 +31,9 @@ export function useConfirmHost(): () => void {
   hosts++
   return () => {
     hosts--
+    if (hosts === 0) {
+      useConfirmState().answer(false)
+    }
   }
 }
 

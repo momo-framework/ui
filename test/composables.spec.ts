@@ -340,6 +340,63 @@ describe('useToast', () => {
   })
 })
 
+describe('useToast told twice', () => {
+  it('stays held by the person through a repeat and closes only after the last hold is let go', () => {
+    vi.useFakeTimers()
+    const toast = useToast()
+    toast.clear()
+    const id = toast.info('Saved', { duration: 1000 })
+    toast.hold(id)
+    expect(toast.info('Saved', { duration: 1000 })).toBe(id)
+    vi.advanceTimersByTime(5000)
+    expect(toast.toasts.find(t => t.id === id)?.count).toBe(2)
+    toast.release(id)
+    vi.advanceTimersByTime(1000)
+    expect(toast.toasts.some(t => t.id === id)).toBe(false)
+
+    const queued = toast.info('Copied', { duration: 1000 })
+    toast.hold(queued)
+    toast.info('Copied', { duration: 3000 })
+    toast.release(queued)
+    vi.advanceTimersByTime(2999)
+    expect(toast.toasts.some(t => t.id === queued)).toBe(true)
+    vi.advanceTimersByTime(1)
+    expect(toast.toasts.some(t => t.id === queued)).toBe(false)
+    vi.useRealTimers()
+  })
+
+  it('keeps a waiting toast in the queue through a repeat until it has room and the person lets go', () => {
+    vi.useFakeTimers()
+    const toast = useToast()
+    toast.clear()
+    toast.showAtMost(1)
+    const id = toast.add({ title: 'Line busy', duration: 0 })
+    toast.hold(id)
+    toast.add({ title: 'Undo?', action: { label: 'Undo', onClick: () => {} } })
+    toast.add({ title: 'Line busy', duration: 0 })
+    vi.advanceTimersByTime(60_000)
+    expect(toast.toasts.find(t => t.id === id)?.count).toBe(2)
+    toast.clear()
+    toast.showAtMost(3)
+    vi.useRealTimers()
+  })
+
+  it('keeps the hold of a toast that waits forever and then gets a time', () => {
+    vi.useFakeTimers()
+    const toast = useToast()
+    toast.clear()
+    const id = toast.add({ title: 'Line busy', duration: 0 })
+    toast.hold(id)
+    toast.add({ title: 'Line busy', duration: 1000 })
+    vi.advanceTimersByTime(5000)
+    expect(toast.toasts.some(t => t.id === id)).toBe(true)
+    toast.release(id)
+    vi.advanceTimersByTime(1000)
+    expect(toast.toasts.some(t => t.id === id)).toBe(false)
+    vi.useRealTimers()
+  })
+})
+
 describe('useToast on a crowded screen', () => {
   it('shows at most three, drops the stale ones and lets the waiting ones in as others close', () => {
     vi.useFakeTimers()

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { provideForm, useFormRegistry } from '../composables/form.ts'
-import type { FormField } from '../composables/form.ts'
 import { focusable } from '../composables/focus.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -35,7 +34,7 @@ const { fields, register } = useFormRegistry()
 
 provideForm({ submitted, disabled: computed(() => props.disabled), values: computed(() => props.values), register })
 
-const ordered = () => [...fields].sort((a, b) => ((a.element() as Node).compareDocumentPosition(b.element() as Node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+const ordered = () => [...fields].filter(field => field.element() !== undefined).sort((a, b) => ((a.element() as Node).compareDocumentPosition(b.element() as Node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
 
 function problems(): FormProblem[] {
   return ordered().flatMap(field => (field.problem.value === null ? [] : [{ name: field.name.value, message: field.problem.value }]))
@@ -57,8 +56,8 @@ async function submit(event: Event): Promise<void> {
   }
   emit('invalid', found)
   await nextTick()
-  const first = ordered().find(field => field.problem.value !== null) as FormField
-  const control = document.getElementById(first.id.value) ?? focusable(first.element() as HTMLElement)[0]
+  const first = ordered().find(field => field.problem.value !== null && field.element()?.isConnected)
+  const control = first && (document.getElementById(first.id.value) ?? focusable(first.element() as HTMLElement)[0])
   control?.focus()
 }
 

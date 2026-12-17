@@ -197,6 +197,8 @@ describe('FileUpload', () => {
     await drop([file('b.pdf', 'application/pdf')])
     expect((wrapper.props('modelValue') ?? []).map((f: File) => f.name)).toEqual(['b.pdf'])
     await drop(undefined)
+    expect((wrapper.props('modelValue') ?? []).map((f: File) => f.name)).toEqual(['b.pdf'])
+    await wrapper.get('[data-part="remove"]').trigger('click')
     expect(wrapper.props('modelValue')).toEqual([])
     await wrapper.setProps({ disabled: true, invalid: true, required: true })
     await zone.trigger('dragenter')
@@ -206,6 +208,27 @@ describe('FileUpload', () => {
     expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
     expect(wrapper.get('input').attributes('aria-required')).toBe('true')
     expect(wrapper.get('[data-part="label"]').text()).toBe('Passport scan')
+  })
+
+  it('keeps the chosen single file when its replacement is refused or the choice is cancelled', async () => {
+    const refused: string[] = []
+    const wrapper = mount(FileUpload, { props: { 'accept': 'application/pdf', 'maxBytes': 2048, 'modelValue': [], 'onUpdate:modelValue': (value: File[]) => wrapper.setProps({ modelValue: value }), 'onRefuse': (f: File, reason: string) => refused.push(`${reason}:${f.name}`) } })
+    const input = wrapper.get('input')
+    const pick = async (files: File[]) => {
+      Object.defineProperty(input.element, 'files', { value: files, configurable: true })
+      await input.trigger('change')
+    }
+    const names = () => (wrapper.props('modelValue') ?? []).map((f: File) => f.name)
+    await pick([file('scan.pdf', 'application/pdf')])
+    await pick([file('notes.txt', 'text/plain')])
+    expect(names()).toEqual(['scan.pdf'])
+    await pick([file('huge.pdf', 'application/pdf', 4096)])
+    expect(names()).toEqual(['scan.pdf'])
+    await pick([])
+    expect(names()).toEqual(['scan.pdf'])
+    expect(refused).toEqual(['type:notes.txt', 'size:huge.pdf'])
+    await wrapper.get('[data-part="remove"]').trigger('click')
+    expect(names()).toEqual([])
   })
 
   it('writes megabytes and a large file in its unit', async () => {
@@ -593,6 +616,70 @@ describe('CommandPalette', () => {
     expect(footer.textContent).toContain('Move')
     expect(footer.textContent).toContain('Open')
     expect(footer.textContent).toContain('Close')
+    wrapper.unmount()
+  })
+
+  it('walks interleaved groups in the order they stand on the screen', async () => {
+    const mixed: PaletteCommand[] = [
+      { id: 'a1', label: 'A one', group: 'A' },
+      { id: 'b1', label: 'B one', group: 'B' },
+      { id: 'a2', label: 'A two', group: 'A', disabled: true },
+      { id: 'a3', label: 'A three', group: 'A' },
+    ]
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: { commands: mixed, open: true } })
+    await tick()
+    const input = document.querySelector<HTMLInputElement>('[data-part="input"]')!
+    const drawn = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    expect(drawn.map(option => option.textContent?.trim())).toEqual(['A one', 'A two', 'A three', 'B one'])
+    const walked: string[] = []
+    for (let i = 0; i < 4; i++) {
+      walked.push(document.getElementById(input.getAttribute('aria-activedescendant')!)!.textContent!.trim())
+      input.dispatchEvent(key('ArrowDown'))
+      await tick()
+    }
+    expect(walked).toEqual(['A one', 'A three', 'B one', 'A one'])
+    input.dispatchEvent(key('ArrowUp'))
+    input.dispatchEvent(key('ArrowUp'))
+    input.dispatchEvent(key('Enter'))
+    expect(wrapper.emitted('run')).toEqual([[mixed[1]]])
+    wrapper.unmount()
+  })
+
+  it('has no active command while every one is disabled, and takes the first that becomes open', async () => {
+    const closed: PaletteCommand[] = [{ id: 'x', label: 'X', disabled: true }, { id: 'y', label: 'Y', disabled: true }]
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: { commands: closed, open: true } })
+    await tick()
+    const input = document.querySelector<HTMLInputElement>('[data-part="input"]')!
+    const selected = () => document.querySelectorAll('[role="option"][aria-selected="true"]').length
+    expect(input.getAttribute('aria-activedescendant')).toBeNull()
+    expect(selected()).toBe(0)
+    for (const name of ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter']) {
+      input.dispatchEvent(key(name))
+    }
+    await tick()
+    expect(selected()).toBe(0)
+    expect(wrapper.emitted('run')).toBeUndefined()
+
+    await wrapper.setProps({ commands: [closed[0]!, { id: 'z', label: 'Z' }] })
+    await tick()
+    expect(document.getElementById(input.getAttribute('aria-activedescendant')!)?.textContent?.trim()).toBe('Z')
+    input.dispatchEvent(key('ArrowUp'))
+    input.dispatchEvent(key('Enter'))
+    expect(wrapper.emitted('run')).toEqual([[{ id: 'z', label: 'Z' }]])
+    wrapper.unmount()
+  })
+
+  it('runs nothing on the Enter that ends typing a composed word, and one command on the next Enter', async () => {
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: { commands, open: true } })
+    await tick()
+    const input = document.querySelector<HTMLInputElement>('[data-part="input"]')!
+    input.dispatchEvent(new CompositionEvent('compositionstart'))
+    input.dispatchEvent(key('Enter', { isComposing: true }))
+    input.dispatchEvent(key('Enter', { keyCode: 229 } as KeyboardEventInit))
+    input.dispatchEvent(new CompositionEvent('compositionend'))
+    expect(wrapper.emitted('run')).toBeUndefined()
+    input.dispatchEvent(key('Enter'))
+    expect(wrapper.emitted('run')).toHaveLength(1)
     wrapper.unmount()
   })
 
