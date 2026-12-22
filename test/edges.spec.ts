@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
 import type { Component } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { DataTable, Dialog, install, Select, ThemeScope, Tree, useFloating, useFocusTrap, usePart, vRipple, withViewTransition } from '../src/index.ts'
 import type { MomoUIOptions } from '../src/index.ts'
 
@@ -188,5 +189,13 @@ describe('a call on the server outside of a component', () => {
     const { createConfig } = await import('../src/config.ts')
     server.bindConfig(createSSRApp({ render: () => null }), createConfig())
     expect(server.useConfig()).not.toBe(server.useConfig())
+  })
+})
+
+describe('the styles of ThemeScope from the server', () => {
+  it('keep their quotes, so the browser reads the rules before the page wakes up', async () => {
+    const html = await renderToString(createSSRApp({ render: () => h(ThemeScope, { density: 'compact' }) }))
+    expect(html).toMatch(/\[data-momo-theme="[^"]+"\]/)
+    expect(html).not.toContain('&quot;')
   })
 })

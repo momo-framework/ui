@@ -54,8 +54,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - `MessageKey` and `Messages` keep their names of keys in an app with `skipLibCheck: false`: the published types pointed to a file that is not in the package. CI reads every entry and every component with TypeScript in the modes Bundler and NodeNext.
-- `ThemeScope` drawn by a server has its colours before the page wakes up. The quotes in its styles were escaped, so the browser skipped the rules until hydration.
-- End pressed while a long virtual list of `Select` or `Combobox` was still opening left the list empty: rows were counted by their size on the screen, 95% of the real one.
 - A toast stays while the focus is inside, also after the pointer has left it.
 - No ripple in an app with `motion: false` and with reduced motion in the system.
 - A language written with its script gets the right direction: `az-Arab` is right to left, `ar-Latn` is left to right.
@@ -102,6 +100,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The colours of a `ThemeScope` are right in the HTML from the server. The quotes in its styles were escaped, so the browser skipped the rules until the page woke up.
+- `Select` and `Combobox` with a long list no longer show an empty popup after `End` is pressed while the popup is still opening.
 - A component in a slot of another keeps its look. Rules such as `.m-table [data-part='toggle']` reached parts of a `Tree` in a cell; every rule now names the component that owns the part, and the specificity is the same.
 - Popups of `Select`, `Combobox`, `Menu`, `Popover`, `HoverCard`, `Tooltip` and `Dialog` in a `ThemeScope` keep its colours, density, scheme and direction after they move to `body`.
 - `ScrollArea` with `unstyled` takes no scrollbar class.
