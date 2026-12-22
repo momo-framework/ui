@@ -320,11 +320,12 @@ describe('Tree', () => {
     expect(expanded.value).toEqual(['cardio'])
   })
 
-  it('opens a branch with a click and takes a size', async () => {
+  it('opens a disabled branch with a click without selecting it and takes a size', async () => {
     const wrapper = mount(Tree, { props: { nodes: [{ id: 'shut', label: 'Shut', disabled: true, children: [{ id: 'inner', label: 'Inner' }] }], size: 'lg' } })
     expect(wrapper.get('[role="tree"]').attributes('data-size')).toBe('lg')
     await wrapper.get('[data-node-id="shut"]').trigger('click')
-    expect(wrapper.emitted('update:expanded')).toBeUndefined()
+    expect(wrapper.emitted('update:expanded')).toEqual([[['shut']]])
+    expect(wrapper.emitted('update:selected')).toBeUndefined()
     expect(mount(Tree, { props: { nodes } }).get('[role="tree"]').attributes('data-size')).toBe('md')
   })
 
@@ -810,6 +811,7 @@ describe('CommandPalette', () => {
       'query': '',
       'loading': true,
       'shortcut': false as const,
+      'filtering': 'server' as const,
       'open': false,
       'onUpdate:open': (value: boolean) => wrapper.setProps({ open: value }),
       'onUpdate:query': (value: string) => wrapper.setProps({ query: value }),

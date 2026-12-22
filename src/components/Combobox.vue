@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends string | number">
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { vRipple } from '../directives/ripple.ts'
 import { useT } from '../config.ts'
@@ -12,6 +12,7 @@ import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import type { ControlSize } from '../scale.ts'
+import Button from './Button.vue'
 import Input from './Input.vue'
 import type { SelectOption } from './Select.vue'
 import ScrollBars from './ScrollBars.vue'
@@ -30,11 +31,13 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   disabled?: boolean
   required?: boolean
-  pt?: PassThrough<'root' | 'popup' | 'listbox' | 'option' | 'description' | 'empty' | 'spinner' | 'spacer'>
+  pt?: PassThrough<'root' | 'popup' | 'listbox' | 'option' | 'description' | 'empty' | 'retry' | 'spinner' | 'spacer'>
   popupWidth?: string
   virtual?: boolean
+  strict?: boolean
+  source?: (query: string, signal: AbortSignal) => Promise<SelectOption<T>[]>
   unstyled?: boolean
-}>(), { debounce: 200, minLength: 1, keepQuery: true, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
+}>(), { debounce: 200, minLength: 1, keepQuery: true, strict: true, source: undefined, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<T | null>({ default: null })
 
@@ -67,8 +70,15 @@ const anchor = computed(() => root.value)
 const { style, placement: side } = useFloating(anchor, popup, open, () => ({ topLayer: !part.unstyled.value, placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
 useDismiss(open, () => [root.value, popup.value], () => (open.value = false))
 
+const found = shallowRef<SelectOption<T>[]>([])
+const fetching = ref(false)
+const failed = ref(false)
+let asking: AbortController | undefined
+const options = computed(() => (props.source ? found.value : props.options))
+const busy = computed(() => props.loading || fetching.value)
 const short = computed(() => query.value.trim().length < props.minLength)
-const visible = computed(() => (short.value ? [] : props.options))
+const visible = computed(() => (short.value ? [] : options.value))
+const chosenLabel = ref<string | null>(null)
 const optionId = (index: number) => `${listId}-${index}`
 const listbox = ref<HTMLElement>()
 const virtualizer = useVirtual({
@@ -83,30 +93,82 @@ const drawn = computed(() => visible.value.slice(virtualizer.range.value.start, 
 let timer: ReturnType<typeof setTimeout> | undefined
 let quiet = false
 
+function stopAsking(): void {
+  asking?.abort()
+  asking = undefined
+  fetching.value = false
+}
+
+async function ask(text: string): Promise<void> {
+  stopAsking()
+  const source = props.source
+  if (!source) {
+    return
+  }
+  const own = new AbortController()
+  asking = own
+  fetching.value = true
+  failed.value = false
+  try {
+    const list = await source(text, own.signal)
+    if (asking === own) {
+      found.value = list
+    }
+  }
+  catch {
+    if (asking === own) {
+      failed.value = true
+    }
+  }
+  finally {
+    if (asking === own) {
+      asking = undefined
+      fetching.value = false
+    }
+  }
+}
+
+function search(text: string): void {
+  emit('search', text)
+  void ask(text)
+}
+
 watch(query, (value) => {
   if (quiet) {
     quiet = false
     return
   }
   clearTimeout(timer)
+  stopAsking()
   open.value = value.trim() !== ''
   active.value = -1
+  if (props.strict && model.value !== null && value !== chosenLabel.value) {
+    model.value = null
+    chosenLabel.value = null
+  }
   if (value.trim().length >= props.minLength) {
-    timer = setTimeout(() => emit('search', value.trim()), props.debounce)
+    timer = setTimeout(() => search(value.trim()), props.debounce)
   }
 })
 
-watch(() => props.options, () => {
-  active.value = props.options.findIndex(o => !o.disabled)
+watch(options, () => {
+  active.value = short.value ? -1 : options.value.findIndex(o => !o.disabled)
+  if (active.value >= 0) {
+    virtualizer.scrollTo(active.value)
+  }
 })
 
 watch(open, (shown) => {
   if (!shown) {
     clearTimeout(timer)
+    stopAsking()
   }
 })
 
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  stopAsking()
+})
 
 function choose(option: SelectOption<T>) {
   if (option.disabled) {
@@ -114,6 +176,7 @@ function choose(option: SelectOption<T>) {
   }
   clearTimeout(timer)
   model.value = option.value
+  chosenLabel.value = props.keepQuery ? option.label : ''
   emit('select', option)
   open.value = false
   const next = props.keepQuery ? option.label : ''
@@ -153,7 +216,7 @@ function onKey(event: KeyboardEvent) {
       break
     case 'Enter': {
       const option = visible.value[active.value]
-      if (open.value && option) {
+      if (open.value && option && !short.value) {
         event.preventDefault()
         choose(option)
       }
@@ -178,7 +241,7 @@ const mounted = useMounted()
 </script>
 
 <template>
-  <div ref="root" v-bind="part('root', { open, loading })">
+  <div ref="root" v-bind="part('root', { open, loading: busy })">
     <Input
       :id="id"
       ref="field"
@@ -196,12 +259,12 @@ const mounted = useMounted()
       :aria-expanded="open"
       :aria-controls="open ? listId : undefined"
       :aria-activedescendant="open && active >= 0 ? optionId(active) : undefined"
-      :aria-busy="loading ? 'true' : undefined"
+      :aria-busy="busy ? 'true' : undefined"
       @keydown="onKey"
       @focus="query.trim() !== '' && (open = true)"
     >
       <template v-if="$slots.leading" #leading><slot name="leading" /></template>
-      <template v-if="loading" #trailing><Spinner v-bind="part('spinner')" size="sm" :unstyled="unstyled" /></template>
+      <template v-if="busy" #trailing><Spinner v-bind="part('spinner')" size="sm" :unstyled="unstyled" /></template>
     </Input>
 
     <Teleport to="body" :disabled="!mounted">
@@ -233,7 +296,11 @@ const mounted = useMounted()
             </li>
             <li v-if="virtualizer.after.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.after.value}px` }" />
             <li v-if="short" v-bind="part('empty')" role="presentation">{{ t('type_more', { min: minLength }) }}</li>
-            <li v-else-if="loading && options.length === 0" v-bind="part('empty')" role="presentation">{{ t('loading') }}</li>
+            <li v-else-if="failed" v-bind="part('empty')" role="presentation">
+              {{ t('search_failed') }}
+              <Button v-bind="part('retry')" size="sm" variant="ghost" :unstyled="unstyled" @click="search(query.trim())">{{ t('retry') }}</Button>
+            </li>
+            <li v-else-if="busy && options.length === 0" v-bind="part('empty')" role="presentation">{{ t('loading') }}</li>
             <li v-else-if="options.length === 0" v-bind="part('empty')" role="presentation">
               <slot name="empty" :query="query">{{ t('no_results') }}</slot>
             </li>

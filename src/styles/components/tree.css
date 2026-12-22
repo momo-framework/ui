@@ -49,6 +49,14 @@
     color: var(--m-text-disabled);
     cursor: not-allowed;
   }
+  .m-tree > [data-part='status'] {
+    display: flex;
+    align-items: center;
+    gap: var(--m-space-xs);
+    min-block-size: var(--_h);
+    padding-inline: calc(var(--m-space-sm) + (var(--_toggle) + var(--m-space-xs)) * var(--_level, 0)) var(--m-space-sm);
+    color: var(--m-text-subtle);
+  }
   .m-tree > [data-part='item'] > [data-part='toggle'] {
     display: inline-flex;
     flex: none;

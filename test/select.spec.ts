@@ -146,7 +146,7 @@ describe('Select', () => {
 
   it('shows the options as they come when the search goes outside', async () => {
     const asked: string[] = []
-    const wrapper = open({ searchable: true, onSearch: (q: string) => asked.push(q) })
+    const wrapper = open({ searchable: true, filtering: 'server', onSearch: (q: string) => asked.push(q) })
     await wrapper.find('button').trigger('click')
     await tick()
     const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
@@ -351,7 +351,7 @@ describe('Select edges', () => {
 describe('Select with options from the server', () => {
   it('keeps the active option over a new answer, falls back to the first open one and to none on an empty one', async () => {
     const long = Array.from({ length: 40 }, (_, at) => ({ value: `d${at}`, label: `Doctor ${at}` }))
-    const wrapper = open({ options: long, searchable: true, onSearch: () => {} })
+    const wrapper = open({ options: long, searchable: true, filtering: 'server', onSearch: () => {} })
     const trigger = wrapper.find('button')
     await trigger.trigger('click')
     await tick()
@@ -382,7 +382,7 @@ describe('Select with options from the server', () => {
 
   it('moves the active option to the picked one when the active one is gone, and only reads a closed list', async () => {
     const long = Array.from({ length: 10 }, (_, at) => ({ value: `d${at}`, label: `Doctor ${at}` }))
-    const wrapper = open({ options: long, modelValue: 'd3', searchable: true, onSearch: () => {} })
+    const wrapper = open({ options: long, modelValue: 'd3', searchable: true, filtering: 'server', onSearch: () => {} })
     const trigger = wrapper.find('button')
     await trigger.trigger('click')
     await tick()

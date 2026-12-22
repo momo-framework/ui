@@ -78,6 +78,10 @@
     gap: var(--m-space-xs);
     min-width: 0;
   }
+  .m-select [data-part='chip'][data-current] {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: 1px;
+  }
   .m-select [data-part='unpick'] {
     display: inline-flex;
     align-items: center;

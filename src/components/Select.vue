@@ -1,13 +1,15 @@
 <script setup lang="ts" generic="T extends string | number | boolean | null">
-import { computed, getCurrentInstance, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { vRipple } from '../directives/ripple.ts'
-import { useT } from '../config.ts'
+import { useConfig, useT } from '../config.ts'
+import { searchText } from '../composables/search.ts'
 import { useDismiss } from '../composables/dismiss.ts'
 import { inheritFieldSize, useField } from '../composables/field.ts'
 import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import { composing } from '../composables/keys.ts'
+import { inlineStep } from '../composables/direction.ts'
 import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import type { PassThrough } from '../pt.ts'
@@ -17,6 +19,7 @@ import Icon from './Icon.vue'
 import ScrollBars from './ScrollBars.vue'
 import Tag from './Tag.vue'
 import OverlayTransition from './OverlayTransition.vue'
+import VisuallyHidden from './VisuallyHidden.vue'
 
 export interface SelectOption<V> {
   value: V
@@ -43,13 +46,13 @@ const props = withDefaults(defineProps<{
   pt?: PassThrough<'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty' | 'footer' | 'spacer'>
   popupWidth?: string
   virtual?: boolean
+  filtering?: 'local' | 'server'
   unstyled?: boolean
-}>(), { size: undefined, invalid: undefined, disabled: undefined, required: undefined })
+}>(), { size: undefined, invalid: undefined, disabled: undefined, required: undefined, filtering: 'local' })
 
 const model = defineModel<T | T[] | null>({ default: null })
 
 const emit = defineEmits<{ search: [query: string] }>()
-const searchedOutside = !!getCurrentInstance()?.vnode.props?.onSearch
 
 defineSlots<{
   option?: (props: { option: SelectOption<T>, selected: boolean, active: boolean }) => unknown
@@ -62,6 +65,7 @@ defineSlots<{
 const ui = useDefaults('Select', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const part = usePart('select', props)
 const t = useT()
+const config = useConfig()
 const field = useField(props)
 const listId = useId()
 
@@ -80,15 +84,22 @@ const chipped = computed(() => Boolean(props.multiple && props.chips))
 const values = computed<T[]>(() => (Array.isArray(model.value) ? model.value : model.value === null ? [] : [model.value]))
 const picked = computed(() => new Set(values.value))
 const byValue = computed(() => new Map(props.options.map(o => [o.value, o])))
-const selected = computed(() => (chipped.value
-  ? values.value.flatMap((v) => {
-      const option = byValue.value.get(v)
-      return option ? [option] : []
-    })
-  : props.options.filter(o => picked.value.has(o.value))))
+const fromModel = () => values.value.flatMap((v) => {
+  const option = byValue.value.get(v)
+  return option ? [option] : []
+})
+const selected = computed(() => (chipped.value || !props.multiple ? fromModel() : props.options.filter(o => picked.value.has(o.value))))
+const haystacks = computed(() => {
+  const locale = config.i18n.locale.value
+  return new Map(props.options.map(o => [o, searchText(`${o.label} ${o.description ?? ''}`, locale)]))
+})
 function shown(options: SelectOption<T>[]): SelectOption<T>[] {
-  const q = query.value.trim().toLocaleLowerCase()
-  return q === '' || searchedOutside ? options : options.filter(o => `${o.label} ${o.description ?? ''}`.toLocaleLowerCase().includes(q))
+  const q = searchText(query.value.trim(), config.i18n.locale.value)
+  if (q === '' || props.filtering === 'server') {
+    return options
+  }
+  const known = haystacks.value
+  return options.filter(o => (known.get(o) ?? searchText(`${o.label} ${o.description ?? ''}`, config.i18n.locale.value)).includes(q))
 }
 const visible = computed(() => shown(props.options))
 const groups = computed(() => {
@@ -108,9 +119,10 @@ const groups = computed(() => {
 type Line = { kind: 'group', name: string, key: string } | { kind: 'option', option: SelectOption<T>, index: number, key: string }
 
 const lines = computed<Line[]>(() => groups.value.flatMap((group, at): Line[] => [
-  ...(group.name ? [{ kind: 'group' as const, name: group.name, key: `group-${at}-${group.name}` }] : []),
-  ...group.items.map(({ option, index }) => ({ kind: 'option' as const, option, index, key: String(option.value) })),
+  ...(group.name ? [{ kind: 'group' as const, name: group.name, key: `group:${at}` }] : []),
+  ...group.items.map(({ option, index }) => ({ kind: 'option' as const, option, index, key: `option:${typeof option.value}:${String(option.value)}` })),
 ]))
+const lineOf = computed(() => new Map(lines.value.flatMap((line, at) => (line.kind === 'option' ? [[line.index, at] as const] : []))))
 const listbox = ref<HTMLElement>()
 const virtualizer = useVirtual({
   enabled: () => Boolean(props.virtual) && open.value,
@@ -126,7 +138,10 @@ const optionId = (index: number) => `${listId}-${index}`
 watch(query, (value) => {
   active.value = visible.value.findIndex(o => !o.disabled)
   emit('search', value)
-})
+  if (open.value) {
+    scrollToActive()
+  }
+}, { flush: 'sync' })
 
 watch(() => props.options, (_, before) => {
   const was = shown(before)[active.value]?.value
@@ -142,7 +157,7 @@ watch(() => props.options, (_, before) => {
 async function show() {
   open.value = true
   query.value = ''
-  const first = visible.value.findIndex(o => picked.value.has(o.value))
+  const first = visible.value.findIndex(o => !o.disabled && picked.value.has(o.value))
   active.value = first >= 0 ? first : visible.value.findIndex(o => !o.disabled)
   await nextTick()
   if (props.searchable) {
@@ -173,8 +188,38 @@ function choose(option: SelectOption<T>) {
   }
 }
 
+const chipAt = ref(-1)
+const told = ref('')
+
 function unpick(option: SelectOption<T>) {
   model.value = values.value.filter(v => v !== option.value)
+  told.value = t('chip_removed', { label: option.label })
+}
+
+function pointChip(index: number) {
+  chipAt.value = index
+  const option = selected.value[index]
+  told.value = option ? t('chip_current', { label: option.label, position: index + 1, total: selected.value.length }) : ''
+}
+
+function chipKey(event: KeyboardEvent): boolean {
+  const count = selected.value.length
+  const step = inlineStep(event, trigger.value)
+  if (step !== 0 && (chipAt.value >= 0 || step < 0)) {
+    event.preventDefault()
+    const next = chipAt.value < 0 ? count - 1 : chipAt.value + step
+    pointChip(next >= count ? -1 : Math.max(0, next))
+    return true
+  }
+  if ((event.key === 'Backspace' || event.key === 'Delete') && count) {
+    event.preventDefault()
+    const at = chipAt.value >= 0 ? chipAt.value : count - 1
+    unpick(selected.value[at] as SelectOption<T>)
+    chipAt.value = chipAt.value < 0 || count === 1 ? -1 : Math.min(event.key === 'Backspace' ? Math.max(0, at - 1) : at, count - 2)
+    return true
+  }
+  chipAt.value = -1
+  return false
 }
 
 function clear() {
@@ -200,8 +245,12 @@ function move(step: number) {
 
 function edge(last: boolean) {
   const list = visible.value
-  const indexes = list.map((o, i) => (o.disabled ? -1 : i)).filter(i => i >= 0)
-  active.value = (last ? indexes.at(-1) : indexes[0]) ?? -1
+  const step = last ? -1 : 1
+  let index = last ? list.length - 1 : 0
+  while (index >= 0 && index < list.length && list[index]?.disabled) {
+    index += step
+  }
+  active.value = index < list.length ? index : -1
   scrollToActive()
 }
 
@@ -216,11 +265,14 @@ function typeahead(key: string) {
   const cycling = [...typed].every(char => char === typed[0])
   const needle = (cycling ? key : typed).toLocaleLowerCase()
   const from = cycling ? active.value + 1 : Math.max(active.value, 0)
-  const order = list.map((_, i) => (from + i) % list.length)
-  const index = order.find(i => !list[i]?.disabled && list[i]?.label.toLocaleLowerCase().startsWith(needle)) ?? -1
-  if (index >= 0) {
-    active.value = index
-    scrollToActive()
+  for (let step = 0; step < list.length; step++) {
+    const index = (from + step) % list.length
+    const option = list[index] as SelectOption<T>
+    if (!option.disabled && option.label.toLocaleLowerCase().startsWith(needle)) {
+      active.value = index
+      scrollToActive()
+      return
+    }
   }
 }
 
@@ -229,9 +281,7 @@ function onKey(event: KeyboardEvent) {
     return
   }
   const option = visible.value[active.value]
-  if (event.key === 'Backspace' && chipped.value && !open.value && selected.value.length) {
-    event.preventDefault()
-    unpick(selected.value[selected.value.length - 1] as SelectOption<T>)
+  if (chipped.value && !open.value && event.currentTarget === trigger.value && chipKey(event)) {
     return
   }
   switch (event.key) {
@@ -278,7 +328,7 @@ function onKey(event: KeyboardEvent) {
 }
 
 function scrollToActive() {
-  virtualizer.scrollTo(lines.value.findIndex(line => line.kind === 'option' && line.index === active.value))
+  virtualizer.scrollTo(lineOf.value.get(active.value) ?? -1)
   void nextTick(() => {
     popup.value?.querySelector(`#${CSS.escape(optionId(active.value))}`)?.scrollIntoView({ block: 'nearest' })
   })
@@ -303,13 +353,14 @@ const mounted = useMounted()
       :aria-required="field.required.value ? 'true' : undefined"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby ?? field.labelledBy.value"
-      :aria-describedby="field.describedBy.value"
+      :aria-describedby="[field.describedBy.value, chipped && selected.length ? `${listId}-chips` : ''].filter(Boolean).join(' ') || undefined"
       :disabled="field.disabled.value"
       @click="open ? close(false) : show()"
       @keydown="onKey"
+      @blur="chipAt = -1"
     >
       <span v-if="chipped && selected.length" v-bind="part('chips')">
-        <Tag v-for="option in selected" :key="String(option.value)" v-bind="part('chip')" size="sm" :disabled="field.disabled.value" :unstyled="unstyled">
+        <Tag v-for="(option, at) in selected" :key="String(option.value)" v-bind="part('chip', { current: at === chipAt })" size="sm" :disabled="field.disabled.value" :unstyled="unstyled">
           <slot name="chip" :option="option">{{ option.label }}</slot>
           <template v-if="!field.disabled.value" #trailing>
             <span v-bind="part('unpick')" aria-hidden="true" @click.stop="unpick(option)"><Icon :name="ICON.x" /></span>
@@ -332,6 +383,10 @@ const mounted = useMounted()
       <Icon :name="ICON.x" />
     </button>
 
+    <template v-if="chipped">
+      <VisuallyHidden v-if="selected.length" :id="`${listId}-chips`" :unstyled="unstyled">{{ t('chips_hint') }}</VisuallyHidden>
+      <VisuallyHidden as="p" aria-live="polite" :unstyled="unstyled">{{ told }}</VisuallyHidden>
+    </template>
     <Teleport to="body" :disabled="!mounted">
       <OverlayTransition kind="select" :placement="side">
         <div v-if="open" ref="popup" v-bind="part('popup', { multiple })" :class="part.styled('m-select-popup')" :style="style">

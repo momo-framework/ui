@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { useT } from '../config.ts'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { useConfig, useT } from '../config.ts'
+import { searchText } from '../composables/search.ts'
 import { composing } from '../composables/keys.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -29,9 +30,10 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   shortcut?: string | false
   loading?: boolean
+  filtering?: 'local' | 'server'
   pt?: PassThrough<'root' | 'search' | 'input' | 'spinner' | 'list' | 'group' | 'option' | 'label' | 'description' | 'icon' | 'hint' | 'empty' | 'footer' | 'key'>
   unstyled?: boolean
-}>(), { shortcut: 'k' })
+}>(), { shortcut: 'k', filtering: 'local' })
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -39,25 +41,29 @@ const query = defineModel<string>('query', { default: '' })
 
 const emit = defineEmits<{ run: [command: PaletteCommand], search: [query: string] }>()
 
-const searchedOutside = !!getCurrentInstance()?.vnode.props?.onSearch
-
 const part = usePart('command-palette', props)
 const t = useT()
+const config = useConfig()
 const id = useId()
 const active = ref(-1)
 
-const matched = computed(() => {
-  if (searchedOutside) {
-    return props.commands
-  }
-  const words = query.value.toLowerCase().split(/\s+/).filter(Boolean)
-  return props.commands.filter((command) => {
-    const text = [command.label, command.group ?? '', command.description ?? '', ...(command.keywords ?? [])].join(' ').toLowerCase()
-    return words.every(word => text.includes(word))
-  })
+const server = computed(() => props.filtering === 'server')
+
+const haystacks = computed(() => {
+  const locale = config.i18n.locale.value
+  return new Map(props.commands.map(command => [command, searchText([command.label, command.group ?? '', command.description ?? '', ...(command.keywords ?? [])].join(' '), locale)]))
 })
 
-const groups = computed(() => {
+const matched = computed(() => {
+  if (server.value) {
+    return props.commands
+  }
+  const words = searchText(query.value, config.i18n.locale.value).split(/\s+/).filter(Boolean)
+  const known = haystacks.value
+  return props.commands.filter(command => words.every(word => (known.get(command) as string).includes(word)))
+})
+
+const view = computed(() => {
   const out = new Map<string, PaletteCommand[]>()
   for (const command of matched.value) {
     const name = command.group ?? ''
@@ -69,17 +75,17 @@ const groups = computed(() => {
       out.set(name, [command])
     }
   }
-  let at = 0
-  return [...out.entries()].map(([name, commands]) => ({ name, items: commands.map(command => ({ command, at: at++ })) }))
+  const found: PaletteCommand[] = []
+  const groups = [...out.entries()].map(([name, commands]) => ({ name, items: commands.map(command => ({ command, at: found.push(command) - 1 })) }))
+  return { groups, found }
 })
 
-const found = computed(() => groups.value.flatMap(group => group.items.map(item => item.command)))
+const groups = computed(() => view.value.groups)
+const found = computed(() => view.value.found)
 
 watch(query, (value) => {
   active.value = firstEnabled()
-  if (searchedOutside) {
-    emit('search', value)
-  }
+  emit('search', value)
 })
 
 watch(() => props.commands, () => {
@@ -92,7 +98,7 @@ active.value = firstEnabled()
 
 watch(open, (value) => {
   if (value) {
-    if (searchedOutside && query.value === '') {
+    if (server.value && query.value === '') {
       emit('search', '')
     }
     query.value = ''
