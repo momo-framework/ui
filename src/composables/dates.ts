@@ -84,6 +84,11 @@ const DIRECTION_MARKS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
 const SEPARATORS = new Map<string, RegExp>()
 const DIGITS = new Map<string, Map<string, string>>()
 
+export function latinDigits(text: string, locale: string): string {
+  const digits = digitsOf(locale)
+  return [...text].map(char => digits.get(char) ?? char).join('')
+}
+
 function digitsOf(locale: string): Map<string, string> {
   let digits = DIGITS.get(locale)
   if (!digits) {
@@ -120,8 +125,7 @@ export function sampleDate(locale: string): string {
 }
 
 export function parseDate(text: string, locale: string): IsoDate | null {
-  const digits = digitsOf(locale)
-  const plain = [...text.replace(DIRECTION_MARKS, '').trim()].map(char => digits.get(char) ?? char).join('')
+  const plain = latinDigits(text.replace(DIRECTION_MARKS, '').trim(), locale)
   const groups = separatorsOf(locale).exec(plain)?.slice(1)
   if (!groups) {
     return null

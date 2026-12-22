@@ -152,12 +152,36 @@ describe('TagsInput', () => {
     expect(input.attributes('aria-required')).toBe('true')
   })
 
-  it('takes no paste apart when Enter is the only separator', async () => {
+  it('takes nothing apart without a separator in the paste', async () => {
     const { wrapper } = host({ separators: ['Enter'] })
     const event = new Event('paste', { cancelable: true }) as ClipboardEvent
     Object.defineProperty(event, 'clipboardData', { value: null })
     wrapper.get('input').element.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
+    const none = host({ separators: ['Tab'] })
+    const plain = new Event('paste', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(plain, 'clipboardData', { value: { getData: () => 'a\nb' } })
+    none.wrapper.get('input').element.dispatchEvent(plain)
+    expect(plain.defaultPrevented).toBe(false)
+  })
+
+  it('splits pasted lines, pastes over the selection and keeps what the limit refused', async () => {
+    const { wrapper, tags } = host({ max: 4, separators: ['Enter'] })
+    const input = wrapper.get<HTMLInputElement>('input')
+    const paste = (text: string) => {
+      const event = new Event('paste', { cancelable: true }) as ClipboardEvent
+      Object.defineProperty(event, 'clipboardData', { value: { getData: () => text } })
+      input.element.dispatchEvent(event)
+    }
+    paste('Mold\r\nNuts\r\nDust')
+    await nextTick()
+    expect(tags.value).toEqual(['Mold', 'Nuts', 'Dust'])
+    await input.setValue('Pollen OLD')
+    input.element.setSelectionRange(7, 10)
+    paste('X\nCats\nDogs')
+    await nextTick()
+    expect(tags.value).toEqual(['Mold', 'Nuts', 'Dust', 'Pollen X'])
+    expect(input.element.value).toBe('Cats Dogs')
   })
 })
 

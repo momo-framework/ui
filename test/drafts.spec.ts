@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import type { Component, Ref } from 'vue'
 import MomoUI, { DatePicker, DurationInput, Field, Form, NumberInput, parseDuration, parseTime, formatTime, TimePicker, TimeRangePicker } from '../src/index.ts'
-import { steadyStep } from '../src/composables/times.ts'
+import { formatDuration as durationText, periodsOf, remembered, steadyStep } from '../src/composables/times.ts'
 
 const plugin = (locale: string) => ({ global: { plugins: [[MomoUI, { preset: false, locale }] as [typeof MomoUI, object]] } })
 
@@ -147,6 +147,23 @@ describe('reading a time', () => {
   })
 })
 
+describe('the end filled from the length', () => {
+  it('never lands on an unavailable time or before the start', async () => {
+    const wrapper = mount(TimeRangePicker, { ...plugin('en'), attachTo: document.body, props: { from: null, to: null, max: 1439, duration: 60, unavailable: (minute: number) => minute === 700 } })
+    const sync = (end: 'from' | 'to') => (value: number | null) => wrapper.setProps({ [end]: value })
+    await wrapper.setProps({ 'onUpdate:from': sync('from'), 'onUpdate:to': sync('to') })
+    await wrapper.get('[data-part="trigger"]').trigger('click')
+    await flushPromises()
+    const clock = wrapper.findComponent({ name: 'Clock' })
+    for (const [start, end] of [[600, 660], [640, null], [1439, null], [1400, 1439]] as const) {
+      clock.vm.$emit('update:modelValue', start)
+      await flushPromises()
+      expect([wrapper.props('from'), wrapper.props('to')], String(start)).toEqual([start, end])
+    }
+    wrapper.unmount()
+  })
+})
+
 describe('reading a length', () => {
   it('refuses a length no number can hold', async () => {
     const long = '9'.repeat(400)
@@ -160,7 +177,7 @@ describe('reading a length', () => {
   })
 
   it('takes only a finite positive step', async () => {
-    expect([0, -5, Number.NaN, Number.POSITIVE_INFINITY, 15].map(step => steadyStep(step))).toEqual([5, 5, 5, 5, 15])
+    expect([0, -5, Number.NaN, Number.POSITIVE_INFINITY, 15, 0.5, 0.1, 2.4].map(step => steadyStep(step))).toEqual([5, 5, 5, 5, 15, 1, 5, 2])
     for (const step of [0, -5, Number.NaN]) {
       const length = mount(DurationInput, { props: { modelValue: 30, step } })
       await length.get('input').trigger('keydown', { key: 'ArrowUp' })
@@ -371,5 +388,60 @@ describe('reading a date', () => {
     expect(input.element.value).toBe('12/31/2026')
     expect(input.attributes('aria-invalid')).toBeUndefined()
     wrapper.unmount()
+  })
+})
+
+describe('reading a length in every language', () => {
+  it('reads back what formatDuration writes', () => {
+    for (const locale of ['de', 'fr', 'ja', 'ar-EG', 'pl', 'zh', 'ko', 'tr', 'en', 'ru', 'hy']) {
+      for (const minutes of [45, 60, 150]) {
+        expect(parseDuration(durationText(minutes, locale), locale), `${locale} ${minutes}`).toBe(minutes)
+      }
+    }
+    expect(parseDuration('2 Std. 30 Min.')).toBeNull()
+  })
+
+  it('keeps one formatter per language and forgets the oldest past the limit', () => {
+    let built = 0
+    const make = remembered((key) => {
+      built += 1
+      return key.length
+    })
+    make('a')
+    make('a')
+    expect(built).toBe(1)
+    for (let i = 0; i < 70; i += 1) {
+      make(`k${i}`)
+    }
+    make('a')
+    expect(built).toBe(72)
+    expect(periodsOf('en')).toBe(periodsOf('en'))
+  })
+})
+
+describe('the end of the day', () => {
+  it('tells the end of the day from the start of the next one', async () => {
+    const end = mount(TimePicker, { ...plugin('en'), props: { 'modelValue': null, 'min': 60, 'max': 1440, 'hourCycle': 24 as const, 'onUpdate:modelValue': (value: number | null) => end.setProps({ modelValue: value }) } })
+    const input = end.get('input')
+    await input.setValue('24:00')
+    await input.trigger('blur')
+    expect(end.props('modelValue')).toBe(1440)
+    expect(input.element.value).toBe('24:00')
+    await input.setValue('0:00')
+    await input.trigger('blur')
+    expect(end.props('modelValue')).toBe(1440)
+    await input.trigger('keydown', { key: 'ArrowUp' })
+    expect(end.props('modelValue')).toBe(1440)
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    expect(end.props('modelValue')).toBe(1435)
+
+    const day = mount(TimePicker, { ...plugin('en'), props: { 'modelValue': null, 'hourCycle': 24 as const, 'onUpdate:modelValue': (value: number | null) => day.setProps({ modelValue: value }) } })
+    await day.get('input').setValue('0:00')
+    await day.get('input').trigger('blur')
+    expect(day.props('modelValue')).toBe(0)
+    await day.get('input').setValue('24:00')
+    await day.get('input').trigger('blur')
+    expect(day.props('modelValue')).toBe(0)
+    expect(day.get('input').attributes('aria-invalid')).toBe('true')
   })
 })

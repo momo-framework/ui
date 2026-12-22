@@ -90,7 +90,7 @@ const startClock = computed({
     const kept = length.value ?? props.duration
     from.value = value
     const next = Math.min((value as DayMinute) + kept, ceiling.value)
-    to.value = blockedBy(endLimits(), next) ? null : next
+    to.value = blockedBy({ ...endLimits(), min: (value as DayMinute) + 1 }, next) ? null : next
   },
 })
 

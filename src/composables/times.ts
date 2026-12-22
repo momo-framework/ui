@@ -10,16 +10,40 @@ export const DAY = 24 * 60
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-export function hourCycleOf(locale: string): HourCycle {
-  const cycle = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle
-  return cycle === 'h11' || cycle === 'h12' ? 12 : 24
+const LIMIT = 64
+
+export function remembered<T>(compute: (key: string) => T): (key: string) => T {
+  const cache = new Map<string, T>()
+  return (key) => {
+    if (cache.has(key)) {
+      return cache.get(key) as T
+    }
+    const value = compute(key)
+    if (cache.size >= LIMIT) {
+      cache.delete(cache.keys().next().value as string)
+    }
+    cache.set(key, value)
+    return value
+  }
 }
 
-export function periodsOf(locale: string): [string, string] {
-  const label = (hour: number) => new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true, timeZone: 'UTC' })
-    .formatToParts(new Date(Date.UTC(2000, 0, 1, hour)))
-    .find(part => part.type === 'dayPeriod')?.value ?? (hour < 12 ? 'AM' : 'PM')
+const cycles = remembered((locale) => {
+  const cycle = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle
+  return cycle === 'h11' || cycle === 'h12' ? 12 as const : 24 as const
+})
+
+export function hourCycleOf(locale: string): HourCycle {
+  return cycles(locale)
+}
+
+const periods = remembered((locale): [string, string] => {
+  const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true, timeZone: 'UTC' })
+  const label = (hour: number) => format.formatToParts(new Date(Date.UTC(2000, 0, 1, hour))).find(part => part.type === 'dayPeriod')?.value ?? (hour < 12 ? 'AM' : 'PM')
   return [label(9), label(15)]
+})
+
+export function periodsOf(locale: string): [string, string] {
+  return periods(locale)
 }
 
 export function formatTime(minute: DayMinute, cycle: HourCycle = 24, locale = 'en'): string {
@@ -70,9 +94,15 @@ export function parseTime(text: string, locale = 'en'): DayMinute | null {
   return hour * 60 + minute
 }
 
+const numbers = remembered(locale => new Intl.NumberFormat(locale))
+const units = remembered((key) => {
+  const [locale, unit] = key.split('|') as [string, string]
+  return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short' })
+})
+
 export function formatDuration(minutes: number, locale = 'en'): string {
-  const unit = (value: number, name: 'hour' | 'minute') => wordsIn(locale, `duration_${name}`, { n: new Intl.NumberFormat(locale).format(value) })
-    ?? new Intl.NumberFormat(locale, { style: 'unit', unit: name, unitDisplay: 'short' }).format(value)
+  const unit = (value: number, name: 'hour' | 'minute') => wordsIn(locale, `duration_${name}`, { n: numbers(locale).format(value) })
+    ?? units(`${locale}|${name}`).format(value)
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
   return [hours ? unit(hours, 'hour') : '', rest || !hours ? unit(rest, 'minute') : ''].filter(Boolean).join(' ')
@@ -98,7 +128,7 @@ export function walk(limits: TimeLimits, start: DayMinute, by: number, end = DAY
 }
 
 export function steadyStep(step: number, fallback = 5): number {
-  return Number.isFinite(step) && step > 0 ? step : fallback
+  return Number.isFinite(step) && step >= 0.5 ? Math.max(1, Math.round(step)) : fallback
 }
 
 export function snapStep(minute: DayMinute, unit: number, direction: number): DayMinute {
@@ -143,7 +173,8 @@ export function useTimeText(
       return
     }
     const minute = read(typed)
-    if (minute === null || blockedBy(options.limits(), minute)) {
+    const limits = options.limits()
+    if (minute === null || blockedBy(limits, minute) || minute > lastMinute(limits)) {
       problem.value = minute === null ? 'format' : 'range'
       return
     }
