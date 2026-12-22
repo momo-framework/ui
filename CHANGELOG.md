@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Sizes in `FileUpload` count 1,000 bytes in a kilobyte and follow the language: `2,5 МБ`, `2.5 MB`. `formatBytes(bytes, locale)` is public.
 - Dialogs, menus, tooltips, toasts and the other overlays are played by the browser through the Web Animations API. A page that opens them makes no request for GSAP, and the first one is animated too.
 - Smooth scroll is `motion: { smooth: smoothScroll() }` with `smoothScroll` from `@momo-framework/motion/smooth`, and the app installs `lenis`. The kit no longer exports `useSmoothScroll`, `startSmoothScroll` and `stopSmoothScroll`.
 - `speed`, `reducedMotion` and `presets` of `motion` belong to the app they are given to.

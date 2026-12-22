@@ -201,7 +201,7 @@ describe('FileUpload', () => {
     await input.trigger('change')
     expect(files.value.map(f => f.name)).toEqual(['scan.pdf', 'photo.png', 'notes.txt'])
     expect(refused).toEqual(['type:virus.exe', 'size:huge.pdf', 'count:fourth.pdf'])
-    expect(wrapper.findAll('[data-part="size"]').map(size => size.text())).toEqual(['10 B', '1.5 KB', '10 B'])
+    expect(wrapper.findAll('[data-part="size"]').map(size => size.text())).toEqual(['10 bytes', '1.5 kB', '10 bytes'])
     expect(wrapper.get('[data-part="label"]').text()).toBe('Choose files')
     expect(wrapper.get('[data-part="hint"]').text()).toBe('or drop here')
     await wrapper.findAll('[data-part="remove"]')[1]!.trigger('click')
@@ -259,7 +259,7 @@ describe('FileUpload', () => {
     const big = file('x.bin', '', 0)
     Object.defineProperty(big, 'size', { value: 3 * 1024 ** 4 })
     const wrapper = mount(FileUpload, { props: { modelValue: [big] } })
-    expect(wrapper.get('[data-part="size"]').text()).toBe('3072.0 GB')
+    expect(wrapper.get('[data-part="size"]').text()).toBe('3.3 TB')
   })
 })
 
