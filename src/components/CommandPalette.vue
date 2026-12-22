@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import { useConfig, useT } from '../config.ts'
 import { searchText } from '../composables/search.ts'
 import { composing } from '../composables/keys.ts'
+import { useVirtual } from '../composables/virtual.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
@@ -31,7 +32,8 @@ const props = withDefaults(defineProps<{
   shortcut?: string | false
   loading?: boolean
   filtering?: 'local' | 'server'
-  pt?: PassThrough<'root' | 'search' | 'input' | 'spinner' | 'list' | 'group' | 'option' | 'label' | 'description' | 'icon' | 'hint' | 'empty' | 'footer' | 'key'>
+  virtual?: boolean
+  pt?: PassThrough<'root' | 'search' | 'input' | 'spinner' | 'list' | 'group' | 'option' | 'label' | 'description' | 'icon' | 'hint' | 'empty' | 'footer' | 'key' | 'spacer'>
   unstyled?: boolean
 }>(), { shortcut: 'k', filtering: 'local' })
 
@@ -83,6 +85,24 @@ const view = computed(() => {
 const groups = computed(() => view.value.groups)
 const found = computed(() => view.value.found)
 
+type Line = { kind: 'group', name: string, key: string } | { kind: 'option', command: PaletteCommand, at: number, key: string }
+
+const lines = computed(() => groups.value.flatMap((group, index): Line[] => [
+  ...(group.name ? [{ kind: 'group' as const, name: group.name, key: `group:${index}` }] : []),
+  ...group.items.map(({ command, at }) => ({ kind: 'option' as const, command, at, key: `option:${command.id}` })),
+]))
+const lineOf = computed(() => new Map(lines.value.flatMap((line, index) => (line.kind === 'option' ? [[line.at, index] as const] : []))))
+const list = ref<HTMLElement>()
+const virtualizer = useVirtual({
+  enabled: () => Boolean(props.virtual) && open.value,
+  count: () => lines.value.length,
+  scroller: () => list.value,
+  list: () => list.value,
+  estimate: 40,
+})
+const drawn = computed(() => lines.value.slice(virtualizer.range.value.start, virtualizer.range.value.end))
+const PAGE = 10
+
 watch(query, (value) => {
   active.value = firstEnabled()
   emit('search', value)
@@ -130,8 +150,22 @@ function step(by: number): void {
 }
 
 watch(active, (value) => {
+  virtualizer.scrollTo(lineOf.value.get(value) ?? -1)
   void nextTick(() => document.getElementById(`${id}-option-${value}`)?.scrollIntoView({ block: 'nearest' }))
 })
+
+function page(by: 1 | -1): void {
+  const items = found.value
+  const target = Math.min(items.length - 1, Math.max(0, active.value + by * PAGE))
+  for (const direction of [by, -by]) {
+    for (let at = target; at >= 0 && at < items.length; at += direction) {
+      if (!items[at]?.disabled) {
+        active.value = at
+        return
+      }
+    }
+  }
+}
 
 function edge(direction: 1 | -1): void {
   const list = direction === 1 ? found.value : [...found.value].reverse()
@@ -150,6 +184,8 @@ function keydown(event: KeyboardEvent): void {
     ArrowUp: () => step(-1),
     Home: () => edge(1),
     End: () => edge(-1),
+    PageDown: () => page(1),
+    PageUp: () => page(-1),
     Enter: () => run(found.value[active.value]),
   }
   const action = actions[event.key]
@@ -196,8 +232,34 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
       />
       <Spinner v-if="loading" v-bind="part('spinner')" size="sm" :unstyled="unstyled" />
     </div>
-    <div :id="`${id}-list`" v-bind="part('list')" role="listbox" :aria-label="t('command_palette')" :aria-busy="loading ? 'true' : undefined">
-      <div v-for="group in groups" :key="group.name" v-bind="part('group')" role="group" :aria-label="group.name || undefined">
+    <div :id="`${id}-list`" ref="list" v-bind="part('list', { virtual })" role="listbox" :aria-label="t('command_palette')" :aria-busy="loading ? 'true' : undefined">
+      <template v-if="virtual">
+        <div v-if="virtualizer.before.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.before.value}px` }" />
+        <template v-for="line in drawn" :key="line.key">
+          <div v-if="line.kind === 'group'" v-bind="part('hint', { heading: true })" role="presentation">{{ line.name }}</div>
+          <div
+            v-else
+            :id="`${id}-option-${line.at}`"
+            v-bind="part('option', { active: line.at === active, disabled: line.command.disabled })"
+            role="option"
+            :aria-setsize="found.length"
+            :aria-posinset="line.at + 1"
+            :aria-selected="line.at === active"
+            :aria-disabled="line.command.disabled ? 'true' : undefined"
+            @click="run(line.command)"
+            @mousemove="line.command.disabled || (active = line.at)"
+          >
+            <span v-if="line.command.icon" v-bind="part('icon')"><Glyph :source="line.command.icon" /></span>
+            <span v-bind="part('label')">
+              <span>{{ line.command.label }}</span>
+              <span v-if="line.command.description" v-bind="part('description')">{{ line.command.description }}</span>
+            </span>
+            <Kbd v-if="line.command.hint">{{ line.command.hint }}</Kbd>
+          </div>
+        </template>
+        <div v-if="virtualizer.after.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.after.value}px` }" />
+      </template>
+      <div v-for="group in (virtual ? [] : groups)" :key="group.name" v-bind="part('group')" role="group" :aria-label="group.name || undefined">
         <div v-if="group.name" v-bind="part('hint', { heading: true })" aria-hidden="true">{{ group.name }}</div>
         <div
           v-for="{ command, at } in group.items"

@@ -14,12 +14,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `min` and `grow` of a `DataTable` column: the free width goes to the columns that grow, by their shares.
 - `validity` event of `NumberInput`, `TimePicker`, `TimeRangePicker` and `DurationInput`. A text they cannot read is an error of the `Field` around them, and `Form` does not submit until it is corrected. A reset of the form puts the last value back into the text. `useField` contexts of an app may take the same drafts through `draft`.
 - Messages `out_of_range` and `number_format` in English, Russian and Armenian.
+- `source(query, signal)` of `Combobox` loads the options itself: a late answer is dropped, closing or unmounting aborts the wait, a failure shows "Search failed" with Try again.
+- `strict` of `Combobox`, on by default: the value is cleared once the text no longer matches the chosen label.
+- `filtering` of `Select` and `CommandPalette` (`local` or `server`).
+- `virtual` of `CommandPalette` draws only the commands in view; PageUp and PageDown move by ten.
+- `lazy` nodes and `load(node, signal)` of `Tree`, with a wait row, an error row and Try again.
+- `id` of `NavItem` and `MenuItem` keeps the open section, the focus and the open submenu while items change.
+- `href` and `to` of `Card` put a stretched link on its title.
+- Keyboard for the chips of `Select`: the left arrow walks them, Delete or Backspace removes the current one, a live region names it.
+- A press on the grip of a reorderable `DataTable` picks a row, a press on another grip puts it there; Escape cancels.
+- `useDraft` and `useEmptyWhen` are public, with notes.
+- Messages `range_reversed`, `carousel`, `slide_kind`, `row_picked`, `retry`, `search_failed`, `load_failed`, `chip_current`, `chip_removed` and `chips_hint` in English, Russian and Armenian.
 
 ### Changed
 
 - `scrollbar` of `ScrollArea` is `overlay` by default; `scrollbar="thin"` brings the thin native bar back.
 - The content of `HoverCard` is mounted only while the card is open: a page with 500 closed cards holds none of their content.
 - The fade of a theme or language change takes `--m-motion-normal` (200 ms in Material) instead of `--m-motion-slow`.
+- `Select` and `CommandPalette` filter by themselves while a `search` listener is bound; pass `filtering="server"` for the old behaviour. Local search ignores case and accents.
+- `Field` keeps an error given by the app until the value changes, `false` of a checkbox counts as an answer and the hint stays in `aria-describedby`.
+- A click on a disabled branch of `Tree` opens it without selecting it, the same as the arrows and `*`.
+- Clickable rows of `DataTable` have one Tab stop and move with the arrow keys; cells with `role="button"`, editable text or `data-row-click="ignore"` keep their clicks.
+- `Calendar` builds four label formatters per month instead of 57 and moves the mark of today at midnight.
 
 ### Fixed
 
@@ -33,6 +49,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `parseDuration` answers `null` to a length above `Number.MAX_SAFE_INTEGER` instead of `Infinity`.
 - A `step` of zero, below zero or `NaN` no longer turns a time or a length into `NaN`: such a step counts as 5.
 - `NumberInput` reads decimals only: `0x10`, `0b10`, `1e5` and `1e999` keep the last value, stay in the field and mark it invalid instead of sending 16, 2, 100000 or `Infinity`. It reads back its own currency, percent and groups.
+- `DatePicker` and `DateRangePicker` report a text they cannot read or a day out of limits to the `Field`, so `Form` does not submit it. The wrong end of a range takes the focus.
+- `NumberInput` keeps the scale of percents, reads groups the way the locale writes them and stays inside the limits after rounding.
+- `parseDate` reads only digits and separators, local digits and the Gregorian year in every locale.
+- `PinInput` completes once and takes a two-digit autofill.
+- `Form` focuses the first control that can take the focus; tabindex -1 and disabled fieldsets are skipped.
+- `TagsInput` splits pasted lines with CRLF and pastes over the selection. A time picker without the end of the day refuses 24:00. `parseDuration` reads the unit words of the locale.
+- Choosing February from 31 January in `Calendar` lands on the 28th.
+- `Tabs` keep one enabled tab in the Tab order when the model is missing or disabled. `Pagination` and `Progress` take only sane numbers. `Carousel` measures from the right edge in RTL and translates its roles. `Avatar` takes whole graphemes for initials.
+- `DataTable` drags read geometry once a frame, follow only their own pointer and stop when the rows go away. Keys `1` and `"1"` stay apart.
+- `useVirtual` shows the last rows after a filter under a deep scroll and watches the list element.
+- A `DataTable` column of `160px` stays 160px at any root font size; `grow` below zero, `NaN` or `Infinity` counts as zero.
+- `Tree` draws a branch 5000 levels deep and cuts a node that is its own ancestor with a warning.
+- `Combobox` keeps no active option under `minLength`, `Select` opens on an enabled picked option.
 
 ## [0.20.11] - 2026-12-17
 

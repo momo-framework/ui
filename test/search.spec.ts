@@ -215,3 +215,75 @@ describe('Select local search over new options', () => {
     off.unmount()
   })
 })
+
+describe('CommandPalette window', () => {
+  it('draws a window of 10 000 commands and pages through them', async () => {
+    const { CommandPalette } = await import('../src/index.ts')
+    const commands = Array.from({ length: 10_000 }, (_, at) => ({ id: `c${at}`, label: `Command ${at}`, group: at < 5 ? 'First' : 'Rest', disabled: at === 20 }))
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: { commands, open: true, shortcut: false, virtual: true } })
+    await nextTick()
+    await nextTick()
+    const options = document.querySelectorAll('[role="option"]')
+    expect(options.length).toBeLessThan(100)
+    expect(options[0]!.getAttribute('aria-setsize')).toBe('10000')
+    const input = document.querySelector<HTMLInputElement>('[role="combobox"]')!
+    const press = async (key: string) => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      await nextTick()
+      await nextTick()
+    }
+    const current = () => input.getAttribute('aria-activedescendant')?.split('-').at(-1)
+    await press('PageDown')
+    expect(current()).toBe('10')
+    await press('PageDown')
+    expect(current()).toBe('21')
+    await press('PageDown')
+    expect(current()).toBe('31')
+    await press('PageUp')
+    expect(current()).toBe('21')
+    await press('PageUp')
+    expect(current()).toBe('11')
+    await press('End')
+    await press('PageDown')
+    expect(current()).toBe('9999')
+    expect(document.getElementById(input.getAttribute('aria-activedescendant')!)).not.toBeNull()
+    await press('Home')
+    await press('PageUp')
+    expect(current()).toBe('0')
+    const ran: string[] = []
+    await wrapper.setProps({ commands: [{ id: 'x', label: 'Ex', icon: 'lucide:check', hint: 'X', description: 'Does x' }, { id: 'y', label: 'Why', disabled: true }], onRun: (command: { id: string }) => ran.push(command.id) })
+    await nextTick()
+    const [ex, why] = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    why!.dispatchEvent(new MouseEvent('mousemove'))
+    ex!.dispatchEvent(new MouseEvent('mousemove'))
+    ex!.click()
+    expect(ran).toEqual(['x'])
+    expect(ex!.textContent).toContain('Does x')
+    await wrapper.setProps({ open: true, query: 'nothing' })
+    await nextTick()
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(0)
+    wrapper.unmount()
+  })
+})
+
+describe('NavList keys', () => {
+  it('keeps the open section of two items with the same label after a translation', async () => {
+    const { NavList } = await import('../src/index.ts')
+    const items = (word: string) => [
+      { label: word, children: [{ label: 'Profile', href: '/a/profile' }] },
+      { label: word, children: [{ label: 'Billing', href: '/b/billing' }] },
+      { id: 'help', label: 'Help', href: '/help' },
+      { label: 'Docs', href: '/docs' },
+      { label: 'Docs', href: '/docs' },
+    ]
+    const wrapper = mount(NavList, { props: { items: items('Settings'), orientation: 'vertical' } })
+    const branches = () => wrapper.findAll('button[aria-expanded]')
+    await branches()[1]!.trigger('click')
+    expect(branches().map(button => button.attributes('aria-expanded'))).toEqual(['false', 'true'])
+    await wrapper.setProps({ items: items('Настройки') })
+    expect(branches().map(button => button.attributes('aria-expanded'))).toEqual(['false', 'true'])
+    expect(wrapper.text()).toContain('Billing')
+    expect(wrapper.text()).not.toContain('Profile')
+    wrapper.unmount()
+  })
+})

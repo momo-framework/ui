@@ -1,32 +1,9 @@
 <script lang="ts">
 import type { InjectionKey } from 'vue'
-
-interface ParentMenu {
-  close: (refocus?: boolean) => void
-  holds: (target: EventTarget[]) => boolean
-}
-
-const PARENT: InjectionKey<ParentMenu> = Symbol('menu')
-</script>
-
-<script setup lang="ts">
-import { computed, inject, nextTick, provide, ref, useId } from 'vue'
-import { useMounted } from '../composables/mounted.ts'
-import { vRipple } from '../directives/ripple.ts'
-import { useDismiss } from '../composables/dismiss.ts'
-import { useFloating } from '../composables/floating.ts'
-import { inlineStep } from '../composables/direction.ts'
-import type { Placement } from '../composables/floating.ts'
 import type { IconSource } from '../icons/types.ts'
-import { usePart } from '../pt.ts'
-import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
-import Glyph from './Glyph.vue'
-import Icon from './Icon.vue'
-import OverlayTransition from './OverlayTransition.vue'
-import ScrollBars from './ScrollBars.vue'
 
 export interface MenuItem {
+  id?: string
   label: string
   onSelect?: () => void
   tone?: 'negative'
@@ -41,6 +18,54 @@ export interface MenuItem {
   target?: string
   items?: MenuItem[]
 }
+
+interface MenuHandle {
+  show: (focus?: 'first' | 'last', move?: boolean) => Promise<void>
+  close: (refocus?: boolean) => void
+  isOpen: () => boolean
+  items: () => MenuItem[]
+}
+
+interface ParentMenu {
+  close: (refocus?: boolean) => void
+  holds: (target: EventTarget[]) => boolean
+  adopt: (child: MenuHandle) => () => void
+}
+
+const PARENT: InjectionKey<ParentMenu> = Symbol('menu')
+
+const names = new WeakMap<MenuItem, string>()
+let made = 0
+
+const keyOf = (item: MenuItem): string => {
+  if (item.id !== undefined) {
+    return `id:${item.id}`
+  }
+  const known = names.get(item)
+  if (known) {
+    return known
+  }
+  const name = `item:${++made}`
+  names.set(item, name)
+  return name
+}
+</script>
+
+<script setup lang="ts">
+import { computed, inject, nextTick, onBeforeUnmount, provide, ref, shallowReactive, useId, watch } from 'vue'
+import { useMounted } from '../composables/mounted.ts'
+import { vRipple } from '../directives/ripple.ts'
+import { useDismiss } from '../composables/dismiss.ts'
+import { useFloating } from '../composables/floating.ts'
+import { inlineStep } from '../composables/direction.ts'
+import type { Placement } from '../composables/floating.ts'
+import { usePart } from '../pt.ts'
+import type { PassThrough } from '../pt.ts'
+import { ICON } from '../icons/lucide.ts'
+import Glyph from './Glyph.vue'
+import Icon from './Icon.vue'
+import OverlayTransition from './OverlayTransition.vue'
+import ScrollBars from './ScrollBars.vue'
 
 const props = withDefaults(defineProps<{
   items: MenuItem[]
@@ -64,12 +89,30 @@ const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
 const active = ref(-1)
 const parent = inject(PARENT, null)
-const subs = ref<Record<number, { show: (focus?: 'first' | 'last', move?: boolean) => Promise<void>, close: (refocus?: boolean) => void, open: boolean } | null>>({})
+const children = shallowReactive(new Set<MenuHandle>())
+const subOf = (item: MenuItem): MenuHandle | undefined => [...children].find(child => child.items() === item.items)
 const { style, placement: drawnSide } = useFloating(root, popup, open, () => ({ topLayer: !part.unstyled.value, placement: parent ? 'right-start' : props.placement }))
 
 provide(PARENT, {
   close: refocus => close(refocus),
   holds: path => path.some(el => el === popup.value || el === root.value),
+  adopt: (child) => {
+    children.add(child)
+    return () => children.delete(child)
+  },
+})
+
+if (parent) {
+  onBeforeUnmount(parent.adopt({ show, close, isOpen: () => open.value, items: () => props.items }))
+}
+
+watch(() => props.items, (now, before) => {
+  const was = before[active.value]
+  const kept = was ? now.findIndex(item => item === was || keyOf(item) === keyOf(was) || (was.id === undefined && item.label === was.label)) : -1
+  active.value = kept >= 0 || !open.value ? kept : enabled.value[0] ?? -1
+  if (open.value) {
+    void nextTick(focusActive)
+  }
 })
 
 const choice = computed(() => props.items.some(item => item.checked !== undefined))
@@ -119,17 +162,18 @@ function focusActive() {
 
 const roleOf = (item: MenuItem) => (item.checked === undefined ? 'menuitem' : item.kind === 'checkbox' ? 'menuitemcheckbox' : 'menuitemradio')
 
-function closeSubs(except = -1) {
-  Object.entries(subs.value).forEach(([at, sub]) => Number(at) !== except && sub?.open && sub.close(false))
+function closeSubs(except?: MenuHandle) {
+  children.forEach(child => child !== except && child.isOpen() && child.close(false))
 }
 
 function openSub(index: number, move = true) {
-  closeSubs(index)
-  if (!move && subs.value[index]?.open) {
+  const sub = subOf(props.items[index] as MenuItem)
+  closeSubs(sub)
+  if (!move && sub?.isOpen()) {
     return
   }
   active.value = index
-  void subs.value[index]?.show('first', move)
+  void sub?.show('first', move)
 }
 
 function select(item: MenuItem, event?: Event) {
@@ -250,10 +294,9 @@ defineExpose({ show, close, open })
             <div v-if="at > 0" v-bind="part('separator')" role="separator" />
             <div v-bind="part('group')" :role="sections.length > 1 || section[0]?.item.group ? 'group' : 'none'" :aria-labelledby="section[0]?.item.group ? `${id}-group-${at}` : undefined">
               <div v-if="section[0]?.item.group" :id="`${id}-group-${at}`" v-bind="part('heading')" role="presentation">{{ section[0].item.group }}</div>
-              <template v-for="{ item, index } in section" :key="index">
+              <template v-for="{ item, index } in section" :key="keyOf(item)">
                 <Menu
                   v-if="item.items?.length"
-                  :ref="(sub: unknown) => (subs[index] = sub as never)"
                   role="none"
                   :items="item.items"
                   :label="item.label"
