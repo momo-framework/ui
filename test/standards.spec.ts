@@ -5,7 +5,7 @@ import { sheets } from './sheets.ts'
 
 const componentsDir = join(process.cwd(), 'src/components')
 
-const components = readdirSync(componentsDir).filter(file => file.endsWith('.vue')).map(file => ({ file, source: readFileSync(join(componentsDir, file), 'utf8') }))
+const components = readdirSync(componentsDir, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.vue')).map(file => ({ file, source: readFileSync(join(componentsDir, file), 'utf8') }))
 
 function declarations(css: string): { property: string, value: string, line: string }[] {
   const out: { property: string, value: string, line: string }[] = []
@@ -19,26 +19,6 @@ function offenders(test: (declaration: { property: string, value: string }) => b
   return sheets
     .filter(sheet => !skip.includes(sheet.file))
     .flatMap(sheet => declarations(sheet.css).filter(test).map(d => `${sheet.file}: ${d.line}`))
-}
-
-const PART_LEAKS: Record<string, string> = {
-  'components/button.css': 'nav list links are styled through any descendant, TASKS.MD part-leaks',
-  'components/calendar.css': 'cells and title are styled through any descendant, TASKS.MD part-leaks',
-  'components/carousel.css': 'track and dots through any descendant, TASKS.MD part-leaks',
-  'components/clock.css': 'the separator is styled through any descendant, TASKS.MD part-leaks',
-  'components/combobox.css': 'the spinner is styled through any descendant, TASKS.MD part-leaks',
-  'components/command-palette.css': 'input, icon, label and description through any descendant, TASKS.MD part-leaks',
-  'components/date-picker.css': 'inputs, trigger and clear of the pickers through any descendant, TASKS.MD part-leaks',
-  'components/date-range-picker.css': 'the inputs are styled through any descendant, TASKS.MD part-leaks',
-  'components/field.css': 'the field part is reached through any descendant, TASKS.MD part-leaks',
-  'components/file-upload.css': 'icon, label and input through any descendant, TASKS.MD part-leaks',
-  'components/menu.css': 'menu items are styled through any descendant, TASKS.MD part-leaks',
-  'components/rating.css': 'the icon is styled through any descendant, TASKS.MD part-leaks',
-  'components/select.css': 'icon, items and description through any descendant, TASKS.MD part-leaks',
-  'components/stepper.css': 'the part is reached through any descendant, TASKS.MD part-leaks',
-  'components/table.css': 'the row toggle is styled through any descendant, TASKS.MD part-leaks',
-  'components/time-range-picker.css': 'the inputs are styled through any descendant, TASKS.MD part-leaks',
-  'components/time-range-popup.css': 'tabs are styled through any descendant, TASKS.MD part-leaks',
 }
 
 const PHYSICAL = /^(margin|padding|border|inset)-(left|right|top|bottom)(-|$)|^(left|right|top|bottom)$/
@@ -125,18 +105,12 @@ describe('standards of the components', () => {
     expect(own).toEqual([])
   })
 
-  it('reaches a shared part only through its own component, not any descendant', () => {
-    const owners = new Map<string, Set<string>>()
-    for (const { file, source } of components) {
-      for (const [, name] of source.matchAll(/part\('([a-z-]+)'/g)) {
-        owners.set(name!, (owners.get(name!) ?? new Set()).add(file))
-      }
-    }
-    const shared = [...owners].filter(([, files]) => files.size > 1).map(([name]) => name)
-    const reach = new RegExp(`\\.m-[\\w-]+[^{},;]*?(?<![>+~])\\s\\[data-part='(${shared.join('|')})'\\]`, 'g')
+  it('reaches a part inside a component only through the scope of its owner', () => {
+    const selectors = (css: string) => css.replace(/\{[^{}]*\}/g, '{}').replace(/\s+/g, ' ').replace(/:where\((?:\[data-scope=[^\]]+\](?:, )?)+\)/g, '[data-scope]').replace(/([>+~]) :(?:is|where)\([^()]*\)/g, '$1 *').replace(/(?<=[\w\])]):(?:is|where|not)\([^()]*\)/g, '')
+    const reach = /\.m-[^{};,>+~]*?(?<![>+~]) [\w-]*(?::(?:is|where)\( ?)?\[data-part=[^\]]+\]/g
     const leaks = sheets
-      .filter(sheet => !(sheet.file in PART_LEAKS))
-      .flatMap(sheet => [...sheet.css.matchAll(reach)].filter(([selector]) => !selector.includes('data-scope')).map(([selector]) => `${sheet.file}: ${selector.trim()}`))
+      .filter(sheet => sheet.file !== 'components/scroll-bars.css')
+      .flatMap(sheet => [...selectors(sheet.css).matchAll(reach)].map(([part]) => `${sheet.file}: ${part}`))
     expect(leaks).toEqual([])
   })
 
@@ -159,5 +133,30 @@ describe('locales', () => {
       expect(placeholders(own.get(key) ?? ''), key).toEqual(placeholders(text))
       expect(own.get(key), key).not.toBe('')
     }
+  })
+})
+
+const NATIVE_SCROLL: Record<string, string> = {
+  'components/textarea.css': 'a textarea holds no child for the bar',
+  'components/tabs.css': 'the bar is hidden, the tabs scroll to the chosen one',
+  'components/carousel.css': 'the bar is hidden, the buttons and dots move the slides',
+  'components/app-shell.css': 'the body of a panel given to the aside slot, the shell does not draw it',
+}
+
+const HOSTS: Record<string, string[]> = {
+  'components/scroll-area.css': ['ScrollArea.vue'],
+  'components/dialog.css': ['Dialog.vue'],
+  'components/select.css': ['Select.vue', 'Combobox.vue', 'Menu.vue'],
+  'components/command-palette.css': ['CommandPalette.vue'],
+  'components/table.css': ['DataTable/DataTable.vue'],
+  'components/tree.css': ['Tree.vue'],
+}
+
+describe('scrolling places of the kit', () => {
+  it('draw the bar over the content, or say why the native one stays', () => {
+    const scrolling = sheets.filter(sheet => /overflow(-[a-z]+)?:\s*(auto|scroll)/.test(sheet.css)).map(sheet => sheet.file).sort()
+    expect(scrolling).toEqual([...Object.keys(NATIVE_SCROLL), ...Object.keys(HOSTS)].sort())
+    const bare = Object.values(HOSTS).flat().filter(file => !components.find(component => component.file === file)!.source.includes('<ScrollBars '))
+    expect(bare).toEqual([])
   })
 })

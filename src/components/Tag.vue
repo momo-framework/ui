@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { useId, useSlots } from 'vue'
-import { useT } from '../config.ts'
-import type { Tone } from '../composables/toast.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { useT } from '../state/kit.ts'
+import type { Tone } from '../state/toast.ts'
+import { useDefaults } from '../state/defaults.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
-import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   tone?: Tone
@@ -47,7 +46,7 @@ const slots = useSlots()
       @click="emit('remove')"
     >
       <span :id="`${id}-remove`" hidden>{{ t('remove') }}</span>
-      <Icon :name="ICON.x" />
+      <SystemGlyph name="close" />
     </button>
   </span>
 </template>

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { ref } from 'vue'
-import { Clock, TimePicker, TimeRangePicker } from '../../src/index.ts'
+import { Clock, TimePicker } from '../../src/index.ts'
 import { docs, kit, note } from '../kit.ts'
 
 const meta = {
@@ -13,7 +13,7 @@ A round dial to pick a time of day. The value is the minute of the day, \`0\` to
 
 The arrows move the hand, digits type the time (\`9\`, \`3\`, \`0\` is 09:30), Enter goes on, Home and End jump to the edges. \`min\`, \`max\` and \`unavailable\` grey out what cannot be picked, \`step\` is how the minutes snap.
 
-\`TimePicker\` is a field where the time is typed (\`930\`, \`9.30\`, \`2pm\` all work, the arrows step it) with the dial behind a button. \`TimeRangePicker\` holds a start and an end in one control: the dial walks from the start to the end, moving the start keeps the length, and the length is shown next to the times.
+\`TimePicker\` is a field where the time is typed (\`930\`, \`9.30\`, \`2pm\` all work, the arrows step it) with the dial behind a button. A start and an end live on the page \`TimeRangePicker\`.
 `),
   render: args => ({
     components: kit,
@@ -64,19 +64,5 @@ export const Picker: StoryObj<typeof TimePicker> = {
     await expect((field as HTMLInputElement).value).toMatch(/^0?9:30/)
     await userEvent.click(within(canvasElement).getByRole('button', { name: /Choose a time/ }))
     await waitFor(async () => expect(await within(document.body).findByRole('slider')).toBeVisible())
-  },
-}
-
-export const Range: StoryObj<typeof TimeRangePicker> = {
-  parameters: note('Hours of a day: the start and the end in one control, with the length beside them. The end may be 24:00.'),
-  render: () => ({
-    components: kit,
-    setup: () => ({ from: ref<number | null>(9 * 60), to: ref<number | null>(13 * 60) }),
-    template: '<Field label="Away"><TimeRangePicker v-model:from="from" v-model:to="to" :step="15" /></Field>',
-  }),
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('[data-part="duration"]')).toHaveTextContent('4')
-    await userEvent.click(within(canvasElement).getByRole('button', { name: /Choose a time/ }))
-    await expect(await within(document.body).findByRole('button', { name: /Start/ })).toHaveAttribute('aria-pressed', 'true')
   },
 }

@@ -4,6 +4,7 @@
     --m-input-background-autofill: var(--m-input-background);
     --m-input-autofill-shadow: inset 0 0 0 100vmax var(--m-input-background-autofill);
     --m-scrollbar-size: 0.625rem;
+    --m-scrollbar-inset: 0.125rem;
     --m-scrollbar-thumb: var(--m-border-default);
     --m-scrollbar-thumb-hover: var(--m-border-strong);
     --m-scrollbar-track: transparent;

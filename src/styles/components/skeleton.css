@@ -17,7 +17,7 @@
     aspect-ratio: 1;
   }
   @media (forced-colors: active) {
-    .m-skeleton [data-part='line'] {
+    .m-skeleton :where([data-scope='skeleton'])[data-part='line'] {
       background: GrayText;
     }
   }

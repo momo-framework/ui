@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildSkill } from '../bin/skills/build.mjs'
@@ -29,9 +29,10 @@ const SKILL = '---\nname: momo-demo\ndescription: Demo package of Momo UI. Use w
 
 function demo(overrides: Record<string, string | null> = {}): string {
   const base: Record<string, string> = {
-    'package.json': JSON.stringify({ name: '@momo-framework/demo', version: '1.2.3' }),
+    'package.json': JSON.stringify({ name: '@momo-framework/demo', version: '1.2.3', exports: { '.': { import: './dist/index.js' } } }),
     'tsconfig.json': JSON.stringify({ compilerOptions: { strict: true, module: 'ESNext', moduleResolution: 'Bundler', allowImportingTsExtensions: true, noEmit: true, skipLibCheck: true }, include: ['src'] }),
-    'src/index.ts': 'import Badge from \'./components/Badge.vue\'\n\nexport const components = { Badge }\n\nexport function useDemo(size: number): string {\n  return String(size)\n}\n',
+    'src/catalog.ts': 'export const catalog = [{ name: \'Badge\', entry: \'./components/Badge\', public: true }, { name: \'Hidden\', entry: \'./components/Hidden\', public: false }]\n',
+    'src/index.ts': 'export function useDemo(size: number): string {\n  return String(size)\n}\n',
     'src/components/Badge.vue': '<script setup lang="ts">\ndefineProps<{ label: string, tone?: \'info\' | \'positive\' }>()\n</script>\n\n<template><span>{{ label }}</span></template>\n',
     'src/components/Badge.md': 'A short status next to a name.\n\nPut the word in `label`.\n',
     'skills/momo-demo/SKILL.md': SKILL,
@@ -101,10 +102,10 @@ describe('momo-ui-skills build', () => {
     ['a missing skill', { 'skills/momo-demo/SKILL.md': null }, 'skills/momo-demo/SKILL.md is missing'],
     ['a second skill', { 'skills/other/SKILL.md': SKILL }, 'skills/ holds other besides momo-demo'],
     ['a missing note', { 'src/components/Badge.md': null }, 'src/components/Badge.md is missing'],
-    ['a note of no component', { 'src/components/Ghost.md': 'Nothing.\n' }, 'Ghost.md describes a component that src/index.ts does not register'],
+    ['a note of no component', { 'src/components/Ghost.md': 'Nothing.\n' }, 'Ghost.md describes a component that src/catalog.ts does not list'],
     ['a note that opens with a heading', { 'src/components/Badge.md': '# Badge\n' }, 'must open with a one-line summary'],
     ['a composable without a page', { 'skills/momo-demo/functions/useDemo.md': null }, 'functions/useDemo.md is missing'],
-    ['a page of no export', { 'skills/momo-demo/functions/useGhost.md': 'Nothing.\n' }, 'describes useGhost, which src/index.ts does not export'],
+    ['a page of no export', { 'skills/momo-demo/functions/useGhost.md': 'Nothing.\n' }, 'describes useGhost, which no entry of the package exports'],
     ['no place for the index', { 'skills/momo-demo/SKILL.md': SKILL.replace('{{components}}', '') }, 'has no {{components}} marker for its 1 pages'],
     ['a broken link', { 'skills/momo-demo/references/guide.md': '[x](missing.md)\n' }, 'broken link references/guide.md → missing.md'],
     ['a body over 500 lines', { 'skills/momo-demo/SKILL.md': SKILL + 'line\n'.repeat(500) }, 'the limit is 500'],
@@ -114,7 +115,7 @@ describe('momo-ui-skills build', () => {
   })
 
   it('builds a package without components or an index from its hand-written skill', () => {
-    const dir = demo({ 'src/index.ts': null, 'src/components/Badge.vue': null, 'src/components/Badge.md': null, 'skills/momo-demo/functions/useDemo.md': null })
+    const dir = demo({ 'src/index.ts': null, 'src/catalog.ts': null, 'src/components/Badge.vue': null, 'src/components/Badge.md': null, 'skills/momo-demo/functions/useDemo.md': null })
     expect(buildSkill(dir, quiet)).toMatchObject({ components: [], functions: [] })
     expect(readFileSync(join(dir, 'dist/skills/momo-demo/SKILL.md'), 'utf8')).not.toContain('{{')
   })
@@ -138,6 +139,64 @@ describe('momo-ui-skills install', () => {
       expect(existsSync(join(dir, base, 'momo-ui/references/a.md'))).toBe(true)
       expect(existsSync(join(dir, base, 'momo-phone/SKILL.md'))).toBe(true)
     }
+  })
+
+  const UI = '---\nname: momo-ui\ndescription: The kit.\n---\n'
+  const PHONE = '---\nname: momo-phone\ndescription: The phone.\n---\n'
+  const skill = (dir: string, name: string) => join(dir, '.claude/skills', name)
+
+  it('updates its own files and drops those a new version no longer has', () => {
+    const dir = app({ ui: UI })
+    installSkills(dir, quiet)
+    rmSync(join(dir, 'node_modules/@momo-framework/ui/dist/skills/momo-ui/references'), { recursive: true })
+    installSkills(dir, quiet)
+    expect(existsSync(join(skill(dir, 'momo-ui'), 'references'))).toBe(false)
+    expect(existsSync(join(dir, '.momo-ui-skills'))).toBe(false)
+    expect(readdirSync(join(dir, '.claude/skills'))).toEqual(['momo-ui'])
+  })
+
+  it('copies nothing over files changed by hand, and keeps them aside with force', () => {
+    const dir = app({ phone: PHONE, ui: UI })
+    installSkills(dir, quiet)
+    write(skill(dir, 'momo-ui'), { 'references/a.md': 'Mine.\n', 'references/own.md': 'Own.\n' })
+    write(dir, { 'node_modules/@momo-framework/phone/dist/skills/momo-phone/references/a.md': 'B.\n' })
+    expect(() => installSkills(dir, quiet)).toThrow('.claude/skills/momo-ui/references/a.md, .claude/skills/momo-ui/references/own.md')
+    expect(readFileSync(join(skill(dir, 'momo-phone'), 'references/a.md'), 'utf8')).toBe('A.\n')
+    const lines: string[] = []
+    installSkills(dir, { force: true, log: line => lines.push(line) })
+    expect(lines).toContain('momo-ui-skills: the previous .claude/skills/momo-ui is kept in .momo-ui-skills/.claude/skills/momo-ui')
+    expect(readFileSync(join(skill(dir, 'momo-ui'), 'references/a.md'), 'utf8')).toBe('A.\n')
+    expect(readFileSync(join(dir, '.momo-ui-skills/.claude/skills/momo-ui/references/own.md'), 'utf8')).toBe('Own.\n')
+  })
+
+  it('keeps a skill it did not install in a copy, each time in a new one', () => {
+    const dir = app({ ui: UI })
+    for (const text of ['One.\n', 'Two.\n']) {
+      rmSync(skill(dir, 'momo-ui'), { recursive: true, force: true })
+      write(skill(dir, 'momo-ui'), { 'SKILL.md': text })
+      installSkills(dir, quiet)
+    }
+    expect(readFileSync(join(dir, '.momo-ui-skills/.claude/skills/momo-ui/SKILL.md'), 'utf8')).toBe('One.\n')
+    expect(readFileSync(join(dir, '.momo-ui-skills/.claude/skills/momo-ui-2/SKILL.md'), 'utf8')).toBe('Two.\n')
+  })
+
+  it('puts everything back when a later skill fails', () => {
+    const dir = app({ phone: PHONE, ui: UI })
+    installSkills(dir, quiet)
+    write(dir, { 'node_modules/@momo-framework/phone/dist/skills/momo-phone/references/a.md': 'B.\n', '.momo-ui-skills': 'a file in the way\n' })
+    rmSync(join(skill(dir, 'momo-ui'), '.momo-skill.json'))
+    write(skill(dir, 'momo-ui'), { 'references/a.md': 'Mine.\n' })
+    expect(() => installSkills(dir, quiet)).toThrow()
+    expect(readFileSync(join(skill(dir, 'momo-phone'), 'references/a.md'), 'utf8')).toBe('A.\n')
+    expect(readFileSync(join(skill(dir, 'momo-ui'), 'references/a.md'), 'utf8')).toBe('Mine.\n')
+    expect(readdirSync(join(dir, '.claude/skills')).sort()).toEqual(['momo-phone', 'momo-ui'])
+  })
+
+  it('stops before writing when two packages ship one name', () => {
+    const dir = app({ ui: UI })
+    write(dir, { 'node_modules/@momo-framework/other/dist/skills/momo-ui/SKILL.md': UI })
+    expect(() => installSkills(dir, quiet)).toThrow('@momo-framework/other and @momo-framework/ui both ship a skill momo-ui')
+    expect(existsSync(join(dir, '.claude'))).toBe(false)
   })
 
   it('refuses a broken skill and a project without packages', () => {

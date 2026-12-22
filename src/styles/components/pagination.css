@@ -16,7 +16,7 @@
     padding: 0;
     list-style: none;
   }
-  .m-pagination :is([data-part='page'], [data-part='previous'], [data-part='next']) {
+  .m-pagination :where([data-scope='pagination']):is([data-part='page'], [data-part='previous'], [data-part='next']) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -31,26 +31,30 @@
     cursor: pointer;
   }
 
-  .m-pagination :is([data-part='page'], [data-part='previous'], [data-part='next']):hover:not(:disabled) {
+  .m-pagination
+    :where([data-scope='pagination']):is([data-part='page'], [data-part='previous'], [data-part='next']):hover:not(
+      :disabled
+    ) {
     background: var(--m-surface-hover);
   }
-  .m-pagination [data-part='page'][data-current] {
+  .m-pagination :where([data-scope='pagination'])[data-part='page'][data-current] {
     border-color: var(--m-border-default);
     background: var(--m-surface-base);
     font-weight: var(--m-font-weight-strong);
   }
-  .m-pagination :is([data-part='page'], [data-part='previous'], [data-part='next']):focus-visible {
+  .m-pagination
+    :where([data-scope='pagination']):is([data-part='page'], [data-part='previous'], [data-part='next']):focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
     outline-offset: var(--m-focus-offset);
   }
-  .m-pagination :is([data-part='previous'], [data-part='next']):disabled {
+  .m-pagination :where([data-scope='pagination']):is([data-part='previous'], [data-part='next']):disabled {
     color: var(--m-text-disabled);
     cursor: not-allowed;
   }
-  .m-pagination:dir(rtl) :is([data-part='previous'], [data-part='next']) svg {
+  .m-pagination:dir(rtl) :where([data-scope='pagination']):is([data-part='previous'], [data-part='next']) svg {
     scale: -1 1;
   }
-  .m-pagination [data-part='gap'] {
+  .m-pagination :where([data-scope='pagination'])[data-part='gap'] {
     display: inline-flex;
     align-items: center;
     height: var(--m-control-height-sm);

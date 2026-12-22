@@ -11,7 +11,7 @@ const screenshots = { comparatorName: 'pixelmatch', comparatorOptions: { thresho
 export default defineConfig({
   plugins: [vue()],
   optimizeDeps: {
-    include: ['@momo-framework/motion > gsap/ScrollTrigger', '@momo-framework/motion > gsap/SplitText', '@momo-framework/motion > lenis'],
+    include: ['gsap', 'gsap/CustomEase', 'gsap/ScrollTrigger', 'gsap/SplitText', '@momo-framework/motion', '@momo-framework/motion/gsap', '@momo-framework/motion > lenis', '@momo-framework/themes'],
   },
   test: {
     globals: true,
@@ -38,6 +38,7 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: storybook, storybookScript: 'pnpm storybook --no-open' })],
         test: {
           name: 'storybook',
+          hookTimeout: 90_000,
           setupFiles: ['test/stories.setup.ts'],
           browser: {
             enabled: true,
@@ -49,7 +50,7 @@ export default defineConfig({
       },
       {
         extends: true,
-        resolve: { alias: { vue: 'vue/dist/vue.esm-bundler.js' } },
+        resolve: { alias: [{ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' }] },
         test: {
           name: 'visual',
           include: ['test/visual/**/*.visual.ts'],
@@ -60,6 +61,30 @@ export default defineConfig({
             provider: playwright(),
             instances: [{ browser: 'chromium', viewport: { width: 800, height: 1200 } }],
             expect: { toMatchScreenshot: screenshots },
+            commands: {
+              forcedColors: async ({ page }, active: boolean) => {
+                await page.emulateMedia({ forcedColors: active ? 'active' : 'none' })
+              },
+            },
+          },
+        },
+      },
+      {
+        extends: true,
+        resolve: { alias: [{ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' }] },
+        test: {
+          name: 'engines',
+          include: ['test/visual/{cold,floating,layers,scroll-bars,table,theme-scope,vitals}.visual.ts'],
+          setupFiles: ['test/visual/setup.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            screenshotFailures: false,
+            instances: [
+              { browser: 'firefox', viewport: { width: 800, height: 1200 } },
+              { browser: 'webkit', viewport: { width: 800, height: 1200 }, provider: playwright({ launchOptions: process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {} }) },
+            ],
           },
         },
       },

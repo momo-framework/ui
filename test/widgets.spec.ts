@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { Calendar, Carousel, ColorPicker, CommandPalette, DatePicker, Field, FileUpload, Rating, TagsInput, Tree } from '../src/index.ts'
 import type { PaletteCommand, TreeNode } from '../src/index.ts'
-import { addDays, addMonths, clamp, dateOrder, formatNumeric, monthGrid, parseDate, today, toIso } from '../src/composables/dates.ts'
+import { addDays, addMonths, clamp, dateOrder, formatNumeric, monthGrid, parseDate, today, toIso } from '../src/lib/dates.ts'
 import { inlineStep, isRtl } from '../src/composables/direction.ts'
 import { watchVisible } from '../src/composables/visible.ts'
 
@@ -68,6 +68,10 @@ describe('Rating', () => {
     await root.trigger('mouseleave')
     await wrapper.findAll('input')[4]!.trigger('change')
     expect(wrapper.props('modelValue')).toBe(5)
+    await items[3]!.trigger('mouseenter')
+    await wrapper.setProps({ modelValue: 0 })
+    expect(wrapper.findAll('[data-filled]')).toHaveLength(0)
+    await wrapper.setProps({ modelValue: 5 })
     expect(wrapper.findAll('input')[0]!.attributes('aria-label')).toBe('1 of 5')
 
     await wrapper.setProps({ disabled: true, invalid: true, required: true, label: 'Doctor' })
@@ -152,12 +156,36 @@ describe('TagsInput', () => {
     expect(input.attributes('aria-required')).toBe('true')
   })
 
-  it('takes no paste apart when Enter is the only separator', async () => {
+  it('takes nothing apart without a separator in the paste', async () => {
     const { wrapper } = host({ separators: ['Enter'] })
     const event = new Event('paste', { cancelable: true }) as ClipboardEvent
     Object.defineProperty(event, 'clipboardData', { value: null })
     wrapper.get('input').element.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
+    const none = host({ separators: ['Tab'] })
+    const plain = new Event('paste', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(plain, 'clipboardData', { value: { getData: () => 'a\nb' } })
+    none.wrapper.get('input').element.dispatchEvent(plain)
+    expect(plain.defaultPrevented).toBe(false)
+  })
+
+  it('splits pasted lines, pastes over the selection and keeps what the limit refused', async () => {
+    const { wrapper, tags } = host({ max: 4, separators: ['Enter'] })
+    const input = wrapper.get<HTMLInputElement>('input')
+    const paste = (text: string) => {
+      const event = new Event('paste', { cancelable: true }) as ClipboardEvent
+      Object.defineProperty(event, 'clipboardData', { value: { getData: () => text } })
+      input.element.dispatchEvent(event)
+    }
+    paste('Mold\r\nNuts\r\nDust')
+    await nextTick()
+    expect(tags.value).toEqual(['Mold', 'Nuts', 'Dust'])
+    await input.setValue('Pollen OLD')
+    input.element.setSelectionRange(7, 10)
+    paste('X\nCats\nDogs')
+    await nextTick()
+    expect(tags.value).toEqual(['Mold', 'Nuts', 'Dust', 'Pollen X'])
+    expect(input.element.value).toBe('Cats Dogs')
   })
 })
 
@@ -170,14 +198,14 @@ describe('FileUpload', () => {
     const wrapper = mount(defineComponent({
       components: { FileUpload },
       setup: () => ({ files, refuse: (f: File, reason: string) => refused.push(`${reason}:${f.name}`) }),
-      template: '<FileUpload v-model="files" multiple accept=".pdf, image/*, text/plain" :max-bytes="2048" :max-files="3" @refuse="refuse" />',
+      template: '<FileUpload v-model="files" multiple accept=".pdf, image/*, text/plain," :max-bytes="2048" :max-files="3" @refuse="refuse" />',
     }))
     const input = wrapper.get('input')
-    Object.defineProperty(input.element, 'files', { value: [file('scan.pdf', 'application/pdf'), file('photo.png', 'image/png', 1500), file('notes.txt', 'text/plain'), file('virus.exe', 'application/x-msdownload'), file('huge.pdf', 'application/pdf', 4096), file('fourth.pdf', 'application/pdf')], configurable: true })
+    Object.defineProperty(input.element, 'files', { value: [file('scan.pdf', 'application/pdf'), file('photo.png', 'image/png', 1500), file('notes.txt', 'text/plain'), file('virus.exe', 'application/x-msdownload'), file('unknown', ''), file('huge.pdf', 'application/pdf', 4096), file('fourth.pdf', 'application/pdf')], configurable: true })
     await input.trigger('change')
     expect(files.value.map(f => f.name)).toEqual(['scan.pdf', 'photo.png', 'notes.txt'])
-    expect(refused).toEqual(['type:virus.exe', 'size:huge.pdf', 'count:fourth.pdf'])
-    expect(wrapper.findAll('[data-part="size"]').map(size => size.text())).toEqual(['10 B', '1.5 KB', '10 B'])
+    expect(refused).toEqual(['type:virus.exe', 'type:unknown', 'size:huge.pdf', 'count:fourth.pdf'])
+    expect(wrapper.findAll('[data-part="size"]').map(size => size.text())).toEqual(['10 bytes', '1.5 kB', '10 bytes'])
     expect(wrapper.get('[data-part="label"]').text()).toBe('Choose files')
     expect(wrapper.get('[data-part="hint"]').text()).toBe('or drop here')
     await wrapper.findAll('[data-part="remove"]')[1]!.trigger('click')
@@ -197,6 +225,8 @@ describe('FileUpload', () => {
     await drop([file('b.pdf', 'application/pdf')])
     expect((wrapper.props('modelValue') ?? []).map((f: File) => f.name)).toEqual(['b.pdf'])
     await drop(undefined)
+    expect((wrapper.props('modelValue') ?? []).map((f: File) => f.name)).toEqual(['b.pdf'])
+    await wrapper.get('[data-part="remove"]').trigger('click')
     expect(wrapper.props('modelValue')).toEqual([])
     await wrapper.setProps({ disabled: true, invalid: true, required: true })
     await zone.trigger('dragenter')
@@ -208,11 +238,32 @@ describe('FileUpload', () => {
     expect(wrapper.get('[data-part="label"]').text()).toBe('Passport scan')
   })
 
+  it('keeps the chosen single file when its replacement is refused or the choice is cancelled', async () => {
+    const refused: string[] = []
+    const wrapper = mount(FileUpload, { props: { 'accept': 'application/pdf', 'maxBytes': 2048, 'modelValue': [], 'onUpdate:modelValue': (value: File[]) => wrapper.setProps({ modelValue: value }), 'onRefuse': (f: File, reason: string) => refused.push(`${reason}:${f.name}`) } })
+    const input = wrapper.get('input')
+    const pick = async (files: File[]) => {
+      Object.defineProperty(input.element, 'files', { value: files, configurable: true })
+      await input.trigger('change')
+    }
+    const names = () => (wrapper.props('modelValue') ?? []).map((f: File) => f.name)
+    await pick([file('scan.pdf', 'application/pdf')])
+    await pick([file('notes.txt', 'text/plain')])
+    expect(names()).toEqual(['scan.pdf'])
+    await pick([file('huge.pdf', 'application/pdf', 4096)])
+    expect(names()).toEqual(['scan.pdf'])
+    await pick([])
+    expect(names()).toEqual(['scan.pdf'])
+    expect(refused).toEqual(['type:notes.txt', 'size:huge.pdf'])
+    await wrapper.get('[data-part="remove"]').trigger('click')
+    expect(names()).toEqual([])
+  })
+
   it('writes megabytes and a large file in its unit', async () => {
     const big = file('x.bin', '', 0)
     Object.defineProperty(big, 'size', { value: 3 * 1024 ** 4 })
     const wrapper = mount(FileUpload, { props: { modelValue: [big] } })
-    expect(wrapper.get('[data-part="size"]').text()).toBe('3072.0 GB')
+    expect(wrapper.get('[data-part="size"]').text()).toBe('3.3 TB')
   })
 })
 
@@ -273,11 +324,12 @@ describe('Tree', () => {
     expect(expanded.value).toEqual(['cardio'])
   })
 
-  it('opens a branch with a click and takes a size', async () => {
+  it('opens a disabled branch with a click without selecting it and takes a size', async () => {
     const wrapper = mount(Tree, { props: { nodes: [{ id: 'shut', label: 'Shut', disabled: true, children: [{ id: 'inner', label: 'Inner' }] }], size: 'lg' } })
     expect(wrapper.get('[role="tree"]').attributes('data-size')).toBe('lg')
     await wrapper.get('[data-node-id="shut"]').trigger('click')
-    expect(wrapper.emitted('update:expanded')).toBeUndefined()
+    expect(wrapper.emitted('update:expanded')).toEqual([[['shut']]])
+    expect(wrapper.emitted('update:selected')).toBeUndefined()
     expect(mount(Tree, { props: { nodes } }).get('[role="tree"]').attributes('data-size')).toBe('md')
   })
 
@@ -408,6 +460,30 @@ describe('typed dates', () => {
     expect(parseDate('12.04.90', 'ru')).toBeNull()
     expect(parseDate('12.04', 'ru')).toBeNull()
     expect(formatNumeric('1990-04-12', 'ru')).toBe('12.04.1990')
+  })
+
+  it('reads only digits and the separators of a date', () => {
+    expect(parseDate('abc12xyz31xyz2026', 'en-US')).toBeNull()
+    expect(parseDate('12/31/2026 x', 'en-US')).toBeNull()
+    expect(parseDate(' 12-31-2026 ', 'en-US')).toBe('2026-12-31')
+    expect(parseDate('12 31 2026', 'en-US')).toBe('2026-12-31')
+    expect(parseDate('31.12.2026', 'ru')).toBe('2026-12-31')
+  })
+
+  it('reads back what each language writes', () => {
+    for (const locale of ['ar-EG', 'ru', 'hy', 'en', 'th-TH', 'fa-IR', 'ko']) {
+      expect(parseDate(formatNumeric('2026-12-31', locale), locale), locale).toBe('2026-12-31')
+    }
+    expect(formatNumeric('2026-12-31', 'th-TH')).toContain('2026')
+  })
+
+  it('keeps years below a hundred and stops at 9999', () => {
+    expect(parseDate('01.03.0099', 'ru')).toBe('0099-03-01')
+    expect(parseDate('29.02.0100', 'ru')).toBeNull()
+    expect(parseDate('28.02.0100', 'ru')).toBe('0100-02-28')
+    expect(parseDate('31.12.9999', 'ru')).toBe('9999-12-31')
+    expect(parseDate('01.01.0000', 'ru')).toBeNull()
+    expect(addMonths('0099-01-31', 1)).toBe('0099-02-28')
   })
 })
 
@@ -596,6 +672,70 @@ describe('CommandPalette', () => {
     wrapper.unmount()
   })
 
+  it('walks interleaved groups in the order they stand on the screen', async () => {
+    const mixed: PaletteCommand[] = [
+      { id: 'a1', label: 'A one', group: 'A' },
+      { id: 'b1', label: 'B one', group: 'B' },
+      { id: 'a2', label: 'A two', group: 'A', disabled: true },
+      { id: 'a3', label: 'A three', group: 'A' },
+    ]
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: { commands: mixed, open: true } })
+    await tick()
+    const input = document.querySelector<HTMLInputElement>('[data-part="input"]')!
+    const drawn = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    expect(drawn.map(option => option.textContent?.trim())).toEqual(['A one', 'A two', 'A three', 'B one'])
+    const walked: string[] = []
+    for (let i = 0; i < 4; i++) {
+      walked.push(document.getElementById(input.getAttribute('aria-activedescendant')!)!.textContent!.trim())
+      input.dispatchEvent(key('ArrowDown'))
+      await tick()
+    }
+    expect(walked).toEqual(['A one', 'A three', 'B one', 'A one'])
+    input.dispatchEvent(key('ArrowUp'))
+    input.dispatchEvent(key('ArrowUp'))
+    input.dispatchEvent(key('Enter'))
+    expect(wrapper.emitted('run')).toEqual([[mixed[1]]])
+    wrapper.unmount()
+  })
+
+  it('has no active command while every one is disabled, and takes the first that becomes open', async () => {
+    const closed: PaletteCommand[] = [{ id: 'x', label: 'X', disabled: true }, { id: 'y', label: 'Y', disabled: true }]
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: { commands: closed, open: true } })
+    await tick()
+    const input = document.querySelector<HTMLInputElement>('[data-part="input"]')!
+    const selected = () => document.querySelectorAll('[role="option"][aria-selected="true"]').length
+    expect(input.getAttribute('aria-activedescendant')).toBeNull()
+    expect(selected()).toBe(0)
+    for (const name of ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter']) {
+      input.dispatchEvent(key(name))
+    }
+    await tick()
+    expect(selected()).toBe(0)
+    expect(wrapper.emitted('run')).toBeUndefined()
+
+    await wrapper.setProps({ commands: [closed[0]!, { id: 'z', label: 'Z' }] })
+    await tick()
+    expect(document.getElementById(input.getAttribute('aria-activedescendant')!)?.textContent?.trim()).toBe('Z')
+    input.dispatchEvent(key('ArrowUp'))
+    input.dispatchEvent(key('Enter'))
+    expect(wrapper.emitted('run')).toEqual([[{ id: 'z', label: 'Z' }]])
+    wrapper.unmount()
+  })
+
+  it('runs nothing on the Enter that ends typing a composed word, and one command on the next Enter', async () => {
+    const wrapper = mount(CommandPalette, { attachTo: document.body, props: { commands, open: true } })
+    await tick()
+    const input = document.querySelector<HTMLInputElement>('[data-part="input"]')!
+    input.dispatchEvent(new CompositionEvent('compositionstart'))
+    input.dispatchEvent(key('Enter', { isComposing: true }))
+    input.dispatchEvent(key('Enter', { keyCode: 229 } as KeyboardEventInit))
+    input.dispatchEvent(new CompositionEvent('compositionend'))
+    expect(wrapper.emitted('run')).toBeUndefined()
+    input.dispatchEvent(key('Enter'))
+    expect(wrapper.emitted('run')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
   it('filters, walks past disabled commands and runs one', async () => {
     const wrapper = mount(CommandPalette, { attachTo: document.body, props: { 'commands': commands, 'open': true, 'onUpdate:open': (value: boolean) => wrapper.setProps({ open: value }) } })
     await tick()
@@ -675,6 +815,7 @@ describe('CommandPalette', () => {
       'query': '',
       'loading': true,
       'shortcut': false as const,
+      'filtering': 'server' as const,
       'open': false,
       'onUpdate:open': (value: boolean) => wrapper.setProps({ open: value }),
       'onUpdate:query': (value: string) => wrapper.setProps({ query: value }),
@@ -704,5 +845,75 @@ describe('CommandPalette', () => {
     await tick()
     expect(searched).toEqual(['', 'zzz', ''])
     wrapper.unmount()
+  })
+})
+
+describe('Calendar months and years', () => {
+  const calendar = (props: Record<string, unknown>) => mount(Calendar, { attachTo: document.body, props: { 'onUpdate:modelValue': () => {}, ...props } })
+
+  it('keeps the day inside a shorter month and a year without 29 February', async () => {
+    const january = calendar({ modelValue: '2026-01-31' })
+    await january.get('[data-part="title"] button').trigger('click')
+    await january.findAll('[data-part="cell"]')[1]!.trigger('click')
+    await flushPromises()
+    expect(january.get('[tabindex="0"][data-date]').attributes('data-date')).toBe('2026-02-28')
+    expect(document.activeElement).toBe(january.get('[data-date="2026-02-28"]').element)
+    january.unmount()
+
+    const leap = calendar({ modelValue: '2024-02-29' })
+    await leap.get('[data-part="title"] button').trigger('click')
+    await leap.get('[data-part="title"] button').trigger('click')
+    await leap.findAll('[data-part="cell"]').find(cell => cell.text() === '2025')!.trigger('click')
+    await leap.findAll('[data-part="cell"]')[1]!.trigger('click')
+    await flushPromises()
+    expect(leap.get('[tabindex="0"][data-date]').attributes('data-date')).toBe('2025-02-28')
+    await leap.get('[data-part="title"] button').trigger('click')
+    await leap.get('[data-part="title"] button').trigger('click')
+    await leap.get('[data-part="cells"]').trigger('keydown', { key: 'ArrowRight' })
+    leap.unmount()
+  })
+
+  it('builds four formatters for a month of days and asks about each day once', () => {
+    const real = Intl.DateTimeFormat
+    let built = 0
+    vi.stubGlobal('Intl', { ...Intl, DateTimeFormat: function (...args: ConstructorParameters<typeof Intl.DateTimeFormat>) {
+      built += 1
+      return new real(...args)
+    } })
+    const asked: string[] = []
+    const wrapper = mount(Calendar, { props: { modelValue: '2026-01-31', locale: 'fr-CA', unavailable: (date: string) => {
+      asked.push(date)
+      return false
+    } } })
+    vi.unstubAllGlobals()
+    expect(built).toBeLessThanOrEqual(4)
+    expect(asked).toHaveLength(42)
+    wrapper.unmount()
+  })
+
+  it('follows a start set from outside and moved limits', async () => {
+    const wrapper = calendar({ range: { from: null, to: null } })
+    await wrapper.setProps({ range: { from: '2030-07-04', to: null } })
+    expect(wrapper.get('[tabindex="0"][data-date]').attributes('data-date')).toBe('2030-07-04')
+    await wrapper.setProps({ min: '2030-08-10' })
+    expect(wrapper.get('[tabindex="0"][data-date]').attributes('data-date')).toBe('2030-08-10')
+    await wrapper.setProps({ range: { from: null, to: null } })
+    wrapper.unmount()
+  })
+
+  it('moves the mark of today after midnight and on return to the tab', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date(2026, 2, 12, 23, 59, 30))
+    const wrapper = calendar({ modelValue: '2026-03-12' })
+    expect(wrapper.get('[aria-current="date"]').attributes('data-date')).toBe('2026-03-12')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(wrapper.get('[aria-current="date"]').attributes('data-date')).toBe('2026-03-13')
+    vi.setSystemTime(new Date(2026, 2, 14, 10))
+    document.dispatchEvent(new Event('visibilitychange'))
+    await nextTick()
+    expect(wrapper.get('[aria-current="date"]').attributes('data-date')).toBe('2026-03-14')
+    expect(wrapper.props('modelValue')).toBe('2026-03-12')
+    wrapper.unmount()
+    vi.useRealTimers()
   })
 })

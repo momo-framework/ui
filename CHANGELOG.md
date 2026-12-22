@@ -6,6 +6,194 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-22
+
+### Moving from 0.21
+
+| 0.21 | 0.22 |
+| --- | --- |
+| `import MomoUI from '@momo-framework/ui'` registers every component | the same from `@momo-framework/ui/all`; the root plugin registers none, components are imported by name |
+| `prefix` of the plugin | `prefix` of the plugin of `@momo-framework/ui/all` |
+| `components: false` of the plugin | the plugin of `@momo-framework/ui` |
+| `components`, `ComponentName` from the root | `@momo-framework/ui/all` |
+| `Message`, `MessageGroup`, `ConversationItem`, `DateDivider` from the root and in `styles.css` | `@momo-framework/ui/conversation` and `@momo-framework/ui/conversation.css` |
+| `Motion`, `MotionGroup`, `useMotion`, `motionTransition`, `pageTransition`, `defineMotionPreset`, `v-reveal` and the rest of motion from the root | `@momo-framework/motion` |
+| `useGsap` from the root | `@momo-framework/motion/gsap` |
+| `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll` from the root, `motion: { smooth: true }` | `@momo-framework/motion/smooth`, `motion: { smooth: smoothScroll() }`, and the app installs `lenis` |
+| presets on GSAP (`pop`, `bounce`, `elastic`, `flip-x` and others) and `v-reveal` work at once | the app installs `gsap` and passes `motion: { engine: gsapEngine() }` from `@momo-framework/motion/gsap` |
+| `addDays`, `addMonths`, `firstDayOf`, `formatNumeric`, `fromIso`, `parseDate`, `today`, `toIso`, `IsoDate` from the root | `@momo-framework/ui/dates` |
+| `formatDuration`, `formatTime`, `hourCycleOf`, `parseDuration`, `parseTime`, `DayMinute`, `HourCycle` from the root | `@momo-framework/ui/times` |
+| `rules`, `Rule` from the root | `@momo-framework/ui/rules` |
+| `registerMessages(code, words)` | `messages: { [code]: words }` of the plugin |
+| `@momo-framework/ui/components/DataTable.drag`, `Glyph` and other inner files | closed; `@momo-framework/ui/components/<Name>` opens the 89 public components |
+| any key in `defaults` and `pt` | only the names of the kit: `defaults: { Buton: … }` and `pt: { button: { cell: … } }` are errors of TypeScript. A component of your own joins through `interface DefaultProps` and `interface PartNames` in `declare module '@momo-framework/ui'` |
+| `v-model` of `Select` and `Accordion` typed as one value or a list | the type follows `multiple`: a list with it, one value without it, both when `multiple` is a variable |
+| `import type { SelectOption } from '@momo-framework/ui/components/Select'` | the same type from `@momo-framework/ui` |
+
+### Changed
+
+- The plugin of the root sets the kit up and registers no components, so a page with a few of them does not carry the table and the calendar: the plugin alone is 10.1 KB gzip, the full install 93 KB.
+- An app without presets on GSAP installs neither GSAP nor Lenis.
+- `@momo-framework/ui/dates`, `/times` and `/rules` run in Node without Vue: `parseDate` alone is 0.9 KB gzip.
+- Toasts, the confirm dialog, the scheme, the language and the theme belong to one app. Two apps on a page do not see each other, and two requests on a server do not share a preset or a language. A call outside of a component reaches the app installed last.
+- An app that is unmounted stops its timers, answers its open question with `false` and gives `lang`, `dir`, the preset and the tokens of the page back.
+- `withViewTransition` returns a promise.
+- Sizes in `FileUpload` count 1,000 bytes in a kilobyte and follow the language: `2,5 МБ`, `2.5 MB`. `formatBytes(bytes, locale)` is public.
+- Dialogs, menus, tooltips, toasts and the other overlays are played by the browser through the Web Animations API. A page that opens them makes no request for GSAP, and the first one is animated too.
+- `speed`, `reducedMotion` and `presets` of `motion` belong to the app they are given to.
+- `ThemeScope` without a `scheme` writes only the tokens that differ from the theme around it: 20 blocks with `density="compact"` take 21.8 KB of HTML from the server, 0.7 KB with gzip.
+
+### Added
+
+- `Actions`: buttons from the items of a menu. The ones without room move into "More actions", with the same words and handlers. It works in `Toolbar`, `ButtonGroup` and a row of `Stack`.
+- `Select` and `Combobox` take records of the app: `value-key="code" label-key="name"`. The model keeps the type of the code, the slots get the record.
+- `v-model:values` of `Form` and `field('email')` in its slot bind a control by the name of the field, written once and checked by TypeScript. The form gives a new object and never writes into yours.
+- `useSubmit()`: one request at a time, the words of a failure and a retry.
+- `useUploads()`: a queue of files with progress, a cancel and a retry for each one. The app decides how a file is sent.
+- The choice of a whole result of the server: `v-model:except` of `DataTable`, `total` and `@all` of `SelectionBar`, and `useSelection()` that counts. A row unchecked after "Select all 1240" stays unchecked on the other pages.
+- `defineColumns<Row>()` checks the keys of the columns against the row and types `value` in `format`.
+- `defineDefaults()` and typed `defaults` and `pt`: the editor lists the components, their props and their parts.
+- `icon` and `trailing-icon` of `Button`. Without a text the button is square, and the kit warns when it has no `aria-label`.
+- `v-model:range` of `DateRangePicker` and `TimeRangePicker`: both ends in one object that changes once per choice.
+- The fifth argument of `useDraft` keeps the message of a control quiet while its text is still being typed; `Form` refuses the submit all the same.
+- `useToast().promise(task, { loading, success, error })` shows one card that waits and then tells the result.
+- `useConfirm({ busy: 'queue' })` keeps the next question waiting while one is open.
+- `timeZone` of the plugin and `today` of `Calendar`: the server and the browser mark the same day.
+- `messages` of the plugin: your own words for a language, or a language of your own. Missing words come from the kit.
+- Regional languages: `ru-RU` reads the Russian words, also with vue-i18n. A language added to vue-i18n later gets the words of the kit too.
+- `@momo-framework/ui/catalog` lists every component with its name, entry and group.
+- `decorative` of `Spinner` hides it from screen readers when a text next to it says the same.
+- `momo-ui-skills --force` replaces skill files changed by hand and keeps a copy in `.momo-ui-skills`.
+- `momo-ui-icons` draws the icons named in `src/icons.json` into `src/icons.ts`, so a package ships only the glyphs it uses. `--check` finds a file that no longer matches.
+- `@momo-framework/ui/vitals`: `watchInteractions()` measures INP at the visitors by version, route, device and kind of interaction, and names the part of the kit that was touched. No text and no value of a field is sent. `compareInteractions()` gives p75 of two releases and says when there are too few visits.
+
+### Fixed
+
+- `useConfirm({ busy: 'queue' })` keeps the order of questions: one asked right after an answer no longer passes those that wait.
+- `Actions` counts the room again when `size` changes, before that buttons could leave the bar.
+- `FileUpload` with a spare comma in `accept` no longer takes files of an unknown type.
+- `ScrollArea` and every list with its own scroll bars keep the bars at the edge in Safari on a right-to-left page. The bars went away with the content on a sideways scroll and made the content wider.
+- The server renders a `DataTable` of 10,000 rows in 150 ms instead of 198 ms, and 1,000 rows in 11 ms instead of 15 ms.
+- `AppShell` with `header="full"` gives the page its whole width below the `breakpoint`. The content used to stand in a narrow column at the end of the window.
+- `virtual` lists measure each row by its key. A table with notes of one line and of ten reaches its last row, and the rows in view stay in place on the way back. The height used to be one average for all.
+- A `DataTable` that scrolls only down can be reached and scrolled from the keyboard.
+- A `DataTable` drawn by the server keeps its columns when the page wakes up in a frame of 591.6 px. The width was rounded, so a column came and went.
+- `Combobox` tells screen readers that nothing is found, that the search failed or that the query is too short. These words were only on the screen.
+- The chosen stars of `Rating` are filled, not only coloured, and on a touch screen a score that was reset no longer keeps the stars of the last tap.
+- `SegmentedControl` stays inside a phone of 320 px with long labels: they end with an ellipsis.
+- `NumberInput` with a `format` written in the template keeps a wrong text until it is corrected. Any redraw of the page used to put the last good number back and let the form through.
+- `aria-label` of a `Select` inside a `Field` names the list. The label of the field used to take its place.
+- `MessageKey` and `Messages` keep their names of keys in an app with `skipLibCheck: false`: the published types pointed to a file that is not in the package. CI reads every entry and every component with TypeScript in the modes Bundler and NodeNext.
+- A toast stays while the focus is inside, also after the pointer has left it.
+- No ripple in an app with `motion: false` and with reduced motion in the system.
+- A language written with its script gets the right direction: `az-Arab` is right to left, `ar-Latn` is left to right.
+- A limit lowered from 1,000 toasts to 3 closes the extra ones in one pass.
+- `momo-ui-skills` checks every skill, name and changed file before it writes, and puts the previous skills back when a copy fails. It used to delete the folder of a skill with the changes in it.
+- An own preset given in `motion.presets` can be named in `motion.overlays` of the same install.
+- A button removed while it is pressed takes its ripple and the listeners of the window with it, and a ripple ends only with the pointer that started it.
+- The bar of a scroll area shorter than 48 px has a thumb smaller than its track, so it can be dragged.
+
+## [0.21.0] - 2026-12-22
+
+### Added
+
+- Overlay scroll bars: `ScrollArea`, `Dialog`, `DataTable`, `Tree`, `Menu`, `Select`, `Combobox` and `CommandPalette` draw the bar over the content, so the width of the content is the same with an overflow and without. The scrolling stays native. `ScrollArea` takes `type` (`hover`, `scroll`, `always`), the token `--m-scrollbar-inset` sets the gap around the thumb.
+- `min` and `grow` of a `DataTable` column: the free width goes to the columns that grow, by their shares.
+- `validity` event of `NumberInput`, `TimePicker`, `TimeRangePicker` and `DurationInput`. A text they cannot read is an error of the `Field` around them, and `Form` does not submit until it is corrected. A reset of the form puts the last value back into the text. `useField` contexts of an app may take the same drafts through `draft`.
+- Messages `out_of_range` and `number_format` in English, Russian and Armenian.
+- `source(query, signal)` of `Combobox` loads the options itself: a late answer is dropped, closing or unmounting aborts the wait, a failure shows "Search failed" with Try again.
+- `strict` of `Combobox`, on by default: the value is cleared once the text no longer matches the chosen label.
+- `filtering` of `Select` and `CommandPalette` (`local` or `server`).
+- `virtual` of `CommandPalette` draws only the commands in view; PageUp and PageDown move by ten.
+- `lazy` nodes and `load(node, signal)` of `Tree`, with a wait row, an error row and Try again.
+- `id` of `NavItem` and `MenuItem` keeps the open section, the focus and the open submenu while items change.
+- `href` and `to` of `Card` put a stretched link on its title.
+- Keyboard for the chips of `Select`: the left arrow walks them, Delete or Backspace removes the current one, a live region names it.
+- A press on the grip of a reorderable `DataTable` picks a row, a press on another grip puts it there; Escape cancels.
+- `useDraft` and `useEmptyWhen` are public, with notes.
+- Messages `range_reversed`, `carousel`, `slide_kind`, `row_picked`, `retry`, `search_failed`, `load_failed`, `chip_current`, `chip_removed` and `chips_hint` in English, Russian and Armenian.
+- `@momo-framework/ui/styles`: `momoStyles({ components: ['Button'] })` for Vite and `stylesFor(['Button'])` give the styles of the named components and of those inside them. Button with its spinner is 3.5 KB gzip, `styles.css` is 23.2 KB.
+
+### Changed
+
+- `ThemeScope` inside a `ThemeScope` starts from the theme of the outer one and keeps its scheme and direction. It used to start from the theme of the app.
+- `css.prefix` of the plugin is gone from the types, and a value other than `m` throws: the styles read `--m-*`, so any other prefix left the kit without colours. `toCss()` of the themes package still takes a prefix for a stylesheet of your own.
+- With `reset: false` the accent, the caret and the selection of the page keep their colours; the kit sets them only on its own elements.
+- `scrollbar` of `ScrollArea` is `overlay` by default; `scrollbar="thin"` brings the thin native bar back.
+- The content of `HoverCard` is mounted only while the card is open: a page with 500 closed cards holds none of their content.
+- The fade of a theme or language change takes `--m-motion-normal` (200 ms in Material) instead of `--m-motion-slow`.
+- `Select` and `CommandPalette` filter by themselves while a `search` listener is bound; pass `filtering="server"` for the old behaviour. Local search ignores case and accents.
+- `Field` keeps an error given by the app until the value changes, `false` of a checkbox counts as an answer and the hint stays in `aria-describedby`.
+- A click on a disabled branch of `Tree` opens it without selecting it, the same as the arrows and `*`.
+- Clickable rows of `DataTable` have one Tab stop and move with the arrow keys; cells with `role="button"`, editable text or `data-row-click="ignore"` keep their clicks.
+- `Calendar` builds four label formatters per month instead of 57 and moves the mark of today at midnight.
+
+### Fixed
+
+- The colours of a `ThemeScope` are right in the HTML from the server. The quotes in its styles were escaped, so the browser skipped the rules until the page woke up.
+- `Select` and `Combobox` with a long list no longer show an empty popup after `End` is pressed while the popup is still opening.
+- A component in a slot of another keeps its look. Rules such as `.m-table [data-part='toggle']` reached parts of a `Tree` in a cell; every rule now names the component that owns the part, and the specificity is the same.
+- Popups of `Select`, `Combobox`, `Menu`, `Popover`, `HoverCard`, `Tooltip` and `Dialog` in a `ThemeScope` keep its colours, density, scheme and direction after they move to `body`.
+- `ScrollArea` with `unstyled` takes no scrollbar class.
+- `DataTable` drawn by the server hides the columns with a `priority` by container queries before the first paint, so the columns do not jump when the page wakes up.
+- A long link in a cell of `DataTable` ends with an ellipsis instead of running under the next column. Sortable headers end with an ellipsis too, and a cut cell or header shows its whole text in `title`.
+- `Tooltip` and `HoverCard` open on the focus of the keyboard only: the focus a closed menu gives back to its button no longer leaves a tooltip on the screen.
+- `Tooltip` and `HoverCard` add and remove only their own id in `aria-describedby`; the hint and the error of a field stay.
+- `HoverCard` stays open while the focus is in it, whichever way the pointer goes, and does not open again after Escape until the next hover or focus.
+- `parseTime` reads a whole text only: `abc9xyz30`, `-9:20` and `9:20 am pm` are no longer times.
+- `TimeRangePicker` keeps 24:00 at the end after a blur in the 12-hour cycle, and leaves the end empty when the moved one is `unavailable`. It is invalid when an end falls out of changed limits.
+- `parseDuration` answers `null` to a length above `Number.MAX_SAFE_INTEGER` instead of `Infinity`.
+- A `step` of zero, below zero or `NaN` no longer turns a time or a length into `NaN`: such a step counts as 5.
+- `NumberInput` reads decimals only: `0x10`, `0b10`, `1e5` and `1e999` keep the last value, stay in the field and mark it invalid instead of sending 16, 2, 100000 or `Infinity`. It reads back its own currency, percent and groups.
+- `DatePicker` and `DateRangePicker` report a text they cannot read or a day out of limits to the `Field`, so `Form` does not submit it. The wrong end of a range takes the focus.
+- `NumberInput` keeps the scale of percents, reads groups the way the locale writes them and stays inside the limits after rounding.
+- `parseDate` reads only digits and separators, local digits and the Gregorian year in every locale.
+- `PinInput` completes once and takes a two-digit autofill.
+- `Form` focuses the first control that can take the focus; tabindex -1 and disabled fieldsets are skipped.
+- `TagsInput` splits pasted lines with CRLF and pastes over the selection. A time picker without the end of the day refuses 24:00. `parseDuration` reads the unit words of the locale.
+- Choosing February from 31 January in `Calendar` lands on the 28th.
+- `Tabs` keep one enabled tab in the Tab order when the model is missing or disabled. `Pagination` and `Progress` take only sane numbers. `Carousel` measures from the right edge in RTL and translates its roles. `Avatar` takes whole graphemes for initials.
+- `DataTable` drags read geometry once a frame, follow only their own pointer and stop when the rows go away. Keys `1` and `"1"` stay apart.
+- `useVirtual` shows the last rows after a filter under a deep scroll and watches the list element.
+- A `DataTable` column of `160px` stays 160px at any root font size; `grow` below zero, `NaN` or `Infinity` counts as zero.
+- `Tree` draws a branch 5000 levels deep and cuts a node that is its own ancestor with a warning.
+- `Combobox` keeps no active option under `minLength`, `Select` opens on an enabled picked option.
+- Two floating layers on one button share one anchor name, and the anchor name of the app comes back after the last one has left. A new anchor, popup, width or gap applies to an open layer; with CSS anchors the drawn side is read again on scroll.
+- A layer placed by script stays inside `visualViewport`, above a phone keyboard.
+- Two dialogs opened in one tick give the focus to the top one only. A dialog whose opener was removed gives the focus to the next row or to `restore` of `useFocusTrap`.
+- A panel added to `body` after a dialog opened is inert too; a toast, tooltip or hover card of another app no longer stays reachable behind a modal.
+- Escape and an outside press close only the top layer of their own document.
+- `useScrollLock` pads the left side in RTL and adds no padding under `scrollbar-gutter: stable`.
+- Overflow of `ScrollArea` watches only the added and removed children and measures once a frame. The thumb follows only the pointer that took it.
+- A failed motion engine ends the enter and the leave of an overlay once and says which kind failed.
+- In forced colors (Windows high contrast) `ScrollArea` and the other overlay bars give the place back to the system scroll bars.
+- `DataTable` with `reorderable` warns only when a local `sort` is set, not for every sortable column.
+- Icons: every glyph of the kit is its own export of `@momo-framework/ui/icons`, one glyph is 187 B gzip. `icons.system` of the plugin replaces the icons the kit draws itself (`close`, `expand`, `collapse`, `previous`, `next`, `check`, `clear`) in every component. A collection of the app wins over the bridge. Names like `lucide:x` are known after `install` or the plugin; without them call `registerIconCollection('lucide', LUCIDE)`. Collections given to `install` belong to that app only. A registered collection draws icons already on the page, aliases resolve on first use, a fetched SVG passes an allow list of elements and attributes.
+
+## [0.20.11] - 2026-12-17
+
+### Fixed
+
+- `FileUpload` with one file keeps the chosen file when its replacement is refused (type, size) or the choice is cancelled; only the remove button clears it.
+- `rules.pattern` checks a global or sticky `RegExp` the same way every time: it works on its own copy without `g` and `y`, so `lastIndex` of one field no longer fails the next, and the caller's `RegExp` is left alone.
+- `useConfirm` answers no to the open question when the last `ConfirmDialog` leaves the page; a new host starts empty instead of holding a promise that never settles.
+- `Form` focuses the first field that is still wrong and still on the page after `invalid`: a field the page hid or fixed in its handler no longer throws a `TypeError`.
+- `Combobox` drops the search waiting for its pause when an option is picked or the list closes, so a late `search` no longer reopens stale results.
+- `Select` keeps the active option over a new answer of the server, falls back to the picked option, then to the first open one, and to none on an empty answer; Enter never picks a row that is gone.
+- `CommandPalette`, `Select`, `Combobox`, `TagsInput` and `NumberInput` ignore keys while a word is being composed (IME): the Enter that ends a composed word no longer runs a command or picks an option. One check, `composing()`, for the whole kit.
+- `CommandPalette` walks its groups in the order they stand on the screen, groups are built in one pass, and with every command disabled no command is active and `aria-activedescendant` is empty.
+- `Select` with chips finds each picked option in a map instead of searching the list per value.
+- A repeated toast keeps the holds on it (pointer, queue) and takes the duration of the repeat; a toast that waits forever keeps its hold when a repeat gives it a time.
+- `useVirtual` disposed before its first tick no longer attaches a scroll listener and a `ResizeObserver` to a scroller that outlives it; a start planned for an old scroller is skipped.
+
+## [0.20.10] - 2026-12-16
+
+### Fixed
+
+- `Dialog` and `ToastViewport` take the attributes of the parent (classes, the scoped-style id of the component around them) on their layer: their root is a `Teleport`, so Vue could not hand them on and warned "Extraneous non-props attributes" on every server render of a page with a dialog.
+- A virtual list (`DataTable`, `Select`, `Combobox`, `Tree`) does not start measuring on the server: it called `cancelAnimationFrame` there, and Nuxt logged an unhandled rejection on the first render of every such page. It starts once the page wakes up. `test/server.spec.ts` renders without `requestAnimationFrame` and `cancelAnimationFrame` now.
+- The storybook project gives `afterEach` 90 s: the side-by-side presets story is measured in every preset and density and ran past 30 s on a loaded machine.
+
 ## [0.20.9] - 2026-12-12
 
 ### Added

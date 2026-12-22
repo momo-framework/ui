@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useT } from '../config.ts'
-import { useLocale } from '../composables/locale.ts'
-import type { LocaleOption } from '../composables/locale.ts'
+import { useT } from '../state/kit.ts'
+import { useLocale } from '../state/locale.ts'
+import type { LocaleOption } from '../state/locale.ts'
 import { withViewTransition } from '../composables/view-transition.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Button from './Button.vue'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 import Menu from './Menu.vue'
 
@@ -37,7 +37,7 @@ const choose = (code: string) => {
   }
   const apply = () => locale.set(code)
   if (props.animated) {
-    withViewTransition(apply)
+    void withViewTransition(apply)
   }
   else {
     apply()

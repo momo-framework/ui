@@ -1,12 +1,18 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
-import { CONFIG, createConfig, ICON, Icon, install, isIconProp, lookupIcon, Menu, NavList, normalizeIcon, parseIconName, registerIconCollection, resetIconRegistry, SegmentedControl } from '../src/index.ts'
+import { createApp, defineComponent, h, nextTick } from 'vue'
+import { CONFIG, createConfig, ICON, Icon, install, isIconProp, LUCIDE, lookupIcon, Menu, NavList, normalizeIcon, parseIconName, registerIconCollection, resetIconRegistry, SegmentedControl } from '../src/index.ts'
 import type { MomoUIOptions } from '../src/index.ts'
 import { loadRemoteIcon } from '../src/icons/registry.ts'
 import { parseSvg } from '../src/icons/resolve.ts'
 
-const withIcons = (icons: MomoUIOptions['icons']) => ({ global: { provide: { [CONFIG as symbol]: createConfig({ icons }) } } })
+const kitConfig = (icons: MomoUIOptions['icons'] = {}) => {
+  const config = createConfig({ icons })
+  registerIconCollection('lucide', LUCIDE, config.icons.store)
+  return config
+}
+
+const withIcons = (icons: MomoUIOptions['icons']) => ({ global: { provide: { [CONFIG as symbol]: kitConfig(icons) } } })
 
 const flush = async () => {
   for (let index = 0; index < 4; index++) {
@@ -41,15 +47,17 @@ describe('icon names and data', () => {
   })
 
   it('reads the body and viewBox of an svg and nothing from anything else', () => {
-    expect(parseSvg('<svg viewBox="0 0 24 24"><path d="M1 1"/></svg>')).toEqual({ viewBox: '0 0 24 24', body: '<path d="M1 1"/>' })
+    expect(parseSvg('<svg viewBox="0 0 24 24"><path d="M1 1"/></svg>')).toEqual({ viewBox: '0 0 24 24', body: '<path d="M1 1"></path>' })
     expect(parseSvg('<p>not found</p>')).toBeNull()
   })
 })
 
 describe('the icon registry', () => {
-  it('knows the glyphs of the kit under lucide without being told', () => {
-    expect(lookupIcon('lucide', 'chevron-down')).toBe(ICON.chevronDown)
-    expect(lookupIcon('lucide', 'stethoscope')).toBeNull()
+  it('knows the glyphs of the kit under lucide once install or the app registers them', () => {
+    expect(lookupIcon('lucide', 'chevron-down')).toBeNull()
+    const config = kitConfig()
+    expect(lookupIcon('lucide', 'chevron-down', config.icons.store)).toEqual(ICON.chevronDown)
+    expect(lookupIcon('lucide', 'stethoscope', config.icons.store)).toBeNull()
     expect(lookupIcon('acme', 'logo')).toBeNull()
   })
 
@@ -93,13 +101,14 @@ describe('the icon registry', () => {
   })
 
   it('registers the collections given to install', () => {
-    const app = { provide: vi.fn(), config: { globalProperties: {} }, directive: vi.fn(), component: vi.fn() }
-    install(app as never, { preset: false, motion: false, icons: { collections: { acme: { logo: { body: '<rect/>' } } } } })
-    expect(lookupIcon('acme', 'logo')?.body).toBe('<rect/>')
+    const config = install(createApp({}), { preset: false, motion: false, icons: { collections: { acme: { logo: { body: '<rect/>' } } } } })
+    expect(lookupIcon('acme', 'logo', config.icons.store)?.body).toBe('<rect/>')
+    expect(lookupIcon('lucide', 'x', config.icons.store)).toEqual(ICON.x)
+    expect(lookupIcon('acme', 'logo')).toBeNull()
   })
 
   it('asks the network once for a name and keeps a failed answer empty', async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce({ ok: false }).mockRejectedValueOnce(new Error('offline'))
+    const fetcher = vi.fn().mockResolvedValueOnce({ ok: false, status: 404 }).mockRejectedValueOnce(new Error('offline'))
     vi.stubGlobal('fetch', fetcher)
     const missing = loadRemoteIcon('https://icons.test', 'mdi', 'none')
     expect(loadRemoteIcon('https://icons.test', 'mdi', 'none')).toBe(missing)
@@ -124,7 +133,7 @@ describe('Icon', () => {
     expect(byData.classes()).toContain('m-icon')
     expect(byData.attributes('viewBox')).toBe('0 0 24 24')
     expect(byData.html()).toContain('<path')
-    expect(mount(Icon, { props: { name: 'lucide:check' } }).html()).toBe(byData.html())
+    expect(mount(Icon, { props: { name: 'lucide:check' }, ...withIcons({}) }).html()).toBe(byData.html())
   })
 
   it('maps the Iconify shape onto a viewBox', () => {
@@ -140,9 +149,10 @@ describe('Icon', () => {
 
   it('hands every name to the bridge and keeps data for itself', () => {
     const Bridge = defineComponent({ props: { name: { type: String, required: true }, mode: { type: String, required: true } }, setup: props => () => h('i', { 'data-bridge': props.name, 'data-mode': props.mode }) })
-    const global = { components: { NuxtIcon: Bridge }, provide: { [CONFIG as symbol]: createConfig({ icons: { bridge: 'NuxtIcon' } }) } }
+    const global = { components: { NuxtIcon: Bridge }, provide: { [CONFIG as symbol]: createConfig({ icons: { bridge: 'NuxtIcon', collections: { brand: { logo: { body: '<rect/>' } } } } }) } }
     const named = mount(Icon, { props: { name: 'lucide:check' }, global })
     expect(named.attributes('data-bridge')).toBe('lucide:check')
+    expect(mount(Icon, { props: { name: 'brand:logo' }, global }).html()).toContain('<rect>')
     expect(named.attributes('data-mode')).toBe('svg')
     expect(named.classes()).toContain('m-icon')
     expect(named.attributes('data-spin')).toBeUndefined()
@@ -160,7 +170,7 @@ describe('Icon', () => {
     vi.stubGlobal('fetch', fetcher)
     const wrapper = mount(Icon, { props: { name: 'mdi:home' }, ...withIcons({ fallbackToApi: true, apiEndpoint: 'https://icons.test/' }) })
     expect(wrapper.element.tagName.toLowerCase()).toBe('span')
-    expect(fetcher).toHaveBeenCalledWith('https://icons.test/mdi/home.svg')
+    expect(fetcher).toHaveBeenCalledWith('https://icons.test/mdi/home.svg', expect.objectContaining({ signal: expect.any(AbortSignal) }))
     await flush()
     expect(wrapper.html()).toContain('M1 1')
   })
@@ -183,11 +193,12 @@ describe('icons of items', () => {
   const Own = defineComponent({ render: () => h('svg', { class: 'own' }) })
 
   it('takes a name, data or a component in navigation, menus and segments', async () => {
-    const nav = mount(NavList, { props: { items: [{ label: 'Calls', href: '#', icon: 'lucide:check' }, { label: 'Lines', href: '#', icon: ICON.x }, { label: 'Own', href: '#', icon: Own }] } })
+    const global = withIcons({}).global
+    const nav = mount(NavList, { global, props: { items: [{ label: 'Calls', href: '#', icon: 'lucide:check' }, { label: 'Lines', href: '#', icon: ICON.x }, { label: 'Own', href: '#', icon: Own }] } })
     expect(nav.findAll('[data-part="icon"] svg.m-icon')).toHaveLength(3)
     expect(nav.find('svg.own').attributes('aria-hidden')).toBe('true')
 
-    const segments = mount(SegmentedControl, { props: { modelValue: 'a', options: [{ value: 'a', label: 'A', icon: 'lucide:check' }, { value: 'b', label: 'B', icon: Own }] } })
+    const segments = mount(SegmentedControl, { global, props: { modelValue: 'a', options: [{ value: 'a', label: 'A', icon: 'lucide:check' }, { value: 'b', label: 'B', icon: Own }] } })
     expect(segments.findAll('svg.m-icon')).toHaveLength(2)
 
     const menu = mount(Menu, {

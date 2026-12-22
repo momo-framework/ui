@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { inheritFieldSize, useField } from '../state/field.ts'
+import { useDefaults } from '../state/defaults.ts'
 import type { ControlSize } from '../scale.ts'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
+import { composing } from '../lib/keys.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Tag from './Tag.vue'
@@ -35,11 +36,18 @@ const draft = ref('')
 const input = ref<HTMLInputElement>()
 const full = computed(() => model.value.length >= props.max)
 
+const joiner = computed(() => {
+  const char = props.separators.find(separator => separator.length === 1)
+  return char === undefined ? ' ' : `${char} `
+})
+
 function add(...raw: string[]): void {
   const list = [...model.value]
+  const left: string[] = []
   for (const value of raw.map(piece => piece.trim()).filter(piece => piece !== '')) {
     if (list.length >= props.max) {
       emit('refuse', value, 'limit')
+      left.push(value)
     }
     else if (props.unique && list.includes(value)) {
       emit('refuse', value, 'duplicate')
@@ -48,7 +56,7 @@ function add(...raw: string[]): void {
       list.push(value)
     }
   }
-  draft.value = ''
+  draft.value = left.join(joiner.value)
   if (list.length !== model.value.length) {
     model.value = list
   }
@@ -60,6 +68,9 @@ function remove(index: number): void {
 }
 
 function keydown(event: KeyboardEvent): void {
+  if (composing(event)) {
+    return
+  }
   if (props.separators.includes(event.key)) {
     event.preventDefault()
     add(draft.value)
@@ -72,12 +83,17 @@ function keydown(event: KeyboardEvent): void {
 
 function paste(event: ClipboardEvent): void {
   const text = event.clipboardData?.getData('text') ?? ''
-  const chars = props.separators.filter(separator => separator.length === 1)
-  if (chars.length === 0 || !chars.some(char => text.includes(char))) {
+  const chars = props.separators.filter(separator => separator.length === 1).map(char => char.replace(/[\\\]^-]/g, '\\$&'))
+  const lines = props.separators.includes('Enter')
+  const splitter = new RegExp([chars.length > 0 && `[${chars.join('')}]`, lines && '\\r\\n|\\r|\\n'].filter(Boolean).join('|'))
+  if ((chars.length === 0 && !lines) || !splitter.test(text)) {
     return
   }
   event.preventDefault()
-  add(...text.split(new RegExp(`[${chars.map(char => char.replace(/[\\\]^-]/g, '\\$&')).join('')}\\n]`)))
+  const field = event.target as HTMLInputElement
+  const from = field.selectionStart as number
+  const to = field.selectionEnd as number
+  add(...`${draft.value.slice(0, from)}${text}${draft.value.slice(to)}`.split(splitter))
 }
 </script>
 

@@ -35,26 +35,73 @@ export function anchorPositioning(): boolean {
 
 let anchors = 0
 
+interface AnchorName {
+  name: string
+  before: string
+  users: number
+}
+
+const names = new WeakMap<HTMLElement, AnchorName>()
+
+function takeAnchor(el: HTMLElement): string {
+  const known = names.get(el)
+  if (known) {
+    known.users++
+    return known.name
+  }
+  const name = `--m-anchor-${++anchors}`
+  names.set(el, { name, before: el.style.getPropertyValue('anchor-name'), users: 1 })
+  el.style.setProperty('anchor-name', name)
+  return name
+}
+
+function giveAnchor(el: HTMLElement): void {
+  const known = names.get(el) as AnchorName
+  if (--known.users > 0) {
+    return
+  }
+  names.delete(el)
+  if (known.before) {
+    el.style.setProperty('anchor-name', known.before)
+  }
+  else {
+    el.style.removeProperty('anchor-name')
+  }
+}
+
+interface View {
+  top: number
+  left: number
+  width: number
+  height: number
+}
+
+function visibleView(): View {
+  const visual = window.visualViewport
+  return visual
+    ? { top: visual.offsetTop, left: visual.offsetLeft, width: visual.width, height: visual.height }
+    : { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight }
+}
+
 export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: Ref<boolean>, input: MaybeRefOrGetter<FloatingOptions> = {}) {
   const style = ref<Record<string, string>>({ position: 'fixed', top: '0px', left: '0px' })
   const placement = ref<Placement>(toValue(input).placement ?? 'bottom-start')
   let frame = 0
   let ceiling: number | undefined
-  let named: { el: HTMLElement, before: string } | undefined
+  let named: { el: HTMLElement, name: string } | undefined
 
   useTopLayer(() => floating.value, () => toValue(input).topLayer === true && open.value)
 
   const anchored = (a: HTMLElement, f: HTMLElement, options: FloatingOptions) => {
     if (named?.el !== a) {
       release()
-      named = { el: a, before: a.style.getPropertyValue('anchor-name') }
-      a.style.setProperty('anchor-name', `--m-anchor-${++anchors}`)
+      named = { el: a, name: takeAnchor(a) }
     }
     const wanted = options.placement ?? 'bottom-start'
     const block = !wanted.startsWith('right') && !wanted.startsWith('left')
     style.value = {
       'position': 'fixed',
-      'position-anchor': named.el.style.getPropertyValue('anchor-name'),
+      'position-anchor': named.name,
       'position-area': AREA[wanted],
       'position-try-fallbacks': block ? BLOCK_FIRST : INLINE_FIRST,
       'inset': 'auto',
@@ -62,15 +109,26 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
       ...(options.width ? { width: options.width } : options.matchWidth ? { width: 'anchor-size(width)' } : {}),
       ...layerAbove(ceiling ??= highestLayer(a), f, style.value.zIndex),
     }
+    readSide()
+  }
+
+  const readSide = () => {
     cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => (placement.value = drawnSide(a.getBoundingClientRect(), f.getBoundingClientRect(), block)))
+    frame = requestAnimationFrame(() => {
+      const a = anchor.value
+      const f = floating.value
+      const wanted = toValue(input).placement ?? 'bottom-start'
+      if (a && f) {
+        placement.value = drawnSide(a.getBoundingClientRect(), f.getBoundingClientRect(), !wanted.startsWith('right') && !wanted.startsWith('left'))
+      }
+    })
   }
 
   const computed = (a: HTMLElement, f: HTMLElement, options: FloatingOptions) => {
     const rect = a.getBoundingClientRect()
     const size = { width: f.offsetWidth, height: f.offsetHeight }
     const gap = options.offset ?? 4
-    const view = { width: window.innerWidth, height: window.innerHeight }
+    const view = visibleView()
     const [first, given = 'center'] = (options.placement ?? 'bottom-start').split('-') as [string, string?]
     const rtl = getComputedStyle(a).direction === 'rtl'
     const mirror: Record<string, string> = { left: 'right', right: 'left', start: 'end', end: 'start' }
@@ -78,16 +136,18 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
     const align = rtl && (initial === 'bottom' || initial === 'top') ? (mirror[given] ?? given) : given
     let side = initial
 
-    if (side === 'bottom' && rect.bottom + gap + size.height > view.height && rect.top - gap - size.height >= 0) {
+    const bottom = view.top + view.height
+    const right = view.left + view.width
+    if (side === 'bottom' && rect.bottom + gap + size.height > bottom && rect.top - gap - size.height >= view.top) {
       side = 'top'
     }
-    else if (side === 'top' && rect.top - gap - size.height < 0) {
+    else if (side === 'top' && rect.top - gap - size.height < view.top) {
       side = 'bottom'
     }
-    else if (side === 'right' && rect.right + gap + size.width > view.width) {
+    else if (side === 'right' && rect.right + gap + size.width > right) {
       side = 'left'
     }
-    else if (side === 'left' && rect.left - gap - size.width < 0) {
+    else if (side === 'left' && rect.left - gap - size.width < view.left) {
       side = 'right'
     }
 
@@ -102,8 +162,8 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
       top = rect.top
     }
 
-    left = Math.min(Math.max(8, left), Math.max(8, view.width - size.width - 8))
-    top = Math.min(Math.max(8, top), Math.max(8, view.height - size.height - 8))
+    left = Math.min(Math.max(view.left + 8, left), Math.max(view.left + 8, right - size.width - 8))
+    top = Math.min(Math.max(view.top + 8, top), Math.max(view.top + 8, bottom - size.height - 8))
 
     placement.value = (align === 'center' ? side : `${side}-${align}`) as Placement
     style.value = {
@@ -128,20 +188,25 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
     frame = requestAnimationFrame(update)
   }
 
+  let follow = schedule
+
   const scrolled = (event: Event) => {
     if (!(event.target instanceof Node && floating.value?.contains(event.target))) {
-      schedule()
+      follow()
     }
   }
 
   let resized: ResizeObserver | null = null
 
   const listen = () => {
+    follow = anchorPositioning() ? readSide : schedule
+    window.addEventListener('scroll', scrolled, true)
+    window.addEventListener('resize', follow)
+    window.visualViewport?.addEventListener('resize', follow)
+    window.visualViewport?.addEventListener('scroll', follow)
     if (anchorPositioning()) {
       return
     }
-    window.addEventListener('scroll', scrolled, true)
-    window.addEventListener('resize', schedule)
     if (typeof ResizeObserver !== 'undefined' && floating.value) {
       resized = new ResizeObserver(schedule)
       resized.observe(floating.value)
@@ -153,7 +218,7 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
 
   const release = () => {
     if (named) {
-      named.el.style.setProperty('anchor-name', named.before)
+      giveAnchor(named.el)
       named = undefined
     }
   }
@@ -162,12 +227,14 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
     cancelAnimationFrame(frame)
     ceiling = undefined
     window.removeEventListener('scroll', scrolled, true)
-    window.removeEventListener('resize', schedule)
+    window.removeEventListener('resize', follow)
+    window.visualViewport?.removeEventListener('resize', follow)
+    window.visualViewport?.removeEventListener('scroll', follow)
     resized?.disconnect()
     resized = null
   }
 
-  watch(open, (value) => {
+  watch([open, anchor, floating], ([value]) => {
     if (typeof window === 'undefined') {
       return
     }
@@ -176,9 +243,15 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
       update()
       listen()
     }
+    else if (!floating.value) {
+      release()
+    }
   }, { immediate: true, flush: 'post' })
 
-  watch(() => toValue(input).placement, () => open.value && schedule())
+  watch(() => {
+    const { placement: wanted, offset, matchWidth, width } = toValue(input)
+    return `${wanted}|${offset}|${matchWidth}|${width}`
+  }, () => open.value && schedule())
 
   onDispose(() => {
     stop()

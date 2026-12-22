@@ -43,7 +43,7 @@
 
 ## Հնարավորություններ
 
-- 88 կոմպոնենտ, գրանցվում են որպես `M<Name>`՝ `MButton`, `MDataTable`,
+- 89 կոմպոնենտ, գրանցվում են որպես `M<Name>`՝ `MButton`, `MDataTable`,
   `MField`
 - Ոճավորված ռեժիմում `styles.css`-ը նկարում է յուրաքանչյուր կոմպոնենտ
   թոքեններից
@@ -72,8 +72,8 @@
   եթե այն կա հավելվածում
 - RTL `dir: 'rtl'`-ով՝ տրամաբանական հատկություններ, հայելային մենյուներ,
   հեռախոսներն ու թվերը մնում են ձախից աջ
-- Օվերլեյներն անիմացվում են GSAP-ով `@momo-framework/motion`-ի միջոցով, և
-  կիտը վերաարտահանում է դրա API-ն
+- Օվերլեյներն անիմացնում է հենց բրաուզերը `@momo-framework/motion`-ի միջոցով, GSAP-ը
+  բեռնվում է միայն այն պրեսեթի համար, որին պետք է
 - Լռելյայն արժեքներ երեք մակարդակում՝ prop, մոտակա `<MDefaults>`, պլագին
 - Յուրաքանչյուր կոնտրոլ ունի մեկ բարձրություն ամեն չափի համար, թեստերը այն
   չափում են Chromium-ում
@@ -95,6 +95,8 @@
 
 - Vue 3.5 կամ ավելի նոր, միակ peer կախվածությունը
 - Հավաքիչ, որը կարդում է ESM և CSS ներմուծումներ, օրինակ Vite
+- Node 22.0 կամ ավելի նոր, եթե էջերը նկարում է սերվերը։ Հավաքածուի մշակումն
+  ընթանում է Node 24-ով, նույն տարբերակով, ինչ CI-ը
 - Nuxt հավելվածները տեղադրում են
   [`@momo-framework/nuxt`](https://github.com/momo-framework/ui-nuxt)՝
   ներքևի պլագինի փոխարեն
@@ -106,9 +108,10 @@ pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI from '@momo-framework/ui'
+import MomoUI from '@momo-framework/ui/all'
 import { carbon } from '@momo-framework/themes'
 import '@momo-framework/ui/styles.css'
+import '@momo-framework/ui/conversation.css'
 
 app.use(MomoUI, {
   preset: carbon,
@@ -134,6 +137,25 @@ app.use(MomoUI, {
 />
 ```
 
+`@momo-framework/ui/all`-ը բոլոր կոմպոնենտները գրանցում է որպես `M<Name>`։
+Մի քանի կոմպոնենտ օգտագործող հավելվածը վերցնում է արմատի պլագինը՝ 10,1 ԿԲ
+gzip, և կոմպոնենտները ներմուծում է անունով՝
+
+```ts
+import MomoUI, { Button, Dialog } from '@momo-framework/ui'
+```
+
+Մյուս մուտքերը՝
+
+- **`@momo-framework/ui/conversation`.** `Message`, `MessageGroup`,
+  `ConversationItem`, `DateDivider`՝ իրենց `conversation.css`-ով
+- **`@momo-framework/ui/dates`, `/times`, `/rules`.** Ամսաթվեր, ժամ և ձևերի
+  կանոններ առանց Vue-ի, նաև սերվերի համար
+- **`@momo-framework/ui/vitals`.** Այցելուների մոտ չափում է, թե որքան արագ է
+  հավելվածը պատասխանում սեղմումին և ստեղնին, առանց դաշտերի արժեքների
+- **`@momo-framework/ui/catalog`.** Կոմպոնենտների ցանկը հավաքման գործիքի
+  համար
+
 Առանց ոճերի, ցանկացած CSS ֆրեյմվորքով՝
 
 ```ts
@@ -147,7 +169,7 @@ app.use(MomoUI, {
 
 ## Կոմպոնենտներ
 
-- **Գործողություններ.** `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
+- **Գործողություններ.** `Actions`, `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
   `SegmentedControl`, `CommandPalette`, `FullscreenButton`
 - **Ձևեր.** `Field`, `Input`, `Textarea`, `PasswordInput`, `Select`,
   `Combobox`, `TagsInput`, `Checkbox`, `RadioGroup`, `Switch`, `NumberInput`,
@@ -191,21 +213,43 @@ app.use(MomoUI, {
   surface-ը, խտությունը, ripple-ը և դաշտերի տարբերակը
 - **`unstyled`, `pt`, `ptOptions`.** Առանց կիտի ոճերի, և pass-through ըստ
   մասերի
-- **`locale`, `i18n`.** Լեզուն, և vue-i18n օրինակ կամ `false`՝ ներկառուցված
-  թարգմանչի համար
+- **`locale`, `i18n`, `messages`.** Լեզուն, vue-i18n օրինակ կամ `false`՝
+  ներկառուցված թարգմանչի համար, և սեփական բառերը
+- **`timeZone`.** `Calendar`-ի այսօրվա օրվա ժամային գոտին, օրինակ
+  `Asia/Yerevan`․ սերվերն ու զննարկիչը նշում են նույն օրը
 - **`dir`.** `ltr` կամ `rtl`
 - **`colorMode`.** Լուսավոր կամ մուգ սխեմայի արտաքին աղբյուր, օրինակ cookie
   Nuxt-ում
 - **`defaults`.** Props ըստ կոմպոնենտների, օրինակ
   `{ Button: { variant: 'outline' } }`
 - **`motion`.** Պրեսեթ յուրաքանչյուր օվերլեյի համար, կամ `false`՝ CSS
-  անցումների համար
+  անցումների համար։ `pop`-ի նման պրեսեթներին և `v-reveal` դիրեկտիվին պետք են
+  `gsap`-ը հավելվածում և `engine: gsapEngine()`-ը
+  `@momo-framework/motion/gsap`-ից
 - **`reset`.** `false`-ն անջատում է կիտի reset-ը `momo.reset` շերտում
-- **`icons`.** Պատկերակների հավաքածուներ ներկառուցված 38 Lucide պատկերակներից
+- **`icons`.** Պատկերակների հավաքածուներ ներկառուցված 39 Lucide պատկերակներից
   բացի, օրինակ `@iconify-json/lucide`։ `fallbackToApi: true`-ն անծանոթ անունը
   բեռնում է Iconify API-ից, լռելյայն անջատված է
-- **`prefix`, `components`.** Կոմպոնենտների նախածանցը, լռելյայն `M`, կամ
-  `false`՝ գլոբալ ոչինչ չգրանցելու համար
+- **`prefix`.** Միայն `@momo-framework/ui/all`-ում՝ կոմպոնենտների նախածանցը,
+  լռելյայն `M`
+
+Մի քանի կոմպոնենտ օգտագործող հավելվածը կարող է վերցնել միայն դրանց
+ոճերը։ `Button`-ն իր սպիների հետ 3,5 ԿԲ gzip է, ամբողջ `styles.css`-ը՝ 22,6 ԿԲ․
+
+```ts
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
+import { momoStyles } from '@momo-framework/ui/styles'
+
+export default defineConfig({
+  plugins: [vue(), momoStyles({ components: ['Button', 'Dialog'] })],
+})
+```
+
+Ներմուծվում է `virtual:momo-ui/styles.css`-ը `@momo-framework/ui/styles.css`-ի
+փոխարեն։ Նշված կոմպոնենտների ներսի կոմպոնենտներն ավելանում են ինքնաբերաբար,
+անունների հերթականությունը արդյունքը չի փոխում։ Առանց Vite-ի
+`stylesFor(['Button'])`-ը վերադարձնում է տեքստը։
 
 ## Սքիլ ԱԲ գործակալների համար
 
@@ -220,6 +264,7 @@ app.use(MomoUI, {
 ```bash
 pnpm exec momo-ui-skills            # copies the skill of every @momo-framework package to .claude/skills
 pnpm exec momo-ui-skills --agents   # also to .agents/skills
+pnpm exec momo-ui-skills --force    # replaces files you changed, a copy goes to .momo-ui-skills
 pnpm exec momo-ui-skills --list     # prints the skills it would copy
 pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into dist/skills/<skill>
 ```
@@ -235,33 +280,58 @@ pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into d
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm run lint
 pnpm run typecheck
+pnpm run types
 pnpm run size
 pnpm run test
 pnpm run visual
+pnpm run engines
 pnpm run storybook
 pnpm run build
+pnpm run integration
+pnpm run bench:ssr
+pnpm run bench:browser
 ```
 
 `pnpm run test`-ը աշխատեցնում է unit թեստերը happy-dom-ում և յուրաքանչյուր
 պատմություն Chromium-ում axe-ով, հետո ձախողվում է, եթե տողերի, ճյուղերի
 կամ ֆունկցիաների ծածկույթը 100%-ից ցածր է։ `pnpm run visual`-ը
 համեմատում է `material`, `carbon` և `fluent` պրեսեթների 12 նկար՝ լուսավոր
-և մութ սխեմայով, ինչպես նաև 325 պատմություններից յուրաքանչյուրի նկարը
+և մութ սխեմայով, ինչպես նաև 255 պատմություններից յուրաքանչյուրի նկարը
 `material`-ով՝ լուսավոր և մութ սխեմայով, `test/visual/__screenshots__`-ի հետ։
-Պատմությունը դուրս է գալիս նկարներից `parameters: { visual: false }`-ով։ CI-ը գործարկում է
-`lint`, `typecheck`, `size`, `test` և `visual` յուրաքանչյուր pull request-ի
+Պատմությունը դուրս է գալիս նկարներից `parameters: { visual: false }`-ով։ `pnpm run engines`-ը
+ստուգում է ոլորման գոտիները, աղյուսակները, լողացող շերտերը և թեմայի
+տիրույթները Firefox-ում և WebKit-ում։ CI-ը գործարկում է `lint`, `typecheck`,
+`types`, `size`, `test`, `visual` և `engines` յուրաքանչյուր pull request-ի
 և `main`-ի push-ի ժամանակ։ Visual references workflow-ը CI-ում նորից է
 նկարում էկրանները տեսքի պլանավորված փոփոխությունից հետո։
 
+`pnpm run types`-ը նաև համեմատում է հանրային API-ն `api.txt`-ի հետ՝ մուտքերը,
+props-երը, իրադարձությունները, սլոթերը, մասերը և տոկենները։ `pnpm run api`-ն
+նորից է գրում ֆայլը։
+
+`pnpm run integration`-ը վերցնում է Momo UI-ի տասը փաթեթները
+`integration/repos.json`-ի քոմիթներով, փաթեթավորում է դրանք և արխիվներից
+հավաքում մեկ հավելված Vue-ով և մեկը Nuxt-ով՝ npm-ի տարբերակներից նորերին, հետո
+հետ, իսկ Vue-ով նաև ամենահին հավաքածուով, որն ընդունում են ընդլայնումները։
+`--source ..`-ը քոմիթները վերցնում է հարևան թղթապանակներից,
+`node integration/pin.mjs ..`-ը դրանց քոմիթները գրում է ֆայլի մեջ։
+
+`pnpm run bench:ssr`-ը չափում է սերվերի վրա նկարելը, `--compare <ֆայլ>`-ը
+համեմատում է այն նախորդ չափման հետ։ `pnpm run bench:browser`-ը `.bench`-ում
+գրում է, թե որ ֆայլերն է էջը բեռնում և երբ, դանդաղեցված պրոցեսորով սեղմումի և
+ստեղնի պատասխանի ժամանակը, 100 000 գրառման ոլորումը և հիշողությունը
+երկխոսության, գրաֆիկի, քարտեզի և պատկերի խմբագրի 100 բացումից հետո։
+Տարբերակների արդյունքները `bench/results`-ում են։
+
 ## Կարգավիճակ
 
-0.19, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
+0.22, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
 [CHANGELOG.md](CHANGELOG.md)-ում են։ Հանրային API՝ պլագինը և դրա
 կարգավորումները, կոմպոնենտները իրենց props-ով, սլոթերով և `pt` մասերով, և
-`src/index.ts`-ի արտահանումները։ Տեսքի որոշումները [DESIGN.md](DESIGN.md)-ում
+`package.json`-ի մուտքերի արտահանումները։ Տեսքի որոշումները [DESIGN.md](DESIGN.md)-ում
 են։
 
 ## Լիցենզիա

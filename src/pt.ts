@@ -1,6 +1,7 @@
 import { computed, mergeProps } from 'vue'
 import type { ComputedRef } from 'vue'
-import { useConfig } from './config.ts'
+import type { PartNames } from './parts.ts'
+import { useConfig } from './state/kit.ts'
 
 type Attrs = Record<string, unknown>
 
@@ -8,30 +9,33 @@ export type PartValue<S = Record<string, unknown>> = Attrs | string | ((context:
 
 export type PassThrough<Parts extends string = string, S = Record<string, unknown>> = Partial<Record<Parts, PartValue<S>>>
 
-export type GlobalPassThrough = Record<string, PassThrough>
+export type GlobalPassThrough = { [Scope in keyof PartNames]?: PassThrough<PartNames[Scope]> }
+
+type Scopes = Partial<Record<string, PassThrough>>
 
 export function usePart<S extends Record<string, unknown>>(scope: string, props: { pt?: PassThrough | undefined, unstyled?: boolean | undefined }) {
   const config = useConfig()
   const unstyled: ComputedRef<boolean> = computed(() => props.unstyled ?? config.unstyled)
 
-  const part = (name: string, state = {} as S, own: Attrs = {}): Attrs => {
+  const part = (name: string, state = {} as S, own?: Attrs): Attrs => {
+    const base: Attrs = { 'data-scope': scope, 'data-part': name }
+    writeState(base, state)
+    if (name === 'root' && !unstyled.value) {
+      base.class = `m-${scope}`
+    }
+    const plain = own ? mergeProps(base, own) : base
+    const inner = props.pt?.[name]
+    const outer = (config.pt as Scopes)[scope]?.[name]
+    if (inner === undefined && outer === undefined) {
+      return plain
+    }
     const context = { props: props as Record<string, unknown>, state }
-    const base: Attrs = {
-      'data-scope': scope,
-      'data-part': name,
-      ...dataState(state),
-      ...(name === 'root' && !unstyled.value ? { class: `m-${scope}` } : {}),
+    const local = resolve(inner, context)
+    const global = local && !config.ptOptions.mergeSections ? undefined : resolve(outer, context)
+    if (!config.ptOptions.mergeProps && (config.ptOptions.mergeSections || !local)) {
+      return { ...plain, ...global, ...local }
     }
-    const global = resolve(config.pt[scope]?.[name], context)
-    const local = resolve(props.pt?.[name], context)
-
-    if (!config.ptOptions.mergeSections && local) {
-      return mergeProps(base, own, local)
-    }
-    if (!config.ptOptions.mergeProps) {
-      return { ...mergeProps(base, own), ...global, ...local }
-    }
-    return mergeProps(base, own, global ?? {}, local ?? {})
+    return mergeProps(plain, global ?? {}, local ?? {})
   }
 
   return Object.assign(part, {
@@ -45,19 +49,25 @@ function resolve(value: PartValue | undefined, context: { props: Record<string, 
   return typeof out === 'string' ? { class: out } : out
 }
 
-function dataState(state: Record<string, unknown>): Attrs {
-  const out: Attrs = {}
-  for (const [key, value] of Object.entries(state)) {
-    if (value === true) {
-      out[`data-${kebab(key)}`] = ''
-    }
-    else if (value !== false && value !== undefined && value !== null) {
-      out[`data-${kebab(key)}`] = String(value)
-    }
+const names = new Map<string, string>()
+
+function dataName(key: string): string {
+  let name = names.get(key)
+  if (name === undefined) {
+    name = `data-${key.replace(/([a-z\d])([A-Z])/g, '$1-$2').toLowerCase()}`
+    names.set(key, name)
   }
-  return out
+  return name
 }
 
-function kebab(value: string): string {
-  return value.replace(/([a-z\d])([A-Z])/g, '$1-$2').toLowerCase()
+function writeState(attrs: Attrs, state: Record<string, unknown>): void {
+  for (const key in state) {
+    const value = state[key]
+    if (value === true) {
+      attrs[dataName(key)] = ''
+    }
+    else if (value !== false && value !== undefined && value !== null) {
+      attrs[dataName(key)] = String(value)
+    }
+  }
 }

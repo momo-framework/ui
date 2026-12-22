@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useDefaults } from '../composables/defaults.ts'
+import { useDefaults } from '../state/defaults.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { Align, Justify, Space } from '../scale.ts'

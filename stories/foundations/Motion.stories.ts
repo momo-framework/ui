@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
-import { Motion, motionPresetNames, useToast } from '../../src/index.ts'
+import { useToast } from '../../src/index.ts'
+import { Motion, motionPresetNames } from '@momo-framework/motion'
 import { docs, kit, note } from '../kit.ts'
 
 const presets = motionPresetNames()

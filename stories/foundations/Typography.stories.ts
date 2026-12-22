@@ -10,8 +10,8 @@ export const Scale: StoryObj = {
     setup: () => ({ sizes: ['xxxl', 'xxl', 'xl', 'lg', 'md', 'sm', 'xs'] }),
     template: `
       <div class="sb-stack">
-        <div v-for="s in sizes" :key="s" style="display:grid; grid-template-columns: 9rem 1fr; gap: 1rem; align-items: baseline">
-          <span class="sb-code">font-size-{{ s }} <TokenValue :name="'--m-font-size-' + s" /></span>
+        <div v-for="s in sizes" :key="s" style="display:flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline">
+          <span class="sb-code" style="width: 9rem">font-size-{{ s }} <TokenValue :name="'--m-font-size-' + s" /></span>
           <span :style="{ fontSize: 'var(--m-font-size-' + s + ')', lineHeight: 'var(--m-font-leading-tight)' }">Ani Petrosyan, visit at 10:30</span>
         </div>
       </div>`,

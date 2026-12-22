@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { inheritFieldSize, useField } from '../state/field.ts'
+import { useDefaults } from '../state/defaults.ts'
 import type { ControlSize } from '../scale.ts'
-import { useT } from '../config.ts'
+import { formatBytes } from '../lib/bytes.ts'
+import { useT } from '../state/kit.ts'
+import { useLocale } from '../state/locale.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   accept?: string
@@ -33,26 +36,16 @@ const part = usePart('file-upload', props)
 const field = useField(props)
 const ui = useDefaults('FileUpload', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const t = useT()
+const { code: locale } = useLocale()
 const over = ref(false)
-const units = ['B', 'KB', 'MB', 'GB']
 
 const limit = computed(() => (props.multiple ? props.maxFiles : 1))
-
-function bytesOf(bytes: number): string {
-  let value = bytes
-  let unit = 0
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024
-    unit++
-  }
-  return `${unit === 0 ? value : value.toFixed(1)} ${units[unit]}`
-}
 
 function accepted(file: File): boolean {
   if (!props.accept) {
     return true
   }
-  return props.accept.split(',').map(rule => rule.trim().toLowerCase()).some((rule) => {
+  return props.accept.split(',').map(rule => rule.trim().toLowerCase()).filter(Boolean).some((rule) => {
     if (rule.startsWith('.')) {
       return file.name.toLowerCase().endsWith(rule)
     }
@@ -79,7 +72,9 @@ function take(files: FileList | File[] | null | undefined): void {
       kept.push(file)
     }
   }
-  model.value = kept
+  if (props.multiple || kept.length > 0) {
+    model.value = kept
+  }
 }
 
 function choose(event: Event): void {
@@ -135,9 +130,9 @@ function remove(index: number): void {
     <ul v-if="model.length > 0" v-bind="part('list')">
       <li v-for="(file, index) in model" :key="file.name + index" v-bind="part('file')">
         <span v-bind="part('name')">{{ file.name }}</span>
-        <span v-bind="part('size')">{{ bytesOf(file.size) }}</span>
+        <span v-bind="part('size')">{{ formatBytes(file.size, locale) }}</span>
         <button v-bind="part('remove')" type="button" :disabled="field.disabled.value" :aria-label="`${t('remove')} ${file.name}`" @click="remove(index)">
-          <Icon :name="ICON.x" />
+          <SystemGlyph name="close" />
         </button>
       </li>
     </ul>

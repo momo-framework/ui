@@ -5,7 +5,8 @@ import { page } from 'vitest/browser'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 import type { Component } from 'vue'
-import { applyPreset, components, createConfig, CONFIG } from '../../src/index.ts'
+import { applyPreset, createConfig, CONFIG } from '../../src/index.ts'
+import { components } from '../../src/all.ts'
 
 const PRESETS: PresetName[] = ['material', 'carbon', 'fluent']
 const SCHEMES = ['light', 'dark'] as const

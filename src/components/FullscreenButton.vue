@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { useFullscreen } from '../composables/fullscreen.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Button from './Button.vue'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 
 const props = withDefaults(defineProps<{

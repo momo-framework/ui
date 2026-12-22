@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import type { Tone } from '../composables/toast.ts'
+import type { Tone } from '../state/toast.ts'
 
 const props = withDefaults(defineProps<{
   tone?: Tone

@@ -49,14 +49,14 @@
   .m-app-shell[data-rail='icons'] {
     --_rail: var(--m-shell-rail-icons);
   }
-  .m-app-shell[data-navigation='start'][data-header='full'] {
+  .m-app-shell[data-navigation='start'][data-header='full']:not([data-floating]) {
     grid-template-areas: 'header header header' 'side main aside';
   }
   .m-app-shell[data-navigation='end'] {
     grid-template-areas: 'header aside side' 'main aside side';
     grid-template-columns: minmax(0, 1fr) auto var(--_side-now);
   }
-  .m-app-shell[data-navigation='end'][data-header='full'] {
+  .m-app-shell[data-navigation='end'][data-header='full']:not([data-floating]) {
     grid-template-areas: 'header header header' 'main aside side';
   }
   .m-app-shell:is([data-navigation='top'], [data-navigation='bottom'], [data-floating]) {

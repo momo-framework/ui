@@ -1,30 +1,16 @@
-import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
-import { transform } from 'lightningcss'
 import { defineConfig } from 'vite'
 
-const styles = fileURLToPath(new URL('./src/styles', import.meta.url))
+const source = (path: string) => fileURLToPath(new URL(`./src/${path}.ts`, import.meta.url))
+const ENTRIES = ['index', 'all', 'catalog', 'conversation', 'dates', 'rules', 'times', 'vitals']
 
 export default defineConfig({
-  plugins: [
-    vue(),
-    {
-      name: 'momo-styles',
-      apply: (_, env) => env.command === 'build' && !process.env.STORYBOOK,
-      closeBundle() {
-        const index = readFileSync(`${styles}/index.css`, 'utf8')
-        const css = index.replace(/@import '\.\/([\w/-]+\.css)';\n/g, (_, file: string) => readFileSync(`${styles}/${file}`, 'utf8'))
-        const { code } = transform({ filename: 'styles.css', code: Buffer.from(css), minify: true })
-        writeFileSync(fileURLToPath(new URL('./dist/styles.css', import.meta.url)), code)
-      },
-    },
-  ],
+  plugins: [vue()],
   build: {
     lib: {
-      entry: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+      entry: { ...Object.fromEntries(ENTRIES.map(name => [name, source(name)])), icons: source('icons/kit') },
       formats: ['es'],
-      fileName: 'index',
     },
     rollupOptions: {
       external: ['vue', /^@momo-framework\/(themes|motion)/],

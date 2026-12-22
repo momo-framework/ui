@@ -21,11 +21,11 @@
   .m-carousel > [data-part='viewport']::-webkit-scrollbar {
     display: none;
   }
-  .m-carousel [data-part='track'] {
+  .m-carousel :where([data-scope='carousel'])[data-part='track'] {
     display: flex;
     gap: var(--m-space-md);
   }
-  .m-carousel [data-part='slide'] {
+  .m-carousel :where([data-scope='carousel'])[data-part='slide'] {
     flex: 0 0 calc((100% - var(--m-space-md) * (var(--_per-view) - 1)) / var(--_per-view));
     min-inline-size: 0;
     scroll-snap-align: start;
@@ -64,7 +64,7 @@
     justify-content: center;
     gap: var(--m-space-xs);
   }
-  .m-carousel [data-part='dot'] {
+  .m-carousel :where([data-scope='carousel'])[data-part='dot'] {
     inline-size: var(--m-dot-size);
     block-size: var(--m-dot-size);
     padding: 0;
@@ -76,11 +76,11 @@
       inline-size var(--m-motion-normal) var(--m-motion-easing),
       background-color var(--m-motion-normal) var(--m-motion-easing);
   }
-  .m-carousel [data-part='dot'][data-active] {
+  .m-carousel :where([data-scope='carousel'])[data-part='dot'][data-active] {
     inline-size: calc(var(--m-dot-size) * 3);
     background: var(--m-primary-solid);
   }
-  .m-carousel [data-part='dot']:focus-visible {
+  .m-carousel :where([data-scope='carousel'])[data-part='dot']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
     outline-offset: var(--m-focus-offset);
   }

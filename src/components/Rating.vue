@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { computed, ref, useId, watch } from 'vue'
+import { inheritFieldSize, useEmptyWhen, useField } from '../state/field.ts'
+import { useDefaults } from '../state/defaults.ts'
 import type { ControlSize } from '../scale.ts'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 
 const props = withDefaults(defineProps<{
@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<{
 }>(), { size: undefined, max: 5, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<number>({ default: 0 })
+useEmptyWhen(() => model.value === 0)
 
 const part = usePart('rating', props)
 const field = useField(props)
@@ -32,6 +33,7 @@ const t = useT()
 const own = useId()
 const hover = ref(0)
 const shown = computed(() => hover.value || model.value)
+watch(model, () => (hover.value = 0))
 const stars = computed(() => Array.from({ length: props.max }, (_, index) => index + 1))
 </script>
 
@@ -51,7 +53,8 @@ const stars = computed(() => Array.from({ length: props.max }, (_, index) => ind
     :id="field.id.value"
     v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value })"
     role="radiogroup"
-    :aria-label="label ?? t('rating')"
+    :aria-label="label ?? (field.labelledBy.value ? undefined : t('rating'))"
+    :aria-labelledby="label ? undefined : field.labelledBy.value"
     :aria-describedby="field.describedBy.value"
     :aria-invalid="field.invalid.value ? 'true' : undefined"
     :aria-required="field.required.value ? 'true' : undefined"

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useLang } from '../composables/locale.ts'
-import { useT } from '../config.ts'
-import { blockedBy, DAY, formatTime, hourCycleOf, periodsOf, snapStep, walk } from '../composables/times.ts'
-import type { DayMinute, HourCycle } from '../composables/times.ts'
+import { useLang } from '../state/locale.ts'
+import { useT } from '../state/kit.ts'
+import { blockedBy, DAY, formatTime, hourCycleOf, periodsOf, snapStep, steadyStep, walk } from '../lib/times.ts'
+import type { DayMinute, HourCycle } from '../lib/times.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 
@@ -37,6 +37,7 @@ const part = usePart('clock', props)
 const t = useT()
 const lang = useLang(props)
 const cycle = computed<HourCycle>(() => props.hourCycle ?? hourCycleOf(lang.value))
+const stride = computed(() => steadyStep(props.step))
 const periods = computed(() => periodsOf(lang.value))
 const limits = computed(() => ({ min: props.min, max: props.max, unavailable: props.unavailable }))
 const dayValue = computed(() => (model.value === null ? null : model.value % DAY))
@@ -53,7 +54,7 @@ watch(hour, (value) => {
 })
 
 const blocked = (value: DayMinute) => blockedBy(limits.value, value)
-const hourBlocked = (value: number) => Array.from({ length: Math.ceil(60 / props.step) }, (_, i) => value * 60 + i * props.step).every(blocked)
+const hourBlocked = (value: number) => Array.from({ length: Math.ceil(60 / stride.value) }, (_, i) => value * 60 + i * stride.value).every(blocked)
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const shownHour = computed(() => (hour.value === null ? '--' : cycle.value === 12 ? String(hour.value % 12 || 12) : pad(hour.value)))
@@ -118,7 +119,7 @@ function choose(value: DayMinute): boolean {
 function chooseHour(value: number): void {
   const keep = minute.value ?? 0
   if (!choose(value * 60 + keep)) {
-    const first = walk(limits.value, value * 60, props.step, value * 60 + 59)
+    const first = walk(limits.value, value * 60, stride.value, value * 60 + 59)
     if (first !== null) {
       choose(first)
     }
@@ -142,7 +143,7 @@ function track(event: PointerEvent): void {
     chooseHour(hourOf(Math.round(angle / 30) % 12, inner))
   }
   else {
-    chooseMinute((Math.round(angle / (6 * props.step)) * props.step) % 60)
+    chooseMinute((Math.round(angle / (6 * stride.value)) * stride.value) % 60)
   }
 }
 
@@ -210,7 +211,7 @@ function type(digit: string): void {
 }
 
 function keydown(event: KeyboardEvent): void {
-  const unit = view.value === 'hours' ? 60 : props.step
+  const unit = view.value === 'hours' ? 60 : stride.value
   const direction = ({ ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 } as Record<string, number>)[event.key]
   const period = ({ a: false, p: true } as Record<string, boolean>)[event.key.toLowerCase()]
   if (direction) {
@@ -222,7 +223,7 @@ function keydown(event: KeyboardEvent): void {
     }
   }
   else if (event.key === 'Home' || event.key === 'End') {
-    const edge = event.key === 'Home' ? walk(limits.value, 0, props.step) : walk(limits.value, DAY - 1 - ((DAY - 1) % props.step), -props.step)
+    const edge = event.key === 'Home' ? walk(limits.value, 0, stride.value) : walk(limits.value, DAY - 1 - ((DAY - 1) % stride.value), -stride.value)
     if (edge !== null) {
       choose(edge)
     }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useT } from '../config.ts'
-import { useDefaults } from '../composables/defaults.ts'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useT } from '../state/kit.ts'
+import { useDefaults } from '../state/defaults.ts'
+import { inheritFieldSize, useField } from '../state/field.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
@@ -39,12 +39,16 @@ const chars = computed(() => Array.from({ length: props.length }, (_, i) => mode
 function write(from: number, text: string) {
   const start = Math.min(from, model.value.length)
   const clean = text.replace(allowed.value, '')
+  if (clean === '') {
+    return
+  }
+  const before = model.value
   const next = [...model.value]
   next.splice(start, clean.length, ...clean)
   const value = next.join('').slice(0, props.length)
   model.value = value
   cells[Math.min(start + clean.length, props.length - 1)]?.focus()
-  if (value.length === props.length) {
+  if (value.length === props.length && value !== before) {
     emit('complete', value)
   }
 }
@@ -52,12 +56,18 @@ function write(from: number, text: string) {
 function onInput(index: number, event: Event) {
   const input = event.target as HTMLInputElement
   const value = input.value
+  const caret = input.selectionStart as number
   input.value = String(chars.value[index])
   if (value === '') {
     model.value = [...model.value].filter((_, at) => at !== index).join('')
     return
   }
-  write(index, value.length > 2 ? value : value.slice(-1))
+  const had = chars.value[index] as string
+  if (had === '' || value.length > 2) {
+    write(index, value)
+    return
+  }
+  write(index, value.slice(Math.max(0, caret - 1), Math.max(1, caret)))
 }
 
 function onPaste(index: number, event: ClipboardEvent) {

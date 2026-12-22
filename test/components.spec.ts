@@ -442,7 +442,7 @@ describe('leftovers of small components', () => {
   it('shows the tooltip at once on focus and takes the tag label from its prop', async () => {
     vi.useFakeTimers()
     const tip = mount(Tooltip, { props: { text: 'Call back' }, slots: { default: '<button>Call</button>' }, attachTo: document.body })
-    await tip.find('button').trigger('focusin')
+    tip.find('button').element.focus()
     vi.advanceTimersByTime(0)
     await nextTick()
     expect(document.querySelector<HTMLElement>('[role="tooltip"]')!.style.display).not.toBe('none')

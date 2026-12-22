@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import MomoUI, { CommandPalette, Dialog, FileUpload, firstDayOf, NumberInput, Progress, ScrollArea, Slider, Stat, Tooltip, useColorMode, useFloating, useFocusTrap, useFullscreen, useScrollLock, useToast, withViewTransition } from '../src/index.ts'
+import MomoUI, { CommandPalette, Dialog, FileUpload, NumberInput, Progress, ScrollArea, Slider, Stat, Tooltip, useColorMode, useFloating, useFocusTrap, useFullscreen, useScrollLock, useToast, withViewTransition } from '../src/index.ts'
+import { firstDayOf } from '../src/dates.ts'
 
 const tick = async () => {
   await flushPromises()
@@ -118,15 +119,14 @@ describe('system colour scheme', () => {
 })
 
 describe('view transitions that are skipped', () => {
-  it('swallows the skipped promises and cleans the root', async () => {
+  it('swallows the skipped animation, reports a change that failed and cleans the root', async () => {
     const failed = Promise.reject(new Error('skipped'))
     Object.assign(document, { startViewTransition: (update: () => void) => {
       update()
       return { ready: failed, finished: failed }
     } })
     const change = vi.fn()
-    withViewTransition(change)
-    await tick()
+    await expect(withViewTransition(change)).rejects.toThrow('skipped')
     expect(change).toHaveBeenCalledOnce()
     expect(document.documentElement.dataset.mTransition).toBeUndefined()
     Reflect.deleteProperty(document, 'startViewTransition')

@@ -1,9 +1,12 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { config as vtu, flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { sheet } from './sheets.ts'
-import { Alert, Button as MButton, CONFIG, createConfig, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast } from '../src/index.ts'
+import { keepReachable } from '../src/composables/inert.ts'
+import { Alert, Button as MButton, CONFIG, createConfig, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast, useConfig } from '../src/index.ts'
+
+vtu.global.provide = { [CONFIG as symbol]: useConfig() }
 
 const tick = async () => {
   await flushPromises()
@@ -72,8 +75,10 @@ describe('Dialog', () => {
     const alreadyInert = document.createElement('div')
     alreadyInert.setAttribute('inert', '')
     const layerOfKit = document.createElement('div')
-    layerOfKit.dataset.scope = 'toast'
-    document.body.append(outside, alreadyInert, layerOfKit, document.createElement('script'))
+    keepReachable(layerOfKit)
+    const foreignToast = document.createElement('div')
+    foreignToast.dataset.scope = 'toast'
+    document.body.append(outside, alreadyInert, layerOfKit, foreignToast, document.createElement('script'))
     const wrapper = mount(App, { attachTo: document.body })
     const page = wrapper.find('#opener').element.parentElement!
     await wrapper.find('#opener').trigger('click')
@@ -82,7 +87,15 @@ describe('Dialog', () => {
     expect(page.hasAttribute('inert')).toBe(true)
     expect(outside.hasAttribute('inert')).toBe(true)
     expect(layerOfKit.hasAttribute('inert')).toBe(false)
+    expect(foreignToast.hasAttribute('inert')).toBe(true)
     expect(document.querySelector('.m-dialog')!.closest('[inert]')).toBeNull()
+    const latePanel = document.createElement('aside')
+    document.body.append(latePanel)
+    await tick()
+    expect(latePanel.hasAttribute('inert')).toBe(true)
+    latePanel.remove()
+    await tick()
+    expect(latePanel.hasAttribute('inert')).toBe(false)
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await tick()
@@ -381,7 +394,7 @@ describe('Escape inside a dialog', () => {
       template: `<MDialog v-model:open="open" title="Call"><Tooltip text="Mute the call"><button id="mute">Mute</button></Tooltip></MDialog>`,
     }), { attachTo: document.body })
     await tick()
-    document.getElementById('mute')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    document.getElementById('mute')!.focus()
     await tick()
     const tip = () => document.querySelector<HTMLElement>('[role="tooltip"]')!
     expect(tip().style.display).not.toBe('none')
@@ -419,7 +432,7 @@ describe('A hover card inside a dialog', () => {
     link.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
     await tick()
     expect(document.activeElement).toBe(link)
-    document.getElementById('mute')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    document.getElementById('mute')!.focus()
     await tick()
     const tip = document.querySelector<HTMLElement>('[role="tooltip"]')!
     tip.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))

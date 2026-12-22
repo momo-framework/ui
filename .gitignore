@@ -4,3 +4,5 @@ dist
 coverage
 storybook-static
 .vitest
+.integration
+.bench

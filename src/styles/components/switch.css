@@ -35,7 +35,7 @@
       border-color var(--m-motion-fast) var(--m-motion-easing);
   }
 
-  .m-switch [data-part='thumb'] {
+  .m-switch :where([data-scope='switch'])[data-part='thumb'] {
     position: absolute;
     --_inset: calc((var(--_height) - var(--_thumb)) / 2 - var(--m-switch-track-border-width));
     --_travel: calc(var(--_width) - var(--_height));
@@ -56,7 +56,7 @@
       inset var(--m-motion-normal) var(--m-motion-easing);
   }
 
-  .m-switch:active:not([data-disabled]) [data-part='thumb'] {
+  .m-switch:active:not([data-disabled]) :where([data-scope='switch'])[data-part='thumb'] {
     scale: 1.15;
   }
 
@@ -67,11 +67,11 @@
     background: var(--m-switch-track-checked);
     border-color: var(--m-switch-track-checked);
   }
-  .m-switch[data-checked] [data-part='thumb'] {
+  .m-switch[data-checked] :where([data-scope='switch'])[data-part='thumb'] {
     translate: var(--_travel) 0;
     background: var(--m-switch-thumb-color-checked);
   }
-  .m-switch[data-checked]:dir(rtl) [data-part='thumb'] {
+  .m-switch[data-checked]:dir(rtl) :where([data-scope='switch'])[data-part='thumb'] {
     translate: calc(var(--_travel) * -1) 0;
   }
   .m-switch > [data-part='track']:focus-visible {
@@ -93,14 +93,14 @@
     .m-switch > [data-part='track'] {
       border-color: ButtonText;
     }
-    .m-switch [data-part='thumb'] {
+    .m-switch :where([data-scope='switch'])[data-part='thumb'] {
       background: ButtonText;
     }
     .m-switch[data-checked] > [data-part='track'] {
       background: Highlight;
       border-color: Highlight;
     }
-    .m-switch[data-checked] [data-part='thumb'] {
+    .m-switch[data-checked] :where([data-scope='switch'])[data-part='thumb'] {
       background: HighlightText;
     }
   }

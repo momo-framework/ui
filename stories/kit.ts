@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { components } from '../src/index.ts'
+import { components } from '../src/all.ts'
 
 export const kit = components as unknown as Record<string, Component>
 

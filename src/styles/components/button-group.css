@@ -7,44 +7,55 @@
   .m-button-group[data-orientation='vertical'] {
     flex-direction: column;
   }
+  .m-button-group[data-fitted][data-orientation='horizontal'] {
+    display: flex;
+    flex-wrap: nowrap;
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
   .m-button-group[data-attached] {
     flex-wrap: nowrap;
     gap: 0;
   }
-  .m-button-group[data-attached] > :is(.m-button, .m-tooltip) {
+  .m-button-group[data-attached] > :is(.m-button, .m-tooltip, .m-menu) {
     --m-button-shadow: none;
     --m-button-shadow-hover: none;
   }
-  .m-button-group[data-attached] > .m-tooltip > .m-button {
+  .m-button-group[data-attached] > :is(.m-tooltip, .m-menu) > .m-button {
     --m-button-shadow: none;
     --m-button-shadow-hover: none;
   }
-  .m-button-group[data-attached] > :is(.m-button, .m-tooltip):focus-within {
+  .m-button-group[data-attached] > :is(.m-button, .m-tooltip, .m-menu):focus-within {
     z-index: 1;
   }
-  .m-button-group[data-attached][data-orientation='horizontal'] > :not(:first-child):is(.m-button, .m-tooltip) {
+  .m-button-group[data-attached][data-orientation='horizontal']
+    > :not(:first-child):is(.m-button, .m-tooltip, .m-menu) {
     margin-inline-start: calc(var(--m-button-border-width) * -1);
   }
   .m-button-group[data-attached][data-orientation='horizontal'] > .m-button:not(:first-child),
-  .m-button-group[data-attached][data-orientation='horizontal'] > .m-tooltip:not(:first-child) > .m-button {
+  .m-button-group[data-attached][data-orientation='horizontal']
+    > :is(.m-tooltip, .m-menu):not(:first-child)
+    > .m-button {
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
   .m-button-group[data-attached][data-orientation='horizontal'] > .m-button:not(:last-child),
-  .m-button-group[data-attached][data-orientation='horizontal'] > .m-tooltip:not(:last-child) > .m-button {
+  .m-button-group[data-attached][data-orientation='horizontal']
+    > :is(.m-tooltip, .m-menu):not(:last-child)
+    > .m-button {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  .m-button-group[data-attached][data-orientation='vertical'] > :not(:first-child):is(.m-button, .m-tooltip) {
+  .m-button-group[data-attached][data-orientation='vertical'] > :not(:first-child):is(.m-button, .m-tooltip, .m-menu) {
     margin-block-start: calc(var(--m-button-border-width) * -1);
   }
   .m-button-group[data-attached][data-orientation='vertical'] > .m-button:not(:first-child),
-  .m-button-group[data-attached][data-orientation='vertical'] > .m-tooltip:not(:first-child) > .m-button {
+  .m-button-group[data-attached][data-orientation='vertical'] > :is(.m-tooltip, .m-menu):not(:first-child) > .m-button {
     border-start-start-radius: 0;
     border-start-end-radius: 0;
   }
   .m-button-group[data-attached][data-orientation='vertical'] > .m-button:not(:last-child),
-  .m-button-group[data-attached][data-orientation='vertical'] > .m-tooltip:not(:last-child) > .m-button {
+  .m-button-group[data-attached][data-orientation='vertical'] > :is(.m-tooltip, .m-menu):not(:last-child) > .m-button {
     border-end-start-radius: 0;
     border-end-end-radius: 0;
   }

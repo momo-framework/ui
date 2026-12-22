@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { useEnterMotion } from '../motion/enter.ts'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { useT } from '../config.ts'
+import { computed, ref, useId } from 'vue'
+import { useT } from '../state/kit.ts'
 import { useFocusTrap } from '../composables/focus.ts'
 import { useScrollLock } from '../composables/scroll-lock.ts'
-import { provideShell } from '../composables/shell.ts'
-import type { NavOrientation, ShellLayout, ShellNavigation, ShellRail, ShellReveal } from '../composables/shell.ts'
-import { withViewTransition } from '../composables/view-transition.ts'
+import { provideShell } from '../state/shell.ts'
+import type { NavOrientation, ShellNavigation, ShellRail, ShellReveal } from '../state/shell.ts'
+import { useCompact, useShellLayout } from '../state/shell-layout.ts'
+import { useShellReveal } from '../state/shell-reveal.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 import NavList from './NavList.vue'
 import OverlayTransition from './OverlayTransition.vue'
@@ -53,70 +54,11 @@ const sidebarId = `${useId()}-sidebar`
 const vEnter = useEnterMotion(() => part.unstyled.value)
 const t = useT()
 
-const chosenNavigation = ref<ShellNavigation | null>(null)
-const chosenReveal = ref<ShellReveal | null>(null)
-watch(() => props.navigation, () => (chosenNavigation.value = null))
-watch(() => props.reveal, () => (chosenReveal.value = null))
-const navigation = computed(() => chosenNavigation.value ?? props.navigation)
-const reveal = computed(() => chosenReveal.value ?? props.reveal)
-
-const compact = ref(false)
-let unwatchScreen: (() => void) | undefined
-
-const NAVIGATIONS: ShellNavigation[] = ['start', 'end', 'top', 'bottom']
-const REVEALS: ShellReveal[] = ['always', 'hover', 'scroll']
-
-function restore() {
-  if (!props.persist) {
-    return
-  }
-  try {
-    const saved = JSON.parse(localStorage.getItem(props.persist) ?? 'null') as Partial<ShellLayout> | null
-    const savedNavigation = NAVIGATIONS.find(item => item === saved?.navigation)
-    const savedReveal = REVEALS.find(item => item === saved?.reveal)
-    if (savedNavigation) {
-      chosenNavigation.value = savedNavigation
-    }
-    if (savedReveal) {
-      chosenReveal.value = savedReveal
-    }
-    if (typeof saved?.collapsed === 'boolean') {
-      collapsed.value = saved.collapsed
-    }
-  }
-  catch {
-    return
-  }
-}
-
-const layout = computed<ShellLayout>(() => ({ navigation: navigation.value, reveal: reveal.value, collapsed: collapsed.value }))
-
-watch(layout, (value) => {
-  if (!props.persist) {
-    return
-  }
-  try {
-    localStorage.setItem(props.persist, JSON.stringify(value))
-  }
-  catch {
-    return
-  }
+const { navigation, reveal, layout, set } = useShellLayout(props, collapsed, {
+  navigation: value => emit('update:navigation', value),
+  reveal: value => emit('update:reveal', value),
 })
-
-onMounted(() => {
-  restore()
-  const query = window.matchMedia(`(max-width: ${props.breakpoint - 0.02}px)`)
-  const sync = () => {
-    compact.value = query.matches
-    if (!compact.value) {
-      open.value = false
-    }
-  }
-  sync()
-  query.addEventListener('change', sync)
-  unwatchScreen = () => query.removeEventListener('change', sync)
-})
-onBeforeUnmount(() => unwatchScreen?.())
+const compact = useCompact(() => props.breakpoint, () => (open.value = false))
 
 const place = computed<ShellNavigation>(() => {
   const side = navigation.value === 'start' || navigation.value === 'end'
@@ -130,90 +72,12 @@ const docked = computed(() => side.value && !floating.value)
 const narrow = computed(() => collapsed.value && docked.value)
 const orientation = computed<NavOrientation>(() => (place.value === 'bottom' ? 'bar' : place.value === 'top' && !drawer.value ? 'horizontal' : 'vertical'))
 
-const hidden = ref(props.reveal === 'hover')
-watch(reveal, (value) => {
-  hidden.value = value === 'hover'
-})
-const concealed = computed(() => hidden.value && !open.value && (reveal.value === 'scroll' || hovering.value))
-
-let leaveTimer: ReturnType<typeof setTimeout> | undefined
-const show = () => {
-  clearTimeout(leaveTimer)
-  if (drawer.value) {
-    open.value = true
-  }
-  else {
-    hidden.value = false
-  }
-}
-const hide = () => {
-  clearTimeout(leaveTimer)
-  if (drawer.value) {
-    open.value = false
-  }
-  else if (reveal.value !== 'always') {
-    hidden.value = true
-  }
-}
-const leave = () => {
-  if (hovering.value) {
-    clearTimeout(leaveTimer)
-    leaveTimer = setTimeout(hide, 280)
-  }
-}
-const enter = () => clearTimeout(leaveTimer)
-const peek = () => {
-  show()
-  leaveTimer = setTimeout(hide, 1200)
-}
-
-let lastY = 0
-let frame = 0
-const onScroll = () => {
-  cancelAnimationFrame(frame)
-  frame = requestAnimationFrame(() => {
-    const y = window.scrollY
-    if (Math.abs(y - lastY) < 6) {
-      return
-    }
-    hidden.value = y > lastY && y > 64
-    lastY = y
-  })
-}
-watch(() => reveal.value === 'scroll', (on) => {
-  if (typeof window === 'undefined') {
-    return
-  }
-  window.removeEventListener('scroll', onScroll)
-  if (on) {
-    hidden.value = false
-    lastY = window.scrollY
-    window.addEventListener('scroll', onScroll, { passive: true })
-  }
-}, { immediate: true, flush: 'post' })
-onBeforeUnmount(() => {
-  clearTimeout(leaveTimer)
-  cancelAnimationFrame(frame)
-  window.removeEventListener('scroll', onScroll)
-})
+const { concealed, show, hide, enter, leave, peek, close, onKey } = useShellReveal({ reveal, open, drawer, hovering })
 
 const sidebar = ref<HTMLElement>()
 const modal = computed(() => drawer.value && open.value)
 useFocusTrap(sidebar, modal)
 useScrollLock(modal)
-
-const onKey = (event: KeyboardEvent) => {
-  if (event.key !== 'Escape') {
-    return
-  }
-  if (open.value) {
-    event.stopPropagation()
-    open.value = false
-  }
-  else if (hovering.value && !concealed.value) {
-    hide()
-  }
-}
 
 const groups = computed<NavGroup[]>(() => {
   const list = props.items ?? []
@@ -221,36 +85,6 @@ const groups = computed<NavGroup[]>(() => {
 })
 const flat = computed(() => groups.value.flatMap(group => group.items))
 const hasNav = computed(() => Boolean(slots.nav || slots.sidebar || groups.value.length))
-
-function close() {
-  open.value = false
-  if (hovering.value) {
-    hide()
-  }
-}
-
-function set(change: Partial<ShellLayout>) {
-  const apply = async () => {
-    if (change.navigation && change.navigation !== navigation.value) {
-      chosenNavigation.value = change.navigation
-      emit('update:navigation', change.navigation)
-    }
-    if (change.reveal && change.reveal !== reveal.value) {
-      chosenReveal.value = change.reveal
-      emit('update:reveal', change.reveal)
-    }
-    if (change.collapsed !== undefined) {
-      collapsed.value = change.collapsed
-    }
-    await nextTick()
-  }
-  if (change.navigation && change.navigation !== navigation.value) {
-    withViewTransition(apply, 'morph')
-  }
-  else {
-    void apply()
-  }
-}
 
 provideShell({
   collapsed: narrow,

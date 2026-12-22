@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, typecheck, size, test, visual]
+        task: [lint, typecheck, types, size, test, visual, engines]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -31,7 +31,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - if: matrix.task == 'test' || matrix.task == 'visual'
         run: pnpm exec playwright install --with-deps chromium
-      - if: matrix.task == 'size'
+      - if: matrix.task == 'engines'
+        run: pnpm exec playwright install --with-deps firefox webkit
+      - if: matrix.task == 'size' || matrix.task == 'types'
         run: pnpm run build
       - run: pnpm run ${{ matrix.task }}
       - if: failure() && matrix.task == 'visual'
@@ -40,50 +42,34 @@ jobs:
           name: visual-diff
           path: .vitest/attachments
 
+  package:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/release
+        with:
+          size: 400000
+          files: 900
+
   release:
     if: github.event_name == 'push'
-    needs: verify
+    needs: [verify, storybook]
     runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/release
         with:
-          node-version: 24
-          cache: pnpm
-          registry-url: https://registry.npmjs.org
-      - run: pnpm install --frozen-lockfile
-      - run: npm install -g npm@latest
-      - id: version
-        run: |
-          NAME=$(node -p "require('./package.json').name")
-          VERSION=$(node -p "require('./package.json').version")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.version.outputs.published != 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
-      - if: steps.version.outputs.published != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "v${{ steps.version.outputs.version }}" --target "$GITHUB_SHA" --title "v${{ steps.version.outputs.version }}" --generate-notes
+          size: 400000
+          files: 900
+          publish: true
+          npm-token: ${{ secrets.NPM_TOKEN }}
 
   storybook:
-    if: github.event_name == 'push'
-    needs: verify
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -93,8 +79,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build-storybook
-      - uses: actions/upload-pages-artifact@v5
+      - run: pnpm run screenshots
+      - if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: storybook-static
+
+  pages:
+    if: github.event_name == 'push'
+    needs: [verify, storybook]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5

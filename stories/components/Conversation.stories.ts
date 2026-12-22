@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { ConversationItem } from '../../src/index.ts'
+import { ConversationItem } from '../../src/conversation.ts'
 import { docs, kit, note } from '../kit.ts'
 
 const meta = {

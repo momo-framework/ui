@@ -39,7 +39,13 @@
     color: var(--m-text-disabled);
   }
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='input'] {
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='input'] {
     flex: 1;
     min-inline-size: 0;
     padding: 0;
@@ -59,13 +65,31 @@
     margin-inline-start: auto;
   }
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='input']::placeholder {
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='input']::placeholder {
     color: var(--m-text-subtle);
   }
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='trigger'],
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='trigger'],
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='clear'] {
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='clear'] {
     display: inline-flex;
     padding: var(--m-space-xxs);
     border: 0;
@@ -75,19 +99,49 @@
     cursor: pointer;
   }
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='trigger']:hover:not(:disabled),
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='trigger']:hover:not(:disabled),
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='clear']:hover {
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='clear']:hover {
     background: var(--m-surface-hover);
   }
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='trigger']:disabled {
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='trigger']:disabled {
     cursor: not-allowed;
   }
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='trigger']:focus-visible,
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='trigger']:focus-visible,
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    [data-part='clear']:focus-visible {
+    :where(
+      [data-scope='date-picker'],
+      [data-scope='date-range-picker'],
+      [data-scope='time-picker'],
+      [data-scope='time-range-picker'],
+      [data-scope='duration-input']
+    )[data-part='clear']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
   }
 }

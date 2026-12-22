@@ -4,10 +4,31 @@ import { onDispose } from './dispose.ts'
 
 type Elements = () => (HTMLElement | null | undefined)[]
 
-const open: { id: symbol, elements: Elements }[] = []
+export type LayerKind = 'dismiss' | 'trap' | 'inert'
 
-export function openLayer(id: symbol, elements: Elements) {
-  open.push({ id, elements })
+interface Layer {
+  id: symbol
+  kind: LayerKind | undefined
+  elements: Elements
+}
+
+const open: Layer[] = []
+
+export function openLayer(id: symbol, elements: Elements, kind?: LayerKind) {
+  open.push({ id, kind, elements })
+}
+
+export function documentOf(elements: Elements): Document {
+  return elements().find(Boolean)?.ownerDocument ?? document
+}
+
+export function onTop(id: symbol, kind: LayerKind): boolean {
+  const at = open.findIndex(layer => layer.id === id)
+  if (at < 0) {
+    return false
+  }
+  const own = documentOf((open[at] as Layer).elements)
+  return !open.slice(at + 1).some(layer => layer.kind === kind && documentOf(layer.elements) === own)
 }
 
 export function closeLayer(id: symbol) {
@@ -15,6 +36,11 @@ export function closeLayer(id: symbol) {
   if (index >= 0) {
     open.splice(index, 1)
   }
+}
+
+export function holdsLayerAfter(id: symbol, node: Node): boolean {
+  const from = open.findIndex(layer => layer.id === id)
+  return open.slice(from + 1).some(layer => layer.elements().some(el => el && (el.contains(node) || node.contains(el))))
 }
 
 export function inLayersFrom(id: symbol, target: Node): boolean {

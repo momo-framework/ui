@@ -43,7 +43,7 @@
 
 ## Возможности
 
-- 88 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
+- 89 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
   `MField`
 - В режиме со стилями `styles.css` рисует каждый компонент из токенов
 - `unstyled: true` оставляет поведение, ARIA и клавиатуру, а внешний вид
@@ -71,8 +71,8 @@
   он есть в приложении
 - RTL через `dir: 'rtl'`: логические свойства, отзеркаленные меню, телефоны и
   числа остаются слева направо
-- Оверлеи анимируются на GSAP через `@momo-framework/motion`, кит
-  реэкспортирует его API
+- Оверлеи анимирует сам браузер через `@momo-framework/motion`, GSAP
+  загружается только для пресета, которому он нужен.
 - Значения по умолчанию на трёх уровнях: проп, ближайший `<MDefaults>`,
   плагин
 - У каждого контрола одна высота на размер, тесты меряют её в Chromium
@@ -94,6 +94,8 @@
 
 - Vue 3.5 или новее, единственная peer-зависимость
 - Сборщик, который читает ESM и импорт CSS, например Vite
+- Node 22.0 или новее там, где страницы рисует сервер. Разработка самого кита
+  идёт на Node 24, на той же версии, что и CI
 - Приложения на Nuxt ставят
   [`@momo-framework/nuxt`](https://github.com/momo-framework/ui-nuxt) вместо
   плагина ниже
@@ -105,9 +107,10 @@ pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI from '@momo-framework/ui'
+import MomoUI from '@momo-framework/ui/all'
 import { carbon } from '@momo-framework/themes'
 import '@momo-framework/ui/styles.css'
+import '@momo-framework/ui/conversation.css'
 
 app.use(MomoUI, {
   preset: carbon,
@@ -133,6 +136,24 @@ app.use(MomoUI, {
 />
 ```
 
+`@momo-framework/ui/all` регистрирует все компоненты как `M<Name>`. Приложение
+с несколькими компонентами берёт плагин из корня, 10,1 КБ gzip, и импортирует
+компоненты по имени:
+
+```ts
+import MomoUI, { Button, Dialog } from '@momo-framework/ui'
+```
+
+Остальные входы:
+
+- **`@momo-framework/ui/conversation`.** `Message`, `MessageGroup`,
+  `ConversationItem`, `DateDivider` со своим `conversation.css`
+- **`@momo-framework/ui/dates`, `/times`, `/rules`.** Даты, время и правила
+  форм без Vue, подходят и для сервера
+- **`@momo-framework/ui/vitals`.** Измеряет у посетителей, как быстро
+  приложение отвечает на клик и клавишу, без значений полей
+- **`@momo-framework/ui/catalog`.** Список компонентов для сборщика
+
 Без стилей, с любым CSS-фреймворком:
 
 ```ts
@@ -146,7 +167,7 @@ app.use(MomoUI, {
 
 ## Компоненты
 
-- **Действия.** `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
+- **Действия.** `Actions`, `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
   `SegmentedControl`, `CommandPalette`, `FullscreenButton`
 - **Формы.** `Field`, `Input`, `Textarea`, `PasswordInput`, `Select`,
   `Combobox`, `TagsInput`, `Checkbox`, `RadioGroup`, `Switch`, `NumberInput`,
@@ -189,20 +210,43 @@ app.use(MomoUI, {
   surface, плотность, ripple и вариант полей
 - **`unstyled`, `pt`, `ptOptions`.** Без стилей кита, и pass-through по
   частям
-- **`locale`, `i18n`.** Язык, и экземпляр vue-i18n или `false` для
-  встроенного переводчика
+- **`locale`, `i18n`, `messages`.** Язык, экземпляр vue-i18n или `false` для
+  встроенного переводчика и свои слова
+- **`timeZone`.** Часовой пояс для сегодняшнего дня в `Calendar`, например
+  `Asia/Yerevan`: сервер и браузер отмечают один день
 - **`dir`.** `ltr` или `rtl`
 - **`colorMode`.** Внешний источник светлой или тёмной схемы, например cookie
   в Nuxt
 - **`defaults`.** Пропсы по компонентам, например
   `{ Button: { variant: 'outline' } }`
-- **`motion`.** Пресет для каждого оверлея, или `false` для CSS-переходов
+- **`motion`.** Пресет для каждого оверлея, или `false` для CSS-переходов.
+  Пресетам вроде `pop` и директиве `v-reveal` нужны `gsap` в приложении и
+  `engine: gsapEngine()` из `@momo-framework/motion/gsap`
 - **`reset`.** `false` выключает reset кита в слое `momo.reset`
-- **`icons`.** Коллекции иконок сверх 38 встроенных иконок Lucide, например
+- **`icons`.** Коллекции иконок сверх 39 встроенных иконок Lucide, например
   `@iconify-json/lucide`. `fallbackToApi: true` грузит незнакомое имя из API
   Iconify, по умолчанию выключено
-- **`prefix`, `components`.** Префикс компонентов, по умолчанию `M`, или
-  `false`, чтобы ничего не регистрировать глобально
+- **`prefix`.** Только в `@momo-framework/ui/all`: префикс компонентов, по
+  умолчанию `M`
+
+Приложение с несколькими компонентами может взять стили только этих
+компонентов. `Button` со своим спиннером весит 3,5 КБ gzip, весь `styles.css`
+весит 22,6 КБ:
+
+```ts
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
+import { momoStyles } from '@momo-framework/ui/styles'
+
+export default defineConfig({
+  plugins: [vue(), momoStyles({ components: ['Button', 'Dialog'] })],
+})
+```
+
+Импортируется `virtual:momo-ui/styles.css` вместо
+`@momo-framework/ui/styles.css`. Компоненты внутри названных добавляются сами,
+порядок имён на результат не влияет. Без Vite `stylesFor(['Button'])`
+возвращает текст.
 
 ## Скилл для ИИ-агентов
 
@@ -216,6 +260,7 @@ app.use(MomoUI, {
 ```bash
 pnpm exec momo-ui-skills            # copies the skill of every @momo-framework package to .claude/skills
 pnpm exec momo-ui-skills --agents   # also to .agents/skills
+pnpm exec momo-ui-skills --force    # replaces files you changed, a copy goes to .momo-ui-skills
 pnpm exec momo-ui-skills --list     # prints the skills it would copy
 pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into dist/skills/<skill>
 ```
@@ -231,31 +276,54 @@ pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into d
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm run lint
 pnpm run typecheck
+pnpm run types
 pnpm run size
 pnpm run test
 pnpm run visual
+pnpm run engines
 pnpm run storybook
 pnpm run build
+pnpm run integration
+pnpm run bench:ssr
+pnpm run bench:browser
 ```
 
 `pnpm run test` гоняет unit-тесты в happy-dom и каждую историю в Chromium с
 axe, затем падает при покрытии строк, веток и функций ниже 100%.
 `pnpm run visual` сравнивает 12 снимков `material`, `carbon` и `fluent` в
-светлой и тёмной схеме и снимок каждой из 325 историй в `material`, светлой и
+светлой и тёмной схеме и снимок каждой из 255 историй в `material`, светлой и
 тёмной схеме, с `test/visual/__screenshots__`. История выходит из снимков через
-`parameters: { visual: false }`. CI запускает `lint`,
-`typecheck`, `size`, `test` и `visual` на каждый pull request и push в
-`main`. Workflow Visual references заново снимает экраны в CI после
+`parameters: { visual: false }`. `pnpm run engines` проверяет полосы прокрутки,
+таблицы, плавающие слои и области темы в Firefox и WebKit. CI запускает `lint`,
+`typecheck`, `types`, `size`, `test`, `visual` и `engines` на каждый pull
+request и push в `main`. Workflow Visual references заново снимает экраны в CI после
 задуманной смены вида.
+
+`pnpm run types` ещё сравнивает публичный API с `api.txt`: входы, пропсы,
+события, слоты, части и токены. `pnpm run api` записывает файл заново.
+
+`pnpm run integration` берёт десять пакетов Momo UI на коммитах из
+`integration/repos.json`, упаковывает их и собирает из архивов приложение на
+Vue и приложение на Nuxt: переход с версий из npm на новые, возврат обратно, а
+на Vue ещё и сборка с самым старым китом, который принимают расширения.
+`--source ..` берёт коммиты из соседних папок, `node integration/pin.mjs ..`
+записывает их коммиты в файл.
+
+`pnpm run bench:ssr` замеряет отрисовку на сервере, `--compare <файл>`
+сравнивает её с прошлым прогоном. `pnpm run bench:browser` пишет в `.bench`,
+какие файлы и когда загружает страница, время ответа на клик и клавишу при
+замедленном процессоре, прокрутку 100 000 записей и память после 100 открытий
+диалога, графика, карты и редактора изображений. Результаты версий лежат в
+`bench/results`.
 
 ## Статус
 
-0.19, поддерживается. Изменения по версиям в [CHANGELOG.md](CHANGELOG.md).
+0.22, поддерживается. Изменения по версиям в [CHANGELOG.md](CHANGELOG.md).
 Публичный API: плагин и его опции, компоненты с пропсами, слотами и частями
-`pt`, и экспорты `src/index.ts`. Решения по внешнему виду в
+`pt`, и экспорты входов из `package.json`. Решения по внешнему виду в
 [DESIGN.md](DESIGN.md).
 
 ## Лицензия

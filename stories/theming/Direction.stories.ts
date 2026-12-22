@@ -10,7 +10,7 @@ export const Side: StoryObj = {
     components: kit,
     setup: () => ({ page: ref(2), on: ref(true), dirs: ['ltr', 'rtl'] }),
     template: `
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem">
         <ThemeScope v-for="d in dirs" :key="d" :dir="d" class="sb-card sb-stack">
           <span class="sb-caption">{{ d.toUpperCase() }}</span>
           <Breadcrumbs :items="[{ label: 'Patients', href: '#' }, { label: 'Ani Petrosyan' }]" />

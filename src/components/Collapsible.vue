@@ -2,8 +2,7 @@
 import { useId } from 'vue'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
-import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   title?: string
@@ -42,7 +41,7 @@ function toggle() {
         @click="toggle"
       >
         <span v-bind="part('title')"><slot name="title">{{ title }}</slot></span>
-        <Icon v-bind="part('indicator')" :name="ICON.chevronDown" />
+        <SystemGlyph v-bind="part('indicator')" name="expand" />
       </button>
     </component>
     <div

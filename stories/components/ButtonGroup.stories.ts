@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { ref } from 'vue'
 import { ButtonGroup } from '../../src/index.ts'
-import { docs, kit } from '../kit.ts'
+import { docs, kit, note } from '../kit.ts'
 
 const meta = {
   title: 'Components/Actions/ButtonGroup',
@@ -74,5 +74,20 @@ export const WithTooltips: Story = {
     await expect(today.borderStartEndRadius).toBe('0px')
     await expect(next.borderStartStartRadius).toBe('0px')
     await expect(next.borderEndEndRadius).not.toBe('0px')
+  },
+}
+
+export const FromAList: Story = {
+  parameters: note('The same list in an attached group: it takes the width of the line, and the last button opens the rest.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({ items: ['Copy', 'Paste', 'Duplicate', 'Move to a folder', 'Download'].map(label => ({ label })) }),
+    template: '<div style="max-width: 20rem"><ButtonGroup label="File" variant="outline" tone="neutral" size="sm"><Actions :items="items" /></ButtonGroup></div>',
+  }),
+  play: async ({ canvasElement }) => {
+    const group = within(canvasElement).getByRole('group', { name: 'File' })
+    const more = await within(group).findByRole('button', { name: 'More actions' })
+    await expect(more.getBoundingClientRect().right).toBeLessThanOrEqual(group.getBoundingClientRect().right + 1)
+    await expect(getComputedStyle(more).borderStartStartRadius).toBe('0px')
   },
 }

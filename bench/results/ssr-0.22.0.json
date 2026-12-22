@@ -1,0 +1,69 @@
+{
+  "sha": "ef3949105049",
+  "version": "0.22.0",
+  "node": "v24.22.2",
+  "vue": "3.5.47",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11700F @ 2.50GHz",
+  "system": "linux",
+  "warmups": 3,
+  "series": 3,
+  "runs": 15,
+  "results": {
+    "100 buttons": {
+      "runs": 45,
+      "p50": 1.67,
+      "p95": 4.32,
+      "max": 30,
+      "characters": 23801
+    },
+    "table, 1,000 rows": {
+      "runs": 45,
+      "p50": 10.38,
+      "p95": 21.61,
+      "max": 24.72,
+      "characters": 400076
+    },
+    "table, 1,000 rows, virtual": {
+      "runs": 45,
+      "p50": 0.29,
+      "p95": 0.42,
+      "max": 0.45,
+      "characters": 6924
+    },
+    "table, 10,000 rows": {
+      "runs": 45,
+      "p50": 151.16,
+      "p95": 185.79,
+      "max": 226.89,
+      "characters": 4008176
+    },
+    "table, 10,000 rows, virtual": {
+      "runs": 45,
+      "p50": 0.29,
+      "p95": 0.45,
+      "max": 26.37,
+      "characters": 6926
+    },
+    "calendar": {
+      "runs": 45,
+      "p50": 0.44,
+      "p95": 0.71,
+      "max": 24.49,
+      "characters": 9311
+    },
+    "select, 10,000 options": {
+      "runs": 45,
+      "p50": 0.96,
+      "p95": 1.26,
+      "max": 26.22,
+      "characters": 692
+    },
+    "tree, 10,000 nodes, virtual": {
+      "runs": 45,
+      "p50": 0.59,
+      "p95": 0.99,
+      "max": 1.25,
+      "characters": 5135
+    }
+  }
+}

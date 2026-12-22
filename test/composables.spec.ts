@@ -4,8 +4,9 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import type { Ref } from 'vue'
 import { createTheme, presets } from '@momo-framework/themes'
 import { applyPreset, focusable, useColorMode, useDismiss, useFloating, useFocusTrap, useFullscreen, useScrollLock, useTheme, useToast, vRipple, withViewTransition } from '../src/index.ts'
-import { useColorModeSource } from '../src/composables/theme.ts'
-import type { ColorMode } from '../src/composables/theme.ts'
+import { useConfig } from '../src/index.ts'
+import { bindColorMode } from '../src/state/theme.ts'
+import type { ColorMode } from '../src/state/theme.ts'
 import type { FloatingOptions } from '../src/composables/floating.ts'
 
 const tick = async () => {
@@ -340,6 +341,63 @@ describe('useToast', () => {
   })
 })
 
+describe('useToast told twice', () => {
+  it('stays held by the person through a repeat and closes only after the last hold is let go', () => {
+    vi.useFakeTimers()
+    const toast = useToast()
+    toast.clear()
+    const id = toast.info('Saved', { duration: 1000 })
+    toast.hold(id)
+    expect(toast.info('Saved', { duration: 1000 })).toBe(id)
+    vi.advanceTimersByTime(5000)
+    expect(toast.toasts.find(t => t.id === id)?.count).toBe(2)
+    toast.release(id)
+    vi.advanceTimersByTime(1000)
+    expect(toast.toasts.some(t => t.id === id)).toBe(false)
+
+    const queued = toast.info('Copied', { duration: 1000 })
+    toast.hold(queued)
+    toast.info('Copied', { duration: 3000 })
+    toast.release(queued)
+    vi.advanceTimersByTime(2999)
+    expect(toast.toasts.some(t => t.id === queued)).toBe(true)
+    vi.advanceTimersByTime(1)
+    expect(toast.toasts.some(t => t.id === queued)).toBe(false)
+    vi.useRealTimers()
+  })
+
+  it('keeps a waiting toast in the queue through a repeat until it has room and the person lets go', () => {
+    vi.useFakeTimers()
+    const toast = useToast()
+    toast.clear()
+    toast.showAtMost(1)
+    const id = toast.add({ title: 'Line busy', duration: 0 })
+    toast.hold(id)
+    toast.add({ title: 'Undo?', action: { label: 'Undo', onClick: () => {} } })
+    toast.add({ title: 'Line busy', duration: 0 })
+    vi.advanceTimersByTime(60_000)
+    expect(toast.toasts.find(t => t.id === id)?.count).toBe(2)
+    toast.clear()
+    toast.showAtMost(3)
+    vi.useRealTimers()
+  })
+
+  it('keeps the hold of a toast that waits forever and then gets a time', () => {
+    vi.useFakeTimers()
+    const toast = useToast()
+    toast.clear()
+    const id = toast.add({ title: 'Line busy', duration: 0 })
+    toast.hold(id)
+    toast.add({ title: 'Line busy', duration: 1000 })
+    vi.advanceTimersByTime(5000)
+    expect(toast.toasts.some(t => t.id === id)).toBe(true)
+    toast.release(id)
+    vi.advanceTimersByTime(1000)
+    expect(toast.toasts.some(t => t.id === id)).toBe(false)
+    vi.useRealTimers()
+  })
+})
+
 describe('useToast on a crowded screen', () => {
   it('shows at most three, drops the stale ones and lets the waiting ones in as others close', () => {
     vi.useFakeTimers()
@@ -412,7 +470,7 @@ describe('useToast on a crowded screen', () => {
 
 describe('useColorMode', () => {
   afterEach(() => {
-    useColorModeSource(null)
+    bindColorMode(useConfig(), null)
     localStorage.clear()
     delete document.documentElement.dataset.theme
   })
@@ -464,7 +522,7 @@ describe('useColorMode', () => {
     const set = vi.fn((value: ColorMode) => {
       mode.value = value
     })
-    useColorModeSource({ mode, set })
+    bindColorMode(useConfig(), { mode, set })
     const color = useColorMode()
     color.set('dark')
     color.restore()
@@ -586,7 +644,13 @@ describe('useFloating', () => {
     expect(api.style.value).toMatchObject({ 'position': 'fixed', 'position-anchor': name, 'position-area': 'block-end span-inline-end', 'position-try-fallbacks': 'flip-block, flip-inline, flip-block flip-inline', 'inset': 'auto', 'margin': '4px 0', 'width': 'anchor-size(width)' })
     expect(api.style.value.top).toBeUndefined()
     expect(api.placement.value).toBe('bottom-start')
-    expect(listen.mock.calls.some(([type]) => type === 'scroll' || type === 'resize')).toBe(false)
+    expect(listen.mock.calls.filter(([type]) => type === 'scroll' || type === 'resize')).toHaveLength(2)
+    floatingAt.mockReturnValue(rect(100, 140, 200, 150))
+    window.dispatchEvent(new Event('scroll'))
+    expect(api.placement.value).toBe('top-start')
+    floatingAt.mockReturnValue(rect(100, 334, 200, 150))
+    window.dispatchEvent(new Event('resize'))
+    expect(api.placement.value).toBe('bottom-start')
 
     floatingAt.mockReturnValue(rect(0, 100, 100, 150))
     anchorAt.mockReturnValue(rect(0, 300))

@@ -262,6 +262,44 @@ describe('styles of the app frame', () => {
   })
 })
 
+describe('Combobox pending search', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('drops the search waiting for its pause when an option is picked or the list closes, and searches again after', async () => {
+    vi.useFakeTimers()
+    const search = vi.fn()
+    const wrapper: VueWrapper = mount(Combobox, {
+      attachTo: document.body,
+      props: {
+        'options': [{ value: 1, label: 'Ani Petrosyan' }],
+        'query': '',
+        'modelValue': null,
+        'debounce': 300,
+        'onUpdate:query': (v: string) => wrapper.setProps({ query: v }),
+        'onUpdate:modelValue': (v: string | number | null) => wrapper.setProps({ modelValue: v }),
+        'onSearch': search,
+      },
+    })
+    const input = wrapper.find('input')
+    await input.setValue('an')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', { key: 'Enter' })
+    vi.advanceTimersByTime(1000)
+    expect(wrapper.emitted('update:modelValue')).toEqual([[1]])
+    expect(search).not.toHaveBeenCalled()
+
+    await input.setValue('ar')
+    await input.trigger('keydown', { key: 'Tab' })
+    vi.advanceTimersByTime(1000)
+    expect(search).not.toHaveBeenCalled()
+
+    await input.setValue('ara')
+    vi.advanceTimersByTime(300)
+    expect(search).toHaveBeenCalledExactlyOnceWith('ara')
+    wrapper.unmount()
+  })
+})
+
 describe('Combobox with nothing to pick', () => {
   it('keeps no active option when every option is disabled', async () => {
     const wrapper = mount(Combobox, { attachTo: document.body, props: { 'options': [{ value: 1, label: 'Ani', disabled: true }], 'query': '', 'onUpdate:query': (v: string): unknown => wrapper.setProps({ query: v }) } })

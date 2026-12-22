@@ -1,0 +1,2032 @@
+component Accordion
+component Accordion event update:modelValue: [value: Multiple extends true ? V[] : V | null]
+component Accordion prop items: AccordionItem<V>[]
+component Accordion prop level?: 2 | 3 | 4 | 5 | 6 | undefined
+component Accordion prop modelValue?: (Multiple extends true ? V[] : V | null) | undefined
+component Accordion prop multiple?: Multiple | undefined
+component Accordion prop unstyled?: boolean | undefined
+component Accordion prop variant?: "contained" | "plain" | "separated" | undefined
+component Accordion slot item: { item: AccordionItem<V>; open: boolean; }
+component Accordion slot title: { item: AccordionItem<V>; open: boolean; }
+component Actions
+component Actions event select: [item: MenuItem]
+component Actions prop compact?: boolean | undefined
+component Actions prop items: MenuItem[]
+component Actions prop size?: "lg" | "md" | "sm" | undefined
+component Actions prop tone?: Tone | undefined
+component Actions prop unstyled?: boolean | undefined
+component Actions prop variant?: "ghost" | "link" | "outline" | "soft" | "solid" | undefined
+component Alert
+component Alert event dismiss: []
+component Alert prop dismissible?: boolean | undefined
+component Alert prop title?: string | undefined
+component Alert prop tone?: Tone | undefined
+component Alert prop unstyled?: boolean | undefined
+component Alert slot actions: any
+component Alert slot default: any
+component Alert slot icon: any
+component AppShell
+component AppShell event update:collapsed: [value: boolean]
+component AppShell event update:navigation: [navigation: ShellNavigation]
+component AppShell event update:open: [value: boolean]
+component AppShell event update:reveal: [reveal: ShellReveal]
+component AppShell prop breakpoint?: number | undefined
+component AppShell prop collapsed?: boolean | undefined
+component AppShell prop collapsible?: boolean | undefined
+component AppShell prop header?: "full" | "inset" | undefined
+component AppShell prop items?: (NavItem | NavGroup)[] | undefined
+component AppShell prop mobile?: "bottom" | "drawer" | undefined
+component AppShell prop navigation?: ShellNavigation | undefined
+component AppShell prop open?: boolean | undefined
+component AppShell prop persist?: string | false | undefined
+component AppShell prop rail?: ShellRail | undefined
+component AppShell prop reveal?: ShellReveal | undefined
+component AppShell prop unstyled?: boolean | undefined
+component AppShell slot actions: any
+component AppShell slot aside: any
+component AppShell slot brand: { collapsed: boolean; }
+component AppShell slot default: any
+component AppShell slot footer: { collapsed: boolean; }
+component AppShell slot header: any
+component AppShell slot nav: { collapsed: boolean; orientation: NavOrientation; }
+component AppShell slot sidebar: { collapsed: boolean; orientation: NavOrientation; }
+component AspectRatio
+component AspectRatio prop as?: string | undefined
+component AspectRatio prop ratio?: number | undefined
+component AspectRatio prop unstyled?: boolean | undefined
+component AspectRatio slot default: any
+component Avatar
+component Avatar prop name: string
+component Avatar prop size?: "lg" | "md" | "sm" | "xl" | undefined
+component Avatar prop src?: string | null | undefined
+component Avatar prop unstyled?: boolean | undefined
+component Badge
+component Badge prop dot?: boolean | undefined
+component Badge prop tone?: Tone | undefined
+component Badge prop unstyled?: boolean | undefined
+component Badge prop variant?: "outline" | "soft" | "solid" | undefined
+component Badge slot default: {}
+component Breadcrumbs
+component Breadcrumbs prop items: Crumb[]
+component Breadcrumbs prop unstyled?: boolean | undefined
+component Button
+component Button prop as?: string | object | undefined
+component Button prop block?: boolean | undefined
+component Button prop disabled?: boolean | undefined
+component Button prop icon?: IconSource | undefined
+component Button prop loading?: boolean | undefined
+component Button prop size?: "lg" | "md" | "sm" | undefined
+component Button prop square?: boolean | undefined
+component Button prop tone?: Tone | undefined
+component Button prop trailingIcon?: IconSource | undefined
+component Button prop type?: "button" | "reset" | "submit" | undefined
+component Button prop unstyled?: boolean | undefined
+component Button prop variant?: "ghost" | "link" | "outline" | "soft" | "solid" | undefined
+component Button slot default: any
+component Button slot leading: any
+component Button slot trailing: any
+component ButtonGroup
+component ButtonGroup prop attached?: boolean | undefined
+component ButtonGroup prop label?: string | undefined
+component ButtonGroup prop orientation?: "horizontal" | "vertical" | undefined
+component ButtonGroup prop size?: "lg" | "md" | "sm" | undefined
+component ButtonGroup prop tone?: Tone | undefined
+component ButtonGroup prop unstyled?: boolean | undefined
+component ButtonGroup prop variant?: "ghost" | "link" | "outline" | "soft" | "solid" | undefined
+component ButtonGroup slot default: any
+component Calendar
+component Calendar event pick: [date: string]
+component Calendar event update:modelValue: [value: string | null]
+component Calendar prop autofocus?: boolean | undefined
+component Calendar prop firstDay?: number | undefined
+component Calendar prop label?: string | undefined
+component Calendar prop locale?: string | undefined
+component Calendar prop max?: string | undefined
+component Calendar prop min?: string | undefined
+component Calendar prop modelValue?: string | null | undefined
+component Calendar prop range?: { from: string | null; to: string | null; } | undefined
+component Calendar prop startView?: "days" | "years" | undefined
+component Calendar prop today?: string | undefined
+component Calendar prop unavailable?: ((date: string) => boolean) | undefined
+component Calendar prop unstyled?: boolean | undefined
+component Card
+component Card prop as?: string | object | undefined
+component Card prop description?: string | undefined
+component Card prop href?: string | undefined
+component Card prop interactive?: boolean | undefined
+component Card prop level?: 2 | 3 | 4 | 5 | 6 | undefined
+component Card prop orientation?: "horizontal" | "vertical" | undefined
+component Card prop padding?: "lg" | "md" | "none" | "sm" | "xl" | "xs" | "xxl" | "xxs" | undefined
+component Card prop title?: string | undefined
+component Card prop to?: string | Record<string, unknown> | undefined
+component Card prop unstyled?: boolean | undefined
+component Card prop variant?: "elevated" | "filled" | "outlined" | undefined
+component Card slot actions: any
+component Card slot default: any
+component Card slot footer: any
+component Card slot media: any
+component Carousel
+component Carousel event update:index: [value: number]
+component Carousel prop dots?: boolean | undefined
+component Carousel prop index?: number | undefined
+component Carousel prop items: T[]
+component Carousel prop label: string
+component Carousel prop loop?: boolean | undefined
+component Carousel prop perView?: number | undefined
+component Carousel prop unstyled?: boolean | undefined
+component Carousel slot default: { item: T; index: number; active: boolean; }
+component Checkbox
+component Checkbox event update:modelValue: [value: boolean | unknown[]]
+component Checkbox prop disabled?: boolean | undefined
+component Checkbox prop id?: string | undefined
+component Checkbox prop indeterminate?: boolean | undefined
+component Checkbox prop invalid?: boolean | undefined
+component Checkbox prop label?: string | undefined
+component Checkbox prop modelValue?: boolean | unknown[] | undefined
+component Checkbox prop required?: boolean | undefined
+component Checkbox prop size?: "lg" | "md" | "sm" | undefined
+component Checkbox prop unstyled?: boolean | undefined
+component Checkbox prop value?: unknown
+component Checkbox slot default: {}
+component Clock
+component Clock event pick: [minute: number]
+component Clock event update:modelValue: [value: number | null]
+component Clock event update:view: [value: ClockView]
+component Clock prop autofocus?: boolean | undefined
+component Clock prop hourCycle?: HourCycle | undefined
+component Clock prop label?: string | undefined
+component Clock prop locale?: string | undefined
+component Clock prop max?: number | undefined
+component Clock prop min?: number | undefined
+component Clock prop modelValue?: number | null | undefined
+component Clock prop step?: number | undefined
+component Clock prop unavailable?: ((minute: number) => boolean) | undefined
+component Clock prop unstyled?: boolean | undefined
+component Clock prop view?: ClockView | undefined
+component Collapsible
+component Collapsible event update:open: [value: boolean]
+component Collapsible prop disabled?: boolean | undefined
+component Collapsible prop level?: 2 | 3 | 4 | 5 | 6 | undefined
+component Collapsible prop open?: boolean | undefined
+component Collapsible prop region?: boolean | undefined
+component Collapsible prop title?: string | undefined
+component Collapsible prop unstyled?: boolean | undefined
+component Collapsible slot default: any
+component Collapsible slot title: any
+component ColorPicker
+component ColorPicker event update:modelValue: [value: string]
+component ColorPicker prop disabled?: boolean | undefined
+component ColorPicker prop hex?: boolean | undefined
+component ColorPicker prop id?: string | undefined
+component ColorPicker prop invalid?: boolean | undefined
+component ColorPicker prop label?: string | undefined
+component ColorPicker prop modelValue?: string | undefined
+component ColorPicker prop required?: boolean | undefined
+component ColorPicker prop size?: "lg" | "md" | "sm" | undefined
+component ColorPicker prop swatches?: string[] | undefined
+component ColorPicker prop unstyled?: boolean | undefined
+component Combobox
+component Combobox event search: [query: string]
+component Combobox event select: [option: OptionOf<T, Row, ValueKey>]
+component Combobox event update:modelValue: [value: ValueOf<T, Row, ValueKey> | null]
+component Combobox event update:query: [value: string]
+component Combobox prop debounce?: number | undefined
+component Combobox prop disabled?: boolean | undefined
+component Combobox prop id?: string | undefined
+component Combobox prop invalid?: boolean | undefined
+component Combobox prop keepQuery?: boolean | undefined
+component Combobox prop labelKey?: (keyof Row & string) | undefined
+component Combobox prop loading?: boolean | undefined
+component Combobox prop minLength?: number | undefined
+component Combobox prop modelValue?: ValueOf<T, Row, ValueKey> | null | undefined
+component Combobox prop options: SelectOption<T>[] | Row[]
+component Combobox prop placeholder?: string | undefined
+component Combobox prop popupWidth?: string | undefined
+component Combobox prop query?: string | undefined
+component Combobox prop required?: boolean | undefined
+component Combobox prop size?: "lg" | "md" | "sm" | undefined
+component Combobox prop source?: ((query: string, signal: AbortSignal) => Promise<SelectOption<T>[]>) | ((query: string, signal: AbortSignal) => Promise<Row[]>) | undefined
+component Combobox prop strict?: boolean | undefined
+component Combobox prop unstyled?: boolean | undefined
+component Combobox prop valueKey?: ValueKey | undefined
+component Combobox prop virtual?: boolean | undefined
+component Combobox slot empty: { query: string; }
+component Combobox slot leading: any
+component Combobox slot option: { option: OptionOf<T, Row, ValueKey>; active: boolean; }
+component CommandPalette
+component CommandPalette event run: [command: PaletteCommand]
+component CommandPalette event search: [query: string]
+component CommandPalette event update:open: [value: boolean]
+component CommandPalette event update:query: [value: string]
+component CommandPalette prop commands: PaletteCommand[]
+component CommandPalette prop filtering?: "local" | "server" | undefined
+component CommandPalette prop loading?: boolean | undefined
+component CommandPalette prop open?: boolean | undefined
+component CommandPalette prop placeholder?: string | undefined
+component CommandPalette prop query?: string | undefined
+component CommandPalette prop shortcut?: string | false | undefined
+component CommandPalette prop unstyled?: boolean | undefined
+component CommandPalette prop virtual?: boolean | undefined
+component ConfirmDialog
+component ConfirmDialog prop unstyled?: boolean | undefined
+component Container
+component Container prop as?: string | undefined
+component Container prop fill?: boolean | undefined
+component Container prop padding?: "lg" | "md" | "none" | "sm" | "xl" | "xs" | "xxl" | "xxs" | undefined
+component Container prop size?: "full" | "lg" | "md" | "prose" | "sm" | "xl" | "xs" | "xxl" | undefined
+component Container prop unstyled?: boolean | undefined
+component Container slot default: any
+component ContextMenu
+component ContextMenu prop disabled?: boolean | undefined
+component ContextMenu prop items: MenuItem[]
+component ContextMenu prop label?: string | undefined
+component ContextMenu prop unstyled?: boolean | undefined
+component ContextMenu slot default: any
+component ConversationItem
+component ConversationItem prop active?: boolean | undefined
+component ConversationItem prop as?: string | object | undefined
+component ConversationItem prop author?: string | undefined
+component ConversationItem prop avatar?: string | undefined
+component ConversationItem prop avatarSrc?: string | null | undefined
+component ConversationItem prop datetime?: string | undefined
+component ConversationItem prop icon?: IconProp | undefined
+component ConversationItem prop iconLabel?: string | undefined
+component ConversationItem prop preview?: string | undefined
+component ConversationItem prop status?: Tone | undefined
+component ConversationItem prop statusLabel?: string | undefined
+component ConversationItem prop time?: string | undefined
+component ConversationItem prop title: string
+component ConversationItem prop unread?: number | undefined
+component ConversationItem prop unreadLabel?: string | undefined
+component ConversationItem prop unstyled?: boolean | undefined
+component DataTable
+component DataTable event reorder: [keys: Key[]]
+component DataTable event rowClick: [row: Row, event: MouseEvent | KeyboardEvent]
+component DataTable event update:except: [value: Key[] | null]
+component DataTable event update:filters: [value: Record<string, string[]>]
+component DataTable event update:selection: [value: Key[]]
+component DataTable event update:sort: [value: Sort | null]
+component DataTable prop clickable?: boolean | undefined
+component DataTable prop columns: Column<Row>[]
+component DataTable prop density?: "compact" | "normal" | "relaxed" | undefined
+component DataTable prop except?: Key[] | null | undefined
+component DataTable prop filters?: Record<string, string[]> | undefined
+component DataTable prop label?: string | undefined
+component DataTable prop loading?: boolean | undefined
+component DataTable prop loadingRows?: number | undefined
+component DataTable prop reorderable?: boolean | undefined
+component DataTable prop rowKey: object extends Row ? string : keyof Row & string
+component DataTable prop rows: Row[]
+component DataTable prop selectable?: "multiple" | "none" | "single" | undefined
+component DataTable prop selection?: Key[] | undefined
+component DataTable prop sort?: Sort | null | undefined
+component DataTable prop sorting?: "local" | "server" | undefined
+component DataTable prop stickyHeader?: boolean | undefined
+component DataTable prop striped?: boolean | undefined
+component DataTable prop unstyled?: boolean | undefined
+component DataTable prop virtual?: boolean | undefined
+component DataTable slot empty: any
+component DateDivider
+component DateDivider prop datetime?: string | undefined
+component DateDivider prop label: string
+component DateDivider prop tone?: "neutral" | "primary" | undefined
+component DateDivider prop unstyled?: boolean | undefined
+component DatePicker
+component DatePicker event update:modelValue: [value: string | null]
+component DatePicker event validity: [valid: boolean]
+component DatePicker prop clearable?: boolean | undefined
+component DatePicker prop disabled?: boolean | undefined
+component DatePicker prop firstDay?: number | undefined
+component DatePicker prop id?: string | undefined
+component DatePicker prop invalid?: boolean | undefined
+component DatePicker prop locale?: string | undefined
+component DatePicker prop max?: string | undefined
+component DatePicker prop min?: string | undefined
+component DatePicker prop modelValue?: string | null | undefined
+component DatePicker prop placeholder?: string | undefined
+component DatePicker prop required?: boolean | undefined
+component DatePicker prop size?: "lg" | "md" | "sm" | undefined
+component DatePicker prop startView?: "days" | "years" | undefined
+component DatePicker prop unavailable?: ((date: string) => boolean) | undefined
+component DatePicker prop unstyled?: boolean | undefined
+component DateRangePicker
+component DateRangePicker event pick: [range: { from: string; to: string; }]
+component DateRangePicker event update:from: [value: string | null]
+component DateRangePicker event update:range: [value: Range<string> | null | undefined]
+component DateRangePicker event update:to: [value: string | null]
+component DateRangePicker event validity: [valid: boolean]
+component DateRangePicker prop clearable?: boolean | undefined
+component DateRangePicker prop disabled?: boolean | undefined
+component DateRangePicker prop firstDay?: number | undefined
+component DateRangePicker prop from?: string | null | undefined
+component DateRangePicker prop id?: string | undefined
+component DateRangePicker prop invalid?: boolean | undefined
+component DateRangePicker prop locale?: string | undefined
+component DateRangePicker prop max?: string | undefined
+component DateRangePicker prop min?: string | undefined
+component DateRangePicker prop placeholder?: string | undefined
+component DateRangePicker prop range?: Range<string> | null | undefined
+component DateRangePicker prop required?: boolean | undefined
+component DateRangePicker prop size?: "lg" | "md" | "sm" | undefined
+component DateRangePicker prop to?: string | null | undefined
+component DateRangePicker prop unavailable?: ((date: string) => boolean) | undefined
+component DateRangePicker prop unstyled?: boolean | undefined
+component Defaults
+component Defaults prop values: ComponentDefaults
+component Defaults slot default: any
+component DescriptionList
+component DescriptionList prop columns?: 1 | 2 | 3 | undefined
+component DescriptionList prop items: Description[]
+component DescriptionList prop layout?: "inline" | "stacked" | undefined
+component DescriptionList prop unstyled?: boolean | undefined
+component Dialog
+component Dialog event close: [reason: "button" | "escape" | "outside"]
+component Dialog event update:open: [value: boolean]
+component Dialog prop closable?: boolean | undefined
+component Dialog prop description?: string | undefined
+component Dialog prop dismissible?: boolean | undefined
+component Dialog prop open?: boolean | undefined
+component Dialog prop position?: "center" | "end" | "left" | "right" | "start" | undefined
+component Dialog prop role?: "alertdialog" | "dialog" | undefined
+component Dialog prop size?: "lg" | "md" | "sm" | "xl" | undefined
+component Dialog prop title?: string | undefined
+component Dialog prop unstyled?: boolean | undefined
+component Dialog slot default: any
+component Dialog slot footer: { close: () => void; }
+component Dialog slot header: any
+component Divider
+component Divider prop align?: "center" | "start" | undefined
+component Divider prop orientation?: "horizontal" | "vertical" | undefined
+component Divider prop unstyled?: boolean | undefined
+component Divider slot default: any
+component DurationInput
+component DurationInput event update:modelValue: [value: number | null]
+component DurationInput event validity: [valid: boolean]
+component DurationInput prop clearable?: boolean | undefined
+component DurationInput prop disabled?: boolean | undefined
+component DurationInput prop id?: string | undefined
+component DurationInput prop invalid?: boolean | undefined
+component DurationInput prop locale?: string | undefined
+component DurationInput prop max?: number | undefined
+component DurationInput prop min?: number | undefined
+component DurationInput prop modelValue?: number | null | undefined
+component DurationInput prop placeholder?: string | undefined
+component DurationInput prop presets?: number[] | undefined
+component DurationInput prop required?: boolean | undefined
+component DurationInput prop size?: "lg" | "md" | "sm" | undefined
+component DurationInput prop step?: number | undefined
+component DurationInput prop unstyled?: boolean | undefined
+component EmptyState
+component EmptyState prop description?: string | undefined
+component EmptyState prop title: string
+component EmptyState prop unstyled?: boolean | undefined
+component EmptyState slot actions: any
+component EmptyState slot icon: any
+component Field
+component Field event update:value: [value: Value]
+component Field prop disabled?: boolean | undefined
+component Field prop error?: string | null | undefined
+component Field prop hint?: string | undefined
+component Field prop id?: string | undefined
+component Field prop label?: string | undefined
+component Field prop name?: string | undefined
+component Field prop optional?: boolean | undefined
+component Field prop required?: boolean | undefined
+component Field prop rules?: Rule[] | undefined
+component Field prop size?: "lg" | "md" | "sm" | undefined
+component Field prop unstyled?: boolean | undefined
+component Field prop value?: Value | undefined
+component Field slot default: { id: string; invalid: boolean; describedBy: string | undefined; control: ControlBinding<Value>; }
+component Field slot hint: any
+component Field slot label: any
+component FileUpload
+component FileUpload event refuse: [file: File, reason: "count" | "size" | "type"]
+component FileUpload event update:modelValue: [value: File[]]
+component FileUpload prop accept?: string | undefined
+component FileUpload prop disabled?: boolean | undefined
+component FileUpload prop hint?: string | undefined
+component FileUpload prop id?: string | undefined
+component FileUpload prop invalid?: boolean | undefined
+component FileUpload prop label?: string | undefined
+component FileUpload prop maxBytes?: number | undefined
+component FileUpload prop maxFiles?: number | undefined
+component FileUpload prop modelValue?: File[] | undefined
+component FileUpload prop multiple?: boolean | undefined
+component FileUpload prop required?: boolean | undefined
+component FileUpload prop size?: "lg" | "md" | "sm" | undefined
+component FileUpload prop unstyled?: boolean | undefined
+component Form
+component Form event invalid: [problems: FormProblem[]]
+component Form event reset: []
+component Form event submit: [event: Event | SubmitEvent]
+component Form event update:values: [values: Values]
+component Form prop disabled?: boolean | undefined
+component Form prop unstyled?: boolean | undefined
+component Form prop values?: Readonly<Values> | undefined
+component Form slot default: { submitted: boolean; field: <Name extends keyof Values & string>(name: Name) => FieldBinding<Values[Name]>; }
+component FullscreenButton
+component FullscreenButton prop size?: "md" | "sm" | undefined
+component FullscreenButton prop target?: HTMLElement | null | undefined
+component FullscreenButton prop unstyled?: boolean | undefined
+component Grid
+component Grid prop align?: Align | undefined
+component Grid prop as?: string | undefined
+component Grid prop columns?: string | number | undefined
+component Grid prop fit?: boolean | undefined
+component Grid prop gap?: "lg" | "md" | "none" | "sm" | "xl" | "xs" | "xxl" | "xxs" | undefined
+component Grid prop min?: string | undefined
+component Grid prop rowGap?: "lg" | "md" | "none" | "sm" | "xl" | "xs" | "xxl" | "xxs" | undefined
+component Grid prop unstyled?: boolean | undefined
+component Grid slot default: any
+component Heading
+component Heading prop level?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
+component Heading prop size?: HeadingSize | undefined
+component Heading prop truncate?: boolean | undefined
+component Heading prop unstyled?: boolean | undefined
+component Heading slot default: any
+component HoverCard
+component HoverCard event update:open: [value: boolean]
+component HoverCard prop closeDelay?: number | undefined
+component HoverCard prop disabled?: boolean | undefined
+component HoverCard prop open?: boolean | undefined
+component HoverCard prop openDelay?: number | undefined
+component HoverCard prop placement?: Placement | undefined
+component HoverCard prop unstyled?: boolean | undefined
+component HoverCard prop width?: string | undefined
+component HoverCard slot content: any
+component HoverCard slot default: any
+component Icon
+component Icon prop label?: string | undefined
+component Icon prop name: IconProp
+component Icon prop spin?: boolean | undefined
+component Input
+component Input event update:modelValue: [value: string | number | null | undefined]
+component Input prop disabled?: boolean | undefined
+component Input prop id?: string | undefined
+component Input prop invalid?: boolean | undefined
+component Input prop modelValue?: string | number | null | undefined
+component Input prop readonly?: boolean | undefined
+component Input prop required?: boolean | undefined
+component Input prop size?: "lg" | "md" | "sm" | undefined
+component Input prop type?: "date" | "datetime-local" | "email" | "number" | "password" | "search" | "tel" | "text" | "time" | "url" | undefined
+component Input prop unstyled?: boolean | undefined
+component Input slot action: any
+component Input slot leading: any
+component Input slot trailing: any
+component Kbd
+component Kbd prop keys?: string[] | undefined
+component Kbd prop unstyled?: boolean | undefined
+component Kbd slot default: any
+component Link
+component Link prop disabled?: boolean | undefined
+component Link prop external?: boolean | undefined
+component Link prop href?: string | undefined
+component Link prop to?: string | Record<string, unknown> | undefined
+component Link prop tone?: "negative" | "neutral" | "primary" | undefined
+component Link prop underline?: "always" | "hover" | "none" | undefined
+component Link prop unstyled?: boolean | undefined
+component Link slot default: any
+component List
+component List prop items: T[]
+component List prop label?: string | undefined
+component List prop unstyled?: boolean | undefined
+component List slot actions: { item: T; }
+component List slot description: { item: T; }
+component List slot title: { item: T; }
+component LocaleSwitcher
+component LocaleSwitcher event change: [code: string]
+component LocaleSwitcher prop animated?: boolean | undefined
+component LocaleSwitcher prop display?: "code" | "icon" | "name" | undefined
+component LocaleSwitcher prop locales?: string[] | undefined
+component LocaleSwitcher prop size?: "md" | "sm" | undefined
+component LocaleSwitcher prop unstyled?: boolean | undefined
+component Menu
+component Menu event select: [item: MenuItem]
+component Menu prop items: MenuItem[]
+component Menu prop label?: string | undefined
+component Menu prop placement?: Placement | undefined
+component Menu prop unstyled?: boolean | undefined
+component Menu slot item: { item: MenuItem; }
+component Menu slot trigger: { open: boolean; props: Record<string, unknown>; }
+component Message
+component Message prop failed?: boolean | undefined
+component Message prop side?: "end" | "start" | undefined
+component Message prop unstyled?: boolean | undefined
+component Message slot default: any
+component Message slot extra: any
+component Message slot footer: any
+component MessageGroup
+component MessageGroup prop author?: string | undefined
+component MessageGroup prop datetime?: string | undefined
+component MessageGroup prop side?: "end" | "start" | undefined
+component MessageGroup prop time?: string | undefined
+component MessageGroup prop unstyled?: boolean | undefined
+component MessageGroup slot author: any
+component MessageGroup slot avatar: any
+component MessageGroup slot default: any
+component NavList
+component NavList event select: [item: NavItem]
+component NavList prop depth?: number | undefined
+component NavList prop groups?: NavGroup[] | undefined
+component NavList prop items: NavItem[]
+component NavList prop orientation?: NavOrientation | undefined
+component NavList prop title?: string | undefined
+component NavList prop unstyled?: boolean | undefined
+component NavList slot icon: { item: NavItem; }
+component NavigationSwitcher
+component NavigationSwitcher event change: [layout: { navigation: ShellNavigation; reveal: ShellReveal; }]
+component NavigationSwitcher prop navigations?: ShellNavigation[] | undefined
+component NavigationSwitcher prop reveals?: false | ShellReveal[] | undefined
+component NavigationSwitcher prop size?: "md" | "sm" | undefined
+component NavigationSwitcher prop unstyled?: boolean | undefined
+component NumberInput
+component NumberInput event update:modelValue: [value: number | null]
+component NumberInput event validity: [valid: boolean]
+component NumberInput prop bigStep?: number | undefined
+component NumberInput prop controls?: boolean | undefined
+component NumberInput prop disabled?: boolean | undefined
+component NumberInput prop format?: Intl.NumberFormatOptions | undefined
+component NumberInput prop id?: string | undefined
+component NumberInput prop invalid?: boolean | undefined
+component NumberInput prop max?: number | undefined
+component NumberInput prop min?: number | undefined
+component NumberInput prop modelValue?: number | null | undefined
+component NumberInput prop readonly?: boolean | undefined
+component NumberInput prop required?: boolean | undefined
+component NumberInput prop size?: "lg" | "md" | "sm" | undefined
+component NumberInput prop step?: number | undefined
+component NumberInput prop unstyled?: boolean | undefined
+component Pagination
+component Pagination event update:page: [value: number]
+component Pagination prop page?: number | undefined
+component Pagination prop pageSize?: number | undefined
+component Pagination prop siblings?: number | undefined
+component Pagination prop total: number
+component Pagination prop unstyled?: boolean | undefined
+component Panel
+component Panel prop as?: string | undefined
+component Panel prop aside?: boolean | undefined
+component Panel prop description?: string | undefined
+component Panel prop fill?: boolean | undefined
+component Panel prop flush?: boolean | undefined
+component Panel prop level?: 2 | 3 | 4 | 5 | 6 | undefined
+component Panel prop title?: string | undefined
+component Panel prop unstyled?: boolean | undefined
+component Panel slot actions: any
+component Panel slot default: any
+component Panel slot footer: any
+component PasswordInput
+component PasswordInput event update:modelValue: [value: string]
+component PasswordInput prop autocomplete?: string | undefined
+component PasswordInput prop disabled?: boolean | undefined
+component PasswordInput prop id?: string | undefined
+component PasswordInput prop invalid?: boolean | undefined
+component PasswordInput prop meter?: boolean | undefined
+component PasswordInput prop minLength?: number | undefined
+component PasswordInput prop modelValue?: string | undefined
+component PasswordInput prop required?: boolean | undefined
+component PasswordInput prop rules?: boolean | PasswordRule[] | undefined
+component PasswordInput prop size?: "lg" | "md" | "sm" | undefined
+component PasswordInput prop unstyled?: boolean | undefined
+component PasswordInput slot leading: any
+component PinInput
+component PinInput event complete: [value: string]
+component PinInput event update:modelValue: [value: string]
+component PinInput prop disabled?: boolean | undefined
+component PinInput prop id?: string | undefined
+component PinInput prop invalid?: boolean | undefined
+component PinInput prop label?: string | undefined
+component PinInput prop length?: number | undefined
+component PinInput prop mask?: boolean | undefined
+component PinInput prop modelValue?: string | undefined
+component PinInput prop size?: "lg" | "md" | "sm" | undefined
+component PinInput prop type?: "alphanumeric" | "numeric" | undefined
+component PinInput prop unstyled?: boolean | undefined
+component Popover
+component Popover event update:open: [value: boolean]
+component Popover prop open?: boolean | undefined
+component Popover prop placement?: Placement | undefined
+component Popover prop title?: string | undefined
+component Popover prop unstyled?: boolean | undefined
+component Popover prop width?: string | undefined
+component Popover slot default: { close: () => void; }
+component Popover slot trigger: { open: boolean; props: Record<string, unknown>; }
+component Progress
+component Progress prop label?: string | undefined
+component Progress prop max?: number | undefined
+component Progress prop showValue?: boolean | undefined
+component Progress prop size?: "md" | "sm" | undefined
+component Progress prop tone?: Tone | undefined
+component Progress prop unstyled?: boolean | undefined
+component Progress prop value?: number | null | undefined
+component RadioGroup
+component RadioGroup event update:modelValue: [value: T | null]
+component RadioGroup prop disabled?: boolean | undefined
+component RadioGroup prop id?: string | undefined
+component RadioGroup prop invalid?: boolean | undefined
+component RadioGroup prop label?: string | undefined
+component RadioGroup prop modelValue?: T | null | undefined
+component RadioGroup prop name?: string | undefined
+component RadioGroup prop options: RadioOption<T>[]
+component RadioGroup prop orientation?: "horizontal" | "vertical" | undefined
+component RadioGroup prop required?: boolean | undefined
+component RadioGroup prop size?: "lg" | "md" | "sm" | undefined
+component RadioGroup prop unstyled?: boolean | undefined
+component RadioGroup slot option: { option: RadioOption<T>; checked: boolean; }
+component Rating
+component Rating event update:modelValue: [value: number]
+component Rating prop disabled?: boolean | undefined
+component Rating prop id?: string | undefined
+component Rating prop invalid?: boolean | undefined
+component Rating prop label?: string | undefined
+component Rating prop max?: number | undefined
+component Rating prop modelValue?: number | undefined
+component Rating prop name?: string | undefined
+component Rating prop readonly?: boolean | undefined
+component Rating prop required?: boolean | undefined
+component Rating prop size?: "lg" | "md" | "sm" | undefined
+component Rating prop unstyled?: boolean | undefined
+component ScrollArea
+component ScrollArea prop as?: string | undefined
+component ScrollArea prop label?: string | undefined
+component ScrollArea prop maxHeight?: string | undefined
+component ScrollArea prop orientation?: "both" | "horizontal" | "vertical" | undefined
+component ScrollArea prop scrollbar?: "hidden" | "native" | "overlay" | "thin" | undefined
+component ScrollArea prop type?: ScrollBarsType | undefined
+component ScrollArea prop unstyled?: boolean | undefined
+component ScrollArea slot default: any
+component SegmentedControl
+component SegmentedControl event update:modelValue: [value: T]
+component SegmentedControl prop block?: boolean | undefined
+component SegmentedControl prop disabled?: boolean | undefined
+component SegmentedControl prop hideLabel?: boolean | undefined
+component SegmentedControl prop id?: string | undefined
+component SegmentedControl prop label?: string | undefined
+component SegmentedControl prop modelValue: T
+component SegmentedControl prop options: SegmentOption<T>[]
+component SegmentedControl prop size?: "lg" | "md" | "sm" | undefined
+component SegmentedControl prop unstyled?: boolean | undefined
+component Select
+component Select event search: [query: string]
+component Select event update:modelValue: [value: Multiple extends true ? ValueOf<T, Row, ValueKey>[] : ValueOf<T, Row, ValueKey> | null]
+component Select event update:open: [value: boolean]
+component Select prop ariaLabel?: string | undefined
+component Select prop ariaLabelledby?: string | undefined
+component Select prop chips?: boolean | undefined
+component Select prop clearable?: boolean | undefined
+component Select prop disabled?: boolean | undefined
+component Select prop filtering?: "local" | "server" | undefined
+component Select prop id?: string | undefined
+component Select prop invalid?: boolean | undefined
+component Select prop labelKey?: (keyof Row & string) | undefined
+component Select prop modelValue?: (Multiple extends true ? ValueOf<T, Row, ValueKey>[] : ValueOf<T, Row, ValueKey> | null) | undefined
+component Select prop multiple?: Multiple | undefined
+component Select prop open?: boolean | undefined
+component Select prop options: SelectOption<T>[] | Row[]
+component Select prop placeholder?: string | undefined
+component Select prop popupWidth?: string | undefined
+component Select prop required?: boolean | undefined
+component Select prop searchable?: boolean | undefined
+component Select prop size?: "lg" | "md" | "sm" | undefined
+component Select prop unstyled?: boolean | undefined
+component Select prop valueKey?: ValueKey | undefined
+component Select prop virtual?: boolean | undefined
+component Select slot chip: { option: OptionOf<T, Row, ValueKey>; }
+component Select slot empty: any
+component Select slot footer: { close: () => void; }
+component Select slot option: { option: OptionOf<T, Row, ValueKey>; selected: boolean; active: boolean; }
+component Select slot value: { selected: OptionOf<T, Row, ValueKey>[]; }
+component SelectionBar
+component SelectionBar event all: []
+component SelectionBar event clear: []
+component SelectionBar prop clearable?: boolean | undefined
+component SelectionBar prop count: number
+component SelectionBar prop total?: number | undefined
+component SelectionBar prop unstyled?: boolean | undefined
+component SelectionBar slot default: { count: number; }
+component Skeleton
+component Skeleton prop circle?: boolean | undefined
+component Skeleton prop height?: string | undefined
+component Skeleton prop lines?: number | undefined
+component Skeleton prop unstyled?: boolean | undefined
+component Skeleton prop width?: string | undefined
+component Slider
+component Slider event update:modelValue: [value: number]
+component Slider prop disabled?: boolean | undefined
+component Slider prop format?: Intl.NumberFormatOptions | undefined
+component Slider prop id?: string | undefined
+component Slider prop invalid?: boolean | undefined
+component Slider prop label?: string | undefined
+component Slider prop marks?: number[] | undefined
+component Slider prop max?: number | undefined
+component Slider prop min?: number | undefined
+component Slider prop modelValue: number
+component Slider prop required?: boolean | undefined
+component Slider prop showValue?: boolean | undefined
+component Slider prop size?: "lg" | "md" | "sm" | undefined
+component Slider prop step?: number | undefined
+component Slider prop unstyled?: boolean | undefined
+component Spacer
+component Spacer prop unstyled?: boolean | undefined
+component Spinner
+component Spinner prop decorative?: boolean | undefined
+component Spinner prop label?: string | undefined
+component Spinner prop size?: "lg" | "md" | "sm" | undefined
+component Spinner prop unstyled?: boolean | undefined
+component Split
+component Split prop align?: "center" | "end" | "start" | "stretch" | undefined
+component Split prop as?: string | undefined
+component Split prop asideWidth?: string | undefined
+component Split prop contentMin?: string | undefined
+component Split prop fill?: boolean | undefined
+component Split prop gap?: "lg" | "md" | "none" | "sm" | "xl" | "xs" | "xxl" | "xxs" | undefined
+component Split prop side?: "end" | "start" | undefined
+component Split prop sticky?: boolean | undefined
+component Split prop unstyled?: boolean | undefined
+component Split slot aside: any
+component Split slot default: any
+component Stack
+component Stack prop align?: Align | undefined
+component Stack prop as?: string | undefined
+component Stack prop direction?: "column" | "column-reverse" | "row" | "row-reverse" | undefined
+component Stack prop gap?: "lg" | "md" | "none" | "sm" | "xl" | "xs" | "xxl" | "xxs" | undefined
+component Stack prop grow?: boolean | undefined
+component Stack prop inline?: boolean | undefined
+component Stack prop justify?: Justify | undefined
+component Stack prop unstyled?: boolean | undefined
+component Stack prop wrap?: boolean | undefined
+component Stack slot default: any
+component Stat
+component Stat prop delta?: number | undefined
+component Stat prop deltaLabel?: string | undefined
+component Stat prop format?: Intl.NumberFormatOptions | undefined
+component Stat prop hint?: string | undefined
+component Stat prop invert?: boolean | undefined
+component Stat prop label: string
+component Stat prop loading?: boolean | undefined
+component Stat prop unstyled?: boolean | undefined
+component Stat prop value: string | number
+component Stat slot icon: any
+component Stepper
+component Stepper event update:modelValue: [value: number]
+component Stepper prop label?: string | undefined
+component Stepper prop linear?: boolean | undefined
+component Stepper prop modelValue?: number | undefined
+component Stepper prop orientation?: "horizontal" | "vertical" | undefined
+component Stepper prop steps: StepItem[]
+component Stepper prop unstyled?: boolean | undefined
+component Switch
+component Switch event update:modelValue: [value: boolean]
+component Switch prop ariaLabel?: string | undefined
+component Switch prop disabled?: boolean | undefined
+component Switch prop id?: string | undefined
+component Switch prop invalid?: boolean | undefined
+component Switch prop label?: string | undefined
+component Switch prop modelValue?: boolean | undefined
+component Switch prop required?: boolean | undefined
+component Switch prop size?: "lg" | "md" | "sm" | undefined
+component Switch prop unstyled?: boolean | undefined
+component Switch slot default: {}
+component Tabs
+component Tabs event update:modelValue: [value: V]
+component Tabs prop items: TabItem<V>[]
+component Tabs prop label?: string | undefined
+component Tabs prop modelValue: V
+component Tabs prop unstyled?: boolean | undefined
+component Tabs slot default: { value: V; }
+component Tag
+component Tag event remove: []
+component Tag prop disabled?: boolean | undefined
+component Tag prop label?: string | undefined
+component Tag prop removable?: boolean | undefined
+component Tag prop size?: "md" | "sm" | undefined
+component Tag prop tone?: Tone | undefined
+component Tag prop unstyled?: boolean | undefined
+component Tag slot default: any
+component Tag slot leading: any
+component Tag slot trailing: any
+component TagsInput
+component TagsInput event refuse: [value: string, reason: "duplicate" | "limit"]
+component TagsInput event update:modelValue: [value: string[]]
+component TagsInput prop disabled?: boolean | undefined
+component TagsInput prop id?: string | undefined
+component TagsInput prop invalid?: boolean | undefined
+component TagsInput prop label?: string | undefined
+component TagsInput prop max?: number | undefined
+component TagsInput prop modelValue?: string[] | undefined
+component TagsInput prop placeholder?: string | undefined
+component TagsInput prop required?: boolean | undefined
+component TagsInput prop separators?: string[] | undefined
+component TagsInput prop size?: "lg" | "md" | "sm" | undefined
+component TagsInput prop unique?: boolean | undefined
+component TagsInput prop unstyled?: boolean | undefined
+component Text
+component Text prop as?: string | undefined
+component Text prop mono?: boolean | undefined
+component Text prop numeric?: boolean | undefined
+component Text prop size?: "lg" | "md" | "sm" | "xs" | undefined
+component Text prop tone?: "default" | "info" | "muted" | "negative" | "positive" | "primary" | "subtle" | "warning" | undefined
+component Text prop truncate?: number | boolean | undefined
+component Text prop unstyled?: boolean | undefined
+component Text prop weight?: "medium" | "regular" | "strong" | undefined
+component Text slot default: any
+component Textarea
+component Textarea event update:modelValue: [value: string | null | undefined]
+component Textarea prop autosize?: boolean | undefined
+component Textarea prop disabled?: boolean | undefined
+component Textarea prop id?: string | undefined
+component Textarea prop invalid?: boolean | undefined
+component Textarea prop maxRows?: number | undefined
+component Textarea prop modelValue?: string | null | undefined
+component Textarea prop readonly?: boolean | undefined
+component Textarea prop required?: boolean | undefined
+component Textarea prop rows?: number | undefined
+component Textarea prop size?: "lg" | "md" | "sm" | undefined
+component Textarea prop unstyled?: boolean | undefined
+component Textarea slot action: any
+component ThemeScope
+component ThemeScope prop as?: string | undefined
+component ThemeScope prop density?: Density | undefined
+component ThemeScope prop dir?: "ltr" | "rtl" | undefined
+component ThemeScope prop inputVariant?: "filled" | "outlined" | undefined
+component ThemeScope prop preset?: Preset | undefined
+component ThemeScope prop primary?: PrimaryInput | "noir" | undefined
+component ThemeScope prop ripple?: boolean | undefined
+component ThemeScope prop scheme?: "dark" | "light" | undefined
+component ThemeScope prop surface?: SurfaceInput | { light: SurfaceInput; dark: SurfaceInput; } | undefined
+component ThemeScope slot default: any
+component ThemeSwitcher
+component ThemeSwitcher event change: [mode: ColorMode]
+component ThemeSwitcher prop animated?: boolean | undefined
+component ThemeSwitcher prop modes?: ColorMode[] | undefined
+component ThemeSwitcher prop size?: "md" | "sm" | undefined
+component ThemeSwitcher prop unstyled?: boolean | undefined
+component ThemeSwitcher prop variant?: "button" | "menu" | "segmented" | undefined
+component TimePicker
+component TimePicker event update:modelValue: [value: number | null]
+component TimePicker event validity: [valid: boolean]
+component TimePicker prop clearable?: boolean | undefined
+component TimePicker prop disabled?: boolean | undefined
+component TimePicker prop hourCycle?: HourCycle | undefined
+component TimePicker prop id?: string | undefined
+component TimePicker prop invalid?: boolean | undefined
+component TimePicker prop locale?: string | undefined
+component TimePicker prop max?: number | undefined
+component TimePicker prop min?: number | undefined
+component TimePicker prop modelValue?: number | null | undefined
+component TimePicker prop placeholder?: string | undefined
+component TimePicker prop required?: boolean | undefined
+component TimePicker prop size?: "lg" | "md" | "sm" | undefined
+component TimePicker prop step?: number | undefined
+component TimePicker prop unavailable?: ((minute: number) => boolean) | undefined
+component TimePicker prop unstyled?: boolean | undefined
+component TimeRangePicker
+component TimeRangePicker event pick: [range: { from: number; to: number; }]
+component TimeRangePicker event update:from: [value: number | null]
+component TimeRangePicker event update:range: [value: Range<number> | null | undefined]
+component TimeRangePicker event update:to: [value: number | null]
+component TimeRangePicker event validity: [valid: boolean]
+component TimeRangePicker prop disabled?: boolean | undefined
+component TimeRangePicker prop duration?: number | undefined
+component TimeRangePicker prop from?: number | null | undefined
+component TimeRangePicker prop hideDuration?: boolean | undefined
+component TimeRangePicker prop hourCycle?: HourCycle | undefined
+component TimeRangePicker prop id?: string | undefined
+component TimeRangePicker prop invalid?: boolean | undefined
+component TimeRangePicker prop locale?: string | undefined
+component TimeRangePicker prop max?: number | undefined
+component TimeRangePicker prop min?: number | undefined
+component TimeRangePicker prop placeholder?: string | undefined
+component TimeRangePicker prop range?: Range<number> | null | undefined
+component TimeRangePicker prop required?: boolean | undefined
+component TimeRangePicker prop size?: "lg" | "md" | "sm" | undefined
+component TimeRangePicker prop step?: number | undefined
+component TimeRangePicker prop to?: number | null | undefined
+component TimeRangePicker prop unavailable?: ((minute: number) => boolean) | undefined
+component TimeRangePicker prop unstyled?: boolean | undefined
+component Timeline
+component Timeline prop items: TimelineItem[]
+component Timeline prop unstyled?: boolean | undefined
+component Timeline slot details: { item: TimelineItem; }
+component Timeline slot item: { item: TimelineItem; }
+component ToastViewport
+component ToastViewport prop limit?: number | undefined
+component ToastViewport prop placement?: "bottom-center" | "bottom-end" | "top-center" | "top-end" | undefined
+component ToastViewport prop unstyled?: boolean | undefined
+component ToggleButton
+component ToggleButton event update:pressed: [value: boolean]
+component ToggleButton prop disabled?: boolean | undefined
+component ToggleButton prop pressed?: boolean | undefined
+component ToggleButton prop size?: "lg" | "md" | "sm" | undefined
+component ToggleButton prop square?: boolean | undefined
+component ToggleButton prop tone?: Tone | undefined
+component ToggleButton prop unstyled?: boolean | undefined
+component ToggleButton slot default: any
+component ToggleButton slot leading: any
+component ToggleButton slot trailing: any
+component Toolbar
+component Toolbar prop label: string
+component Toolbar prop orientation?: "horizontal" | "vertical" | undefined
+component Toolbar prop unstyled?: boolean | undefined
+component Toolbar slot default: any
+component Tooltip
+component Tooltip prop delay?: number | undefined
+component Tooltip prop disabled?: boolean | undefined
+component Tooltip prop placement?: Placement | undefined
+component Tooltip prop text: string
+component Tooltip prop unstyled?: boolean | undefined
+component Tooltip slot default: {}
+component Tree
+component Tree event update:expanded: [value: string[]]
+component Tree event update:selected: [value: string | null]
+component Tree prop expanded?: string[] | undefined
+component Tree prop label?: string | undefined
+component Tree prop load?: ((node: TreeNode, signal: AbortSignal) => Promise<TreeNode[]>) | undefined
+component Tree prop nodes: TreeNode[]
+component Tree prop selected?: string | null | undefined
+component Tree prop size?: "lg" | "md" | "sm" | undefined
+component Tree prop unstyled?: boolean | undefined
+component Tree prop virtual?: boolean | undefined
+component Tree slot item: { node: TreeNode; level: number; expanded: boolean; selected: boolean; }
+component VisuallyHidden
+component VisuallyHidden prop as?: string | undefined
+component VisuallyHidden prop focusable?: boolean | undefined
+component VisuallyHidden prop unstyled?: boolean | undefined
+component VisuallyHidden slot default: any
+entry .
+entry . type AccordionItem
+entry . type Align
+entry . type ButtonProps
+entry . type Catalogs
+entry . type CellValue
+entry . type ClockView
+entry . type ColorMode
+entry . type ColorModeSource
+entry . type Column
+entry . type ColumnFilter
+entry . type ComponentDefaults
+entry . type ComputedColumn
+entry . type ConfirmOptions
+entry . type ConfirmPolicy
+entry . type ContainerSize
+entry . type ControlBinding
+entry . type ControlSize
+entry . type Crumb
+entry . type DefaultProps
+entry . type Description
+entry . type FieldBinding
+entry . type FieldColumn
+entry . type FieldContext
+entry . type FieldDraft
+entry . type FormProblem
+entry . type GlobalPassThrough
+entry . type HeadingSize
+entry . type IconCollection
+entry . type IconConfig
+entry . type IconData
+entry . type IconName
+entry . type IconOptions
+entry . type IconProp
+entry . type IconSource
+entry . type IconStore
+entry . type IconifyAlias
+entry . type IconifyIcon
+entry . type IconifyJSON
+entry . type Justify
+entry . type KitCssOptions
+entry . type ListItem
+entry . type LocaleOption
+entry . type MenuItem
+entry . type MessageKey
+entry . type MessageParams
+entry . type Messages
+entry . type MomoUIConfig
+entry . type MomoUIOptions
+entry . type MotionOptions
+entry . type NavGroup
+entry . type NavItem
+entry . type NavOrientation
+entry . type OverlayContext
+entry . type OverlayKind
+entry . type OverlayMotion
+entry . type OwnMessages
+entry . type PaletteCommand
+entry . type PartNames
+entry . type PartValue
+entry . type PassThrough
+entry . type PasswordRule
+entry . type PauseReason
+entry . type PickerRange
+entry . type Placement
+entry . type PromiseWords
+entry . type RadioOption
+entry . type Resolved
+entry . type SegmentOption
+entry . type SelectOption
+entry . type SelectionRequest
+entry . type ShellContext
+entry . type ShellLayout
+entry . type ShellNavigation
+entry . type ShellRail
+entry . type ShellReveal
+entry . type Sort
+entry . type Space
+entry . type StepItem
+entry . type Submission
+entry . type SubmitOptions
+entry . type SystemIcon
+entry . type TabItem
+entry . type TableSelection
+entry . type TimelineItem
+entry . type Toast
+entry . type ToastAction
+entry . type ToastInput
+entry . type Tone
+entry . type Translator
+entry . type TreeNode
+entry . type Upload
+entry . type UploadQueue
+entry . type UploadState
+entry . type UploadTools
+entry . type ViewTransitionKind
+entry . type VueI18nLike
+entry . value Accordion
+entry . value Actions
+entry . value Alert
+entry . value AppShell
+entry . value AspectRatio
+entry . value Avatar
+entry . value Badge
+entry . value Breadcrumbs
+entry . value Button
+entry . value ButtonGroup
+entry . value CONFIG
+entry . value Calendar
+entry . value Card
+entry . value Carousel
+entry . value Checkbox
+entry . value Clock
+entry . value Collapsible
+entry . value ColorPicker
+entry . value Combobox
+entry . value CommandPalette
+entry . value ConfirmDialog
+entry . value Container
+entry . value ContextMenu
+entry . value DataTable
+entry . value DatePicker
+entry . value DateRangePicker
+entry . value Defaults
+entry . value DescriptionList
+entry . value Dialog
+entry . value Divider
+entry . value DurationInput
+entry . value EmptyState
+entry . value Field
+entry . value FileUpload
+entry . value Form
+entry . value FullscreenButton
+entry . value Grid
+entry . value Heading
+entry . value HoverCard
+entry . value ICON
+entry . value Icon
+entry . value Input
+entry . value Kbd
+entry . value LUCIDE
+entry . value Link
+entry . value List
+entry . value LocaleSwitcher
+entry . value Menu
+entry . value MomoUI
+entry . value NavList
+entry . value NavigationSwitcher
+entry . value NumberInput
+entry . value Pagination
+entry . value Panel
+entry . value PasswordInput
+entry . value PinInput
+entry . value Popover
+entry . value Progress
+entry . value RadioGroup
+entry . value Rating
+entry . value SYSTEM_ICONS
+entry . value ScrollArea
+entry . value SegmentedControl
+entry . value Select
+entry . value SelectionBar
+entry . value Skeleton
+entry . value Slider
+entry . value Spacer
+entry . value Spinner
+entry . value Split
+entry . value Stack
+entry . value Stat
+entry . value Stepper
+entry . value Switch
+entry . value Tabs
+entry . value Tag
+entry . value TagsInput
+entry . value Text
+entry . value Textarea
+entry . value ThemeScope
+entry . value ThemeSwitcher
+entry . value TimePicker
+entry . value TimeRangePicker
+entry . value Timeline
+entry . value ToastViewport
+entry . value ToggleButton
+entry . value Toolbar
+entry . value Tooltip
+entry . value Tree
+entry . value VisuallyHidden
+entry . value applyPreset (preset: Preset, options?: KitCssOptions, config?: MomoUIConfig): void
+entry . value containerSizes
+entry . value controlSizes
+entry . value createConfig (options?: MomoUIOptions, i18n?: Translator): MomoUIConfig
+entry . value createIconStore (collections?: Record<string, IconCollection>): Raw<IconStore>
+entry . value createTranslator (code?: string, own?: Catalogs): Translator
+entry . value default
+entry . value defineColumns <Row extends object>(columns: (FieldColumn<Row> | ComputedColumn<Row>)[]): Column<Row>[]
+entry . value defineDefaults (values: ComponentDefaults): ComponentDefaults
+entry . value directionOf (code: string): "ltr" | "rtl"
+entry . value fetchableName (prefix: string, name: string): boolean
+entry . value focusable (root: HTMLElement): HTMLElement[]
+entry . value formatBytes (bytes: number, locale: string): string
+entry . value fromVueI18n (i18n: VueI18nLike): Translator
+entry . value install (app: App, options?: MomoUIOptions): MomoUIConfig
+entry . value isIconData (source: unknown): source is IconData | IconifyIcon
+entry . value isIconProp (source: IconSource): source is IconProp
+entry . value lookupIcon (prefix: string, name: string, store?: IconStore): IconData | null
+entry . value messages
+entry . value nameOf (code: string): string
+entry . value normalizeIcon (icon: IconData | IconifyIcon): IconData
+entry . value overlayEnter (element: Element, context: OverlayContext, motion?: OverlayMotion, settings?: MotionSettings): Promise<void>
+entry . value overlayLeave (element: Element, context: OverlayContext, motion?: OverlayMotion, settings?: MotionSettings): Promise<void>
+entry . value parseIconName (name: string): [prefix: string, icon: string] | null
+entry . value provideDefaults (values: MaybeRefOrGetter<ComponentDefaults>): ComputedRef<ComponentDefaults>
+entry . value provideField (context: FieldContext): void
+entry . value registerIconCollection (prefix: string, icons: IconCollection, store?: IconStore): void
+entry . value remoteState (endpoint: string, prefix: string, name: string): ("failed" | "missing" | "ready" | "waiting") | null
+entry . value resetIconRegistry (): void
+entry . value spaces
+entry . value tokens (component: string, tree: TokenTree, prefix?: string): Record<string, string>
+entry . value useColorMode (): { mode: Ref<ColorMode, ColorMode>; set: (value: ColorMode) => void; restore: () => void; resolved: () => "dark" | "light"; }
+entry . value useConfig (): MomoUIConfig
+entry . value useConfirm ({ busy }?: ConfirmPolicy): (options: ConfirmOptions) => Promise<boolean>
+entry . value useDefaults <Name extends string, P extends object, D extends Name extends keyof DefaultProps ? { [Key in keyof DefaultProps[Name]]?: NonNullable<DefaultProps[Name][Key]> | undefined; } : object>(name: Name, props: P, fallback: D, inherited?: () => Partial<Record<keyof D, unknown>>): ComputedRef<Resolved<P, D>>
+entry . value useDismiss (open: Ref<boolean>, inside: () => (HTMLElement | null | undefined)[], close: (reason: "escape" | "outside", event: Event) => void, options?: { outside?: boolean; }): void
+entry . value useDraft (problem: () => string | null, restore: () => void, report: (valid: boolean) => void, target?: () => HTMLElement | undefined, waiting?: () => boolean): void
+entry . value useEmptyWhen (empty: () => boolean): void
+entry . value useField (props: { id?: string | undefined; invalid?: boolean | undefined; disabled?: boolean | undefined; required?: boolean | undefined; }): { id: ComputedRef<string>; describedBy: ComputedRef<string | undefined>; labelledBy: ComputedRef<string | undefined>; invalid: ComputedRef<boolean>; disabled: ComputedRef<boolean>; required: ComputedRef<boolean>; }
+entry . value useFloating (anchor: Ref<HTMLElement | null | undefined>, floating: Ref<HTMLElement | null | undefined>, open: Ref<boolean>, input?: MaybeRefOrGetter<FloatingOptions>): { style: Ref<Record<string, string>, Record<string, string>>; placement: Ref<Placement, Placement>; update: () => void; }
+entry . value useFocusTrap (container: Ref<HTMLElement | null | undefined>, active: Ref<boolean>, initial?: () => HTMLElement | null | undefined, options?: FocusTrapOptions): void
+entry . value useFullscreen (target?: MaybeRefOrGetter<HTMLElement | null | undefined>): { supported: Ref<boolean, boolean>; active: ComputedRef<boolean>; enter: () => Promise<boolean>; exit: () => Promise<boolean>; toggle: () => Promise<boolean>; }
+entry . value useLocale (): { code: ComputedRef<string>; locales: ComputedRef<LocaleOption[]>; set: (next: string) => Promise<void>; }
+entry . value usePart <S extends Record<string, unknown>>(scope: string, props: { pt?: PassThrough | undefined; unstyled?: boolean | undefined; }): ((name: string, state?: S, own?: { [x: string]: unknown; }) => { [x: string]: unknown; }) & { styled: (name: string) => string | undefined; unstyled: ComputedRef<boolean>; }
+entry . value useScrollLock (active: Ref<boolean>): void
+entry . value useSelection <Key extends string | number>(total: MaybeRefOrGetter<number>): TableSelection<Key>
+entry . value useShell (): ShellContext | null
+entry . value useSubmit <Args extends unknown[]>(send: (...args: Args) => unknown, options?: SubmitOptions): Submission<Args>
+entry . value useSystemIcons (): ComputedRef<Record<SystemIcon, IconSource>>
+entry . value useT (): Translator["t"]
+entry . value useTheme (): { state: ComputedRef<{ name: string; options: PresetOptions; }>; use: (preset: Preset, keep?: boolean) => void; set: (options: ThemeOptions) => void; update: (overrides: PresetOverrides) => void; get: () => Preset; }
+entry . value useToast
+entry . value useUploads <Result>(send: (file: File, tools: UploadTools) => Promise<Result>, options?: { parallel?: number; }): UploadQueue<Result>
+entry . value vRipple
+entry . value withViewTransition (change: () => void | Promise<void>, kind?: ViewTransitionKind): Promise<void>
+entry ./all
+entry ./all type ComponentName
+entry ./all type MomoUIAllOptions
+entry ./all value MomoUI
+entry ./all value components
+entry ./all value default
+entry ./all value registerAll (app: App, { prefix, motion }?: MomoUIAllOptions): void
+entry ./catalog
+entry ./catalog type CatalogEntry
+entry ./catalog type ComponentGroup
+entry ./catalog value catalog
+entry ./components/*
+entry ./conversation
+entry ./conversation value ConversationItem
+entry ./conversation value DateDivider
+entry ./conversation value Message
+entry ./conversation value MessageGroup
+entry ./conversation.css
+entry ./dates
+entry ./dates type IsoDate
+entry ./dates value addDays (value: IsoDate, days: number): IsoDate
+entry ./dates value addMonths (value: IsoDate, months: number): IsoDate
+entry ./dates value firstDayOf (locale: string): number
+entry ./dates value formatNumeric (value: IsoDate, locale: string): string
+entry ./dates value fromIso (value: IsoDate): Date
+entry ./dates value parseDate (text: string, locale: string): IsoDate | null
+entry ./dates value toIso (date: Date): IsoDate
+entry ./dates value today (timeZone?: string | null): IsoDate
+entry ./icons
+entry ./icons type IconName
+entry ./icons value LUCIDE
+entry ./icons value calendar
+entry ./icons value check
+entry ./icons value chevronDown
+entry ./icons value chevronLeft
+entry ./icons value chevronRight
+entry ./icons value chevronUp
+entry ./icons value chevronsLeft
+entry ./icons value chevronsUpDown
+entry ./icons value circle
+entry ./icons value circleAlert
+entry ./icons value circleCheck
+entry ./icons value clock
+entry ./icons value ellipsis
+entry ./icons value externalLink
+entry ./icons value eye
+entry ./icons value eyeOff
+entry ./icons value funnel
+entry ./icons value globe
+entry ./icons value gripVertical
+entry ./icons value info
+entry ./icons value maximize
+entry ./icons value menu
+entry ./icons value minimize
+entry ./icons value minus
+entry ./icons value monitor
+entry ./icons value moon
+entry ./icons value panelBottom
+entry ./icons value panelLeft
+entry ./icons value panelRight
+entry ./icons value panelTop
+entry ./icons value plus
+entry ./icons value search
+entry ./icons value star
+entry ./icons value sun
+entry ./icons value trendingDown
+entry ./icons value trendingUp
+entry ./icons value triangleAlert
+entry ./icons value upload
+entry ./icons value x
+entry ./package.json
+entry ./rules
+entry ./rules type Rule
+entry ./rules value rules
+entry ./skills
+entry ./skills type BuildOptions
+entry ./skills type BuiltSkill
+entry ./skills type CatalogEntry
+entry ./skills type FoundSkill
+entry ./skills type Frontmatter
+entry ./skills type InstallOptions
+entry ./skills value buildSkill (dir: string, options?: BuildOptions): BuiltSkill
+entry ./skills value catalogOf (root: string): CatalogEntry[]
+entry ./skills value checkSkill (folder: string): string[]
+entry ./skills value entriesOf (root: string, pkg: { exports?: Record<string, string | { import?: string; }>; }): string[]
+entry ./skills value findSkills (project: string): FoundSkill[]
+entry ./skills value frontmatterOf (text: string): Frontmatter
+entry ./skills value installSkills (project: string, options?: InstallOptions): FoundSkill[]
+entry ./skills value publicComponents (root: string): { name: string; file: string; }[]
+entry ./skills value readNote (file: string, label: string): { text: string; summary: string; }
+entry ./skills value skillNameOf (packageName: string): string
+entry ./styles
+entry ./styles value momoStyles (options: { components: readonly ComponentName[]; }): { name: string; resolveId: (id: string) => string | undefined; load: (id: string) => string | undefined; }
+entry ./styles value stylesFor (names: readonly ComponentName[]): string
+entry ./styles.css
+entry ./times
+entry ./times type DayMinute
+entry ./times type HourCycle
+entry ./times value formatDuration (minutes: number, locale?: string, catalogs?: Catalogs): string
+entry ./times value formatTime (minute: DayMinute, cycle?: HourCycle, locale?: string): string
+entry ./times value hourCycleOf (locale: string): HourCycle
+entry ./times value parseDuration (text: string, locale?: string): number | null
+entry ./times value parseTime (text: string, locale?: string): DayMinute | null
+entry ./vitals
+entry ./vitals type InteractionDevice
+entry ./vitals type InteractionKind
+entry ./vitals type InteractionReport
+entry ./vitals type InteractionShift
+entry ./vitals type InteractionWatch
+entry ./vitals value compareInteractions (before: readonly InteractionReport[], after: readonly InteractionReport[], { least }?: { least?: number; }): InteractionShift[]
+entry ./vitals value watchInteractions ({ version, route, send, share }: InteractionWatch): () => void
+part accordion item
+part accordion root
+part alert actions
+part alert close
+part alert content
+part alert description
+part alert icon
+part alert root
+part alert title
+part app-shell actions
+part app-shell aside
+part app-shell backdrop
+part app-shell bar
+part app-shell brand
+part app-shell collapse
+part app-shell content
+part app-shell edge
+part app-shell footer
+part app-shell handle
+part app-shell header
+part app-shell main
+part app-shell nav
+part app-shell root
+part app-shell sidebar
+part app-shell toggle
+part aspect-ratio root
+part avatar image
+part avatar initials
+part avatar root
+part badge dot
+part badge root
+part breadcrumbs current
+part breadcrumbs item
+part breadcrumbs link
+part breadcrumbs list
+part breadcrumbs root
+part breadcrumbs separator
+part button label
+part button leading
+part button root
+part button spinner
+part button trailing
+part button-group root
+part calendar cell
+part calendar cells
+part calendar day
+part calendar grid
+part calendar header
+part calendar nav
+part calendar root
+part calendar title
+part calendar weekday
+part card actions
+part card body
+part card description
+part card footer
+part card header
+part card link
+part card media
+part card root
+part card title
+part carousel dot
+part carousel dots
+part carousel nav
+part carousel root
+part carousel slide
+part carousel track
+part carousel viewport
+part checkbox box
+part checkbox input
+part checkbox label
+part checkbox root
+part clock dial
+part clock face
+part clock hand
+part clock header
+part clock knob
+part clock number
+part clock period
+part clock periods
+part clock pin
+part clock plate
+part clock root
+part clock segment
+part clock separator
+part collapsible content
+part collapsible heading
+part collapsible indicator
+part collapsible inner
+part collapsible root
+part collapsible title
+part collapsible trigger
+part color-picker hex
+part color-picker native
+part color-picker root
+part color-picker swatch
+part color-picker swatches
+part combobox description
+part combobox empty
+part combobox listbox
+part combobox option
+part combobox popup
+part combobox retry
+part combobox root
+part combobox spacer
+part combobox spinner
+part command-palette description
+part command-palette empty
+part command-palette footer
+part command-palette group
+part command-palette hint
+part command-palette icon
+part command-palette input
+part command-palette key
+part command-palette label
+part command-palette list
+part command-palette option
+part command-palette root
+part command-palette search
+part command-palette spacer
+part command-palette spinner
+part container root
+part context-menu anchor
+part context-menu root
+part conversation-item author
+part conversation-item avatar
+part conversation-item body
+part conversation-item bottom
+part conversation-item channel
+part conversation-item preview
+part conversation-item root
+part conversation-item status
+part conversation-item time
+part conversation-item title
+part conversation-item top
+part conversation-item unread
+part date-divider label
+part date-divider root
+part date-picker clear
+part date-picker end
+part date-picker icon
+part date-picker input
+part date-picker root
+part date-picker trigger
+part date-range-picker clear
+part date-range-picker end
+part date-range-picker icon
+part date-range-picker input
+part date-range-picker root
+part date-range-picker separator
+part date-range-picker trigger
+part description-list empty
+part description-list item
+part description-list label
+part description-list root
+part description-list value
+part dialog backdrop
+part dialog body
+part dialog close
+part dialog description
+part dialog footer
+part dialog header
+part dialog panel
+part dialog root
+part dialog title
+part divider label
+part divider root
+part duration-input clear
+part duration-input end
+part duration-input icon
+part duration-input input
+part duration-input root
+part duration-input trigger
+part empty actions
+part empty description
+part empty icon
+part empty root
+part empty title
+part field control
+part field error
+part field hint
+part field label
+part field marker
+part field root
+part file-upload file
+part file-upload hint
+part file-upload icon
+part file-upload input
+part file-upload label
+part file-upload list
+part file-upload name
+part file-upload remove
+part file-upload root
+part file-upload size
+part file-upload zone
+part form root
+part fullscreen-button root
+part grid root
+part heading root
+part hover-card content
+part hover-card root
+part input action
+part input input
+part input leading
+part input root
+part input trailing
+part kbd key
+part kbd root
+part link icon
+part link root
+part list actions
+part list body
+part list description
+part list icon
+part list item
+part list root
+part list title
+part locale-switcher root
+part menu check
+part menu chevron
+part menu group
+part menu heading
+part menu icon
+part menu item
+part menu label
+part menu popup
+part menu root
+part menu separator
+part menu shortcut
+part menu trigger
+part message body
+part message extra
+part message footer
+part message root
+part message-group author
+part message-group avatar
+part message-group content
+part message-group header
+part message-group messages
+part message-group root
+part message-group time
+part nav-list badge
+part nav-list chevron
+part nav-list children
+part nav-list icon
+part nav-list item
+part nav-list label
+part nav-list link
+part nav-list list
+part nav-list more
+part nav-list root
+part nav-list title
+part navigation-switcher root
+part number-input decrement
+part number-input increment
+part number-input input
+part number-input root
+part pagination gap
+part pagination list
+part pagination next
+part pagination page
+part pagination previous
+part pagination range
+part pagination root
+part panel actions
+part panel body
+part panel content
+part panel description
+part panel footer
+part panel header
+part panel root
+part panel title
+part password-input caps
+part password-input details
+part password-input root
+part password-input rule
+part password-input rules
+part password-input toggle
+part pin-input cell
+part pin-input root
+part popover body
+part popover popup
+part popover root
+part popover title
+part progress bar
+part progress header
+part progress label
+part progress root
+part progress track
+part progress value
+part radio-group control
+part radio-group description
+part radio-group input
+part radio-group item
+part radio-group label
+part radio-group root
+part radio-group text
+part rating icon
+part rating input
+part rating item
+part rating root
+part scroll-area root
+part segmented icon
+part segmented item
+part segmented label
+part segmented root
+part select check
+part select chip
+part select chips
+part select clear
+part select description
+part select empty
+part select footer
+part select group
+part select icon
+part select listbox
+part select option
+part select placeholder
+part select popup
+part select root
+part select search
+part select spacer
+part select trigger
+part select unpick
+part select value
+part selection-bar actions
+part selection-bar all
+part selection-bar body
+part selection-bar count
+part selection-bar root
+part skeleton line
+part skeleton root
+part slider input
+part slider mark
+part slider marks
+part slider root
+part slider value
+part spacer root
+part spinner root
+part split aside
+part split main
+part split root
+part stack root
+part stat delta
+part stat hint
+part stat icon
+part stat label
+part stat root
+part stat value
+part stepper description
+part stepper item
+part stepper marker
+part stepper root
+part stepper separator
+part stepper title
+part stepper trigger
+part switch label
+part switch root
+part switch thumb
+part switch track
+part table body
+part table cell
+part table detail
+part table details
+part table detailsList
+part table detailsRow
+part table empty
+part table expand
+part table filter
+part table grip
+part table handle
+part table head
+part table header
+part table headerRow
+part table label
+part table loading
+part table root
+part table row
+part table select
+part table sort
+part table spacer
+part table table
+part table toggle
+part tabs count
+part tabs list
+part tabs panel
+part tabs root
+part tabs tab
+part tag label
+part tag leading
+part tag remove
+part tag root
+part tag trailing
+part tags-input input
+part tags-input list
+part tags-input root
+part tags-input tag
+part text root
+part textarea action
+part textarea group
+part textarea root
+part theme-switcher root
+part time-picker clear
+part time-picker end
+part time-picker icon
+part time-picker input
+part time-picker root
+part time-picker trigger
+part time-range-picker duration
+part time-range-picker end
+part time-range-picker icon
+part time-range-picker input
+part time-range-picker panel
+part time-range-picker root
+part time-range-picker separator
+part time-range-picker tab
+part time-range-picker tabLabel
+part time-range-picker tabValue
+part time-range-picker tabs
+part time-range-picker total
+part time-range-picker trigger
+part timeline content
+part timeline description
+part timeline details
+part timeline header
+part timeline item
+part timeline marker
+part timeline root
+part timeline time
+part timeline title
+part toast action
+part toast close
+part toast count
+part toast description
+part toast icon
+part toast root
+part toast title
+part toast toast
+part toolbar root
+part tooltip content
+part tooltip root
+part tree item
+part tree label
+part tree retry
+part tree root
+part tree spacer
+part tree status
+part tree toggle
+part visually-hidden root
+token --m-alert-padding
+token --m-alert-radius
+token --m-avatar-background
+token --m-avatar-color
+token --m-avatar-radius
+token --m-avatar-size-lg
+token --m-avatar-size-md
+token --m-avatar-size-sm
+token --m-avatar-size-xl
+token --m-backdrop
+token --m-badge-font-size
+token --m-badge-font-weight
+token --m-badge-height
+token --m-badge-padding-x
+token --m-badge-radius
+token --m-border-default
+token --m-border-strong
+token --m-border-subtle
+token --m-border-width
+token --m-button-active-layer
+token --m-button-border-width
+token --m-button-font-weight
+token --m-button-ghost-hover
+token --m-button-hover-layer
+token --m-button-letter-spacing
+token --m-button-outline-border
+token --m-button-outline-border-hover
+token --m-button-pressed-offset
+token --m-button-radius
+token --m-button-shadow
+token --m-button-shadow-hover
+token --m-button-text-transform
+token --m-checkbox-border-color
+token --m-checkbox-border-width
+token --m-checkbox-hover-shadow
+token --m-checkbox-radius
+token --m-checkbox-size
+token --m-container-lg
+token --m-container-md
+token --m-container-prose
+token --m-container-sm
+token --m-container-xl
+token --m-container-xs
+token --m-container-xxl
+token --m-control-font-size-lg
+token --m-control-font-size-md
+token --m-control-font-size-sm
+token --m-control-gap
+token --m-control-height-lg
+token --m-control-height-md
+token --m-control-height-sm
+token --m-control-icon-size-lg
+token --m-control-padding-x-lg
+token --m-control-padding-x-md
+token --m-control-padding-x-sm
+token --m-dialog-background
+token --m-dialog-padding
+token --m-dialog-radius
+token --m-dialog-shadow
+token --m-dialog-width-lg
+token --m-dialog-width-md
+token --m-dialog-width-sm
+token --m-dialog-width-xl
+token --m-dot-size
+token --m-focus-inset
+token --m-focus-offset
+token --m-focus-ring
+token --m-focus-style
+token --m-focus-width
+token --m-font-leading-normal
+token --m-font-leading-tight
+token --m-font-mono
+token --m-font-sans
+token --m-font-size-lg
+token --m-font-size-md
+token --m-font-size-sm
+token --m-font-size-xl
+token --m-font-size-xs
+token --m-font-size-xxl
+token --m-font-size-xxxl
+token --m-font-weight-medium
+token --m-font-weight-regular
+token --m-font-weight-strong
+token --m-indicator-size
+token --m-indicator-size-sm
+token --m-info-border
+token --m-info-contrast
+token --m-info-solid
+token --m-info-solid-hover
+token --m-info-subtle
+token --m-info-subtle-hover
+token --m-info-text
+token --m-input-autofill-shadow
+token --m-input-background
+token --m-input-background-autofill
+token --m-input-background-disabled
+token --m-input-border-bottom-color
+token --m-input-border-color
+token --m-input-border-color-focus
+token --m-input-border-color-hover
+token --m-input-border-width
+token --m-input-focus-shadow
+token --m-input-placeholder
+token --m-input-radius
+token --m-layer-dropdown
+token --m-layer-modal
+token --m-layer-toast
+token --m-layer-tooltip
+token --m-motion-autofill-hold
+token --m-motion-easing
+token --m-motion-enter
+token --m-motion-exit
+token --m-motion-fast
+token --m-motion-loop-progress
+token --m-motion-loop-pulse
+token --m-motion-loop-spin
+token --m-motion-normal
+token --m-motion-slow
+token --m-nav-active-background
+token --m-nav-active-color
+token --m-nav-bar-item
+token --m-nav-height
+token --m-nav-hover-background
+token --m-nav-indicator
+token --m-nav-pill-height
+token --m-nav-pill-width
+token --m-nav-radius
+token --m-nav-rail-icon-height
+token --m-nav-rail-icon-width
+token --m-negative-border
+token --m-negative-contrast
+token --m-negative-solid
+token --m-negative-solid-hover
+token --m-negative-subtle
+token --m-negative-subtle-hover
+token --m-negative-text
+token --m-neutral-border
+token --m-neutral-contrast
+token --m-neutral-solid
+token --m-neutral-solid-hover
+token --m-neutral-subtle
+token --m-neutral-subtle-hover
+token --m-neutral-text
+token --m-overlay-background
+token --m-overlay-border-color
+token --m-overlay-item-padding-x
+token --m-overlay-item-radius
+token --m-overlay-padding-x
+token --m-overlay-padding-y
+token --m-overlay-radius
+token --m-overlay-shadow
+token --m-palette-list-height
+token --m-palette-offset
+token --m-panel-background
+token --m-panel-border-color
+token --m-panel-padding
+token --m-panel-radius
+token --m-panel-shadow
+token --m-popover-max-width
+token --m-popup-max-height
+token --m-popup-min-width
+token --m-positive-border
+token --m-positive-contrast
+token --m-positive-solid
+token --m-positive-solid-hover
+token --m-positive-subtle
+token --m-positive-subtle-hover
+token --m-positive-text
+token --m-primary-border
+token --m-primary-contrast
+token --m-primary-solid
+token --m-primary-solid-hover
+token --m-primary-subtle
+token --m-primary-subtle-hover
+token --m-primary-text
+token --m-radius-control
+token --m-radius-full
+token --m-radius-sm
+token --m-radius-surface
+token --m-ring-separator
+token --m-ripple-surface
+token --m-row-height-compact
+token --m-row-height-normal
+token --m-row-height-relaxed
+token --m-scrollbar-inset
+token --m-scrollbar-size
+token --m-scrollbar-thumb
+token --m-scrollbar-thumb-hover
+token --m-scrollbar-track
+token --m-shadow-overlay
+token --m-shadow-raised
+token --m-shell-aside
+token --m-shell-edge
+token --m-shell-handle
+token --m-shell-handle-length
+token --m-shell-rail
+token --m-shell-rail-icons
+token --m-shell-search
+token --m-shell-sidebar
+token --m-slider-thumb
+token --m-slider-track
+token --m-space-lg
+token --m-space-md
+token --m-space-sm
+token --m-space-xl
+token --m-space-xs
+token --m-space-xxl
+token --m-space-xxs
+token --m-split-aside
+token --m-split-content
+token --m-surface-active
+token --m-surface-base
+token --m-surface-canvas
+token --m-surface-hover
+token --m-surface-sunken
+token --m-switch-height
+token --m-switch-thumb
+token --m-switch-thumb-checked
+token --m-switch-thumb-color
+token --m-switch-thumb-color-checked
+token --m-switch-thumb-shadow
+token --m-switch-track
+token --m-switch-track-border-color
+token --m-switch-track-border-width
+token --m-switch-track-checked
+token --m-switch-width
+token --m-table-border-color
+token --m-table-cell-padding-x
+token --m-table-frame-border-color
+token --m-table-header-background
+token --m-table-header-color
+token --m-table-header-font-size
+token --m-table-header-font-weight
+token --m-table-radius
+token --m-table-row-hover
+token --m-table-row-selected
+token --m-table-row-stripe
+token --m-table-select-width
+token --m-table-shadow
+token --m-tabs-color
+token --m-tabs-color-selected
+token --m-tabs-gap
+token --m-tabs-height
+token --m-tabs-indicator
+token --m-tabs-indicator-radius
+token --m-tabs-padding-x
+token --m-text-default
+token --m-text-disabled
+token --m-text-muted
+token --m-text-subtle
+token --m-toast-gap
+token --m-toast-width
+token --m-tone-border
+token --m-tone-contrast
+token --m-tone-solid
+token --m-tone-solid-hover
+token --m-tone-subtle
+token --m-tone-subtle-hover
+token --m-tone-text
+token --m-tooltip-background
+token --m-tooltip-color
+token --m-tooltip-font-size
+token --m-tooltip-max-width
+token --m-tooltip-padding-x
+token --m-tooltip-padding-y
+token --m-tooltip-radius
+token --m-track-size
+token --m-track-size-sm
+token --m-warning-border
+token --m-warning-contrast
+token --m-warning-solid
+token --m-warning-solid-hover
+token --m-warning-subtle
+token --m-warning-subtle-hover
+token --m-warning-text

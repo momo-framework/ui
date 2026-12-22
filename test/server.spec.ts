@@ -3,6 +3,7 @@ import { createSSRApp, defineComponent, effectScope, h, nextTick, ref } from 'vu
 import type { Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createTheme, presets } from '@momo-framework/themes'
+import { useVirtual } from '../src/composables/virtual.ts'
 import { AppShell, applyPreset, Combobox, DataTable, Dialog, install, Menu, Popover, Select, ToastViewport, Tooltip, useColorMode, useDismiss, useFloating, useFocusTrap, useLocale, useScrollLock, withViewTransition } from '../src/index.ts'
 
 const withoutPage = async <T>(run: () => T | Promise<T>): Promise<T> => {
@@ -10,6 +11,8 @@ const withoutPage = async <T>(run: () => T | Promise<T>): Promise<T> => {
   vi.stubGlobal('window', undefined)
   vi.stubGlobal('matchMedia', undefined)
   vi.stubGlobal('getComputedStyle', undefined)
+  vi.stubGlobal('requestAnimationFrame', undefined)
+  vi.stubGlobal('cancelAnimationFrame', undefined)
   try {
     return await run()
   }
@@ -30,7 +33,22 @@ describe('hydration', () => {
     install(server, { preset: false })
     const html = await withoutPage(() => renderToString(server))
     expect(html).toContain('Phone')
-    expect(html).not.toContain('data-part="toggle"')
+    expect(html).toContain('@container')
+    expect(html).not.toMatch(/<style>[^<]*[&"][^<]*<\/style>/)
+  })
+
+  it('draws every width of a table on the server, without a step no width reaches', async () => {
+    const html = async (props: object) => {
+      const server = createSSRApp(defineComponent({ render: () => h(DataTable as Component, { rows: [{ id: 1 }], rowKey: 'id', ...props }) }))
+      install(server, { preset: false })
+      return withoutPage(() => renderToString(server))
+    }
+    const steps = (text: string) => [...text.matchAll(/@container ([^{]+) \{/g)].map(found => found[1])
+    expect(steps(await html({ columns: [{ key: 'id', label: 'Id' }, { key: 'a', label: 'A', width: '2rem', priority: 2 }, { key: 'b', label: 'B', width: '1rem', priority: 1 }] }))).toEqual(['(min-width: 11rem)', '(not (min-width: 11rem))'])
+    expect(steps(await html({ columns: [{ key: 'id', label: 'Id' }, { key: 'a', label: 'A', width: '9rem', priority: 2 }, { key: 'b', label: 'B', priority: 1 }] }))).toEqual(['(min-width: 25rem)', '(min-width: 18.5rem) and (not (min-width: 25rem))', '(not (min-width: 18.5rem))'])
+    expect(steps(await html({ columns: [{ key: 'id', label: 'Id' }, { key: 'a', label: 'A', grow: 1 }] }))).toEqual(['(min-width: 0)'])
+    expect(steps(await html({ columns: [{ key: 'id', label: 'Id' }] }))).toEqual([])
+    expect(await html({ rows: [], columns: [{ key: 'id', label: 'Id' }, { key: 'a', label: 'A', priority: 1 }] })).toContain('colspan="2"')
   })
 
   it('renders overlays in place on the server and moves them to the body after the page wakes up', async () => {
@@ -69,6 +87,22 @@ describe('hydration', () => {
     warn.mockRestore()
     error.mockRestore()
   })
+
+  it('puts the attributes of the parent on the layer of a dialog and of the toasts', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const server = createSSRApp(defineComponent({
+      render: () => h('main', [
+        h(Dialog, { 'open': true, 'title': 'A', 'data-v-parent': '' }),
+        h(ToastViewport, { 'data-v-parent': '' }),
+      ]),
+    }))
+    install(server, { preset: false })
+    const html = await withoutPage(() => renderToString(server))
+    expect(warn.mock.calls.flat().join('\n')).not.toMatch(/Extraneous/)
+    expect(html).toMatch(/<div[^>]*data-scope="dialog"[^>]*data-part="root"[^>]*data-v-parent/)
+    expect(html).toMatch(/<ol[^>]*data-scope="toast"[^>]*data-part="root"[^>]*data-v-parent/)
+    warn.mockRestore()
+  })
 })
 
 describe('without a page', () => {
@@ -89,6 +123,17 @@ describe('without a page', () => {
         useDismiss(open, () => [], () => undefined)
         useFloating(ref(null), ref(null), open)
       })
+      scope.stop()
+    })
+  })
+
+  it('keeps a virtual list still until the page wakes up', async () => {
+    await withoutPage(async () => {
+      const scope = effectScope()
+      const state = scope.run(() => useVirtual({ enabled: () => true, count: () => 100, scroller: () => undefined, list: () => undefined, estimate: 40 }))
+      await nextTick()
+      await nextTick()
+      expect(state?.range.value).toEqual({ start: 0, end: 13 })
       scope.stop()
     })
   })

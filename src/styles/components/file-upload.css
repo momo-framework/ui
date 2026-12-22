@@ -38,19 +38,19 @@
     opacity: 0.6;
     cursor: not-allowed;
   }
-  .m-file-upload [data-part='icon'] {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='icon'] {
     inline-size: var(--m-control-height-sm);
     block-size: var(--m-control-height-sm);
     color: var(--m-primary-text);
   }
-  .m-file-upload [data-part='label'] {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='label'] {
     color: var(--m-text-default);
     font-weight: var(--m-font-weight-medium);
   }
-  .m-file-upload [data-part='hint'] {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='hint'] {
     font-size: var(--m-font-size-sm);
   }
-  .m-file-upload [data-part='input'] {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='input'] {
     position: absolute;
     inset: 0;
     inline-size: 100%;
@@ -66,7 +66,7 @@
     padding: 0;
     list-style: none;
   }
-  .m-file-upload [data-part='file'] {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='file'] {
     display: flex;
     align-items: center;
     gap: var(--m-space-sm);
@@ -75,18 +75,18 @@
     border-radius: var(--m-radius-sm);
     font-size: var(--m-font-size-sm);
   }
-  .m-file-upload [data-part='name'] {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='name'] {
     flex: 1;
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .m-file-upload [data-part='size'] {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='size'] {
     color: var(--m-text-muted);
     font-variant-numeric: tabular-nums;
   }
-  .m-file-upload [data-part='remove'] {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='remove'] {
     display: inline-flex;
     padding: var(--m-space-xxs);
     border: 0;
@@ -95,11 +95,11 @@
     color: var(--m-text-muted);
     cursor: pointer;
   }
-  .m-file-upload [data-part='remove']:hover:not(:disabled) {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='remove']:hover:not(:disabled) {
     background: var(--m-surface-hover);
     color: var(--m-text-default);
   }
-  .m-file-upload [data-part='remove']:focus-visible {
+  .m-file-upload :where([data-scope='file-upload'])[data-part='remove']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
   }
 }

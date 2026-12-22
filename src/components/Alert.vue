@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useEnterMotion } from '../motion/enter.ts'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import type { Tone } from '../composables/toast.ts'
+import type { Tone } from '../state/toast.ts'
 import type { IconData } from '../icons/types.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   tone?: Tone
@@ -42,7 +43,7 @@ const GLYPH: Record<Tone, IconData> = { primary: ICON.info, neutral: ICON.info, 
       <div v-if="$slots.actions" v-bind="part('actions')"><slot name="actions" /></div>
     </div>
     <button v-if="dismissible" v-bind="part('close')" type="button" :aria-label="t('dismiss')" @click="emit('dismiss')">
-      <Icon :name="ICON.x" />
+      <SystemGlyph name="close" />
     </button>
   </div>
 </template>

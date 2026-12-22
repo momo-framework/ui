@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { motionTransition } from '@momo-framework/motion'
 import { computed, ref, watch } from 'vue'
-import { useConfig, useT } from '../config.ts'
+import { useConfig, useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Button from './Button.vue'
 
 const props = withDefaults(defineProps<{
   count: number
+  total?: number
   clearable?: boolean
-  pt?: PassThrough<'root' | 'body' | 'count' | 'actions'>
+  pt?: PassThrough<'root' | 'body' | 'count' | 'all' | 'actions'>
   unstyled?: boolean
 }>(), { clearable: true })
 
-const emit = defineEmits<{ clear: [] }>()
+const emit = defineEmits<{ clear: [], all: [] }>()
 
 defineSlots<{
   default?: (props: { count: number }) => unknown
@@ -39,6 +40,7 @@ const summary = computed(() => t('selected', { count: lastCount.value }))
     <div v-if="count > 0" v-bind="part('root')" role="toolbar" :aria-label="summary">
       <div v-bind="part('body')">
         <span v-bind="part('count')" aria-live="polite">{{ summary }}</span>
+        <Button v-if="total !== undefined && lastCount < total" v-bind="part('all')" variant="link" size="sm" :unstyled="unstyled" @click="emit('all')">{{ t('select_everything', { total }) }}</Button>
         <div v-if="$slots.default" v-bind="part('actions')"><slot :count="lastCount" /></div>
         <Button
           v-if="clearable"

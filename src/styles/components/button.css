@@ -188,7 +188,7 @@
     :is(
       .m-button,
       .m-segmented [data-scope='segmented'][data-part='item'],
-      .m-nav-list [data-part='link']
+      .m-nav-list :where([data-scope='nav-list'])[data-part='link']
     )[aria-disabled='true'],
     :is(.m-button, .m-segmented [data-scope='segmented'][data-part='item']):disabled {
       color: GrayText;

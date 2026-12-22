@@ -13,7 +13,7 @@
     align-items: center;
     gap: var(--m-space-xs);
   }
-  .m-clock [data-part='segment'] {
+  .m-clock :where([data-scope='clock'])[data-part='segment'] {
     min-inline-size: calc(var(--m-control-height-lg) * 1.75);
     block-size: calc(var(--m-control-height-lg) * 1.5);
     padding: 0 var(--m-space-sm);
@@ -30,22 +30,22 @@
       background var(--m-motion-fast) var(--m-motion-easing),
       color var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-clock [data-part='segment']:hover:not([data-active]) {
+  .m-clock :where([data-scope='clock'])[data-part='segment']:hover:not([data-active]) {
     background: var(--m-surface-hover);
   }
-  .m-clock [data-part='segment']:focus-visible {
+  .m-clock :where([data-scope='clock'])[data-part='segment']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
   }
-  .m-clock [data-part='segment'][data-active] {
+  .m-clock :where([data-scope='clock'])[data-part='segment'][data-active] {
     background: var(--m-primary-subtle);
     color: var(--m-primary-text);
   }
-  .m-clock [data-part='separator'] {
+  .m-clock :where([data-scope='clock'])[data-part='separator'] {
     color: var(--m-text-muted);
     font-size: var(--m-font-size-xxl);
     line-height: 1;
   }
-  .m-clock [data-part='periods'] {
+  .m-clock :where([data-scope='clock'])[data-part='periods'] {
     display: flex;
     flex-direction: column;
     margin-inline-start: var(--m-space-xs);
@@ -53,7 +53,7 @@
     border: var(--m-border-width) solid var(--m-border-default);
     border-radius: var(--m-radius-control);
   }
-  .m-clock [data-part='period'] {
+  .m-clock :where([data-scope='clock'])[data-part='period'] {
     flex: 1;
     padding: var(--m-space-xxs) var(--m-space-sm);
     border: 0;
@@ -63,22 +63,22 @@
     font-size: var(--m-font-size-sm);
     cursor: pointer;
   }
-  .m-clock [data-part='period'] + [data-part='period'] {
+  .m-clock :where([data-scope='clock'])[data-part='period'] + [data-part='period'] {
     border-block-start: var(--m-border-width) solid var(--m-border-default);
   }
-  .m-clock [data-part='period']:hover:not([data-active]) {
+  .m-clock :where([data-scope='clock'])[data-part='period']:hover:not([data-active]) {
     background: var(--m-surface-hover);
   }
-  .m-clock [data-part='period']:focus-visible {
+  .m-clock :where([data-scope='clock'])[data-part='period']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
     outline-offset: calc(var(--m-focus-width) * -1);
   }
-  .m-clock [data-part='period'][data-active] {
+  .m-clock :where([data-scope='clock'])[data-part='period'][data-active] {
     background: var(--m-primary-subtle);
     color: var(--m-primary-text);
     font-weight: var(--m-font-weight-medium);
   }
-  .m-clock [data-part='dial'] {
+  .m-clock :where([data-scope='clock'])[data-part='dial'] {
     inline-size: var(--_dial);
     max-inline-size: 100%;
     aspect-ratio: 1;
@@ -87,38 +87,38 @@
     touch-action: none;
     outline: none;
   }
-  .m-clock [data-part='dial']:focus-visible {
+  .m-clock :where([data-scope='clock'])[data-part='dial']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
     outline-offset: var(--m-focus-offset);
   }
-  .m-clock [data-part='face'] {
+  .m-clock :where([data-scope='clock'])[data-part='face'] {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     overflow: visible;
   }
-  .m-clock [data-part='plate'] {
+  .m-clock :where([data-scope='clock'])[data-part='plate'] {
     fill: var(--m-surface-sunken);
   }
-  .m-clock [data-part='hand'] {
+  .m-clock :where([data-scope='clock'])[data-part='hand'] {
     transform-box: view-box;
     transform-origin: 50% 50%;
     transition: transform var(--m-motion-normal) var(--m-motion-easing);
   }
-  .m-clock[data-dragging] [data-part='hand'] {
+  .m-clock[data-dragging] :where([data-scope='clock'])[data-part='hand'] {
     transition-duration: var(--m-motion-fast);
   }
-  .m-clock [data-part='hand'] line {
+  .m-clock :where([data-scope='clock'])[data-part='hand'] line {
     stroke: var(--m-primary-solid);
     stroke-width: 2;
   }
-  .m-clock [data-part='hand'] circle {
+  .m-clock :where([data-scope='clock'])[data-part='hand'] circle {
     fill: var(--m-primary-solid);
   }
-  .m-clock [data-part='hand'] [data-part='pin'] {
+  .m-clock :where([data-scope='clock'])[data-part='hand'] :where([data-scope='clock'])[data-part='pin'] {
     fill: var(--m-primary-contrast);
   }
-  .m-clock [data-part='number'] {
+  .m-clock :where([data-scope='clock'])[data-part='number'] {
     fill: var(--m-text-default);
     font-size: var(--m-font-size-md);
     font-variant-numeric: tabular-nums;
@@ -128,18 +128,18 @@
     transition: fill var(--m-motion-fast) var(--m-motion-easing);
     animation: m-clock-in var(--m-motion-normal) var(--m-motion-enter) both;
   }
-  .m-clock [data-part='number'][data-inner] {
+  .m-clock :where([data-scope='clock'])[data-part='number'][data-inner] {
     fill: var(--m-text-muted);
     font-size: var(--m-font-size-xs);
   }
-  .m-clock [data-part='number'][data-unavailable] {
+  .m-clock :where([data-scope='clock'])[data-part='number'][data-unavailable] {
     fill: var(--m-text-disabled);
   }
-  .m-clock [data-part='number'][data-selected] {
+  .m-clock :where([data-scope='clock'])[data-part='number'][data-selected] {
     fill: var(--m-primary-contrast);
     font-weight: var(--m-font-weight-medium);
   }
-  .m-clock[data-dragging] [data-part='number'] {
+  .m-clock[data-dragging] :where([data-scope='clock'])[data-part='number'] {
     transition: none;
   }
 

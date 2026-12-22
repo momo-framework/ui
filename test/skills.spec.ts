@@ -1,16 +1,21 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import * as motion from '@momo-framework/motion'
-import * as kit from '../src/index.ts'
-import { components } from '../src/index.ts'
+import { catalog } from '../src/catalog.ts'
+import * as dates from '../src/dates.ts'
+import * as vitals from '../src/vitals.ts'
+import * as index from '../src/index.ts'
+import * as rules from '../src/rules.ts'
+import * as times from '../src/times.ts'
 
 const root = join(import.meta.dirname, '..')
 const skill = join(root, 'skills', 'momo-ui')
 const componentsDir = join(root, 'src', 'components')
-const index = readFileSync(join(root, 'src', 'index.ts'), 'utf8')
-const own = Object.keys(components).filter(name => new RegExp(`^import ${name} from '\\./components/${name}\\.vue'`, 'm').test(index)).sort()
-const markdownIn = (folder: string) => readdirSync(folder).filter(file => file.endsWith('.md')).map(file => file.replace(/\.md$/, '')).sort()
+const kit = { ...index, ...dates, ...rules, ...times, ...vitals }
+const own = catalog.filter(entry => entry.public && entry.entry.startsWith('.')).map(entry => entry.name).sort()
+const fileOf = (name: string) => join(root, 'src', catalog.find(entry => entry.name === name)!.entry)
+const markdownIn = (folder: string) => readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.md')).map(file => basename(file, '.md')).sort()
 const notes = markdownIn(componentsDir)
 const functionNotes = markdownIn(join(skill, 'functions'))
 const composables = Object.keys(kit).filter(name => /^use[A-Z]/.test(name)).filter(name => !(name in motion)).sort()
@@ -30,7 +35,7 @@ describe('the skill of the kit', () => {
 
   it('opens every note with a one-line summary', () => {
     const bad = notes.filter((name) => {
-      const first = readFileSync(join(componentsDir, `${name}.md`), 'utf8').split('\n')[0] ?? ''
+      const first = readFileSync(`${fileOf(name)}.md`, 'utf8').split('\n')[0] ?? ''
       return first.trim() === '' || first.startsWith('#') || first.startsWith('-')
     })
     expect(bad).toEqual([])
@@ -46,10 +51,10 @@ describe('the skill of the kit', () => {
   it('names in the notes only props the component has', () => {
     const missing: string[] = []
     for (const name of notes) {
-      const code = readFileSync(join(root, 'src', 'components', `${name}.vue`), 'utf8')
-      const note = readFileSync(join(componentsDir, `${name}.md`), 'utf8')
+      const code = readFileSync(`${fileOf(name)}.vue`, 'utf8')
+      const note = readFileSync(`${fileOf(name)}.md`, 'utf8')
       for (const [, prop] of note.matchAll(/v-model:(\w+)/g)) {
-        if (!new RegExp(`defineModel[^(]*\\(\\s*'${prop}'`).test(code)) {
+        if (!new RegExp(`defineModel[^(]*\\(\\s*'${prop}'`).test(code) && !code.includes(`'update:${prop}': [`)) {
           missing.push(`${name}: v-model:${prop}`)
         }
       }

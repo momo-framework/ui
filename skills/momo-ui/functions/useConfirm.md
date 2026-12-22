@@ -13,6 +13,6 @@ async function remove(row: Patient) {
 
 - Call `useConfirm()` in setup, the returned function anywhere later.
 - `tone: 'negative'` for anything that deletes or cannot be undone.
-- A new question while one is open answers the old one with `false`.
+- A new question while one is open answers the old one with `false`. `useConfirm({ busy: 'queue' })` lets the new one wait instead.
 - Without one mounted `MConfirmDialog` in the app root the promise rejects with an error that says so.
 - Auto-imported in Nuxt.

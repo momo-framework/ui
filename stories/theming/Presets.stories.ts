@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 import { kit } from '../kit.ts'
 
-const meta: Meta = { title: 'Theming/Presets side by side', tags: ['!autodocs'] }
+const meta: Meta = { title: 'Theming/Presets side by side', tags: ['!autodocs'], parameters: { fonts: 'all' } }
 export default meta
 
 export const AllPresets: StoryObj = {
@@ -11,7 +11,7 @@ export const AllPresets: StoryObj = {
     components: kit,
     setup: () => ({ presets: Object.values(presets), on: ref(true), view: ref('week'), kind: ref('first') }),
     template: `
-      <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1rem">
+      <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem">
         <ThemeScope v-for="p in presets" :key="p.name" :preset="p" style="padding: 1.25rem; background: var(--m-surface-canvas); border: 1px solid var(--m-border-subtle); border-radius: var(--m-radius-surface); font-family: var(--m-font-sans); color: var(--m-text-default)">
           <div class="sb-stack">
             <strong style="font-size: var(--m-font-size-lg)">{{ p.name }}</strong>

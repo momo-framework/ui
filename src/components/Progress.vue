@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useT } from '../config.ts'
-import type { Tone } from '../composables/toast.ts'
+import { useT } from '../state/kit.ts'
+import type { Tone } from '../state/toast.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 
@@ -18,9 +18,10 @@ const props = withDefaults(defineProps<{
 
 const part = usePart('progress', props)
 const t = useT()
-const indeterminate = computed(() => props.value === null || props.value === undefined)
-const clamped = computed(() => Math.min(Math.max(Number(props.value), 0), props.max))
-const percent = computed(() => (props.max > 0 ? Math.round(clamped.value / props.max * 100) : 0))
+const top = computed(() => (Number.isFinite(props.max) && props.max > 0 ? props.max : 0))
+const indeterminate = computed(() => props.value === null || props.value === undefined || !Number.isFinite(props.value))
+const clamped = computed(() => Math.min(Math.max(Number(props.value), 0), top.value))
+const percent = computed(() => (top.value > 0 ? Math.round(clamped.value / top.value * 100) : 0))
 </script>
 
 <template>
@@ -34,7 +35,7 @@ const percent = computed(() => (props.max > 0 ? Math.round(clamped.value / props
       role="progressbar"
       :aria-label="label ?? t('progress')"
       aria-valuemin="0"
-      :aria-valuemax="max"
+      :aria-valuemax="top"
       :aria-valuenow="indeterminate ? undefined : clamped"
     >
       <span v-bind="part('bar')" :style="indeterminate ? undefined : { width: `${percent}%` }" />

@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks'
-import { Lang } from '../../.storybook/docs.ts'
+import { Lang } from '@momo-framework/themes/storybook/docs'
 
 <Meta title="Foundations/Accessibility" />
 
@@ -76,6 +76,34 @@ pattern where none does. What follows is what a person gets without any extra wo
 - Toasts speak through one labelled live region; only an error interrupts.
 - An `Accordion` with more than six sections stops turning each panel into a landmark region.
 - A `Select` with search leaves `Home` and `End` to the caret of the search field.
+
+### A manual check with VoiceOver and NVDA
+
+Axe checks names, roles and contrast. It does not hear the order of the speech, so before a release three
+stories are walked with a screen reader: VoiceOver in Safari on macOS and NVDA in Firefox or Chrome on
+Windows. The words come from the markup of the kit in English; the readers may put them in another
+order and add hints of their own.
+
+VoiceOver starts with `Cmd F5`, `VO` is `Ctrl Option`. NVDA starts with `Ctrl Alt N`, and its key is
+`Insert`. Open the story in a tab of its own, so the frame of Storybook stays silent.
+
+| Story | Keys | What has to be heard |
+| --- | --- | --- |
+| Dialog, Playground | `Tab` to "Open dialog", `Enter` | "Cancel the visit?", dialog, then "The patient gets an SMS about it." and the control with the focus |
+| | `Tab` through the whole dialog, then once more | "Close", "Keep", "Cancel visit" and the first of them again; nothing of the page behind |
+| | VoiceOver `VO` with `→`, NVDA `↓` | the reading stays inside the dialog |
+| | `Esc` | "Open dialog", button: the focus is back |
+| Combobox, Playground | `Tab` to the field | "Patient", combo box, and the hint with the examples |
+| | type `ani`, wait, `↓` | "Ani Petrosyan" with the phone and the place in the list |
+| | clear, type `zzz`, wait | "Nothing found", the focus stays in the field |
+| | type `ani`, wait, `↓`, `Enter` | the field says the chosen name, the list is collapsed |
+| DataTable, Playground | VoiceOver `VO Cmd T`, NVDA `T` | "Patients", table, the number of rows and columns |
+| | `Tab` to "Patient" | "Patient", button, in a header that is not sorted |
+| | `Enter`, then `Enter` | sorted ascending, then sorted descending; the focus stays on the button |
+| | VoiceOver `VO` with an arrow, NVDA `Ctrl Alt` with an arrow | each cell with the name of its column |
+
+A mismatch goes into an issue with the reader, its version, the browser, the story and the words that
+were heard.
 
 </Lang>
 
@@ -154,5 +182,31 @@ WCAG 2.2 AA. Компонент берёт нативный элемент, гд
 - Тосты говорят через одну подписанную live-область; перебивает только ошибка.
 - `Accordion` больше чем с шестью секциями перестаёт делать каждую панель landmark-областью.
 - `Select` с поиском оставляет `Home` и `End` каретке поля поиска.
+
+### Ручная проверка в VoiceOver и NVDA
+
+Axe проверяет имена, роли и контраст. Порядок речи он не слышит, поэтому перед выпуском три истории
+проходят со скринридером: VoiceOver в Safari на macOS и NVDA в Firefox или Chrome на Windows. Слова взяты
+из английской разметки кита; скринридер может переставить их и добавить свои подсказки.
+
+VoiceOver включается `Cmd F5`, `VO` это `Ctrl Option`. NVDA включается `Ctrl Alt N`, её клавиша
+`Insert`. Историю открывают в отдельной вкладке, чтобы рамка Storybook молчала.
+
+| История | Клавиши | Что должно прозвучать |
+| --- | --- | --- |
+| Dialog, Playground | `Tab` до «Open dialog», `Enter` | «Cancel the visit?», диалог, затем «The patient gets an SMS about it.» и контрол с фокусом |
+| | `Tab` по всему диалогу и ещё раз | «Close», «Keep», «Cancel visit» и снова первый из них; ничего со страницы под диалогом |
+| | VoiceOver `VO` и `→`, NVDA `↓` | чтение не выходит из диалога |
+| | `Esc` | «Open dialog», кнопка: фокус вернулся |
+| Combobox, Playground | `Tab` до поля | «Patient», поле со списком и подсказка с примерами |
+| | ввести `ani`, подождать, `↓` | «Ani Petrosyan» с телефоном и местом в списке |
+| | очистить, ввести `zzz`, подождать | «Nothing found», фокус остаётся в поле |
+| | ввести `ani`, подождать, `↓`, `Enter` | поле называет выбранное имя, список свёрнут |
+| DataTable, Playground | VoiceOver `VO Cmd T`, NVDA `T` | «Patients», таблица, число строк и столбцов |
+| | `Tab` до «Patient» | «Patient», кнопка, в заголовке без сортировки |
+| | `Enter`, затем `Enter` | сортировка по возрастанию, затем по убыванию; фокус остаётся на кнопке |
+| | VoiceOver `VO` и стрелка, NVDA `Ctrl Alt` и стрелка | каждая ячейка с названием своего столбца |
+
+Расхождение записывают в issue: скринридер и его версия, браузер, история и слова, которые прозвучали.
 
 </Lang>

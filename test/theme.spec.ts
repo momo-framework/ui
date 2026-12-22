@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
-import { carbon, material } from '@momo-framework/themes'
-import { describe, expect, it } from 'vitest'
+import { aura, carbon, createTheme, material, toCss } from '@momo-framework/themes'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import type { ObjectDirective } from 'vue'
 import { applyPreset, Button, ThemeScope, tokens, useTheme } from '../src/index.ts'
@@ -22,6 +22,27 @@ describe('ripple', () => {
     button.style.setProperty('--m-ripple', 'on')
     press(button)
     expect(button.querySelector('.m-ripple > span')).not.toBeNull()
+  })
+
+  it('ends the wave of its own pointer and leaves nothing behind when the button goes', async () => {
+    const wrapper = mount(Button, { slots: { default: 'Save' }, attachTo: document.body })
+    const button = wrapper.find('button').element as HTMLElement
+    button.style.setProperty('--m-ripple', 'on')
+    const down = (pointerId: number) => button.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId, bubbles: true }))
+    const up = (pointerId: number) => window.dispatchEvent(new PointerEvent('pointerup', { pointerId }))
+    const waves = () => button.querySelectorAll('.m-ripple > span').length
+    down(1)
+    down(2)
+    up(1)
+    await vi.waitFor(() => expect(waves()).toBe(1))
+    up(3)
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(waves()).toBe(1)
+    const removed = vi.spyOn(window, 'removeEventListener')
+    wrapper.unmount()
+    expect(removed.mock.calls.map(([name]) => name)).toEqual(['pointerup', 'pointercancel'])
+    expect(button.querySelector('.m-ripple')).toBeNull()
+    removed.mockRestore()
   })
 
   it('draws the wave on the marked part when the theme asks for it', () => {
@@ -84,6 +105,27 @@ describe('ThemeScope', () => {
     expect(root.find('style').text()).toContain(`[data-momo-theme="${id}"] {`)
     expect(root.find('style').text()).toContain('--m-radius-control: 0px')
     expect(root.find('.m-button').exists()).toBe(true)
+  })
+})
+
+describe('ThemeScope in a ThemeScope', () => {
+  it('adds the density to the colour, scheme and direction of the outer one', () => {
+    const wrapper = mount(ThemeScope, { props: { preset: carbon, primary: 'rose', scheme: 'dark', dir: 'rtl' }, slots: { default: () => h(ThemeScope, { density: 'compact', class: 'in' }) } })
+    const root = wrapper.find('.in')
+    const css = root.find('style').text()
+    const rose = toCss(createTheme(carbon, { primary: 'rose' }))
+
+    expect(root.attributes('data-theme')).toBe('dark')
+    expect(root.attributes('data-preset')).toBe('carbon')
+    expect(css).toContain('--m-radius-control: 0px')
+    expect(css).toContain(/--m-primary-600: [^;]+;/.exec(rose)![0])
+    expect(css).toContain('--m-control-height-md: 2rem;')
+  })
+
+  it('takes a preset of its own and keeps the scheme', () => {
+    const wrapper = mount(ThemeScope, { props: { preset: carbon, scheme: 'dark' }, slots: { default: () => h(ThemeScope, { preset: aura, class: 'in' }) } })
+
+    expect(wrapper.find('.in').attributes()).toMatchObject({ 'data-preset': 'aura', 'data-theme': 'dark' })
   })
 })
 

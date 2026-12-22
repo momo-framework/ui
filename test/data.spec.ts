@@ -1,8 +1,10 @@
 import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import MomoUI, { DataTable, Pagination, SelectionBar } from '../src/index.ts'
-import { edgeSpeed } from '../src/components/DataTable.drag.ts'
+import { edgeSpeed } from '../src/components/DataTable/drag.ts'
+
+const frame = () => new Promise<void>(done => requestAnimationFrame(() => done()))
 import type { Column } from '../src/index.ts'
 
 interface Patient {
@@ -52,8 +54,8 @@ describe('DataTable', () => {
 
     await grip.trigger('pointerdown', { button: 0, pointerId: 1 })
     expect(wrapper.find('tbody tr').attributes('data-dragging')).toBeDefined()
-    await grip.trigger('pointermove', { clientY: 110 })
-    await grip.trigger('pointerup')
+    await grip.trigger('pointermove', { clientY: 110, pointerId: 1 })
+    await grip.trigger('pointerup', { pointerId: 1 })
 
     expect(wrapper.emitted('reorder')).toEqual([[[2, 3, 1]]])
     expect(names(wrapper)).toEqual(['anna', 'Karen', 'Narek'])
@@ -93,18 +95,18 @@ describe('DataTable', () => {
     })
     const grip = wrapper.find('[data-part="grip"][data-key="1"]')
 
-    await grip.trigger('pointermove', { clientY: 110 })
-    await grip.trigger('pointerup')
+    await grip.trigger('pointermove', { clientY: 110, pointerId: 1 })
+    await grip.trigger('pointerup', { pointerId: 1 })
     await grip.trigger('pointerdown', { button: 2, pointerId: 1 })
     expect(wrapper.find('tbody tr').attributes('data-dragging')).toBeUndefined()
 
     await grip.trigger('pointerdown', { button: 0, pointerId: 1 })
-    await grip.trigger('pointermove', { clientY: 10 })
-    await grip.trigger('pointerup')
+    await grip.trigger('pointermove', { clientY: 10, pointerId: 1 })
+    await grip.trigger('pointerup', { pointerId: 1 })
 
     await grip.trigger('pointerdown', { button: 0, pointerId: 1 })
-    await grip.trigger('pointermove', { clientY: 110 })
-    await grip.trigger('pointercancel')
+    await grip.trigger('pointermove', { clientY: 110, pointerId: 1 })
+    await grip.trigger('pointercancel', { pointerId: 1 })
 
     expect(wrapper.emitted('reorder')).toBeUndefined()
     expect(names(wrapper)).toEqual(['Narek', 'anna', 'Karen'])
@@ -125,6 +127,7 @@ describe('DataTable', () => {
 
     await wrapper.find('[data-part="grip"][data-key="1"]').trigger('pointerdown', { button: 0, clientY: 20 })
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 110 }))
+    vi.advanceTimersByTime(17)
     await nextTick()
     expect(wrapper.find('[data-scope="table"][data-part="root"]').attributes('data-reordering')).toBeDefined()
     expect([row('1').attributes('style'), row('2').attributes('style'), row('3').attributes('style')]).toEqual([
@@ -133,6 +136,7 @@ describe('DataTable', () => {
       'transform: translate3d(0, -40px, 0);',
     ])
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 400 }))
+    vi.advanceTimersByTime(17)
     await nextTick()
     expect(row('1').attributes('style')).toBe('transform: translate3d(0, 80px, 0);')
 
@@ -162,10 +166,10 @@ describe('DataTable', () => {
     })
     await wrapper.find('[data-part="grip"][data-key="3"]').trigger('pointerdown', { button: 0, clientY: 100 })
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 10 }))
-    await nextTick()
+    await frame()
     expect(wrapper.find('tbody tr[data-key="1"]').attributes('style')).toBe('transform: translate3d(0, 40px, 0);')
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: -300 }))
-    await nextTick()
+    await frame()
     expect(wrapper.find('tbody tr[data-key="3"]').attributes('style')).toBe('transform: translate3d(0, -80px, 0);')
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA' }))
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }))
@@ -195,15 +199,20 @@ describe('DataTable', () => {
       tr.element.getBoundingClientRect = () => ({ top: i * 40 - host.scrollTop, height: 40, bottom: i * 40 + 40 - host.scrollTop, left: 0, right: 100, width: 100, x: 0, y: i * 40, toJSON: () => ({}) })
     })
 
+    frames.length = 0
     await wrapper.find('[data-part="grip"][data-key="1"]').trigger('pointerdown', { button: 0, clientY: 20 })
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 100 }))
     frames.shift()?.(0)
+    frames.shift()?.(16)
     expect(host.scrollTop).toBe(0)
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 199 }))
-    frames.shift()?.(0)
+    frames.shift()?.(32)
     expect(host.scrollTop).toBeGreaterThan(0)
     window.dispatchEvent(new MouseEvent('pointercancel'))
     await nextTick()
+    const left = frames.length
+    frames.shift()?.(48)
+    expect(frames.length).toBe(left - 1)
     expect(wrapper.emitted('reorder')).toBeUndefined()
 
     ask.mockRestore()
@@ -321,8 +330,9 @@ describe('DataTable', () => {
   it('opens a clickable row by Enter from the keyboard', async () => {
     const wrapper = mount(DataTable, { props: { rows, columns, rowKey: 'id', clickable: true } })
     const row = wrapper.findAll('tbody tr')[1]!
-    expect(row.attributes('tabindex')).toBe('0')
+    expect(wrapper.findAll('tbody tr').map(tr => tr.attributes('tabindex'))).toEqual(['0', '-1', '-1'])
     await row.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.findAll('tbody tr').map(tr => tr.attributes('tabindex'))).toEqual(['-1', '0', '-1'])
     expect((wrapper.emitted('rowClick')![0]![0] as Patient).id).toBe(2)
 
     const still = mount(DataTable, { props: { rows, columns, rowKey: 'id' } })
@@ -361,6 +371,8 @@ describe('DataTable in a narrow place', () => {
         report = run
       }
 
+      unobserve() {}
+
       observe = vi.fn()
       disconnect = disconnect
     })
@@ -375,6 +387,7 @@ describe('DataTable in a narrow place', () => {
     const { resize, disconnect } = sized()
     const wrapper = mount(DataTable<Patient>, { props: { rows, columns: wide, rowKey: 'id', selectable: 'multiple', reorderable: true }, slots: { 'cell-visits': '<template #cell-visits="{ value }">{{ value ?? "none" }} visits</template>' } })
     const headers = () => wrapper.findAll('th').map(th => th.text()).filter(Boolean)
+    await nextTick()
     expect(headers()).toEqual(['Name', 'Visits', 'Card'])
     expect(wrapper.find('[data-part="toggle"]').exists()).toBe(false)
 
@@ -384,7 +397,7 @@ describe('DataTable in a narrow place', () => {
     expect(headers()).toEqual(['Name', 'Visits'])
     await resize(250)
     expect(headers()).toEqual(['Name'])
-    expect(wrapper.find('table').attributes('style')).toContain('2.5rem')
+    expect(wrapper.find('table').attributes('style')).toContain('var(--m-table-select-width)')
 
     const toggle = wrapper.find('[data-part="toggle"]')
     expect(toggle.attributes()).toMatchObject({ 'aria-expanded': 'false', 'aria-label': 'Show the hidden columns' })
@@ -439,6 +452,8 @@ describe('DataTable in a narrow place', () => {
       constructor(run: ResizeObserverCallback) {
         report = run
       }
+
+      unobserve() {}
 
       observe = vi.fn()
       disconnect = vi.fn()
@@ -501,7 +516,67 @@ describe('narrow screens', () => {
   it('gives the table a minimum width from its columns, so the frame scrolls instead of cutting', () => {
     const wrapper = mount(DataTable, { props: { rows: [], rowKey: 'id', selectable: 'multiple', columns: [{ key: 'name', label: 'Name' }, { key: 'sum', label: 'Sum', width: '6rem' }, { key: 'note', label: 'Note', width: '30%' }] } })
 
-    expect(wrapper.find('table').attributes('style')).toContain('min-width: calc(2.5rem + 8rem + 6rem + 8rem)')
+    expect(wrapper.find('table').attributes('style')).toContain('min-width: calc(var(--m-table-select-width) + 8rem + 6rem + 8rem)')
+  })
+})
+
+describe('DataTable columns', () => {
+  const col = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('col').map(item => item.attributes('style') ?? '')
+  const wide = async (columns: Column<{ id: number }>[], width: number, props = {}) => {
+    const wrapper = mount(DataTable, { props: { rows: [{ id: 1 }], rowKey: 'id', columns, ...props } })
+    vi.spyOn(wrapper.element, 'clientWidth', 'get').mockReturnValue(width)
+    return wrapper
+  }
+
+  it('gives the free room to the columns that grow, by their shares', async () => {
+    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    const wrapper = await wide([{ key: 'id', label: 'Id', width: '80px' }, { key: 'name', label: 'Name', min: '10rem', grow: 3 }, { key: 'note', label: 'Note', grow: 1 }, { key: 'sum', label: 'Sum', min: '6rem' }], 800)
+    await nextTick()
+    const total = '80px + 10rem + 8rem + 6rem'
+    expect(col(wrapper)).toEqual(['width: 80px;', `width: calc(10rem + max(0px, 800px - (${total})) * 0.75);`, `width: calc(8rem + max(0px, 800px - (${total})) * 0.25);`, 'width: 6rem;'])
+    client.mockRestore()
+  })
+
+  it('leaves the shares to the browser until the width is known', async () => {
+    const wrapper = await wide([{ key: 'id', label: 'Id', width: '80px' }, { key: 'name', label: 'Name', grow: 1 }], 0)
+    await nextTick()
+    expect(col(wrapper)).toEqual(['width: 80px;', ''])
+  })
+
+  it('counts the smallest width of a column when it decides which one leaves', async () => {
+    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
+    const columns: Column<{ id: number }>[] = [{ key: 'id', label: 'Id', min: '10rem' }, { key: 'name', label: 'Name', min: '14rem', priority: 1 }]
+    const wrapper = await wide(columns, 400)
+    await nextTick()
+    expect(wrapper.findAll('th').map(th => th.text())).toEqual(['Id', 'Name'])
+    client.mockReturnValue(380)
+    const narrow = await wide(columns, 380)
+    await nextTick()
+    expect(narrow.findAll('th').map(th => th.text())).toEqual(['Id'])
+    client.mockRestore()
+  })
+
+  it('names the whole text of a cut cell under the pointer, and only then', async () => {
+    const wrapper = mount(DataTable, { props: { rows: [{ id: 1, name: 'Anahit' }], rowKey: 'id', columns: [{ key: 'name', label: 'Full name' }, { key: 'id', label: 'Id' }] }, slots: { 'cell-id': '<b title="own">1</b>' } })
+    const [name, id] = wrapper.findAll<HTMLElement>('td[data-part="cell"]')
+    const header = wrapper.get<HTMLElement>('th')
+    const over = (target: Element) => target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+    over(name!.element)
+    expect(name!.attributes('title')).toBeUndefined()
+    Object.defineProperty(name!.element, 'scrollWidth', { value: 300 })
+    over(wrapper.element)
+    over(name!.element)
+    over(name!.element.firstElementChild!)
+    expect(name!.attributes('title')).toBe('Anahit')
+    Object.defineProperty(header.get('[data-part="label"]').element, 'scrollWidth', { value: 300 })
+    over(header.element)
+    expect(name!.attributes('title')).toBeUndefined()
+    expect(header.attributes('title')).toBe('Full name')
+    id!.element.title = 'given'
+    Object.defineProperty(id!.element, 'scrollWidth', { value: 300 })
+    over(id!.element)
+    over(name!.element)
+    expect(id!.attributes('title')).toBe('given')
   })
 })
 
@@ -568,5 +643,165 @@ describe('SelectionBar', () => {
     await wrapper.setProps({ count: 0 })
     await wrapper.setProps({ count: 1 })
     expect(wrapper.find('[data-part="count"]').text()).toBe('Selected: 1')
+  })
+})
+
+describe('table edge cases', () => {
+  it('walks clickable rows with arrows and leaves inner controls their own clicks', async () => {
+    const wrapper = mount(DataTable, {
+      attachTo: document.body,
+      props: { rows, columns, rowKey: 'id', clickable: true },
+      slots: { 'cell-name': '<template #cell-name="{ value }"><span role="button" tabindex="0">{{ value }}</span><span contenteditable="true">note</span><span data-row-click="ignore">x</span></template>' },
+    })
+    const trs = () => wrapper.findAll<HTMLElement>('tbody tr')
+    trs()[0]!.element.focus()
+    await trs()[0]!.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(trs()[1]!.element)
+    await trs()[1]!.trigger('keydown', { key: 'End' })
+    expect(document.activeElement).toBe(trs()[2]!.element)
+    await trs()[2]!.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(trs()[2]!.element)
+    await trs()[2]!.trigger('keydown', { key: 'Home' })
+    await trs()[0]!.trigger('keydown', { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(trs()[0]!.element)
+    await trs()[0]!.trigger('keydown', { key: 'x' })
+    await trs()[0]!.find('[role="button"]').trigger('keydown', { key: 'ArrowDown' })
+    for (const inner of ['[role="button"]', '[contenteditable]', '[data-row-click="ignore"]']) {
+      await trs()[0]!.find(inner).trigger('click')
+    }
+    expect(wrapper.emitted('rowClick')).toBeUndefined()
+    await trs()[1]!.trigger('focus')
+    expect(trs()[1]!.attributes('tabindex')).toBe('0')
+    wrapper.unmount()
+  })
+
+  it('keeps empty cells together in both directions and formats each row once', async () => {
+    let formatted = 0
+    const counted: Column<Patient>[] = [{ key: 'visits', label: 'Visits', sortable: true, format: (row) => {
+      formatted += 1
+      return row.visits
+    } }]
+    const many = [...rows, { id: 4, name: 'Ani', visits: null }, { id: 5, name: 'Mane', visits: 7 }]
+    const wrapper = mount(DataTable, { props: { rows: many, columns: counted, rowKey: 'id', sort: { key: 'visits', direction: 'asc' } } })
+    const order = () => wrapper.findAll('tbody tr').map(tr => tr.text())
+    expect(order()).toEqual(['3', '7', '12', '', ''])
+    formatted = 0
+    await wrapper.setProps({ sort: { key: 'visits', direction: 'desc' } })
+    expect(order()).toEqual(['12', '7', '3', '', ''])
+    expect(formatted).toBe(many.length * 3)
+  })
+
+  it('tells the number 1 from the text "1"', async () => {
+    const mixed = [{ id: 1, name: 'number' }, { id: '1', name: 'text' }]
+    const wrapper = mount(DataTable, { props: { rows: mixed, columns: [{ key: 'name', label: 'Name' }], rowKey: 'id', reorderable: true, selectable: 'multiple' } })
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+    expect(wrapper.findAll('tbody tr').map(tr => tr.attributes('data-row'))).toEqual(['n1', 's1'])
+    await wrapper.findAll('[data-part="grip"]')[0]!.trigger('keydown', { key: 'ArrowDown' })
+    expect(wrapper.emitted('reorder')).toEqual([[['1', 1]]])
+  })
+
+  it('sorts nothing locally while rows can be moved, and says so once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const wrapper = mount(DataTable, { props: { rows, columns, rowKey: 'id', reorderable: true, sort: { key: 'name', direction: 'asc' } } })
+    expect(wrapper.find('[data-part="sort"]').exists()).toBe(false)
+    expect(wrapper.find('th').attributes('aria-sort')).toBeUndefined()
+    expect(names(wrapper)).toEqual(['Narek', 'anna', 'Karen'])
+    const server = mount(DataTable, { props: { rows, columns, rowKey: 'id', reorderable: true, sorting: 'server' } })
+    expect(server.find('[data-part="sort"]').exists()).toBe(true)
+    warn.mockRestore()
+  })
+
+  it('drops the draft when the rows array changes in place', async () => {
+    const list = reactive([...rows])
+    const wrapper = mount(DataTable, { props: { rows: list, columns, rowKey: 'id', reorderable: true } })
+    await wrapper.findAll('[data-part="grip"]')[0]!.trigger('keydown', { key: 'ArrowDown' })
+    expect(names(wrapper)).toEqual(['anna', 'Narek', 'Karen'])
+    list.splice(0, 1)
+    await nextTick()
+    expect(names(wrapper)).toEqual(['anna', 'Karen'])
+  })
+
+  it('stops a drag without a reorder when the rows go away, and ignores a second pointer', async () => {
+    const wrapper = mount(DataTable, { props: { rows, columns, rowKey: 'id', reorderable: true }, attachTo: document.body })
+    const fake = () => wrapper.findAll('tbody tr').forEach((tr, i) => {
+      tr.element.getBoundingClientRect = () => ({ top: i * 40, height: 40, bottom: i * 40 + 40, left: 0, right: 100, width: 100, x: 0, y: i * 40, toJSON: () => ({}) })
+    })
+    fake()
+    await wrapper.find('[data-part="grip"][data-key="1"]').trigger('pointerdown', { button: 0, pointerId: 1 })
+    window.dispatchEvent(Object.assign(new MouseEvent('pointermove', { clientY: 110 }), { pointerId: 2 }))
+    window.dispatchEvent(Object.assign(new MouseEvent('pointerup'), { pointerId: 2 }))
+    window.dispatchEvent(Object.assign(new MouseEvent('pointercancel'), { pointerId: 2 }))
+    expect(wrapper.find('tbody tr').attributes('data-dragging')).toBeDefined()
+    await wrapper.setProps({ rows: [] })
+    window.dispatchEvent(Object.assign(new MouseEvent('pointermove', { clientY: 50 }), { pointerId: 1 }))
+    window.dispatchEvent(Object.assign(new MouseEvent('pointerup'), { pointerId: 1 }))
+    await nextTick()
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+
+    await wrapper.setProps({ rows })
+    fake()
+    await wrapper.find('[data-part="grip"][data-key="1"]').trigger('pointerdown', { button: 0, pointerId: 1 })
+    await wrapper.find('[data-part="grip"][data-key="2"]').trigger('pointerdown', { button: 0, pointerId: 3 })
+    await wrapper.setProps({ rows: [rows[1]!, rows[2]!] })
+    fake()
+    window.dispatchEvent(Object.assign(new MouseEvent('pointermove', { clientY: 110 }), { pointerId: 1 }))
+    window.dispatchEvent(Object.assign(new MouseEvent('pointerup'), { pointerId: 1 }))
+    await nextTick()
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+
+    await wrapper.setProps({ rows })
+    fake()
+    await wrapper.find('[data-part="grip"][data-key="1"]').trigger('pointerdown', { button: 0, pointerId: 1 })
+    window.dispatchEvent(Object.assign(new MouseEvent('pointermove', { clientY: 110 }), { pointerId: 1 }))
+    await frame()
+    await wrapper.setProps({ rows: [rows[1]!, rows[2]!] })
+    window.dispatchEvent(Object.assign(new MouseEvent('pointerup'), { pointerId: 1 }))
+    await nextTick()
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+    expect(names(wrapper)).toEqual(['anna', 'Karen'])
+    wrapper.unmount()
+  })
+
+  it('moves a row by two presses of the handles, without holding or keys', async () => {
+    const wrapper = mount(DataTable, { props: { rows, columns, rowKey: 'id', reorderable: true }, attachTo: document.body })
+    const grip = (key: number) => wrapper.find(`[data-part="grip"][data-key="${key}"]`)
+    await grip(1).trigger('click')
+    expect(grip(1).attributes('aria-pressed')).toBe('true')
+    expect(wrapper.find('[aria-live="assertive"]').text()).toContain('Row picked')
+    await grip(1).trigger('click')
+    expect(grip(1).attributes('aria-pressed')).toBe('false')
+    await grip(1).trigger('click')
+    await grip(1).trigger('keydown', { key: 'Escape' })
+    expect(grip(1).attributes('aria-pressed')).toBe('false')
+    await grip(3).trigger('click')
+    await grip(1).trigger('click')
+    await nextTick()
+    expect(wrapper.emitted('reorder')).toEqual([[[3, 1, 2]]])
+    expect(wrapper.find('[aria-live="assertive"]').text()).toBe('Row moved to place 1 of 3')
+    expect(document.activeElement).toBe(grip(3).element)
+
+    wrapper.findAll('tbody tr').forEach((tr, i) => {
+      tr.element.getBoundingClientRect = () => ({ top: i * 40, height: 40, bottom: i * 40 + 40, left: 0, right: 100, width: 100, x: 0, y: i * 40, toJSON: () => ({}) })
+    })
+    await grip(2).trigger('pointerdown', { button: 0, pointerId: 1, clientY: 100 })
+    window.dispatchEvent(Object.assign(new MouseEvent('pointermove', { clientY: 20 }), { pointerId: 1 }))
+    window.dispatchEvent(Object.assign(new MouseEvent('pointerup'), { pointerId: 1 }))
+    await grip(2).trigger('click')
+    expect(grip(2).attributes('aria-pressed')).toBe('false')
+    wrapper.unmount()
+  })
+
+  it('counts open details in the row numbers of a virtual table', async () => {
+    const wide: Column<Patient>[] = [{ key: 'name', label: 'Name' }, { key: 'visits', label: 'Visits', priority: 1, width: '4000px' }]
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
+    const wrapper = mount(DataTable, { attachTo: document.body, props: { rows, columns: wide, rowKey: 'id', virtual: true } })
+    await nextTick()
+    const toggles = () => wrapper.findAll('[data-part="toggle"]')
+    await toggles()[0]!.trigger('click')
+    await toggles()[1]!.trigger('click')
+    expect(wrapper.get('table').attributes('aria-rowcount')).toBe('6')
+    expect(wrapper.findAll('tbody tr').map(tr => tr.attributes('aria-rowindex'))).toEqual(['2', '3', '4', '5', '6'])
+    width.mockRestore()
+    wrapper.unmount()
   })
 })

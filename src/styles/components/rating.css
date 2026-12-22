@@ -28,11 +28,11 @@
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
     outline-offset: var(--m-focus-offset);
   }
-  .m-rating > [data-part='item'] [data-part='icon'] {
+  .m-rating > [data-part='item'] :where([data-scope='rating'])[data-part='icon'] {
     inline-size: 1.25em;
     block-size: 1.25em;
   }
-  .m-rating > [data-part='item'][data-filled] [data-part='icon'] {
+  .m-rating > [data-part='item'][data-filled] :where([data-scope='rating'])[data-part='icon'] > * {
     fill: currentColor;
   }
   .m-rating[data-disabled] > [data-part='item'],

@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks'
-import { Lang } from '../.storybook/docs.ts'
+import { Lang } from '@momo-framework/themes/storybook/docs'
 
 <Meta title="Packages" />
 
@@ -18,13 +18,14 @@ Storybook, shown in the sidebar under its name.
 | `@momo-framework/media` | `ImageField`, `ImageEditor` | the cropper, needed only where images are uploaded | [ui-media](https://momo-framework.github.io/ui-media/) |
 | `@momo-framework/maps` | `Map`, `LocationInput` | MapLibre, PMTiles, Protomaps basemaps | [ui-maps](https://momo-framework.github.io/ui-maps/) |
 | `@momo-framework/charts` | 13 charts, `Sparkline`, `ChartCard`, `StatTrend` | ECharts, loaded on the first chart | [ui-charts](https://momo-framework.github.io/ui-charts/) |
+| `@momo-framework/markdown` | `Markdown`, `MarkdownEditor` | `micromark` | [ui-markdown](https://momo-framework.github.io/ui-markdown/) |
 | `@momo-framework/qrcode` | `QrCode` | `uqr` | [ui-qrcode](https://momo-framework.github.io/ui-qrcode/) |
 
 Two more packages come with the kit and need no install of their own:
 
 - `@momo-framework/themes`: tokens and the 23 presets. [Source](https://github.com/momo-framework/ui-themes)
-- `@momo-framework/motion`: presets of motion on GSAP, `Motion`, `v-reveal`, smooth scroll on
-  Lenis. [Storybook](https://momo-framework.github.io/ui-motion/)
+- `@momo-framework/motion`: presets of motion and `Motion`. `v-reveal` and the presets on GSAP need
+  `gsap` in the app, smooth scroll needs `lenis`. [Storybook](https://momo-framework.github.io/ui-motion/)
 
 ## Install a package
 
@@ -53,6 +54,8 @@ app.use(MomoPhone)
 - An address on a map or a point picked in a form: `MMap` and `MLocationInput` from
   `@momo-framework/maps`.
 - A dashboard, a KPI tile, a trend in a table cell: `@momo-framework/charts`.
+- A text a client formats, a template of a letter: `MMarkdown` and `MMarkdownEditor` from
+  `@momo-framework/markdown`.
 - A code for an authenticator app, a link to scan, a device to pair: `MQrCode` from
   `@momo-framework/qrcode`. Up to 0.17 it was part of the kit.
 
@@ -73,13 +76,14 @@ app.use(MomoPhone)
 | `@momo-framework/media` | `ImageField`, `ImageEditor` | кроппер, нужен только там, где загружают картинки | [ui-media](https://momo-framework.github.io/ui-media/) |
 | `@momo-framework/maps` | `Map`, `LocationInput` | MapLibre, PMTiles, подложки Protomaps | [ui-maps](https://momo-framework.github.io/ui-maps/) |
 | `@momo-framework/charts` | 13 графиков, `Sparkline`, `ChartCard`, `StatTrend` | ECharts, грузится на первом графике | [ui-charts](https://momo-framework.github.io/ui-charts/) |
+| `@momo-framework/markdown` | `Markdown`, `MarkdownEditor` | `micromark` | [ui-markdown](https://momo-framework.github.io/ui-markdown/) |
 | `@momo-framework/qrcode` | `QrCode` | `uqr` | [ui-qrcode](https://momo-framework.github.io/ui-qrcode/) |
 
 Ещё два пакета приходят вместе с китом и не ставятся отдельно:
 
 - `@momo-framework/themes`: токены и 23 пресета. [Исходники](https://github.com/momo-framework/ui-themes)
-- `@momo-framework/motion`: пресеты анимации на GSAP, `Motion`, `v-reveal`, плавная прокрутка на
-  Lenis. [Storybook](https://momo-framework.github.io/ui-motion/)
+- `@momo-framework/motion`: пресеты анимации и `Motion`. `v-reveal` и пресеты на GSAP требуют `gsap`
+  в приложении, плавная прокрутка требует `lenis`. [Storybook](https://momo-framework.github.io/ui-motion/)
 
 ## Установка пакета
 
@@ -108,6 +112,8 @@ app.use(MomoPhone)
 - Адрес на карте или точка, выбранная в форме: `MMap` и `MLocationInput` из
   `@momo-framework/maps`.
 - Дашборд, плитка KPI, тренд в ячейке таблицы: `@momo-framework/charts`.
+- Текст, который оформляет клиент, шаблон письма: `MMarkdown` и `MMarkdownEditor` из
+  `@momo-framework/markdown`.
 - Код для приложения-аутентификатора, ссылка для сканирования, привязка устройства: `MQrCode` из
   `@momo-framework/qrcode`. До 0.17 он был частью кита.
 

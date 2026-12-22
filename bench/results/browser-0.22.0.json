@@ -1,0 +1,490 @@
+{
+  "sha": "09969fd738e1",
+  "version": "0.22.0",
+  "node": "v24.22.2",
+  "vue": "3.5.47",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11700F @ 2.50GHz",
+  "system": "linux",
+  "browser": "159.0.8154.6",
+  "slowdown": 4,
+  "cycles": 100,
+  "results": {
+    "open": {
+      "har": "traces/open.har",
+      "preloads": [
+        "engine-CrGyvQ10.js",
+        "kit-DR70EkfW.js",
+        "color-Diu_9bmR.js",
+        "page-BPeMRO9Z.js",
+        "preload-helper-DdBB-4Xk.js"
+      ],
+      "stages": {
+        "page": {
+          "gzip": 93.5,
+          "files": [
+            {
+              "name": "index-VgDej7aj.css",
+              "gzip": 22.5
+            },
+            {
+              "name": "index-C6oNcl91.js",
+              "gzip": 7.9
+            },
+            {
+              "name": "color-Diu_9bmR.js",
+              "gzip": 2.3
+            },
+            {
+              "name": "preload-helper-DdBB-4Xk.js",
+              "gzip": 0.9
+            },
+            {
+              "name": "kit-DR70EkfW.js",
+              "gzip": 21.8
+            },
+            {
+              "name": "engine-CrGyvQ10.js",
+              "gzip": 27.2
+            },
+            {
+              "name": "page-BPeMRO9Z.js",
+              "gzip": 0.6
+            },
+            {
+              "name": "open-DpBfSyC4.js",
+              "gzip": 0.5
+            },
+            {
+              "name": "Button-B04cmn10.js",
+              "gzip": 2.4
+            },
+            {
+              "name": "Glyph-KTU-sGj5.js",
+              "gzip": 1.2
+            },
+            {
+              "name": "Dialog-Tpi2h1BX.js",
+              "gzip": 3
+            },
+            {
+              "name": "ScrollBars-DDo87tR4.js",
+              "gzip": 3.2
+            }
+          ]
+        },
+        "smooth": {
+          "gzip": 6.9,
+          "files": [
+            {
+              "name": "smooth-C-TUvRgt.js",
+              "gzip": 0.8
+            },
+            {
+              "name": "lenis-gsV_eCs-.js",
+              "gzip": 6.1
+            }
+          ]
+        }
+      },
+      "unused": [
+        {
+          "name": "all-Bphk0W26-B7Gj6Z7P.js",
+          "gzip": 98.3
+        },
+        {
+          "name": "bar-Cp1Uv9l5-DzmexAk7.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "calendar-C_3CnqiI-BOrOemSp.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "candlestick-DBCG2ear-CChtCWGv.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "canvas-BKZyzUhR-DlfwLw65.js",
+          "gzip": 5
+        },
+        {
+          "name": "core-DZ5zbSbj-teYOlA3B.js",
+          "gzip": 10.3
+        },
+        {
+          "name": "funnel-C6gzPqy3-3RsJ9g7m.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "gauge-C1zJVqiY-DWve111s.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "heatmap-BLjSgWRo-CbHzqPKE.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "dist-GxXWynqm.js",
+          "gzip": 9.8
+        },
+        {
+          "name": "line-ByJppFf9-RyO7RK9Q.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "pie-BvQOfy9b-BHL9k4FB.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "radar-BSndq04W-CwKOOTSc.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "sankey-CARrXbj2-FPfwhAys.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "scatter-CDv4xf9_-BH6yE5_g.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "treemap-D_TrTurC-BuuMHB89.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "dist-XhIYRwn3.js",
+          "gzip": 4.8
+        },
+        {
+          "name": "esm-B3FEjiuE.js",
+          "gzip": 6.7
+        },
+        {
+          "name": "maplibre-gl-worker-DLXB4U1X.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "maplibre-gl-BPPDz5xR.js",
+          "gzip": 296.9
+        },
+        {
+          "name": "esm-CpNd5vRp.js",
+          "gzip": 7.2
+        },
+        {
+          "name": "dist-C0e61Ln3.js",
+          "gzip": 10.1
+        },
+        {
+          "name": "CustomEase-BshCjK-u.js",
+          "gzip": 3.3
+        },
+        {
+          "name": "ScrollTrigger-Dg2oAicK.js",
+          "gzip": 17
+        },
+        {
+          "name": "SplitText-DS5lkNyj.js",
+          "gzip": 3.3
+        },
+        {
+          "name": "gsap-C2W12wA9.js",
+          "gzip": 26.7
+        },
+        {
+          "name": "Chart-CeGcB_uZ.js",
+          "gzip": 49.2
+        },
+        {
+          "name": "EmptyState-C_pC2g1u.js",
+          "gzip": 0.5
+        },
+        {
+          "name": "Image-C5Gzt_ll.js",
+          "gzip": 32.2
+        },
+        {
+          "name": "LegendVisualProvider-CZA9_cAe.js",
+          "gzip": 0.3
+        },
+        {
+          "name": "RoamController-Cu3ufk5U.js",
+          "gzip": 1.9
+        },
+        {
+          "name": "Select-Dy1mcvi1.js",
+          "gzip": 12.9
+        },
+        {
+          "name": "Skeleton-CNHbQ5uC.js",
+          "gzip": 0.4
+        },
+        {
+          "name": "VisualMapping-CDSs4xIw.js",
+          "gzip": 1.8
+        },
+        {
+          "name": "VisuallyHidden-D2_COV9F.js",
+          "gzip": 2.8
+        },
+        {
+          "name": "axisAlignTicks-DqFQElTy.js",
+          "gzip": 4
+        },
+        {
+          "name": "axisBand-FDxPr0Gp.js",
+          "gzip": 2.3
+        },
+        {
+          "name": "axisSnippets-CEVht9Ud.js",
+          "gzip": 0.7
+        },
+        {
+          "name": "createClipPathFromCoordSys-DCDUDZks.js",
+          "gzip": 0.8
+        },
+        {
+          "name": "createDimensions-BQ5WGQ0w.js",
+          "gzip": 5.4
+        },
+        {
+          "name": "createSeriesData-CKwZsori.js",
+          "gzip": 1.3
+        },
+        {
+          "name": "createSeriesDataSimply-Cp_3ZYG4.js",
+          "gzip": 0.2
+        },
+        {
+          "name": "dataSelectAction-DsEbnaOf.js",
+          "gzip": 0.5
+        },
+        {
+          "name": "dataStackHelper-003ytNli.js",
+          "gzip": 0.7
+        },
+        {
+          "name": "direction-6EG6ggC4.js",
+          "gzip": 2
+        },
+        {
+          "name": "echarts-klHN8JCx.js",
+          "gzip": 26.8
+        },
+        {
+          "name": "event-DhEGozmg.js",
+          "gzip": 1.2
+        },
+        {
+          "name": "extension-BwS8G0p7.js",
+          "gzip": 11.8
+        },
+        {
+          "name": "field-BS-DhAIE.js",
+          "gzip": 0.4
+        },
+        {
+          "name": "graphic-BFsnIlke.js",
+          "gzip": 3.3
+        },
+        {
+          "name": "grid-VBuuVKKx-BdLsyhpA.js",
+          "gzip": 0.1
+        },
+        {
+          "name": "install-B2OnvmOG.js",
+          "gzip": 4.1
+        },
+        {
+          "name": "install-B4-au9xa.js",
+          "gzip": 4.5
+        },
+        {
+          "name": "install-B6MxJevT.js",
+          "gzip": 3.7
+        },
+        {
+          "name": "install-Ba48SPO3.js",
+          "gzip": 2.8
+        },
+        {
+          "name": "install-BoyJU8eX.js",
+          "gzip": 7.8
+        },
+        {
+          "name": "install-CLpcmpc-.js",
+          "gzip": 5.2
+        },
+        {
+          "name": "install-CaemUYg-.js",
+          "gzip": 8.3
+        },
+        {
+          "name": "install-D5VHVByS.js",
+          "gzip": 2.4
+        },
+        {
+          "name": "install-DBRynu8n.js",
+          "gzip": 13.7
+        },
+        {
+          "name": "install-DNi9R8aE.js",
+          "gzip": 12.8
+        },
+        {
+          "name": "install-KhRWzOXU.js",
+          "gzip": 7.7
+        },
+        {
+          "name": "install-NidjboJr.js",
+          "gzip": 3.8
+        },
+        {
+          "name": "install-uso2BaJ5.js",
+          "gzip": 7
+        },
+        {
+          "name": "installDataZoomSlider-CUXlPCpw.js",
+          "gzip": 25.8
+        },
+        {
+          "name": "installVisualMapContinuous-CDNRQUBJ.js",
+          "gzip": 10.5
+        },
+        {
+          "name": "labelGuideHelper-CzwPmGn2.js",
+          "gzip": 2.4
+        },
+        {
+          "name": "labelLayoutHelper-DDrymzj9.js",
+          "gzip": 1.6
+        },
+        {
+          "name": "linkSeriesData-BCl2GQKo.js",
+          "gzip": 2.4
+        },
+        {
+          "name": "locale-DOv8VBtN.js",
+          "gzip": 0.3
+        },
+        {
+          "name": "points-1bcindAl.js",
+          "gzip": 0.6
+        },
+        {
+          "name": "sausage-CMQKVY8B.js",
+          "gzip": 0.4
+        },
+        {
+          "name": "sectorHelper-HwHK4G5u.js",
+          "gzip": 0.2
+        },
+        {
+          "name": "sliderMove-CQqYn-rT.js",
+          "gzip": 0.5
+        },
+        {
+          "name": "symbol-QZm9vBP6.js",
+          "gzip": 1.2
+        },
+        {
+          "name": "input-DL0TOqZv.js",
+          "gzip": 0.5
+        },
+        {
+          "name": "leaks-D88-l8pr.js",
+          "gzip": 1.2
+        },
+        {
+          "name": "scroll-CdbjQfSx.js",
+          "gzip": 2.9
+        }
+      ]
+    },
+    "input": {
+      "select": {
+        "runs": 30,
+        "p50": 116.8,
+        "p95": 145.1,
+        "max": 163.1,
+        "slowdown": 4,
+        "profile": "traces/select.cpuprofile"
+      },
+      "dialog": {
+        "runs": 30,
+        "p50": 65.9,
+        "p95": 85.9,
+        "max": 156.7,
+        "slowdown": 4,
+        "profile": "traces/dialog.cpuprofile"
+      },
+      "table": {
+        "runs": 30,
+        "p50": 437.7,
+        "p95": 465.6,
+        "max": 613.5,
+        "slowdown": 4,
+        "profile": "traces/table.cpuprofile"
+      }
+    },
+    "scroll": {
+      "table": {
+        "runs": 300,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "dropped": "0%",
+        "nodes": 237,
+        "layoutPerFrame": 1.06
+      },
+      "tree": {
+        "runs": 300,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "dropped": "0%",
+        "nodes": 122,
+        "layoutPerFrame": 0.33
+      },
+      "select": {
+        "runs": 300,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "dropped": "0%",
+        "nodes": 108,
+        "layoutPerFrame": 0.91
+      }
+    },
+    "leaks": {
+      "dialog": {
+        "nodes": "60 \u2192 60",
+        "listeners": "15 \u2192 15",
+        "heap": "2800.5 \u2192 3334.2",
+        "timers": "0 \u2192 0",
+        "urls": "0 \u2192 0"
+      },
+      "chart": {
+        "nodes": "63 \u2192 63",
+        "listeners": "13 \u2192 13",
+        "heap": "5606 \u2192 6525.6",
+        "timers": "0 \u2192 0",
+        "urls": "0 \u2192 0"
+      },
+      "map": {
+        "nodes": "103 \u2192 103",
+        "listeners": "23 \u2192 23",
+        "heap": "7547.2 \u2192 9342.6",
+        "timers": "0 \u2192 0",
+        "urls": "0 \u2192 0"
+      },
+      "image": {
+        "nodes": "242 \u2192 242",
+        "listeners": "62 \u2192 62",
+        "heap": "3575 \u2192 4241.2",
+        "timers": "0 \u2192 0",
+        "urls": "0 \u2192 0"
+      }
+    }
+  }
+}

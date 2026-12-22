@@ -26,7 +26,7 @@ import MomoUI, {
   useDefaults,
 } from '../src/index.ts'
 
-const plugin = (options = {}) => ({ global: { plugins: [[MomoUI, { preset: false, components: false, ...options }]] as never } })
+const plugin = (options = {}) => ({ global: { plugins: [[MomoUI, { preset: false, ...options }]] as never } })
 
 describe('defaults on three levels', () => {
   it('takes the prop first, then the nearest parent, then the plugin, then the kit', () => {
@@ -115,7 +115,8 @@ describe('layout primitives', () => {
     })
     const wrapper = mount(ScrollArea, { props: { label: 'Visits', maxHeight: '10rem' }, attachTo: document.body })
     expect(wrapper.attributes('tabindex')).toBeUndefined()
-    expect(wrapper.attributes()).toMatchObject({ 'role': 'region', 'aria-label': 'Visits', 'class': 'm-scroll-area m-scrollbar' })
+    expect(wrapper.attributes()).toMatchObject({ 'role': 'region', 'aria-label': 'Visits', 'class': 'm-scroll-area' })
+    expect(wrapper.find('.m-scroll-bars').exists()).toBe(true)
     Object.defineProperty(wrapper.element, 'scrollHeight', { value: 500 })
     callback()
     await nextTick()
@@ -124,6 +125,9 @@ describe('layout primitives', () => {
     expect(disconnect).toHaveBeenCalled()
     vi.unstubAllGlobals()
 
+    for (const scrollbar of ['overlay', 'thin', 'hidden', 'native'] as const) {
+      expect(mount(ScrollArea, { props: { scrollbar, unstyled: true } }).attributes('class'), scrollbar).toBeUndefined()
+    }
     const plain = mount(ScrollArea, { props: { scrollbar: 'hidden', orientation: 'horizontal' } })
     expect(plain.classes()).toContain('m-scrollbar-none')
     expect(plain.attributes('role')).toBeUndefined()
@@ -272,6 +276,8 @@ describe('NumberInput', () => {
       expect(wrapper.props('modelValue'), key).toBe(value)
     }
     expect(wrapper.find('[data-part="decrement"]').attributes('disabled')).toBeDefined()
+    await input.trigger('keydown', { key: 'ArrowUp', isComposing: true })
+    expect(wrapper.props('modelValue')).toBe(0)
     await input.trigger('keydown', { key: 'a' })
     expect(wrapper.props('modelValue')).toBe(0)
   })
@@ -432,6 +438,33 @@ describe('PinInput', () => {
     expect(document.activeElement).toBe(cells()[3]!.element)
     await cells()[3]!.trigger('keydown', { key: 'Tab' })
     await cells()[2]!.trigger('focus')
+    wrapper.unmount()
+  })
+  it('does not send a full code again for a refused character or an empty paste', async () => {
+    const wrapper = make({ length: 6, modelValue: '123456' })
+    const cells = () => wrapper.findAll('input')
+    await cells()[5]!.setValue('z')
+    const paste = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => '' } })
+    cells()[2]!.element.dispatchEvent(paste)
+    await cells()[0]!.setValue('1')
+    expect(wrapper.emitted('complete')).toBeUndefined()
+    await cells()[0]!.setValue('9')
+    expect(wrapper.emitted('complete')).toEqual([['923456']])
+    wrapper.unmount()
+  })
+
+  it('takes a two digit autofill into an empty cell and one new digit into a full one', async () => {
+    const wrapper = make()
+    const cells = () => wrapper.findAll('input')
+    await cells()[0]!.setValue('12')
+    expect(wrapper.props('modelValue')).toBe('12')
+    const cell = cells()[0]!.element
+    cell.value = '17'
+    cell.setSelectionRange(2, 2)
+    cell.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe('72')
     wrapper.unmount()
   })
 })

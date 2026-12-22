@@ -18,9 +18,9 @@ The kit falls back to its own value only after that. So a dense admin table, a r
     components: kit,
     template: `
       <Stack gap="lg">
-        <Stack direction="row" gap="sm"><Button>Kit</Button><Input aria-label="Kit" placeholder="Kit" style="max-width: 12rem" /></Stack>
+        <Stack direction="row" gap="sm" wrap><Button>Kit</Button><Input aria-label="Kit" placeholder="Kit" style="max-width: 12rem" /></Stack>
         <Defaults :values="{ Button: { size: 'sm', variant: 'outline', tone: 'neutral' }, Input: { size: 'sm' } }">
-          <Stack direction="row" gap="sm">
+          <Stack direction="row" gap="sm" wrap>
             <Button>Small outline</Button>
             <Input aria-label="Small" placeholder="Small" style="max-width: 12rem" />
             <Defaults :values="{ Button: { tone: 'negative' } }"><Button>Nested tone</Button></Defaults>

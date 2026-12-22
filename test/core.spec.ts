@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { aura, createTheme, flatten, material, presets } from '@momo-framework/themes'
+import { MomoUI as Whole } from '../src/all.ts'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import MomoUI, { applyPreset, Button, usePart } from '../src/index.ts'
@@ -24,7 +25,7 @@ describe('pass-through', () => {
   it('merges global and local pt, local last, classes joined', () => {
     const wrapper = mount(Probe, {
       props: { pt: { root: { 'class': 'local', 'data-x': 'local' }, icon: ({ state }: { state: object }) => ({ title: String(Object.keys(state).length) }) } },
-      global: { plugins: [[MomoUI, { preset: false, components: false, pt: { probe: { root: { 'class': 'global', 'data-x': 'global' } } } }]] },
+      global: { plugins: [[MomoUI, { preset: false, pt: { probe: { root: { 'class': 'global', 'data-x': 'global' } } } }]] },
     })
 
     expect(wrapper.find('div').classes()).toEqual(['m-probe', 'global', 'local'])
@@ -41,7 +42,7 @@ describe('pass-through', () => {
 describe('plugin', () => {
   it('registers prefixed components, writes the preset and takes a locale', () => {
     const App = defineComponent({ template: '<MSpinner />' })
-    const wrapper = mount(App, { global: { plugins: [[MomoUI, { locale: 'ru' }]] } })
+    const wrapper = mount(App, { global: { plugins: [[Whole, { locale: 'ru' }]] } })
 
     expect(wrapper.find('[role="status"]').attributes('aria-label')).toBe('Загрузка')
     expect(document.getElementById('momo-tokens')?.textContent).toContain('--m-primary-600')
@@ -60,7 +61,7 @@ describe('plugin', () => {
 
   it('takes any prefix', () => {
     const App = defineComponent({ template: '<UiButton>Save</UiButton>' })
-    const wrapper = mount(App, { global: { plugins: [[MomoUI, { prefix: 'Ui', preset: false }]] } })
+    const wrapper = mount(App, { global: { plugins: [[Whole, { prefix: 'Ui', preset: false }]] } })
 
     expect(wrapper.findComponent(Button).exists()).toBe(true)
   })

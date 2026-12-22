@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useDefaults } from '../composables/defaults.ts'
+import { useDefaults } from '../state/defaults.ts'
+import { useLang } from '../state/locale.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 
@@ -17,11 +18,13 @@ const part = usePart('avatar', props)
 const failed = ref(false)
 watch(() => props.src, () => (failed.value = false))
 
+const lang = useLang({})
+const graphemes = computed(() => new Intl.Segmenter(lang.value, { granularity: 'grapheme' }))
 const initials = computed(() => props.name
-  .split(/\s+/)
+  .split(/[\s\-]+/u)
   .filter(Boolean)
   .slice(0, 2)
-  .map(word => [...word].slice(0, 1).join('').toLocaleUpperCase())
+  .map(word => ([...graphemes.value.segment(word)][0] as Intl.SegmentData).segment.toLocaleUpperCase(lang.value))
   .join(''))
 </script>
 

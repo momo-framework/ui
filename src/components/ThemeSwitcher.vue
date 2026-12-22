@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useT } from '../config.ts'
-import { useColorMode } from '../composables/theme.ts'
-import type { ColorMode } from '../composables/theme.ts'
+import { useT } from '../state/kit.ts'
+import { useColorMode } from '../state/theme.ts'
+import type { ColorMode } from '../state/theme.ts'
 import { withViewTransition } from '../composables/view-transition.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import type { IconData } from '../icons/types.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -36,7 +36,7 @@ const choose = (mode: ColorMode) => {
   }
   const apply = () => color.set(mode)
   if (props.animated) {
-    withViewTransition(apply)
+    void withViewTransition(apply)
   }
   else {
     apply()

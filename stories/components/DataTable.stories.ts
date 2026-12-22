@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { expect, waitFor } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import type { ConcreteComponent } from 'vue'
 import { computed, ref } from 'vue'
-import { DataTable } from '../../src/index.ts'
+import { DataTable, defineColumns, useSelection } from '../../src/index.ts'
 import type { Sort } from '../../src/index.ts'
 import { patients, tone } from '../data.ts'
 import type { Patient } from '../data.ts'
@@ -26,12 +26,13 @@ const meta: Meta = {
     sorting: { control: 'inline-radio', options: ['local', 'server'] },
   },
   parameters: docs(`
-The main screen of a CRM: a list to find a record in and to act on many at once. Tables instead of cards.
+Records of one kind in rows: patients of a clinic, products of a shop, plans to compare. It suits a reader who looks down a column; for one record at a time take \`List\` or \`Card\`.
 
 - Numbers and sums go right with tabular figures (\`align: 'end'\`), statuses carry a word next to the colour.
 - \`sorting: 'server'\` only reports the sort through \`update:sort\` for lists paged by the API.
 - \`selectable: 'multiple'\` adds a column of boxes with "select all" that knows when only some rows are chosen.
 - A cell slot \`cell-{key}\` takes any markup: a badge, a menu, a link. A click on a control inside a row belongs to the control.
+- \`grow\` shares the free room between the columns, \`min\` is the width a column starts from.
 - Columns with a \`priority\` leave a narrow frame first; their values open under the row by the chevron at its end.
 `),
 }
@@ -201,5 +202,120 @@ export const TenThousandRows: StoryObj = {
     await waitFor(() => expect(canvasElement.querySelectorAll('tbody tr[data-part="row"]').length).toBeLessThan(60))
     table.scrollTop = table.scrollHeight
     await waitFor(() => expect(canvasElement.querySelector('tbody tr[aria-rowindex="10001"]')).not.toBeNull())
+  },
+}
+
+const products = [
+  { id: 'kettle', name: 'Kettle Alpina 1.7 l', price: 18900, stock: 14, rating: 4.6, power: '2,200 W', warranty: '24 months', cordless: true },
+  { id: 'kettle-glass', name: 'Glass kettle Tefal 1.5 l', price: 27500, stock: 3, rating: 4.8, power: '2,400 W', warranty: '24 months', cordless: true },
+  { id: 'samovar', name: 'Electric samovar 3 l', price: 46000, stock: 0, rating: 4.1, power: '1,800 W', warranty: '12 months', cordless: false },
+]
+
+const money = new Intl.NumberFormat('en', { style: 'currency', currency: 'AMD', maximumFractionDigits: 0 })
+
+export const Catalog: StoryObj = {
+  parameters: note('A catalogue of a shop: the price and the stock are sorted as numbers, the button of a product out of stock says why it is off.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      products,
+      sort: ref<Sort | null>({ key: 'price', direction: 'asc' }),
+      columns: [
+        { key: 'name', label: 'Product', sortable: true },
+        { key: 'rating', label: 'Rating', align: 'end', width: '7rem', sortable: true },
+        { key: 'price', label: 'Price', align: 'end', width: '9rem', sortable: true, format: (row: typeof products[number]) => money.format(row.price) },
+        { key: 'stock', label: 'In stock', align: 'end', width: '8rem', sortable: true },
+        { key: 'buy', label: 'Order', align: 'end', width: '10rem' },
+      ],
+    }),
+    template: `
+      <DataTable v-model:sort="sort" :rows="products" :columns="columns" row-key="id" label="Kettles">
+        <template #cell-buy="{ row }"><Button size="sm" variant="soft" :disabled="row.stock === 0" :aria-label="(row.stock ? 'Add to the cart: ' : 'Sold out: ') + row.name">{{ row.stock ? 'Add to the cart' : 'Sold out' }}</Button></template>
+      </DataTable>`,
+  }),
+}
+
+export const Comparison: StoryObj = {
+  parameters: note('Three products side by side: a row is a property, a column is a product. The first column stays in place while the frame scrolls.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      columns: [{ key: 'property', label: 'Property', width: '9rem' }, ...products.map(({ id, name }) => ({ key: id, label: name, min: '10rem' }))],
+      rows: [
+        { property: 'Price', of: (product: typeof products[number]) => money.format(product.price) },
+        { property: 'Power', of: (product: typeof products[number]) => product.power },
+        { property: 'Warranty', of: (product: typeof products[number]) => product.warranty },
+        { property: 'Cordless', of: (product: typeof products[number]) => (product.cordless ? 'Yes' : 'No') },
+      ].map(({ property, of }) => ({ property, ...Object.fromEntries(products.map(product => [product.id, of(product)])) })),
+    }),
+    template: '<DataTable :rows="rows" :columns="columns" row-key="property" label="Comparison of kettles" />',
+  }),
+}
+
+export const WholeResult: StoryObj = {
+  parameters: note('Pages come from the server, here 5 rows of 40. "Select all 40" chooses the whole result; a row unchecked after that is an exception and stays one on the next pages. `useSelection` counts and builds what goes to the server.'),
+  render: () => ({
+    components: kit,
+    setup() {
+      const page = ref(1)
+      const rows = computed(() => Array.from({ length: 5 }, (_, at) => ({ id: (page.value - 1) * 5 + at + 1, name: `Order ${(page.value - 1) * 5 + at + 1}` })))
+      return { page, rows, columns: defineColumns<{ id: number, name: string }>([{ key: 'name', label: 'Order' }]), ...useSelection<number>(40) }
+    },
+    template: `
+      <div class="sb-stack-sm">
+        <SelectionBar :count="count" :total="40" @all="chooseAll" @clear="clear" />
+        <DataTable v-model:selection="selection" v-model:except="except" :rows="rows" :columns="columns" row-key="id" selectable="multiple" label="Orders" />
+        <Pagination v-model:page="page" :total="40" :per-page="5" />
+        <p class="sb-code">{{ request }}</p>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getAllByRole('checkbox')[1]!)
+    await userEvent.click(await canvas.findByRole('button', { name: 'Select all 40' }))
+    await userEvent.click(canvas.getAllByRole('checkbox')[2]!)
+    await userEvent.click(canvas.getByRole('button', { name: /^2|page 2/i }))
+    await expect(canvas.getByText('Selected: 39')).toBeVisible()
+    await expect(canvas.getByText('{ "except": [ 2 ] }')).toBeVisible()
+  },
+}
+
+export const RowsOfDifferentHeight: StoryObj = {
+  parameters: note('Virtual rows with notes of one line and of ten. Each drawn row is measured and remembered by its key, so the end of the list is really the end and nothing jumps on the way back.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      rows: Array.from({ length: 2_000 }, (_, id) => ({ id: id + 1, note: Array.from({ length: 1 + ((id * 7) % 10) }, (_, line) => `Line ${line + 1} of the note ${id + 1}.`).join(' ') })),
+      columns: [{ key: 'id', label: 'No.', width: '6rem', align: 'end' }, { key: 'note', label: 'Note' }],
+    }),
+    template: `
+      <DataTable :rows="rows" :columns="columns" row-key="id" virtual sticky-header label="Notes" style="height: 24rem">
+        <template #cell-note="{ row }"><span style="display: block; max-width: 14rem; white-space: normal">{{ row.note }}</span></template>
+      </DataTable>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const table = canvasElement.querySelector<HTMLElement>('.m-table')!
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+    const rowAt = (index: number) => canvasElement.querySelector<HTMLElement>(`tbody tr[aria-rowindex="${index}"]`)
+    const settled = async () => {
+      for (let at = 0; at < 4; at++) {
+        await frame()
+      }
+    }
+    await settled()
+    table.scrollTop = table.scrollHeight
+    await waitFor(() => expect(rowAt(2001)).not.toBeNull())
+    await settled()
+    await expect(Math.abs(rowAt(2001)!.getBoundingClientRect().bottom - table.getBoundingClientRect().bottom)).toBeLessThan(3)
+    for (let step = 0; step < 12; step++) {
+      const box = table.getBoundingClientRect()
+      const seen = [...canvasElement.querySelectorAll<HTMLElement>('tbody tr[data-part="row"]')].find(row => row.getBoundingClientRect().top > box.top + 60)!
+      const [index, top] = [Number(seen.getAttribute('aria-rowindex')), seen.getBoundingClientRect().top]
+      table.scrollTop -= 90
+      await settled()
+      await expect(Math.abs(rowAt(index)!.getBoundingClientRect().top - top - 90)).toBeLessThan(2)
+    }
+    table.scrollTop = 0
+    await settled()
   },
 }

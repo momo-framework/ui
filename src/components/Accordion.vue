@@ -1,4 +1,5 @@
-<script setup lang="ts" generic="V extends string | number">
+<script setup lang="ts" generic="V extends string | number, Multiple extends boolean = false">
+import { computed } from 'vue'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Collapsible from './Collapsible.vue'
@@ -12,14 +13,14 @@ export interface AccordionItem<T> {
 
 const props = withDefaults(defineProps<{
   items: AccordionItem<V>[]
-  multiple?: boolean
+  multiple?: Multiple & boolean
   variant?: 'separated' | 'contained' | 'plain'
   level?: 2 | 3 | 4 | 5 | 6
   pt?: PassThrough<'root' | 'item'>
   unstyled?: boolean
 }>(), { variant: 'contained', level: 3 })
 
-const model = defineModel<V | V[] | null>({ default: null })
+const model = defineModel<Multiple extends true ? V[] : V | null>({ default: null as never })
 
 defineSlots<{
   item?: (scope: { item: AccordionItem<V>, open: boolean }) => unknown
@@ -30,17 +31,16 @@ const REGION_LIMIT = 6
 
 const part = usePart('accordion', props)
 
-function isOpen(value: V): boolean {
-  return Array.isArray(model.value) ? model.value.includes(value) : model.value === value
-}
+const opened = computed<V[]>(() => {
+  const value = model.value as V | V[] | null
+  return Array.isArray(value) ? value : value === null ? [] : [value]
+})
+
+const isOpen = (value: V) => opened.value.includes(value)
 
 function setOpen(value: V, open: boolean) {
-  if (props.multiple) {
-    const list = Array.isArray(model.value) ? model.value : []
-    model.value = open ? [...list, value] : list.filter(v => v !== value)
-    return
-  }
-  model.value = open ? value : null
+  const next = props.multiple ? (open ? [...opened.value, value] : opened.value.filter(v => v !== value)) : (open ? value : null)
+  model.value = next as typeof model.value
 }
 
 function onKey(event: KeyboardEvent) {
@@ -50,6 +50,9 @@ function onKey(event: KeyboardEvent) {
   }
   const triggers = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>(':scope > * > [data-part="heading"] > [data-part="trigger"]:not(:disabled)')]
   const at = triggers.indexOf(target as HTMLButtonElement)
+  if (at < 0) {
+    return
+  }
   const moves: Record<string, number> = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: triggers.length - 1 }
   const next = moves[event.key]
   if (next === undefined) {

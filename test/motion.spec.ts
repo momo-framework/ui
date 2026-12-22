@@ -1,10 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { loadGsap } from '@momo-framework/motion/gsap'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref, withDirectives } from 'vue'
 import OverlayTransition from '../src/components/OverlayTransition.vue'
 import { useEnterMotion } from '../src/motion/enter.ts'
 import type { EnterValue } from '../src/motion/enter.ts'
-import { Dialog, Menu, MomoUI, ToastViewport, useMotion, useToast } from '../src/index.ts'
+import { Dialog, Menu, MomoUI, ToastViewport, useToast } from '../src/index.ts'
 
 const settle = async () => {
   await flushPromises()
@@ -16,7 +17,7 @@ const kit = (motion?: object | false) => ({ stubs: { 'transition': false, 'trans
 
 describe('overlays on GSAP', () => {
   beforeAll(async () => {
-    await useMotion().gsap()
+    await loadGsap()
   })
 
   it('opens and closes a menu by GSAP and removes it at the end', async () => {
@@ -29,7 +30,7 @@ describe('overlays on GSAP', () => {
     await wrapper.find('#more').trigger('click')
     await nextTick()
     const popup = document.querySelector('[role="menu"]') as HTMLElement
-    const [tween] = (await useMotion().gsap()).getTweensOf(popup)
+    const [tween] = (await loadGsap()).getTweensOf(popup)
     expect(popup.className).not.toContain('m-pop-enter')
     expect(String(tween?.vars.transformOrigin)).toContain('0%')
     await settle()
@@ -46,7 +47,7 @@ describe('overlays on GSAP', () => {
     }), { attachTo: document.body, global: kit({ overlays: { dialog: 'zoom-in' } }) })
     open.value = true
     await nextTick()
-    const gsap = await useMotion().gsap()
+    const gsap = await loadGsap()
     const backdrops = [...document.querySelectorAll('[data-part="backdrop"]')]
     expect(backdrops.map(backdrop => gsap.getTweensOf(backdrop)[0]?.vars.opacity)).toEqual([1, 1])
     await settle()

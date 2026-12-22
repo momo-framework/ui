@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, ref } from 'vue'
-import { Combobox, DataTable, Select, Tree } from '../src/index.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { effectScope, nextTick, ref, watch } from 'vue'
+import { Combobox, CommandPalette, DataTable, Select, Tree } from '../src/index.ts'
 import { useVirtual } from '../src/composables/virtual.ts'
 
 const ROW = 40
@@ -84,6 +84,41 @@ describe('useVirtual', () => {
     state.measure()
     expect(state.range.value).toEqual({ start: 0, end: 3 })
     scope.stop()
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('useVirtual disposed before it starts', () => {
+  it('leaves no scroll listener and no ResizeObserver on a scroller that outlives it', async () => {
+    const scroller = fakeScroller(400)
+    const added = vi.spyOn(scroller, 'addEventListener')
+    const observed = new Set<Element>()
+    const Observer = vi.fn(function (this: ResizeObserver) {
+      const own = new Set<Element>()
+      this.observe = (element: Element) => void [own, observed].forEach(set => set.add(element))
+      this.disconnect = () => own.forEach(element => observed.delete(element))
+    })
+    vi.stubGlobal('ResizeObserver', Observer)
+    const scroller2 = ref<HTMLElement>(scroller)
+    const scope = effectScope()
+    scope.run(() => useVirtual({ enabled: () => true, count: () => 100, scroller: () => scroller2.value, list: () => fakeList(scroller, () => 0), estimate: ROW }))
+    scope.stop()
+    await nextTick()
+    await frames()
+    expect(added).not.toHaveBeenCalled()
+    expect(Observer).not.toHaveBeenCalled()
+    expect(observed.size).toBe(0)
+
+    const live = effectScope()
+    live.run(() => useVirtual({ enabled: () => true, count: () => 100, scroller: () => scroller2.value, list: () => fakeList(scroller, () => 0), estimate: ROW }))
+    const next = fakeScroller(300)
+    scroller2.value = next
+    await nextTick()
+    await nextTick()
+    expect([...observed][0]).toBe(next)
+    expect(observed.size).toBe(2)
+    live.stop()
+    expect(observed.size).toBe(0)
     vi.unstubAllGlobals()
   })
 })
@@ -173,7 +208,7 @@ describe('Select virtual', () => {
 describe('useVirtual on a list that scrolls itself', () => {
   it('reads the offset from the scroll of the list', async () => {
     const list = fakeScroller(400)
-    Object.defineProperty(list, 'scrollHeight', { get: () => 14 * ROW })
+    Object.defineProperty(list, 'scrollHeight', { get: () => 1000 * ROW })
     let state!: ReturnType<typeof useVirtual>
     const scope = effectScope()
     scope.run(() => {
@@ -242,5 +277,197 @@ describe('Combobox virtual', () => {
     await frames()
     expect(wrapper.find('input').attributes('aria-activedescendant')).toMatch(/-2999$/)
     wrapper.unmount()
+  })
+})
+
+describe('useVirtual edges', () => {
+  it('shows the last rows after the list shrinks under a deep scroll', async () => {
+    const scroller = fakeScroller(400)
+    const count = ref(10_000)
+    const scope = effectScope()
+    const state = scope.run(() => useVirtual({ enabled: () => true, count: () => count.value, scroller: () => scroller, list: () => null, estimate: ROW }))!
+    scroller.scrollTop = 9_000 * ROW
+    state.measure()
+    count.value = 3
+    expect(state.range.value).toEqual({ start: 0, end: 3 })
+    scope.stop()
+  })
+
+  it('keeps the same range object while the window does not move', async () => {
+    const scroller = fakeScroller(400)
+    const scope = effectScope()
+    let state!: ReturnType<typeof useVirtual>
+    scope.run(() => {
+      state = useVirtual({ enabled: () => true, count: () => 1000, scroller: () => scroller, list: () => fakeList(scroller, () => (state.range.value.end - state.range.value.start) * ROW + state.before.value + state.after.value), estimate: ROW })
+    })
+    await nextTick()
+    await nextTick()
+    const first = state.range.value
+    scroller.scrollTop = 5
+    state.measure()
+    expect(state.range.value).toBe(first)
+    scroller.scrollTop = 2000
+    state.measure()
+    expect(state.range.value).not.toBe(first)
+    scope.stop()
+  })
+
+  it('does not take the height of a short list that scrolls itself as the height of its rows', async () => {
+    const list = document.createElement('div')
+    let rows = 2
+    Object.defineProperty(list, 'clientHeight', { value: 300 })
+    Object.defineProperty(list, 'scrollHeight', { get: () => Math.max(300, rows * ROW) })
+    const count = ref(2)
+    const scope = effectScope()
+    const state = scope.run(() => useVirtual({ enabled: () => true, count: () => count.value, scroller: () => list, list: () => list, estimate: ROW }))!
+    state.measure()
+    rows = 10_000
+    count.value = 10_000
+    list.scrollTop = 9_990 * ROW
+    state.measure()
+    expect(state.range.value.end).toBe(10_000)
+    scope.stop()
+  })
+
+  it('watches the list it is given, also after the list is replaced', async () => {
+    const watched = new Set<Element>()
+    vi.stubGlobal('ResizeObserver', vi.fn(function (this: ResizeObserver) {
+      this.observe = (element: Element) => void watched.add(element)
+      this.disconnect = () => watched.clear()
+    }))
+    const scroller = fakeScroller(400)
+    const list = ref(fakeList(scroller, () => 0))
+    const scope = effectScope()
+    scope.run(() => useVirtual({ enabled: () => true, count: () => 10, scroller: () => scroller, list: () => list.value, estimate: ROW }))
+    await nextTick()
+    await nextTick()
+    expect(watched.has(list.value)).toBe(true)
+    list.value = fakeList(scroller, () => 0)
+    await nextTick()
+    await nextTick()
+    expect(watched.has(list.value)).toBe(true)
+    scope.stop()
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('useVirtual while the popup is drawn smaller', () => {
+  it('counts rows by their own size, not by the size on the screen', async () => {
+    const SHRINK = 0.95
+    const scroller = fakeScroller(400)
+    const list = document.createElement('div')
+    const count = 5000
+    Object.defineProperty(list, 'offsetHeight', { value: count * ROW })
+    list.getBoundingClientRect = () => ({ top: -scroller.scrollTop * SHRINK, height: count * ROW * SHRINK }) as DOMRect
+    let state!: ReturnType<typeof useVirtual>
+    const scope = effectScope()
+    scope.run(() => {
+      state = useVirtual({ enabled: () => true, count: () => count, scroller: () => scroller, list: () => list, estimate: ROW, overscan: 2 })
+    })
+    await nextTick()
+    await nextTick()
+    state.scrollTo(count - 1)
+    expect(state.range.value.end).toBe(count)
+    scope.stop()
+  })
+})
+
+describe('useVirtual with rows of different height', () => {
+  function laidOut(heightOf: (index: number) => number, count: number, viewport = 400) {
+    const scroller = fakeScroller(viewport)
+    const list = document.createElement('div')
+    scroller.append(list)
+    let state!: ReturnType<typeof useVirtual>
+    const scope = effectScope()
+    const top = () => HEAD - scroller.scrollTop
+    list.getBoundingClientRect = () => ({ top: top(), height: 0 }) as DOMRect
+    const draw = () => {
+      const { start, end } = state.range.value
+      list.replaceChildren(...Array.from({ length: end - start }, (_, at) => {
+        const item = document.createElement('p')
+        const above = () => state.before.value + Array.from({ length: at }, (_, index) => heightOf(start + index)).reduce((sum, height) => sum + height, 0)
+        item.getBoundingClientRect = () => ({ top: top() + above(), bottom: top() + above() + heightOf(start + at) }) as DOMRect
+        return item
+      }))
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: HEAD + state.before.value + state.after.value + Array.from({ length: end - start }, (_, at) => heightOf(start + at)).reduce((sum, height) => sum + height, 0) })
+    }
+    scope.run(() => {
+      state = useVirtual({ enabled: () => true, count: () => count, scroller: () => scroller, list: () => list, estimate: ROW, overscan: 2 })
+      watch([state.range, state.before, state.after], draw, { immediate: true, flush: 'pre' })
+    })
+    const settle = async () => {
+      for (let at = 0; at < 6; at++) {
+        await frames()
+        await nextTick()
+      }
+    }
+    const scroll = async (to: number) => {
+      scroller.scrollTop = to
+      scroller.dispatchEvent(new Event('scroll'))
+      await settle()
+    }
+    const placeOf = (index: number) => list.children[index - state.range.value.start]!.getBoundingClientRect()
+    return { scroller, state, scope, settle, scroll, placeOf }
+  }
+
+  it('lands on the last row and keeps the rows in view in place on the way back', async () => {
+    const heightOf = (index: number) => 20 + (index % 7) * 30
+    const { scroller, state, scope, settle, scroll, placeOf } = laidOut(heightOf, 500)
+    await settle()
+    state.scrollTo(499)
+    await settle()
+    expect(state.range.value.end).toBe(500)
+    expect(Math.round(placeOf(499).bottom)).toBe(400)
+
+    for (let step = 0; step < 20; step++) {
+      const index = state.range.value.start + 4
+      const was = placeOf(index).top
+      await scroll(scroller.scrollTop - 50)
+      expect(Math.abs(placeOf(index).top - was - 50)).toBeLessThan(1)
+    }
+
+    await scroll(scroller.scrollHeight - 400)
+    await scroll(scroller.scrollHeight - 400)
+    expect(Math.round(placeOf(499).bottom)).toBe(400)
+    scope.stop()
+  })
+
+  it('measures again when the density of all rows changes', async () => {
+    let height = 40
+    const { state, scope, settle, scroll } = laidOut(() => height, 100)
+    await settle()
+    await scroll(1000)
+    height = 60
+    await scroll(1010)
+    const { start, end } = state.range.value
+    expect(state.before.value).toBe(start * 60)
+    expect(state.after.value).toBe((100 - end) * 60)
+    scope.stop()
+  })
+})
+
+describe('the components that measure their rows', () => {
+  const HEIGHT = 50
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('Tree and CommandPalette take the real height of a row instead of the guess', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const at = [...(this.parentElement?.children ?? [])].filter(item => !item.matches('[data-part="spacer"]')).indexOf(this)
+      return { top: at * HEIGHT, bottom: (at + 1) * HEIGHT, height: 0 } as DOMRect
+    })
+    const tree = mount(Tree, { attachTo: document.body, props: { 'virtual': true, 'aria-label': 'Pages', 'nodes': Array.from({ length: 200 }, (_, id) => ({ id: String(id), label: `Page ${id}` })) } })
+    const palette = mount(CommandPalette, { attachTo: document.body, props: { open: true, shortcut: false, virtual: true, commands: Array.from({ length: 200 }, (_, id) => ({ id: String(id), label: `Command ${id}` })) } })
+    for (let turn = 0; turn < 4; turn++) {
+      await frames()
+      await nextTick()
+    }
+    for (const role of ['treeitem', 'option']) {
+      const rows = document.querySelectorAll(`[role="${role}"]`)
+      const after = [...rows[rows.length - 1]!.closest(`[role="${role === 'treeitem' ? 'tree' : 'listbox'}"]`)!.querySelectorAll<HTMLElement>('[data-part="spacer"]')].at(-1)!
+      expect(after.style.height, role).toBe(`${(200 - rows.length) * HEIGHT}px`)
+    }
+    tree.unmount()
+    palette.unmount()
   })
 })

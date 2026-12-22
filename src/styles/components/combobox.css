@@ -3,7 +3,7 @@
     display: block;
     min-width: 0;
   }
-  .m-combobox [data-part='spinner'] {
+  .m-combobox :where([data-scope='combobox'])[data-part='spinner'] {
     font-size: var(--m-font-size-sm);
   }
 }

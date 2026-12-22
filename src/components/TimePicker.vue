@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { inheritFieldSize, useDraft, useField } from '../state/field.ts'
+import { useDefaults } from '../state/defaults.ts'
 import type { ControlSize } from '../scale.ts'
-import { useLang } from '../composables/locale.ts'
-import { useT } from '../config.ts'
-import { hourCycleOf, useTimeText } from '../composables/times.ts'
-import type { DayMinute, HourCycle } from '../composables/times.ts'
+import { useLang } from '../state/locale.ts'
+import { useT } from '../state/kit.ts'
+import { useTimeText } from '../composables/time-text.ts'
+import { hourCycleOf } from '../lib/times.ts'
+import type { DayMinute, HourCycle } from '../lib/times.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Clock from './Clock.vue'
 import type { ClockView } from './Clock.vue'
 import Icon from './Icon.vue'
 import Popover from './Popover.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   min?: DayMinute
@@ -35,6 +37,8 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<DayMinute | null>({ default: null })
 
+const emit = defineEmits<{ validity: [valid: boolean] }>()
+
 const part = usePart('time-picker', props)
 const field = useField(props)
 const ui = useDefaults('TimePicker', props, { size: 'md' as ControlSize }, inheritFieldSize())
@@ -43,8 +47,14 @@ const open = ref(false)
 const view = ref<ClockView>('hours')
 const lang = useLang(props)
 const cycle = computed(() => props.hourCycle ?? hourCycleOf(lang.value))
-const { text, wrong, example, commit, nudge } = useTimeText(model, { cycle, locale: lang, step: () => props.step, limits: () => props })
+const { text, problem, wrong, example, commit, nudge, restore } = useTimeText(model, { cycle, locale: lang, step: () => props.step, limits: () => props })
+useDraft(() => (problem.value === 'format' ? t('time_format', { pattern: example.value }) : problem.value && t('out_of_range')), restore, valid => emit('validity', valid))
 const flagged = computed(() => field.invalid.value || wrong.value)
+
+function picked(close: () => void): void {
+  restore()
+  close()
+}
 
 function opened(value: boolean): void {
   open.value = value
@@ -75,7 +85,7 @@ function opened(value: boolean): void {
     />
     <span v-bind="part('end')">
       <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
-        <Icon :name="ICON.x" />
+        <SystemGlyph name="clear" />
       </button>
       <Popover :open="open" :title="t('choose_time')" @update:open="opened">
         <template #trigger="{ props: trigger }">
@@ -84,7 +94,7 @@ function opened(value: boolean): void {
           </button>
         </template>
         <template #default="{ close }">
-          <Clock v-model="model" v-model:view="view" :min="min" :max="max" :step="step" :hour-cycle="cycle" :locale="lang" :unavailable="unavailable" autofocus @pick="close()" />
+          <Clock v-model="model" v-model:view="view" :min="min" :max="max" :step="step" :hour-cycle="cycle" :locale="lang" :unavailable="unavailable" autofocus @pick="picked(close)" />
         </template>
       </Popover>
     </span>

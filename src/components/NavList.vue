@@ -2,19 +2,21 @@
 import { useEnterMotion } from '../motion/enter.ts'
 import { vRipple } from '../directives/ripple.ts'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, resolveDynamicComponent, watch } from 'vue'
-import { useShell } from '../composables/shell.ts'
-import type { NavOrientation } from '../composables/shell.ts'
+import { useShell } from '../state/shell.ts'
+import type { NavOrientation } from '../state/shell.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { useT } from '../config.ts'
-import { ICON } from '../icons/lucide.ts'
+import { useT } from '../state/kit.ts'
+import * as ICON from '../icons/glyphs.ts'
 import type { IconSource } from '../icons/types.ts'
 import Glyph from './Glyph.vue'
 import Icon from './Icon.vue'
 import Popover from './Popover.vue'
 import Tooltip from './Tooltip.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 export interface NavItem {
+  id?: string
   label: string
   to?: string | Record<string, unknown>
   href?: string
@@ -147,13 +149,23 @@ function holdsActive(item: NavItem): boolean {
   return leads({ label: item.label, children: item.children }, path)
 }
 
-function expanded(item: NavItem): boolean {
-  return toggled.value.get(item.label) ?? holdsActive(item)
+const keys = computed(() => {
+  const seen = new Set<string>()
+  return props.items.map((item, index) => {
+    const base = item.id ?? (typeof item.to === 'string' ? item.to : undefined) ?? item.href ?? `@${index}`
+    const key = seen.has(base) ? `${base}@${index}` : base
+    seen.add(key)
+    return key
+  })
+})
+
+function expanded(index: number): boolean {
+  return toggled.value.get(keys.value[index] as string) ?? holdsActive(props.items[index] as NavItem)
 }
 
-function toggle(item: NavItem) {
+function toggle(index: number) {
   const next = new Map(toggled.value)
-  next.set(item.label, !expanded(item))
+  next.set(keys.value[index] as string, !expanded(index))
   toggled.value = next
 }
 
@@ -203,13 +215,13 @@ function chosen(item: NavItem) {
   <div v-enter="depth ? 'fade-down' : false" v-bind="part('root', { collapsed, rail, orientation, depth: depth || undefined })">
     <p v-if="title && !collapsed && orientation === 'vertical'" v-bind="part('title')">{{ title }}</p>
     <ul ref="list" v-bind="part('list')" role="list">
-      <li v-for="(item, index) in items" v-show="index < fits" :key="item.label" v-bind="part('item', { branch: Boolean(item.children?.length), expanded: Boolean(item.children?.length) && expanded(item) })">
+      <li v-for="(item, index) in items" v-show="index < fits" :key="keys[index]" v-bind="part('item', { branch: Boolean(item.children?.length), expanded: Boolean(item.children?.length) && expanded(index) })">
         <Popover
           v-if="item.children?.length && (collapsed || orientation !== 'vertical')"
-          :open="branchOpen === item.label"
+          :open="branchOpen === keys[index]"
           :placement="orientation === 'vertical' ? tipSide : morePlacement"
           :unstyled="unstyled"
-          @update:open="value => (branchOpen = value ? item.label : null)"
+          @update:open="value => (branchOpen = value ? keys[index] as string : null)"
         >
           <template #trigger="{ props: trigger }">
             <button
@@ -220,7 +232,7 @@ function chosen(item: NavItem) {
             >
               <span v-if="item.icon || $slots.icon" v-bind="part('icon')" data-ripple-surface><slot name="icon" :item="item"><Glyph v-if="item.icon" :source="item.icon" /></slot></span>
               <span v-bind="part('label')">{{ item.label }}</span>
-              <span v-if="!collapsed" v-bind="part('chevron')"><Icon :name="ICON.chevronDown" /></span>
+              <span v-if="!collapsed" v-bind="part('chevron')"><SystemGlyph name="expand" /></span>
             </button>
           </template>
           <nav :aria-label="item.label">
@@ -230,19 +242,19 @@ function chosen(item: NavItem) {
         <template v-else-if="item.children?.length">
           <button
             v-ripple
-            v-bind="part('link', { active: holdsActive(item) && !expanded(item), disabled: item.disabled })"
+            v-bind="part('link', { active: holdsActive(item) && !expanded(index), disabled: item.disabled })"
             type="button"
-            :aria-expanded="expanded(item) ? 'true' : 'false'"
+            :aria-expanded="expanded(index) ? 'true' : 'false'"
             :aria-disabled="item.disabled ? 'true' : undefined"
-            @click="!item.disabled && toggle(item)"
+            @click="!item.disabled && toggle(index)"
           >
             <span v-if="item.icon || $slots.icon" v-bind="part('icon')" data-ripple-surface><slot name="icon" :item="item"><Glyph v-if="item.icon" :source="item.icon" /></slot></span>
             <span v-bind="part('label')">{{ item.label }}</span>
-            <span v-if="item.badge !== undefined && item.badge !== 0 && !expanded(item)" v-bind="part('badge')">{{ item.badge }}</span>
-            <span v-bind="part('chevron', { expanded: expanded(item) })"><Icon :name="ICON.chevronDown" /></span>
+            <span v-if="item.badge !== undefined && item.badge !== 0 && !expanded(index)" v-bind="part('badge')">{{ item.badge }}</span>
+            <span v-bind="part('chevron', { expanded: expanded(index) })"><SystemGlyph name="expand" /></span>
           </button>
           <NavList
-            v-if="expanded(item)"
+            v-if="expanded(index)"
             v-bind="part('children')"
             :items="item.children"
             orientation="vertical"

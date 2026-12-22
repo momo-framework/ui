@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, resolveComponent, watchEffect } from 'vue'
 import type { Component } from 'vue'
-import { useConfig } from '../config.ts'
+import { useConfig } from '../state/kit.ts'
 import { loadRemoteIcon, lookupIcon, reportBareIconName, reportMissingIcon } from '../icons/registry.ts'
 import { isIconData, normalizeIcon, parseIconName } from '../icons/resolve.ts'
 import type { IconData, IconProp } from '../icons/types.ts'
@@ -24,14 +24,14 @@ const bridge = ((): Component | null => {
 
 const parsed = computed(() => (typeof props.name === 'string' ? parseIconName(props.name) : null))
 
-const bridged = computed(() => bridge !== null && parsed.value !== null)
-
 const local = computed<IconData | null>(() => {
   if (isIconData(props.name)) {
     return normalizeIcon(props.name)
   }
-  return parsed.value && !bridged.value ? lookupIcon(...parsed.value) : null
+  return parsed.value ? lookupIcon(...parsed.value, config.icons.store) : null
 })
+
+const bridged = computed(() => bridge !== null && parsed.value !== null && local.value === null)
 
 const remote = computed(() => {
   if (local.value || bridged.value || !parsed.value || !config.icons.fallbackToApi || typeof document === 'undefined') {

@@ -122,7 +122,11 @@
     .m-stepper > ol > [data-part='item'][data-status='current'] {
       flex: 1 0 auto;
     }
-    .m-stepper > ol > [data-part='item']:not([data-status='current']) [data-part='trigger'] > :last-child {
+    .m-stepper
+      > ol
+      > [data-part='item']:not([data-status='current'])
+      :where([data-scope='stepper'])[data-part='trigger']
+      > :last-child {
       position: absolute;
       inline-size: 1px;
       block-size: 1px;

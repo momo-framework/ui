@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { useEnterMotion } from '../motion/enter.ts'
 import { computed, ref, watchEffect } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { inheritFieldSize, useEmptyWhen, useField } from '../state/field.ts'
+import { useDefaults } from '../state/defaults.ts'
 import type { ControlSize } from '../scale.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   value?: unknown
@@ -30,6 +31,7 @@ const ui = useDefaults('Checkbox', props, { size: 'md' as ControlSize }, inherit
 const input = ref<HTMLInputElement>()
 
 const checked = computed(() => (Array.isArray(model.value) ? model.value.includes(props.value) : model.value))
+useEmptyWhen(() => model.value === false)
 
 watchEffect(() => {
   if (input.value) {
@@ -64,7 +66,7 @@ function toggle(event: Event) {
     />
     <span v-bind="part('box')" aria-hidden="true">
       <Icon v-if="indeterminate" v-enter="'pop'" :name="ICON.minus" />
-      <Icon v-else-if="checked" v-enter="'pop'" :name="ICON.check" />
+      <SystemGlyph v-else-if="checked" v-enter="'pop'" name="check" />
     </span>
     <span v-if="label || $slots.default" v-bind="part('label')"><slot>{{ label }}</slot></span>
   </label>

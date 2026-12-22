@@ -2,15 +2,15 @@
   :where(
     .m-select > [data-part='trigger'],
     .m-select > [data-part='clear'],
-    .m-pagination :is([data-part='page'], [data-part='previous'], [data-part='next']),
+    .m-pagination :where([data-scope='pagination']):is([data-part='page'], [data-part='previous'], [data-part='next']),
     .m-collapsible > [data-part='heading'] > [data-part='trigger'],
     .m-stepper [data-scope='stepper'][data-part='trigger'],
     .m-number-input > :is([data-part='decrement'], [data-part='increment']),
     .m-tag > [data-part='remove'],
     .m-tabs [data-scope='tabs'][data-part='tab'],
-    .m-table tbody tr[data-part='row'] > td,
-    .m-table [data-part='sort'],
-    .m-breadcrumbs a[data-part='link'],
+    .m-table tbody tr:where([data-scope='table'])[data-part='row'] > td,
+    .m-table :where([data-scope='table'])[data-part='sort'],
+    .m-breadcrumbs a:where([data-scope='breadcrumbs'])[data-part='link'],
     .m-alert > [data-part='close'],
     .m-dialog [data-scope='dialog'][data-part='close'],
     .m-app-shell [data-scope='app-shell']:is([data-part='collapse'], [data-part='toggle'])
@@ -71,14 +71,18 @@
     min-height: var(--_h);
     padding-block: max(var(--m-space-xxs), calc((var(--_h) - var(--_chip) - 2 * var(--m-input-border-width)) / 2));
   }
-  .m-select [data-part='chips'] {
+  .m-select :where([data-scope='select'])[data-part='chips'] {
     display: flex;
     flex: 1;
     flex-wrap: wrap;
     gap: var(--m-space-xs);
     min-width: 0;
   }
-  .m-select [data-part='unpick'] {
+  .m-select :where([data-scope='select'])[data-part='chip'][data-current] {
+    outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
+    outline-offset: 1px;
+  }
+  .m-select :where([data-scope='select'])[data-part='unpick'] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -88,26 +92,26 @@
     opacity: 0.7;
     cursor: pointer;
   }
-  .m-select [data-part='unpick']:hover {
+  .m-select :where([data-scope='select'])[data-part='unpick']:hover {
     background: color-mix(in oklab, currentColor 12%, transparent);
     opacity: 1;
   }
-  .m-select [data-part='value'] {
+  .m-select :where([data-scope='select'])[data-part='value'] {
     flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .m-select [data-part='placeholder'] {
+  .m-select :where([data-scope='select'])[data-part='placeholder'] {
     flex: 1;
     color: var(--m-input-placeholder);
   }
-  .m-select [data-part='icon'] {
+  .m-select :where([data-scope='select'])[data-part='icon'] {
     display: inline-flex;
     color: var(--m-text-subtle);
     transition: rotate var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-select[data-open] [data-part='icon'] {
+  .m-select[data-open] :where([data-scope='select'])[data-part='icon'] {
     rotate: 180deg;
   }
   .m-select > [data-part='clear'] {
@@ -179,21 +183,21 @@
   .m-select-popup > [data-part='search']:focus {
     border-color: var(--m-input-border-color-focus);
   }
-  .m-select-popup [data-part='listbox'] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='listbox'] {
     margin: 0;
     padding: 0;
     list-style: none;
     outline: none;
   }
-  .m-select-popup [data-part='group'] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='group'] {
     padding: var(--m-space-sm) var(--m-overlay-item-padding-x) var(--m-space-xs);
     color: var(--m-text-subtle);
     font-size: var(--m-font-size-xs);
     font-weight: var(--m-font-weight-medium);
   }
 
-  .m-select-popup [data-part='option'],
-  .m-menu-popup [data-part='item'] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='option'],
+  .m-menu-popup :where([data-scope='menu'])[data-part='item'] {
     display: flex;
     align-items: flex-start;
     gap: var(--m-space-sm);
@@ -211,26 +215,26 @@
     cursor: pointer;
   }
 
-  .m-select-popup [data-part='option'][data-active],
-  .m-menu-popup [data-part='item'][data-active] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='option'][data-active],
+  .m-menu-popup :where([data-scope='menu'])[data-part='item'][data-active] {
     background: var(--m-surface-hover);
   }
-  .m-select-popup [data-part='option'][data-selected] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='option'][data-selected] {
     color: var(--m-primary-text);
     font-weight: var(--m-font-weight-medium);
   }
-  .m-select-popup [data-part='option'][data-disabled],
-  .m-menu-popup [data-part='item'][data-disabled] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='option'][data-disabled],
+  .m-menu-popup :where([data-scope='menu'])[data-part='item'][data-disabled] {
     color: var(--m-text-disabled);
     cursor: not-allowed;
   }
-  .m-select-popup [data-part='check'] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='check'] {
     display: inline-flex;
     flex: none;
     width: 1em;
     padding-block-start: 0.1em;
   }
-  .m-select-popup [data-part='description'] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='description'] {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -242,7 +246,7 @@
     font-size: var(--m-font-size-xs);
     font-weight: var(--m-font-weight-regular);
   }
-  .m-select-popup [data-part='empty'] {
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='empty'] {
     padding: var(--m-space-md) var(--m-space-sm);
     color: var(--m-text-subtle);
   }
@@ -259,17 +263,17 @@
   }
   @media (forced-colors: active) {
     :is(
-      .m-select-popup [data-part='option'][data-active],
-      .m-menu-popup [data-part='item'][data-active],
-      .m-command-palette [data-part='option'][data-active],
-      .m-calendar [data-part='day']:is([data-selected], [data-in-range]),
-      .m-clock [data-part='segment'][data-active],
-      .m-clock [data-part='period'][data-active],
-      .m-time-range-popup [data-part='tab'][data-active],
+      .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='option'][data-active],
+      .m-menu-popup :where([data-scope='menu'])[data-part='item'][data-active],
+      .m-command-palette :where([data-scope='command-palette'])[data-part='option'][data-active],
+      .m-calendar :where([data-scope='calendar'])[data-part='day']:is([data-selected], [data-in-range]),
+      .m-clock :where([data-scope='clock'])[data-part='segment'][data-active],
+      .m-clock :where([data-scope='clock'])[data-part='period'][data-active],
+      .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tab'][data-active],
       .m-segmented [data-scope='segmented'][data-part='item'][data-checked],
       .m-table tbody tr[data-selected] > td,
       .m-tree > [data-part='item'][data-selected],
-      .m-pagination [data-part='page'][data-current]
+      .m-pagination :where([data-scope='pagination'])[data-part='page'][data-current]
     ) {
       background: Highlight;
       color: HighlightText;

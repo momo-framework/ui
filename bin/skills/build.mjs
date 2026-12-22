@@ -13,18 +13,34 @@ const clean = type => type.replace(/\s*\|\s*undefined\b/g, '').replace(/\s+/g, '
 const cell = text => clean(text).replace(/\|/g, '\\|')
 const markdownIn = folder => (existsSync(folder) ? readdirSync(folder).filter(file => file.endsWith('.md')).map(file => file.replace(/\.md$/, '')).sort() : [])
 
-export function registeredComponents(root) {
-  const file = join(root, 'src', 'index.ts')
+export function catalogOf(root) {
+  const file = join(root, 'src', 'catalog.ts')
   if (!existsSync(file)) {
     return []
   }
-  const index = readFileSync(file, 'utf8')
-  const block = index.match(/export const components = \{([^}]*)\}/)
-  if (!block) {
-    return []
+  const ts = createRequire(resolve(root, 'package.json'))('typescript')
+  const { outputText } = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } })
+  const loaded = {}
+  new Function('exports', outputText)(loaded)
+  if (!Array.isArray(loaded.catalog)) {
+    fail('src/catalog.ts must export the list catalog')
   }
-  const own = new Set([...index.matchAll(/^import (\w+) from '\.\/components\/\1\.vue'/gm)].map(match => match[1]))
-  return block[1].split(/[\s,]+/).filter(name => own.has(name)).sort()
+  return loaded.catalog
+}
+
+export function publicComponents(root) {
+  return catalogOf(root)
+    .filter(entry => entry.public && entry.entry.startsWith('.'))
+    .map(({ name, entry }) => ({ name, file: join(root, 'src', `${entry}.vue`) }))
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+}
+
+export function entriesOf(root, pkg) {
+  return Object.values(pkg.exports ?? {})
+    .map(target => (typeof target === 'string' ? target : target.import))
+    .filter(path => /^\.\/dist\/[^*]+\.js$/.test(path ?? ''))
+    .map(path => join(root, 'src', path.slice('./dist/'.length).replace(/\.js$/, '.ts')))
+    .filter(existsSync)
 }
 
 export function readNote(file, label) {
@@ -80,16 +96,17 @@ function apiOf(meta, file) {
   return lines.join('\n')
 }
 
-function exportsOf(root, ts) {
-  const entry = join(root, 'src', 'index.ts')
+function exportsOf(root, entries, ts) {
   const config = ts.getParsedCommandLineOfConfigFile(join(root, 'tsconfig.json'), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} })
-  const program = ts.createProgram([entry], config?.options ?? {})
+  const program = ts.createProgram(entries, config?.options ?? {})
   const checker = program.getTypeChecker()
-  const source = program.getSourceFile(entry)
   const flags = ts.TypeFormatFlags.NoTruncation
   const plain = text => text.replace(/import\("[^"]+"\)\./g, '')
   const out = new Map()
-  for (const symbol of checker.getExportsOfModule(checker.getSymbolAtLocation(source))) {
+  for (const [symbol, source] of entries.flatMap((entry) => {
+    const source = program.getSourceFile(entry)
+    return checker.getExportsOfModule(checker.getSymbolAtLocation(source)).map(symbol => [symbol, source])
+  })) {
     const real = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
     const file = real.declarations?.[0]?.getSourceFile().fileName ?? ''
     if (!(real.flags & (ts.SymbolFlags.Function | ts.SymbolFlags.Variable)) || relative(join(root, 'src'), file).startsWith('..')) {
@@ -141,13 +158,15 @@ export function buildSkill(dir, { log = console.log } = {}) {
   if (others.length) {
     fail(`skills/ holds ${others.join(', ')} besides ${name}: one package, one skill`)
   }
-  const require = createRequire(join(root, 'package.json'))
+  const require = createRequire(resolve(root, 'package.json'))
   const target = join(root, 'dist', 'skills', name)
-  const components = registeredComponents(root)
-  const componentsDir = join(root, 'src', 'components')
-  const strayNotes = markdownIn(componentsDir).filter(note => !components.includes(note))
+  const components = publicComponents(root)
+  const known = new Set(components.map(({ file }) => file.replace(/\.vue$/, '')))
+  const strayNotes = [...new Set([join(root, 'src', 'components'), ...components.map(({ file }) => dirname(file))])]
+    .flatMap(folder => markdownIn(folder).map(note => join(folder, note)))
+    .filter(note => !known.has(note))
   if (strayNotes.length) {
-    fail(`src/components/${strayNotes[0]}.md describes a component that src/index.ts does not register`)
+    fail(`${relative(root, strayNotes[0])}.md describes a component that src/catalog.ts does not list`)
   }
 
   rmSync(target, { recursive: true, force: true })
@@ -158,9 +177,9 @@ export function buildSkill(dir, { log = console.log } = {}) {
     const { createChecker } = require('vue-component-meta')
     const checker = createChecker(join(root, 'tsconfig.json'), { forceUseTs: true, printer: { newLine: 1 } })
     mkdirSync(join(target, 'references', 'components'), { recursive: true })
-    for (const component of components) {
-      const file = join(componentsDir, `${component}.vue`)
-      const { text, summary } = readNote(join(componentsDir, `${component}.md`), `src/components/${component}.md`)
+    for (const { name: component, file } of components) {
+      const note = file.replace(/\.vue$/, '.md')
+      const { text, summary } = readNote(note, relative(root, note))
       writeFileSync(join(target, 'references', 'components', `${component}.md`), `# M${component}\n\n${text}\n\n## API\n\n${apiOf(checker.getComponentMeta(file), file)}`.trimEnd() + '\n')
       componentRows.push([`[\`M${component}\`](references/components/${component}.md)`, summary])
     }
@@ -169,8 +188,9 @@ export function buildSkill(dir, { log = console.log } = {}) {
   const functionsDir = join(source, 'functions')
   const documented = markdownIn(functionsDir)
   const functionRows = []
-  if (existsSync(join(root, 'src', 'index.ts'))) {
-    const exported = exportsOf(root, require('typescript'))
+  const entries = entriesOf(root, pkg)
+  if (entries.length) {
+    const exported = exportsOf(root, entries, require('typescript'))
     const missing = [...exported.keys()].filter(fn => /^use[A-Z]/.test(fn) && !documented.includes(fn))
     if (missing.length) {
       fail(`skills/${name}/functions/${missing[0]}.md is missing`)
@@ -180,7 +200,7 @@ export function buildSkill(dir, { log = console.log } = {}) {
     }
     for (const fn of documented) {
       if (!exported.has(fn)) {
-        fail(`skills/${name}/functions/${fn}.md describes ${fn}, which src/index.ts does not export`)
+        fail(`skills/${name}/functions/${fn}.md describes ${fn}, which no entry of the package exports`)
       }
       const { text, summary } = readNote(join(functionsDir, `${fn}.md`), `skills/${name}/functions/${fn}.md`)
       writeFileSync(join(target, 'references', 'functions', `${fn}.md`), [`# ${fn}`, '', text, '', '## Signature', '', '```ts', exported.get(fn), '```', ''].join('\n'))
@@ -212,5 +232,5 @@ export function buildSkill(dir, { log = console.log } = {}) {
     fail(`dist/skills/${name}: ${problems.join('; ')}`)
   }
   log(`momo-ui-skills: ${components.length} components, ${functionRows.length} functions → dist/skills/${name}`)
-  return { name, target, components, functions: documented }
+  return { name, target, components: components.map(component => component.name), functions: documented }
 }

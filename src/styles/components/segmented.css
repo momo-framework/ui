@@ -32,7 +32,7 @@
   .m-segmented [data-scope='segmented'][data-part='item'] {
     position: relative;
     display: inline-flex;
-    flex: none;
+    flex: 0 1 auto;
     align-items: center;
     justify-content: center;
     gap: var(--m-control-gap);

@@ -1,7 +1,9 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { config as vtu, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import { AppShell, ConfirmDialog, LocaleSwitcher, MomoUI, NavigationSwitcher, ThemeSwitcher, ToastViewport, useColorMode, useConfirm, useToast } from '../src/index.ts'
+import { AppShell, ConfirmDialog, LocaleSwitcher, MomoUI, NavigationSwitcher, ThemeSwitcher, ToastViewport, useColorMode, useConfirm, useToast, CONFIG, useConfig } from '../src/index.ts'
+
+vtu.global.provide = { [CONFIG as symbol]: useConfig() }
 
 const tick = async () => {
   await flushPromises()
@@ -24,8 +26,8 @@ afterEach(() => {
 
 describe('ThemeSwitcher', () => {
   it('chooses from a menu without animation and skips the mode already on', async () => {
-    useColorMode().set('light')
     const wrapper = mount(ThemeSwitcher, { ...plugins, props: { variant: 'menu', animated: false }, attachTo: document.body })
+    useColorMode().set('light')
     await wrapper.find('button').trigger('click')
     await tick()
     await choose('Light')
@@ -39,8 +41,9 @@ describe('ThemeSwitcher', () => {
   })
 
   it('chooses from segments', async () => {
-    useColorMode().set('light')
     const wrapper = mount(ThemeSwitcher, { ...plugins, props: { variant: 'segmented', animated: false } })
+    useColorMode().set('light')
+    await tick()
     await wrapper.findAll('[role="radio"]')[2]!.trigger('click')
     expect(useColorMode().mode.value).toBe('system')
   })
@@ -97,10 +100,9 @@ describe('NavigationSwitcher', () => {
 describe('ToastViewport', () => {
   it('holds a toast under the pointer and focus and runs its action', async () => {
     vi.useFakeTimers()
-    const toast = useToast()
-    toast.clear()
     const action = vi.fn()
     const wrapper = mount(ToastViewport, { ...plugins, attachTo: document.body })
+    const toast = useToast()
     toast.success('Saved', { action: { label: 'Undo', onClick: action }, duration: 1000 })
     toast.info('Note')
     toast.warning('Busy')

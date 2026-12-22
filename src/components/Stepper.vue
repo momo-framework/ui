@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 import VisuallyHidden from './VisuallyHidden.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 export interface StepItem {
   title: string
@@ -52,7 +53,7 @@ function reachable(index: number, step: StepItem): boolean {
         >
           <span v-bind="part('marker', { status: status(index), invalid: step.invalid })" aria-hidden="true">
             <Icon v-if="step.invalid" :name="ICON.triangleAlert" />
-            <Icon v-else-if="status(index) === 'complete'" :name="ICON.check" />
+            <SystemGlyph v-else-if="status(index) === 'complete'" name="check" />
             <template v-else>{{ index + 1 }}</template>
           </span>
           <span>

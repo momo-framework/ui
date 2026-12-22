@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, useId, watchEffect } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { useDismiss } from '../composables/dismiss.ts'
 import { useModalOrder } from '../composables/layers.ts'
 import { focusable, useFocusTrap } from '../composables/focus.ts'
 import { useScrollLock } from '../composables/scroll-lock.ts'
 import { useInertOutside } from '../composables/inert.ts'
-import { warnOnce } from '../composables/warn-once.ts'
+import { warnOnce } from '../state/warn-once.ts'
+import { useScopeAttrs } from '../state/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
-import Icon from './Icon.vue'
 import OverlayTransition from './OverlayTransition.vue'
+import ScrollBars from './ScrollBars.vue'
+import SystemGlyph from './SystemGlyph.vue'
 import { useTopLayer } from '../composables/top-layer.ts'
 
 const props = withDefaults(defineProps<{
@@ -26,6 +27,8 @@ const props = withDefaults(defineProps<{
   pt?: PassThrough<'root' | 'backdrop' | 'panel' | 'header' | 'title' | 'description' | 'close' | 'body' | 'footer'>
   unstyled?: boolean
 }>(), { size: 'md', position: 'center', dismissible: true, closable: true, role: 'dialog' })
+
+defineOptions({ inheritAttrs: false })
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -46,6 +49,7 @@ watchEffect(() => {
 })
 
 const part = usePart('dialog', props)
+const themeAttrs = useScopeAttrs()
 const t = useT()
 const id = useId()
 const panel = ref<HTMLElement>()
@@ -81,7 +85,7 @@ const order = useModalOrder(visible)
 <template>
   <Teleport to="body" :disabled="!mounted">
     <OverlayTransition :kind="position === 'center' ? 'dialog' : 'sheet'" :position="position">
-      <div v-if="open" ref="layer" v-bind="part('root', { size, position })" :style="{ '--_order': order }">
+      <div v-if="open" ref="layer" v-bind="{ ...themeAttrs, ...part('root', { size, position }, $attrs) }" :style="{ '--_order': order }">
         <div v-bind="part('backdrop')" aria-hidden="true" />
         <div
           ref="panel"
@@ -99,10 +103,10 @@ const order = useModalOrder(visible)
               <p v-if="description" :id="`${id}-description`" v-bind="part('description')">{{ description }}</p>
             </div>
             <button v-if="closable" v-bind="part('close')" type="button" :aria-label="t('close')" @click="close('button')">
-              <Icon :name="ICON.x" />
+              <SystemGlyph name="close" />
             </button>
           </div>
-          <div v-bind="part('body')" @scroll.passive="scrolled = ($event.target as HTMLElement).scrollTop > 0"><slot /></div>
+          <div v-bind="part('body')" @scroll.passive="scrolled = ($event.target as HTMLElement).scrollTop > 0"><slot /><ScrollBars v-if="!part.unstyled.value" /></div>
           <div v-if="$slots.footer" v-bind="part('footer')">
             <slot name="footer" :close="() => close('button')" />
           </div>

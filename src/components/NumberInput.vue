@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useConfig, useT } from '../config.ts'
-import { useDefaults } from '../composables/defaults.ts'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useConfig, useT } from '../state/kit.ts'
+import { useDefaults } from '../state/defaults.ts'
+import { inheritFieldSize, useDraft, useField } from '../state/field.ts'
+import { composing } from '../lib/keys.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -30,6 +31,8 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<number | null>({ default: null })
 
+const emit = defineEmits<{ validity: [valid: boolean] }>()
+
 const ui = useDefaults('NumberInput', props, { size: 'md' as ControlSize, controls: true }, inheritFieldSize())
 const part = usePart('number-input', props)
 const field = useField(props)
@@ -38,18 +41,41 @@ const t = useT()
 
 const formatter = computed(() => new Intl.NumberFormat(config.i18n.locale.value, { useGrouping: false, maximumFractionDigits: 20, ...props.format }))
 const decimal = computed(() => formatter.value.formatToParts(1.1).find(p => p.type === 'decimal')?.value ?? '.')
+const grouping = computed(() => {
+  const parts = new Intl.NumberFormat(config.i18n.locale.value).formatToParts(-1234567890.8)
+  const sizes = parts.filter(p => p.type === 'integer').map(p => p.value.length)
+  const mark = parts.find(p => p.type === 'group')?.value ?? ''
+  return { mark: /^\s+$/.test(mark) ? ' ' : mark, middle: sizes.at(-2) as number, last: sizes.at(-1) as number }
+})
+const affixes = computed(() => formatter.value.formatToParts(-1.1)
+  .filter(p => ['currency', 'literal', 'percentSign', 'unit'].includes(p.type))
+  .map(p => p.value.replace(/\s/g, ''))
+  .filter(Boolean)
+  .map(affix => new RegExp([...affix].map(char => char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*'))))
 const digits = computed(() => {
   const plain = new Intl.NumberFormat(config.i18n.locale.value, { useGrouping: false })
   return new Map(Array.from({ length: 10 }, (_, digit) => [plain.format(digit), String(digit)]))
 })
 const MINUS = new Set(['-', '\u2212', '\u2012', '\u2013'])
+const DECIMAL = /^[-+]?(?:\d+\.?\d*|\.\d+)$/
 const text = ref('')
+const wrong = ref(false)
 
 function show(value: number | null) {
   text.value = value === null ? '' : formatter.value.format(value)
 }
 
-watch([model, formatter], ([value]) => show(value), { immediate: true })
+function restore() {
+  wrong.value = false
+  show(model.value)
+}
+
+const writing = computed(() => JSON.stringify(formatter.value.resolvedOptions()))
+
+watch([model, writing], restore, { immediate: true })
+
+useDraft(() => (wrong.value ? t('number_format', { example: formatter.value.format(1234.5) }) : null), restore, valid => emit('validity', valid))
+const flagged = computed(() => field.invalid.value || wrong.value)
 
 function decimalsOf(value: number): number {
   const [digits = '', exponent = '0'] = String(value).split('e')
@@ -57,30 +83,60 @@ function decimalsOf(value: number): number {
 }
 
 function bounded(value: number, decimals: number): number {
-  return Number(Math.min(props.max, Math.max(props.min, value)).toFixed(Math.min(20, decimals)))
+  return Math.min(props.max, Math.max(props.min, Number(value.toFixed(Math.min(20, decimals)))))
 }
 
-const shownDecimals = computed(() => formatter.value.resolvedOptions().maximumFractionDigits as number)
+const shownDecimals = computed(() => {
+  const options = formatter.value.resolvedOptions()
+  return (options.maximumFractionDigits as number) + (options.style === 'percent' ? 2 : 0)
+})
+
+function ungrouped(raw: string): string {
+  const { mark, middle, last } = grouping.value
+  const [whole = '', ...rest] = raw.split(decimal.value)
+  const parts = mark ? whole.split(mark) : [whole]
+  if (parts.length === 1) {
+    return raw
+  }
+  const [first = '', ...tail] = parts
+  const grouped = new RegExp(`^-?\\d{1,${middle}}$`).test(first)
+    && tail.slice(0, -1).every(part => part.length === middle && /^\d+$/.test(part))
+    && new RegExp(`^\\d{${last}}$`).test(tail.at(-1) as string)
+  return grouped ? [parts.join(''), ...rest].join(decimal.value) : raw
+}
 
 function parse(raw: string): number | null {
-  const clean = [...raw.replace(/\s/g, '')]
-    .map(char => (char === decimal.value ? '.' : MINUS.has(char) ? '-' : digits.value.get(char) ?? char))
-    .join('')
+  const bare = affixes.value.reduce((rest, affix) => rest.replace(affix, ''), raw).trim().replace(/\s+/g, ' ')
+  const plain = [...bare].map(char => (MINUS.has(char) ? '-' : digits.value.get(char) ?? char)).join('').replace(/^- /, '-')
+  const clean = ungrouped(plain).replace(decimal.value, '.')
   if (clean === '' || clean === '-') {
     return null
   }
-  const value = Number(clean)
-  return Number.isNaN(value) ? model.value : bounded(value, shownDecimals.value)
+  const share = props.format?.style === 'percent' && /[%\u066a]/.test(raw) ? 100 : 1
+  return DECIMAL.test(clean) ? Number(clean) / share : Number.NaN
 }
 
 function commit() {
-  model.value = parse(text.value)
-  show(model.value)
+  if (model.value !== null && text.value === formatter.value.format(model.value)) {
+    wrong.value = false
+    return
+  }
+  const typed = parse(text.value)
+  if (typed !== null && !Number.isFinite(typed)) {
+    wrong.value = true
+    return
+  }
+  model.value = typed === null ? null : bounded(typed, shownDecimals.value)
+  restore()
 }
 
 function by(delta: number) {
   const from = model.value ?? (Number.isFinite(props.min) ? props.min : 0)
-  model.value = bounded(from + delta, Math.max(decimalsOf(props.step), decimalsOf(from)))
+  const next = bounded(from + delta, Math.max(decimalsOf(props.step), decimalsOf(from)))
+  if (Number.isFinite(next)) {
+    model.value = next
+    restore()
+  }
 }
 
 const inactive = computed(() => field.disabled.value || props.readonly)
@@ -88,15 +144,22 @@ const atMin = computed(() => model.value !== null && model.value <= props.min)
 const atMax = computed(() => model.value !== null && model.value >= props.max)
 
 function onKey(event: KeyboardEvent) {
+  if (composing(event)) {
+    return
+  }
   const big = props.bigStep ?? props.step * 10
   const moves: Record<string, () => void> = {
     ArrowUp: () => by(props.step),
     ArrowDown: () => by(-props.step),
     PageUp: () => by(big),
     PageDown: () => by(-big),
-    Home: () => Number.isFinite(props.min) && (model.value = props.min),
-    End: () => Number.isFinite(props.max) && (model.value = props.max),
     Enter: commit,
+  }
+  if (Number.isFinite(props.min)) {
+    moves.Home = () => (model.value = props.min)
+  }
+  if (Number.isFinite(props.max)) {
+    moves.End = () => (model.value = props.max)
   }
   const move = moves[event.key]
   if (!move || inactive.value) {
@@ -109,7 +172,7 @@ function onKey(event: KeyboardEvent) {
 
 <template>
   <div
-    v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value, readonly }, { class: part.styled('m-input') })"
+    v-bind="part('root', { size: ui.size, invalid: flagged, disabled: field.disabled.value, readonly }, { class: part.styled('m-input') })"
     :class="$attrs.class"
     :style="$attrs.style as string"
   >
@@ -139,7 +202,7 @@ function onKey(event: KeyboardEvent) {
       :disabled="field.disabled.value"
       :readonly="readonly"
       :required="field.required.value"
-      :aria-invalid="field.invalid.value ? 'true' : undefined"
+      :aria-invalid="flagged ? 'true' : undefined"
       :aria-describedby="field.describedBy.value"
       @keydown="onKey"
       @blur="commit"

@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
-import { Field, Select } from '../src/index.ts'
+import { Combobox, Field, Select, TagsInput } from '../src/index.ts'
 
 const doctors = [
   { value: 'ani', label: 'Ani Petrosyan', group: 'Dentists' },
@@ -146,7 +146,7 @@ describe('Select', () => {
 
   it('shows the options as they come when the search goes outside', async () => {
     const asked: string[] = []
-    const wrapper = open({ searchable: true, onSearch: (q: string) => asked.push(q) })
+    const wrapper = open({ searchable: true, filtering: 'server', onSearch: (q: string) => asked.push(q) })
     await wrapper.find('button').trigger('click')
     await tick()
     const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
@@ -345,5 +345,110 @@ describe('Select edges', () => {
     expect(wrapper.attributes('data-chips')).toBeUndefined()
     expect(wrapper.get('[data-part="value"]').text()).toBe('Ani Petrosyan')
     wrapper.unmount()
+  })
+})
+
+describe('Select with options from the server', () => {
+  it('keeps the active option over a new answer, falls back to the first open one and to none on an empty one', async () => {
+    const long = Array.from({ length: 40 }, (_, at) => ({ value: `d${at}`, label: `Doctor ${at}` }))
+    const wrapper = open({ options: long, searchable: true, filtering: 'server', onSearch: () => {} })
+    const trigger = wrapper.find('button')
+    await trigger.trigger('click')
+    await tick()
+    const search = document.querySelector<HTMLInputElement>('[role="dialog"] input, [data-part="search"]')!
+    for (let i = 0; i < 5; i++) {
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    }
+    await tick()
+    const activeText = () => document.getElementById(activeId(trigger.element) ?? activeId(search) ?? '')?.textContent?.trim()
+    expect(activeText()).toContain('Doctor 5')
+
+    await wrapper.setProps({ options: [long[9]!, long[5]!, long[7]!] })
+    await tick()
+    expect(activeText()).toContain('Doctor 5')
+
+    await wrapper.setProps({ options: [{ ...long[1]!, disabled: true }, long[2]!] })
+    await tick()
+    expect(activeText()).toContain('Doctor 2')
+
+    await wrapper.setProps({ options: [] })
+    await tick()
+    expect(activeId(trigger.element) ?? activeId(search)).toBeFalsy()
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await tick()
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('moves the active option to the picked one when the active one is gone, and only reads a closed list', async () => {
+    const long = Array.from({ length: 10 }, (_, at) => ({ value: `d${at}`, label: `Doctor ${at}` }))
+    const wrapper = open({ options: long, modelValue: 'd3', searchable: true, filtering: 'server', onSearch: () => {} })
+    const trigger = wrapper.find('button')
+    await trigger.trigger('click')
+    await tick()
+    const search = document.querySelector<HTMLInputElement>('[data-part="search"]')!
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    await wrapper.setProps({ options: [long[1]!, long[3]!, long[9]!] })
+    await tick()
+    expect(document.getElementById(activeId(search) ?? '')?.textContent).toContain('Doctor 3')
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await tick()
+    await wrapper.setProps({ options: long })
+    await tick()
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    wrapper.unmount()
+  })
+
+  it('draws the chips of many picked values in their order without a search per value', async () => {
+    let reads = 0
+    const many = Array.from({ length: 10000 }, (_, at) => {
+      const option = { label: `Option ${at}` } as { value: number, label: string }
+      Object.defineProperty(option, 'value', { get: () => (reads++, at), enumerable: true })
+      return option
+    })
+    const picked = [...Array.from({ length: 1000 }, (_, at) => 9999 - at * 7), 20000]
+    const wrapper = mount(Select, { props: { options: many, modelValue: picked, multiple: true, chips: true } })
+    await tick()
+    const chips = wrapper.findAll('[data-part="chip"]')
+    expect(chips).toHaveLength(1000)
+    expect(chips[0]!.text()).toContain('Option 9999')
+    expect(chips[1]!.text()).toContain('Option 9992')
+    expect(reads).toBeLessThan(10 * (10000 + 1000))
+    wrapper.unmount()
+  })
+})
+
+describe('keys of a composed word', () => {
+  const composed = { key: 'Enter', isComposing: true }
+
+  it('pick nothing in a select, a combobox or tags until the word is done', async () => {
+    const select = open({ searchable: true })
+    await select.find('button').trigger('click')
+    await tick()
+    const search = document.querySelector<HTMLInputElement>('[data-part="search"]')!
+    search.dispatchEvent(new KeyboardEvent('keydown', { ...composed, bubbles: true }))
+    await tick()
+    expect(select.emitted('update:modelValue')).toBeUndefined()
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await tick()
+    expect(select.emitted('update:modelValue')).toEqual([['ani']])
+    select.unmount()
+
+    const combobox = mount(Combobox, { attachTo: document.body, props: { options: [{ value: 1, label: 'Ani' }], query: 'an', modelValue: null } })
+    const input = combobox.find('input')
+    await input.trigger('focus')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', composed)
+    expect(combobox.emitted('select')).toBeUndefined()
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(combobox.emitted('select')).toHaveLength(1)
+    combobox.unmount()
+
+    const tags = mount(TagsInput, { props: { 'modelValue': [], 'onUpdate:modelValue': (v: string[]) => tags.setProps({ modelValue: v }) } })
+    await tags.find('input').setValue('ani')
+    await tags.find('input').trigger('keydown', composed)
+    expect(tags.props('modelValue')).toEqual([])
+    await tags.find('input').trigger('keydown', { key: 'Enter' })
+    expect(tags.props('modelValue')).toEqual(['ani'])
   })
 })

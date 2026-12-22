@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { inheritFieldSize, useField } from '../composables/field.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { inheritFieldSize, useEmptyWhen, useField } from '../state/field.ts'
+import { useDefaults } from '../state/defaults.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<{
 }>(), { size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<boolean>({ default: false })
+useEmptyWhen(() => model.value === false)
 const part = usePart('switch', props)
 const field = useField(props)
 const ui = useDefaults('Switch', props, { size: 'md' as ControlSize }, inheritFieldSize())
