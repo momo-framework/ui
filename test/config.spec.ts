@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
 import { createTheme, presets } from '@momo-framework/themes'
 import { current } from '../src/config.ts'
-import { createConfig, createTranslator, directionOf, fromVueI18n, install, nameOf, registerMessages, tokens, usePart } from '../src/index.ts'
+import { applyPreset, createConfig, createTranslator, directionOf, fromVueI18n, install, nameOf, registerMessages, tokens, usePart } from '../src/index.ts'
 
 afterEach(() => {
   document.documentElement.removeAttribute('dir')
@@ -17,11 +17,20 @@ describe('install', () => {
     expect(current.preset.options.density).toBe('compact')
 
     const before = createTheme(presets.material, { density: 'spacious' })
-    install(createApp({ render: () => null }), { preset: false, current: before, css: { prefix: 'x' } })
+    install(createApp({ render: () => null }), { preset: false, current: before, css: { dark: 'none' } })
     expect(current.preset).toBe(before)
-    expect(current.css).toEqual({ prefix: 'x' })
+    expect(current.css).toEqual({ dark: 'none' })
     install(createApp({ render: () => null }), { preset: false, current: before })
     expect(current.css).toEqual({})
+  })
+
+  it('refuses a prefix the styles do not read, however the preset comes', () => {
+    const css = { prefix: 'x' } as object
+    const before = createTheme(presets.material, {})
+    expect(() => install(createApp({ render: () => null }), { css })).toThrow('css.prefix is "x"')
+    expect(() => install(createApp({ render: () => null }), { preset: false, current: before, css })).toThrow('read --m-*')
+    expect(() => applyPreset(before, css)).toThrow('css.prefix')
+    expect(() => applyPreset(before, { prefix: 'm' } as object)).not.toThrow()
   })
 
   it('keeps its own words when the i18n of the app is turned off', () => {

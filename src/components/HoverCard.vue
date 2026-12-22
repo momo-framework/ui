@@ -7,6 +7,7 @@ import { focusable, focusShown } from '../composables/focus.ts'
 import { useMounted } from '../composables/mounted.ts'
 import { useFloating } from '../composables/floating.ts'
 import type { Placement } from '../composables/floating.ts'
+import { useScopeAttrs } from '../composables/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import OverlayTransition from './OverlayTransition.vue'
@@ -29,6 +30,7 @@ defineSlots<{
 }>()
 
 const part = usePart('hover-card', props)
+const themeAttrs = useScopeAttrs()
 const id = useId()
 const anchor = ref<HTMLElement>()
 const card = ref<HTMLElement>()
@@ -111,7 +113,7 @@ const mounted = useMounted()
           v-if="open"
           :id="id"
           ref="card"
-          v-bind="part('content')"
+          v-bind="{ ...themeAttrs, ...part('content') }"
           :class="part.styled('m-hover-card-content')"
           :style="{ ...style, width }"
           @pointerenter="pointerInside"

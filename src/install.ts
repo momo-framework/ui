@@ -1,7 +1,7 @@
 import { createTheme, material } from '@momo-framework/themes'
 import { markRaw, watch } from 'vue'
 import type { App } from 'vue'
-import { applyPreset, CONFIG, createConfig, current } from './config.ts'
+import { applyPreset, choosePreset, CONFIG, createConfig } from './config.ts'
 import type { MomoUIConfig, MomoUIOptions } from './config.ts'
 import { useColorModeSource } from './composables/theme.ts'
 import { createTranslator, directionOf, fromVueI18n } from './i18n.ts'
@@ -29,8 +29,7 @@ export function install(app: App, options: MomoUIOptions = {}, components: Recor
 
   const preset = options.preset ?? material
   if (preset === false && options.current) {
-    current.preset = options.current
-    current.css = options.css ?? {}
+    choosePreset(options.current, options.css)
   }
   if (preset !== false) {
     applyPreset(options.theme ? createTheme(preset, options.theme) : preset, options.css)

@@ -10,6 +10,7 @@ import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import { composing } from '../composables/keys.ts'
 import { inlineStep } from '../composables/direction.ts'
+import { useScopeAttrs } from '../composables/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import type { PassThrough } from '../pt.ts'
@@ -63,6 +64,7 @@ defineSlots<{
 
 const ui = useDefaults('Select', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const part = usePart('select', props)
+const themeAttrs = useScopeAttrs()
 const t = useT()
 const config = useConfig()
 const field = useField(props)
@@ -388,7 +390,7 @@ const mounted = useMounted()
     </template>
     <Teleport to="body" :disabled="!mounted">
       <OverlayTransition kind="select" :placement="side">
-        <div v-if="open" ref="popup" v-bind="part('popup', { multiple })" :class="part.styled('m-select-popup')" :style="style">
+        <div v-if="open" ref="popup" v-bind="{ ...themeAttrs, ...part('popup', { multiple }) }" :class="part.styled('m-select-popup')" :style="style">
           <input
             v-if="searchable"
             ref="search"

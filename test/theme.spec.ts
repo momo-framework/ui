@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { carbon, material } from '@momo-framework/themes'
+import { aura, carbon, createTheme, material, toCss } from '@momo-framework/themes'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import type { ObjectDirective } from 'vue'
@@ -84,6 +84,27 @@ describe('ThemeScope', () => {
     expect(root.find('style').text()).toContain(`[data-momo-theme="${id}"] {`)
     expect(root.find('style').text()).toContain('--m-radius-control: 0px')
     expect(root.find('.m-button').exists()).toBe(true)
+  })
+})
+
+describe('ThemeScope in a ThemeScope', () => {
+  it('adds the density to the colour, scheme and direction of the outer one', () => {
+    const wrapper = mount(ThemeScope, { props: { preset: carbon, primary: 'rose', scheme: 'dark', dir: 'rtl' }, slots: { default: () => h(ThemeScope, { density: 'compact', class: 'in' }) } })
+    const root = wrapper.find('.in')
+    const css = root.find('style').text()
+    const rose = toCss(createTheme(carbon, { primary: 'rose' }))
+
+    expect(root.attributes('data-theme')).toBe('dark')
+    expect(root.attributes('data-preset')).toBe('carbon')
+    expect(css).toContain('--m-radius-control: 0px')
+    expect(css).toContain(/--m-primary-600: [^;]+;/.exec(rose)![0])
+    expect(css).toContain('--m-control-height-md: 2rem;')
+  })
+
+  it('takes a preset of its own and keeps the scheme', () => {
+    const wrapper = mount(ThemeScope, { props: { preset: carbon, scheme: 'dark' }, slots: { default: () => h(ThemeScope, { preset: aura, class: 'in' }) } })
+
+    expect(wrapper.find('.in').attributes()).toMatchObject({ 'data-preset': 'aura', 'data-theme': 'dark' })
   })
 })
 

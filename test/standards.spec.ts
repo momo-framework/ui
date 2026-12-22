@@ -21,26 +21,6 @@ function offenders(test: (declaration: { property: string, value: string }) => b
     .flatMap(sheet => declarations(sheet.css).filter(test).map(d => `${sheet.file}: ${d.line}`))
 }
 
-const PART_LEAKS: Record<string, string> = {
-  'components/button.css': 'nav list links are styled through any descendant, TASKS.MD part-leaks',
-  'components/calendar.css': 'cells and title are styled through any descendant, TASKS.MD part-leaks',
-  'components/carousel.css': 'track and dots through any descendant, TASKS.MD part-leaks',
-  'components/clock.css': 'the separator is styled through any descendant, TASKS.MD part-leaks',
-  'components/combobox.css': 'the spinner is styled through any descendant, TASKS.MD part-leaks',
-  'components/command-palette.css': 'input, icon, label and description through any descendant, TASKS.MD part-leaks',
-  'components/date-picker.css': 'inputs, trigger and clear of the pickers through any descendant, TASKS.MD part-leaks',
-  'components/date-range-picker.css': 'the inputs are styled through any descendant, TASKS.MD part-leaks',
-  'components/field.css': 'the field part is reached through any descendant, TASKS.MD part-leaks',
-  'components/file-upload.css': 'icon, label and input through any descendant, TASKS.MD part-leaks',
-  'components/menu.css': 'menu items are styled through any descendant, TASKS.MD part-leaks',
-  'components/rating.css': 'the icon is styled through any descendant, TASKS.MD part-leaks',
-  'components/select.css': 'icon, items and description through any descendant, TASKS.MD part-leaks',
-  'components/stepper.css': 'the part is reached through any descendant, TASKS.MD part-leaks',
-  'components/table.css': 'the row toggle is styled through any descendant, TASKS.MD part-leaks',
-  'components/time-range-picker.css': 'the inputs are styled through any descendant, TASKS.MD part-leaks',
-  'components/time-range-popup.css': 'tabs are styled through any descendant, TASKS.MD part-leaks',
-}
-
 const PHYSICAL = /^(margin|padding|border|inset)-(left|right|top|bottom)(-|$)|^(left|right|top|bottom)$/
 const SPACING = /^(gap|row-gap|column-gap|padding(-[a-z]+)*|margin(-[a-z]+)*|inset(-[a-z]+)*|top|bottom|left|right|width|height|min-width|min-height|max-width|max-height|inline-size|block-size|min-inline-size|min-block-size|max-inline-size|max-block-size|flex-basis)$/
 const HAIRLINE = /^-?[0-2](\.\d+)?px$/
@@ -125,18 +105,12 @@ describe('standards of the components', () => {
     expect(own).toEqual([])
   })
 
-  it('reaches a shared part only through its own component, not any descendant', () => {
-    const owners = new Map<string, Set<string>>()
-    for (const { file, source } of components) {
-      for (const [, name] of source.matchAll(/part\('([a-z-]+)'/g)) {
-        owners.set(name!, (owners.get(name!) ?? new Set()).add(file))
-      }
-    }
-    const shared = [...owners].filter(([, files]) => files.size > 1).map(([name]) => name)
-    const reach = new RegExp(`\\.m-[\\w-]+[^{},;]*?(?<![>+~])\\s\\[data-part='(${shared.join('|')})'\\]`, 'g')
+  it('reaches a part inside a component only through the scope of its owner', () => {
+    const selectors = (css: string) => css.replace(/\{[^{}]*\}/g, '{}').replace(/\s+/g, ' ').replace(/:where\((?:\[data-scope=[^\]]+\](?:, )?)+\)/g, '[data-scope]').replace(/([>+~]) :(?:is|where)\([^()]*\)/g, '$1 *').replace(/(?<=[\w\])]):(?:is|where|not)\([^()]*\)/g, '')
+    const reach = /\.m-[^{};,>+~]*?(?<![>+~]) [\w-]*(?::(?:is|where)\( ?)?\[data-part=[^\]]+\]/g
     const leaks = sheets
-      .filter(sheet => !(sheet.file in PART_LEAKS))
-      .flatMap(sheet => [...sheet.css.matchAll(reach)].filter(([selector]) => !selector.includes('data-scope')).map(([selector]) => `${sheet.file}: ${selector.trim()}`))
+      .filter(sheet => sheet.file !== 'components/scroll-bars.css')
+      .flatMap(sheet => [...selectors(sheet.css).matchAll(reach)].map(([part]) => `${sheet.file}: ${part}`))
     expect(leaks).toEqual([])
   })
 

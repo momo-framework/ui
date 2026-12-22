@@ -29,14 +29,14 @@ useOverflow(() => root.value as HTMLElement, () => {
   scrollable.value = element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth
 })
 
-const classes = { overlay: undefined, thin: 'm-scrollbar', hidden: 'm-scrollbar-none', native: undefined }
+const classes = { overlay: '', thin: 'm-scrollbar', hidden: 'm-scrollbar-none', native: '' }
 </script>
 
 <template>
   <component
     :is="as"
     ref="root"
-    v-bind="part('root', { orientation, scrollable }, { class: classes[scrollbar] })"
+    v-bind="part('root', { orientation, scrollable }, { class: part.styled(classes[scrollbar]) || undefined })"
     :style="{ maxBlockSize: maxHeight }"
     :tabindex="scrollable ? 0 : undefined"
     :role="label ? 'region' : undefined"

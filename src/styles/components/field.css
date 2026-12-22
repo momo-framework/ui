@@ -11,7 +11,7 @@
     font-weight: var(--m-font-weight-medium);
     line-height: var(--m-font-leading-tight);
   }
-  .m-field [data-part='marker'] {
+  .m-field :where([data-scope='field'])[data-part='marker'] {
     margin-inline-start: var(--m-space-xs);
     color: var(--m-text-subtle);
     font-weight: var(--m-font-weight-regular);

@@ -9,7 +9,7 @@
     align-items: center;
     gap: var(--m-space-xs);
   }
-  .m-time-range-popup [data-part='tab'] {
+  .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tab'] {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -26,29 +26,31 @@
       background var(--m-motion-fast) var(--m-motion-easing),
       border-color var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-time-range-popup [data-part='tab']:hover:not([data-active]) {
+  .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tab']:hover:not([data-active]) {
     background: var(--m-surface-hover);
   }
-  .m-time-range-popup [data-part='tab']:focus-visible {
+  .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tab']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
   }
-  .m-time-range-popup [data-part='tab'][data-active] {
+  .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tab'][data-active] {
     border-color: var(--m-primary-solid);
     background: var(--m-primary-subtle);
   }
-  .m-time-range-popup [data-part='tabLabel'] {
+  .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tabLabel'] {
     color: var(--m-text-muted);
     font-size: var(--m-font-size-xs);
   }
-  .m-time-range-popup [data-part='tabValue'] {
+  .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tabValue'] {
     font-size: var(--m-font-size-lg);
     font-weight: var(--m-font-weight-strong);
     font-variant-numeric: tabular-nums;
   }
-  .m-time-range-popup [data-part='tab'][data-active] [data-part='tabValue'] {
+  .m-time-range-popup
+    :where([data-scope='time-range-picker'])[data-part='tab'][data-active]
+    :where([data-scope='time-range-picker'])[data-part='tabValue'] {
     color: var(--m-primary-text);
   }
-  .m-time-range-popup [data-part='total'] {
+  .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='total'] {
     padding-inline: var(--m-space-xs);
     color: var(--m-text-muted);
     font-size: var(--m-font-size-sm);

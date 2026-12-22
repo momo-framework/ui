@@ -7,6 +7,7 @@ import { focusShown } from '../composables/focus.ts'
 import { useMounted } from '../composables/mounted.ts'
 import { useFloating } from '../composables/floating.ts'
 import type { Placement } from '../composables/floating.ts'
+import { useScopeAttrs } from '../composables/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import OverlayTransition from './OverlayTransition.vue'
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<{
 }>(), { placement: 'top', delay: 400 })
 
 const part = usePart('tooltip', props)
+const themeAttrs = useScopeAttrs()
 const id = useId()
 const open = ref(false)
 const anchor = ref<HTMLElement>()
@@ -52,7 +54,7 @@ const mounted = useMounted()
     <slot />
     <Teleport to="body" :disabled="!mounted">
       <OverlayTransition kind="tooltip" :placement="side">
-        <span v-show="open" :id="id" ref="tip" v-bind="part('content')" :class="part.styled('m-tooltip-content')" role="tooltip" :style="style" @pointerenter="stay" @pointerleave="linger">
+        <span v-show="open" :id="id" ref="tip" v-bind="{ ...themeAttrs, ...part('content') }" :class="part.styled('m-tooltip-content')" role="tooltip" :style="style" @pointerenter="stay" @pointerleave="linger">
           {{ text }}
         </span>
       </OverlayTransition>

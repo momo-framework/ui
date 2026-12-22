@@ -21,12 +21,12 @@
     color: inherit;
     text-decoration: none;
   }
-  .m-breadcrumbs a[data-part='link']:hover {
+  .m-breadcrumbs a:where([data-scope='breadcrumbs'])[data-part='link']:hover {
     color: var(--m-text-default);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .m-breadcrumbs a[data-part='link']:focus-visible {
+  .m-breadcrumbs a:where([data-scope='breadcrumbs'])[data-part='link']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
     outline-offset: var(--m-focus-offset);
   }

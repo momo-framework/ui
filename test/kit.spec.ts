@@ -125,6 +125,9 @@ describe('layout primitives', () => {
     expect(disconnect).toHaveBeenCalled()
     vi.unstubAllGlobals()
 
+    for (const scrollbar of ['overlay', 'thin', 'hidden', 'native'] as const) {
+      expect(mount(ScrollArea, { props: { scrollbar, unstyled: true } }).attributes('class'), scrollbar).toBeUndefined()
+    }
     const plain = mount(ScrollArea, { props: { scrollbar: 'hidden', orientation: 'horizontal' } })
     expect(plain.classes()).toContain('m-scrollbar-none')
     expect(plain.attributes('role')).toBeUndefined()

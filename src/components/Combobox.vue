@@ -8,6 +8,7 @@ import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import { inheritFieldSize, useField } from '../composables/field.ts'
 import { composing } from '../composables/keys.ts'
+import { useScopeAttrs } from '../composables/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
@@ -56,6 +57,7 @@ defineSlots<{
 
 const ui = useDefaults('Combobox', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const part = usePart('combobox', props)
+const themeAttrs = useScopeAttrs()
 const t = useT()
 const listId = useId()
 const labelled = useField(props).labelledBy
@@ -269,7 +271,7 @@ const mounted = useMounted()
 
     <Teleport to="body" :disabled="!mounted">
       <OverlayTransition kind="select" :placement="side">
-        <div v-if="open" ref="popup" v-bind="part('popup')" :class="part.styled('m-select-popup')" :style="style">
+        <div v-if="open" ref="popup" v-bind="{ ...themeAttrs, ...part('popup') }" :class="part.styled('m-select-popup')" :style="style">
           <ul :id="listId" ref="listbox" v-bind="part('listbox')" role="listbox" :aria-labelledby="labelled" :aria-label="labelled ? undefined : placeholder" tabindex="-1">
             <li v-if="virtualizer.before.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.before.value}px` }" />
             <li

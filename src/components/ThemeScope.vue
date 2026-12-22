@@ -2,6 +2,7 @@
 import { createTheme, toCss } from '@momo-framework/themes'
 import type { Preset, ThemeOptions } from '@momo-framework/themes'
 import { computed, useId } from 'vue'
+import { provideThemeScope, useThemeScope } from '../composables/theme-scope.ts'
 import { current } from '../config.ts'
 
 const props = withDefaults(defineProps<{
@@ -21,15 +22,21 @@ defineSlots<{ default?: () => unknown }>()
 const id = useId()
 const scope = `[data-momo-theme="${id}"]`
 
-const css = computed(() => {
+const parent = useThemeScope()
+const theme = computed(() => {
   const { primary, surface, density, ripple, inputVariant } = props
   const options = Object.fromEntries(Object.entries({ primary, surface, density, ripple, inputVariant }).filter(([, v]) => v !== undefined)) as ThemeOptions
-  return toCss(createTheme(props.preset ?? current.preset, options), { ...current.css, scope })
+  return createTheme(props.preset ?? parent?.preset.value ?? current.preset, options)
 })
+const scheme = computed(() => props.scheme ?? parent?.scheme.value)
+const direction = computed(() => props.dir ?? parent?.dir.value)
+const css = computed(() => toCss(theme.value, { ...current.css, scope }))
+
+provideThemeScope({ id, preset: theme, scheme, dir: direction })
 </script>
 
 <template>
-  <component :is="as" :data-momo-theme="id" :data-theme="scheme" :data-preset="(preset ?? current.preset).name" :dir="dir">
+  <component :is="as" :data-momo-theme="id" :data-theme="scheme" :data-preset="theme.name" :dir="dir">
     <component :is="'style'">{{ css }}</component>
     <slot />
   </component>

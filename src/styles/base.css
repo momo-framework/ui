@@ -54,12 +54,15 @@
     --m-tone-border: var(--m-info-border);
   }
 
-  :root {
+  :root:not([data-m-reset='off']),
+  :where([class^='m-'], [class*=' m-']) {
     accent-color: var(--m-primary-solid);
     caret-color: var(--m-primary-solid);
   }
 
-  ::selection {
+  :root:not([data-m-reset='off']) ::selection,
+  :where([class^='m-'], [class*=' m-'])::selection,
+  :where([class^='m-'], [class*=' m-']) ::selection {
     background: var(--m-primary-subtle-hover);
     color: var(--m-text-default);
   }

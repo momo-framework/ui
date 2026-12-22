@@ -86,12 +86,12 @@ describe('DataTable column filter', () => {
   it('marks an active filter by a filled funnel in the primary colour, never by a background', () => {
     const css = sheet('components/table.css')
     const rule = (selector: string) => new RegExp(`${selector.replace(/[[\]().*]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
-    const active = rule('.m-table [data-part=\'filter\'][data-active]')
+    const active = rule('.m-table :where([data-scope=\'table\'])[data-part=\'filter\'][data-active]')
     const wrapper = table({ kind: ['closed'] })
 
     expect(active).toContain('color: var(--m-primary-text)')
     expect(active).not.toContain('background')
-    expect(rule('.m-table [data-part=\'filter\'][data-active] path')).toContain('fill: currentColor')
+    expect(rule('.m-table :where([data-scope=\'table\'])[data-part=\'filter\'][data-active] path')).toContain('fill: currentColor')
     expect(wrapper.find('[data-part="filter"][data-active] path').attributes('d')).toMatch(/^M10 20/)
     wrapper.unmount()
   })

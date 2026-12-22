@@ -1,4 +1,4 @@
-import { material, toCss } from '@momo-framework/themes'
+import { DEFAULT_PREFIX, material, toCss } from '@momo-framework/themes'
 import type { CssOptions, Preset, ThemeOptions } from '@momo-framework/themes'
 import { inject, markRaw, reactive, shallowReactive } from 'vue'
 import type { InjectionKey, Raw } from 'vue'
@@ -43,11 +43,13 @@ function iconConfig(options: IconOptions = {}): IconConfig {
   }
 }
 
+export type KitCssOptions = Omit<CssOptions, 'prefix'>
+
 export interface MomoUIOptions {
   preset?: Preset | false
   current?: Preset
   theme?: ThemeOptions
-  css?: CssOptions
+  css?: KitCssOptions
   dir?: 'ltr' | 'rtl'
   unstyled?: boolean
   pt?: GlobalPassThrough
@@ -110,9 +112,17 @@ export function useConfig(): MomoUIConfig {
   return inject(CONFIG, fallback)
 }
 
-export function applyPreset(preset: Preset, options: CssOptions = {}): void {
+export function choosePreset(preset: Preset, options: KitCssOptions = {}): void {
+  const { prefix = DEFAULT_PREFIX } = options as CssOptions
+  if (prefix !== DEFAULT_PREFIX) {
+    throw new RangeError(`css.prefix is "${prefix}", and the styles of Momo UI read --${DEFAULT_PREFIX}-*: leave it out here and pass it to toCss() for a stylesheet of your own`)
+  }
   current.preset = preset
   current.css = options
+}
+
+export function applyPreset(preset: Preset, options: KitCssOptions = {}): void {
+  choosePreset(preset, options)
   if (typeof document === 'undefined') {
     return
   }
@@ -127,7 +137,7 @@ export function applyPreset(preset: Preset, options: CssOptions = {}): void {
   document.documentElement.dataset.preset = preset.name
 }
 
-export const current: { preset: Preset, css: CssOptions } = shallowReactive({ preset: material, css: {} })
+export const current: { preset: Preset, css: KitCssOptions } = shallowReactive({ preset: material, css: {} })
 
 export function useT(): Translator['t'] {
   const config = useConfig()

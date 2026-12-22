@@ -60,6 +60,7 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { useFloating } from '../composables/floating.ts'
 import { inlineStep } from '../composables/direction.ts'
 import type { Placement } from '../composables/floating.ts'
+import { useScopeAttrs } from '../composables/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Glyph from './Glyph.vue'
@@ -82,6 +83,7 @@ defineSlots<{
 }>()
 
 const part = usePart('menu', props)
+const themeAttrs = useScopeAttrs()
 const id = useId()
 const open = ref(false)
 const root = ref<HTMLElement>()
@@ -281,7 +283,7 @@ defineExpose({ show, close, open })
           v-if="open"
           :id="id"
           ref="popup"
-          v-bind="part('popup')"
+          v-bind="{ ...themeAttrs, ...part('popup') }"
           :class="part.styled('m-menu-popup')"
           role="menu"
           :aria-label="label"

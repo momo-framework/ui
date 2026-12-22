@@ -5,6 +5,7 @@ import { useT } from '../config.ts'
 import { useToast } from '../composables/toast.ts'
 import { useTopLayer } from '../composables/top-layer.ts'
 import { keepReachable } from '../composables/inert.ts'
+import { useScopeAttrs } from '../composables/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import * as ICON from '../icons/glyphs.ts'
@@ -23,6 +24,7 @@ const props = withDefaults(defineProps<{
 defineOptions({ inheritAttrs: false })
 
 const part = usePart('toast', props)
+const themeAttrs = useScopeAttrs()
 const t = useT()
 const { toasts, shown, dismiss, hold, release, showAtMost } = useToast()
 watch(() => props.limit, showAtMost, { immediate: true })
@@ -35,7 +37,7 @@ const mounted = useMounted()
 
 <template>
   <Teleport to="body" :disabled="!mounted">
-    <ol ref="viewport" v-bind="part('root', { placement }, $attrs)" :aria-label="t('notifications')" aria-live="polite" aria-relevant="additions">
+    <ol ref="viewport" v-bind="{ ...themeAttrs, ...part('root', { placement }, $attrs) }" :aria-label="t('notifications')" aria-live="polite" aria-relevant="additions">
       <OverlayTransition kind="toast" group :placement="placement">
         <li
           v-for="toast in shown"

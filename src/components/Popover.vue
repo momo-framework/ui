@@ -5,6 +5,7 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { useFloating } from '../composables/floating.ts'
 import type { Placement } from '../composables/floating.ts'
 import { focusable } from '../composables/focus.ts'
+import { useScopeAttrs } from '../composables/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import OverlayTransition from './OverlayTransition.vue'
@@ -25,6 +26,7 @@ defineSlots<{
 }>()
 
 const part = usePart('popover', props)
+const themeAttrs = useScopeAttrs()
 const id = useId()
 const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
@@ -64,7 +66,7 @@ const mounted = useMounted()
           v-if="open"
           :id="id"
           ref="popup"
-          v-bind="part('popup')"
+          v-bind="{ ...themeAttrs, ...part('popup') }"
           :class="part.styled('m-popover-popup')"
           role="dialog"
           :aria-labelledby="title ? `${id}-title` : undefined"

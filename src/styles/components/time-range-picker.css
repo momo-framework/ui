@@ -1,21 +1,23 @@
 @layer momo.components {
-  :is(.m-time-range-picker, .m-date-range-picker) [data-part='input'] {
+  :is(.m-time-range-picker, .m-date-range-picker)
+    :where([data-scope='time-range-picker'], [data-scope='date-range-picker'])[data-part='input'] {
     flex: 0 1 auto;
     field-sizing: content;
     min-inline-size: 5ch;
   }
   @supports not (field-sizing: content) {
-    .m-time-range-picker [data-part='input'] {
+    .m-time-range-picker :where([data-scope='time-range-picker'])[data-part='input'] {
       inline-size: 5.5ch;
     }
-    .m-time-range-picker[data-cycle='12'] [data-part='input'] {
+    .m-time-range-picker[data-cycle='12'] :where([data-scope='time-range-picker'])[data-part='input'] {
       inline-size: 8.5ch;
     }
   }
-  :is(.m-time-range-picker, .m-date-range-picker) [data-part='separator'] {
+  :is(.m-time-range-picker, .m-date-range-picker)
+    :where([data-scope='time-range-picker'], [data-scope='date-range-picker'])[data-part='separator'] {
     color: var(--m-text-muted);
   }
-  .m-time-range-picker [data-part='duration'] {
+  .m-time-range-picker :where([data-scope='time-range-picker'])[data-part='duration'] {
     padding-inline: var(--m-space-xs);
     color: var(--m-text-muted);
     font-size: var(--m-font-size-xs);

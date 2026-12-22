@@ -8,6 +8,7 @@ import { focusable, useFocusTrap } from '../composables/focus.ts'
 import { useScrollLock } from '../composables/scroll-lock.ts'
 import { useInertOutside } from '../composables/inert.ts'
 import { warnOnce } from '../composables/warn-once.ts'
+import { useScopeAttrs } from '../composables/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import OverlayTransition from './OverlayTransition.vue'
@@ -48,6 +49,7 @@ watchEffect(() => {
 })
 
 const part = usePart('dialog', props)
+const themeAttrs = useScopeAttrs()
 const t = useT()
 const id = useId()
 const panel = ref<HTMLElement>()
@@ -83,7 +85,7 @@ const order = useModalOrder(visible)
 <template>
   <Teleport to="body" :disabled="!mounted">
     <OverlayTransition :kind="position === 'center' ? 'dialog' : 'sheet'" :position="position">
-      <div v-if="open" ref="layer" v-bind="part('root', { size, position }, $attrs)" :style="{ '--_order': order }">
+      <div v-if="open" ref="layer" v-bind="{ ...themeAttrs, ...part('root', { size, position }, $attrs) }" :style="{ '--_order': order }">
         <div v-bind="part('backdrop')" aria-hidden="true" />
         <div
           ref="panel"

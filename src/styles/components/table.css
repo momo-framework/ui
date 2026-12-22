@@ -23,7 +23,7 @@
   .m-table[data-loading] > table > tbody:has(> tr[data-part='row']) {
     opacity: 0.55;
   }
-  .m-table[data-clickable] tbody tr[data-part='row']:focus-visible {
+  .m-table[data-clickable] tbody tr:where([data-scope='table'])[data-part='row']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
     outline-offset: calc(var(--m-focus-width) * -1);
   }
@@ -42,8 +42,8 @@
     font-variant-numeric: tabular-nums;
     table-layout: fixed;
   }
-  .m-table th,
-  .m-table td {
+  .m-table th:where(.m-table > table > * > tr > *),
+  .m-table td:where(.m-table > table > * > tr > *) {
     height: var(--_row);
     padding: 0 var(--m-table-cell-padding-x);
     border-block-end: var(--m-border-width) solid var(--m-table-border-color);
@@ -53,13 +53,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .m-table :is(th, thead td) {
+  .m-table :is(th, thead td):where(.m-table > table > * > tr > *) {
     background: var(--m-table-header-background);
     color: var(--m-table-header-color);
     font-size: var(--m-table-header-font-size);
     font-weight: var(--m-table-header-font-weight);
   }
-  .m-table[data-sticky] :is(th, thead td) {
+  .m-table[data-sticky] :is(th, thead td):where(.m-table > table > * > tr > *) {
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
@@ -83,27 +83,27 @@
   .m-table tr > [data-part='expand'] {
     inset-inline-end: 0;
   }
-  .m-table :is(th, td)[data-align='end'] {
+  .m-table :is(th, td):where(.m-table > table > * > tr > *)[data-align='end'] {
     text-align: end;
   }
-  .m-table :is(th, td)[data-align='center'] {
+  .m-table :is(th, td):where(.m-table > table > * > tr > *)[data-align='center'] {
     text-align: center;
   }
-  .m-table [data-part='select'] {
+  .m-table :where([data-scope='table'])[data-part='select'] {
     width: var(--m-table-select-width);
     padding-inline-end: 0;
     line-height: 0;
   }
-  .m-table [data-part='select'] > .m-checkbox {
+  .m-table :where([data-scope='table'])[data-part='select'] > .m-checkbox {
     vertical-align: middle;
   }
-  .m-table [data-part='handle'] {
+  .m-table :where([data-scope='table'])[data-part='handle'] {
     width: var(--m-table-select-width);
     padding-inline: var(--m-space-xs) 0;
     line-height: 0;
     text-align: start;
   }
-  .m-table [data-part='grip'] {
+  .m-table :where([data-scope='table'])[data-part='grip'] {
     display: inline-grid;
     place-items: center;
     width: var(--m-control-height-sm);
@@ -116,20 +116,20 @@
     cursor: grab;
     touch-action: none;
   }
-  .m-table [data-part='grip']:hover {
+  .m-table :where([data-scope='table'])[data-part='grip']:hover {
     background: var(--m-table-row-hover);
     color: var(--m-text-default);
   }
-  .m-table [data-part='grip']:focus-visible {
+  .m-table :where([data-scope='table'])[data-part='grip']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
   }
-  .m-table [data-part='expand'] {
+  .m-table :where([data-scope='table'])[data-part='expand'] {
     width: var(--m-table-select-width);
     padding-inline: 0 var(--m-space-xs);
     line-height: 0;
     text-align: end;
   }
-  .m-table [data-part='toggle'] {
+  .m-table :where([data-scope='table'])[data-part='toggle'] {
     display: inline-grid;
     place-items: center;
     width: var(--m-control-height-sm);
@@ -141,40 +141,40 @@
     color: var(--m-text-subtle);
     cursor: pointer;
   }
-  .m-table [data-part='toggle']:hover {
+  .m-table :where([data-scope='table'])[data-part='toggle']:hover {
     background: var(--m-table-row-hover);
     color: var(--m-text-default);
   }
-  .m-table [data-part='toggle']:focus-visible {
+  .m-table :where([data-scope='table'])[data-part='toggle']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
   }
-  .m-table [data-part='toggle'] > svg {
+  .m-table :where([data-scope='table'])[data-part='toggle'] > svg {
     transition: transform var(--m-motion-normal) var(--m-motion-easing);
   }
-  .m-table [data-part='toggle'][data-open] > svg {
+  .m-table :where([data-scope='table'])[data-part='toggle'][data-open] > svg {
     transform: rotate(180deg);
   }
-  .m-table [data-part='details'] {
+  .m-table :where([data-scope='table'])[data-part='details'] {
     height: auto;
     padding: var(--m-space-sm) var(--m-table-cell-padding-x) var(--m-space-md);
     white-space: normal;
   }
-  .m-table [data-part='detailsList'] {
+  .m-table :where([data-scope='table'])[data-part='detailsList'] {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
     gap: var(--m-space-sm) var(--m-space-lg);
     margin: 0;
   }
-  .m-table [data-part='detail'] > dt {
+  .m-table :where([data-scope='table'])[data-part='detail'] > dt {
     color: var(--m-text-muted);
     font-size: var(--m-font-size-sm);
   }
-  .m-table [data-part='spacer'] > td {
+  .m-table :where([data-scope='table'])[data-part='spacer'] > td {
     height: auto;
     padding: 0;
     border: 0;
   }
-  .m-table [data-part='detail'] > dd {
+  .m-table :where([data-scope='table'])[data-part='detail'] > dd {
     margin: 0;
     overflow-wrap: anywhere;
   }
@@ -182,7 +182,7 @@
     cursor: grabbing;
     user-select: none;
   }
-  .m-table[data-reordering] [data-part='grip'] {
+  .m-table[data-reordering] :where([data-scope='table'])[data-part='grip'] {
     cursor: grabbing;
   }
   .m-table:is([data-reordering], [data-settling]) tbody > tr[data-part='row'] {
@@ -224,7 +224,7 @@
       scale: none !important;
     }
   }
-  .m-table td:has(> :is(button, a, .m-button, .m-menu, .m-checkbox, .m-switch)) {
+  .m-table td:where(.m-table > table > * > tr > *):has(> :is(button, a, .m-button, .m-menu, .m-checkbox, .m-switch)) {
     overflow: clip;
     overflow-clip-margin: var(--m-space-xs);
     text-overflow: clip;
@@ -242,16 +242,16 @@
   .m-table[data-striped] tbody tr:nth-child(even) > td {
     background: var(--m-table-row-stripe);
   }
-  .m-table tbody tr[data-part='row']:hover > td {
+  .m-table tbody tr:where([data-scope='table'])[data-part='row']:hover > td {
     background: var(--m-table-row-hover);
   }
   .m-table tbody tr[data-selected] > td {
     background: var(--m-table-row-selected);
   }
-  .m-table[data-clickable] tbody tr[data-part='row'] {
+  .m-table[data-clickable] tbody tr:where([data-scope='table'])[data-part='row'] {
     cursor: pointer;
   }
-  .m-table [data-part='sort'] {
+  .m-table :where([data-scope='table'])[data-part='sort'] {
     display: inline-flex;
     align-items: center;
     gap: var(--m-space-xs);
@@ -265,13 +265,13 @@
     font: inherit;
     cursor: pointer;
   }
-  .m-table [data-part='sort']:hover {
+  .m-table :where([data-scope='table'])[data-part='sort']:hover {
     color: var(--m-text-default);
   }
-  .m-table [data-part='sort']:focus-visible {
+  .m-table :where([data-scope='table'])[data-part='sort']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
   }
-  .m-table > table > thead > tr > th [data-part='label'] {
+  .m-table > table > thead > tr > th :where([data-scope='table'])[data-part='label'] {
     display: inline-block;
     min-width: 0;
     max-width: 100%;
@@ -291,7 +291,7 @@
     margin-inline-start: var(--m-space-xxs);
     vertical-align: middle;
   }
-  .m-table [data-part='filter'] {
+  .m-table :where([data-scope='table'])[data-part='filter'] {
     display: inline-flex;
     padding: 2px;
     border: 0;
@@ -300,29 +300,29 @@
     color: var(--m-text-subtle);
     cursor: pointer;
   }
-  .m-table [data-part='filter']:hover {
+  .m-table :where([data-scope='table'])[data-part='filter']:hover {
     background: var(--m-surface-hover);
     color: var(--m-text-default);
   }
-  .m-table [data-part='filter'][data-active] {
+  .m-table :where([data-scope='table'])[data-part='filter'][data-active] {
     color: var(--m-primary-text);
   }
-  .m-table [data-part='filter'][data-active] path {
+  .m-table :where([data-scope='table'])[data-part='filter'][data-active] path {
     fill: currentColor;
   }
-  .m-table [data-part='filter']:focus-visible {
+  .m-table :where([data-scope='table'])[data-part='filter']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
   }
-  .m-table [data-part='sort'] > svg {
+  .m-table :where([data-scope='table'])[data-part='sort'] > svg {
     color: var(--m-text-subtle);
   }
-  .m-table [data-sorted] [data-part='sort'] {
+  .m-table [data-sorted] :where([data-scope='table'])[data-part='sort'] {
     color: var(--m-text-default);
   }
-  .m-table [data-sorted] [data-part='sort'] > svg {
+  .m-table [data-sorted] :where([data-scope='table'])[data-part='sort'] > svg {
     color: var(--m-primary-text);
   }
-  .m-table [data-part='empty'] {
+  .m-table :where([data-scope='table'])[data-part='empty'] {
     height: auto;
     padding: var(--m-space-xxl) var(--m-space-lg);
     color: var(--m-text-subtle);
