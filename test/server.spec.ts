@@ -33,7 +33,22 @@ describe('hydration', () => {
     install(server, { preset: false })
     const html = await withoutPage(() => renderToString(server))
     expect(html).toContain('Phone')
-    expect(html).not.toContain('data-part="toggle"')
+    expect(html).toContain('@container')
+    expect(html).not.toMatch(/<style>[^<]*[&"][^<]*<\/style>/)
+  })
+
+  it('draws every width of a table on the server, without a step no width reaches', async () => {
+    const html = async (props: object) => {
+      const server = createSSRApp(defineComponent({ render: () => h(DataTable as Component, { rows: [{ id: 1 }], rowKey: 'id', ...props }) }))
+      install(server, { preset: false })
+      return withoutPage(() => renderToString(server))
+    }
+    const steps = (text: string) => [...text.matchAll(/@container ([^{]+) \{/g)].map(found => found[1])
+    expect(steps(await html({ columns: [{ key: 'id', label: 'Id' }, { key: 'a', label: 'A', width: '2rem', priority: 2 }, { key: 'b', label: 'B', width: '1rem', priority: 1 }] }))).toEqual(['(min-width: 11rem)', '(not (min-width: 11rem))'])
+    expect(steps(await html({ columns: [{ key: 'id', label: 'Id' }, { key: 'a', label: 'A', width: '9rem', priority: 2 }, { key: 'b', label: 'B', priority: 1 }] }))).toEqual(['(min-width: 25rem)', '(min-width: 18.5rem) and (not (min-width: 25rem))', '(not (min-width: 18.5rem))'])
+    expect(steps(await html({ columns: [{ key: 'id', label: 'Id' }, { key: 'a', label: 'A', grow: 1 }] }))).toEqual(['(min-width: 0)'])
+    expect(steps(await html({ columns: [{ key: 'id', label: 'Id' }] }))).toEqual([])
+    expect(await html({ rows: [], columns: [{ key: 'id', label: 'Id' }, { key: 'a', label: 'A', priority: 1 }] })).toContain('colspan="2"')
   })
 
   it('renders overlays in place on the server and moves them to the body after the page wakes up', async () => {

@@ -13,6 +13,7 @@ import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
 import Icon from './Icon.vue'
 import OverlayTransition from './OverlayTransition.vue'
+import ScrollBars from './ScrollBars.vue'
 import { useTopLayer } from '../composables/top-layer.ts'
 
 const props = withDefaults(defineProps<{
@@ -104,7 +105,7 @@ const order = useModalOrder(visible)
               <Icon :name="ICON.x" />
             </button>
           </div>
-          <div v-bind="part('body')" @scroll.passive="scrolled = ($event.target as HTMLElement).scrollTop > 0"><slot /></div>
+          <div v-bind="part('body')" @scroll.passive="scrolled = ($event.target as HTMLElement).scrollTop > 0"><slot /><ScrollBars v-if="!part.unstyled.value" /></div>
           <div v-if="$slots.footer" v-bind="part('footer')">
             <slot name="footer" :close="() => close('button')" />
           </div>

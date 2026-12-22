@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref, useId, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
 import { useDelayedOpen } from '../composables/delay.ts'
+import { useDescription } from '../composables/description.ts'
 import { useDismiss } from '../composables/dismiss.ts'
+import { focusable, focusShown } from '../composables/focus.ts'
 import { useMounted } from '../composables/mounted.ts'
 import { useFloating } from '../composables/floating.ts'
 import type { Placement } from '../composables/floating.ts'
@@ -32,15 +34,63 @@ const anchor = ref<HTMLElement>()
 const card = ref<HTMLElement>()
 const { style, placement: side } = useFloating(anchor, card, open, () => ({ topLayer: !part.unstyled.value, placement: props.placement, offset: 8 }))
 const { later, close, cancel: stay } = useDelayedOpen(open, () => props.disabled)
-const show = () => later(true, props.openDelay)
-const hide = () => later(false, props.closeDelay)
-const hover = (event: PointerEvent) => event.pointerType !== 'touch' && show()
-const leave = (event: FocusEvent) => !card.value?.contains(event.relatedTarget as Node | null) && hide()
-useDismiss(open, () => [anchor.value, card.value], close, { outside: false })
+const within = (target: EventTarget | null) => [anchor.value, card.value].some(element => element?.contains(target as Node | null))
+let pointed = false
+let focused = false
+let returning = false
 
-watch(() => props.disabled, value => value && close())
+const release = () => pointed || focused || later(false, props.closeDelay)
 
-onMounted(() => anchor.value?.firstElementChild?.setAttribute('aria-describedby', id))
+function pointer(event: PointerEvent): void {
+  if (event.pointerType !== 'touch') {
+    pointed = true
+    later(true, props.openDelay)
+  }
+}
+
+function pointerInside(): void {
+  pointed = true
+  stay()
+}
+
+function pointerGone(): void {
+  pointed = false
+  release()
+}
+
+function focus(event: FocusEvent): void {
+  if (!returning && focusShown(event)) {
+    focused = true
+    later(true, props.openDelay)
+  }
+}
+
+function focusInside(): void {
+  focused = true
+  stay()
+}
+
+function focusGone(event: FocusEvent): void {
+  if (!within(event.relatedTarget)) {
+    focused = false
+    release()
+  }
+}
+
+function dismiss(): void {
+  if (card.value?.contains(document.activeElement)) {
+    returning = true
+    focusable(anchor.value as HTMLElement)[0]?.focus()
+    returning = false
+  }
+  pointed = false
+  focused = false
+  close()
+}
+
+useDismiss(open, () => [anchor.value, card.value], dismiss, { outside: false })
+useDescription(anchor, id, open, () => open.value)
+watch(() => props.disabled, value => value && dismiss())
 
 const mounted = useMounted()
 </script>
@@ -49,25 +99,25 @@ const mounted = useMounted()
   <span
     ref="anchor"
     v-bind="part('root', { open })"
-    @pointerenter="hover"
-    @pointerleave="hide"
-    @focusin="show"
-    @focusout="leave"
+    @pointerenter="pointer"
+    @pointerleave="pointerGone"
+    @focusin="focus"
+    @focusout="focusGone"
   >
     <slot />
     <Teleport to="body" :disabled="!mounted">
       <OverlayTransition kind="popover" :placement="side">
         <div
-          v-show="open"
+          v-if="open"
           :id="id"
           ref="card"
           v-bind="part('content')"
           :class="part.styled('m-hover-card-content')"
           :style="{ ...style, width }"
-          @pointerenter="stay"
-          @pointerleave="hide"
-          @focusin="stay"
-          @focusout="leave"
+          @pointerenter="pointerInside"
+          @pointerleave="pointerGone"
+          @focusin="focusInside"
+          @focusout="focusGone"
         >
           <slot name="content" />
         </div>

@@ -161,3 +161,28 @@ describe('locales', () => {
     }
   })
 })
+
+const NATIVE_SCROLL: Record<string, string> = {
+  'components/textarea.css': 'a textarea holds no child for the bar',
+  'components/tabs.css': 'the bar is hidden, the tabs scroll to the chosen one',
+  'components/carousel.css': 'the bar is hidden, the buttons and dots move the slides',
+  'components/app-shell.css': 'the body of a panel given to the aside slot, the shell does not draw it',
+}
+
+const HOSTS: Record<string, string[]> = {
+  'components/scroll-area.css': ['ScrollArea.vue'],
+  'components/dialog.css': ['Dialog.vue'],
+  'components/select.css': ['Select.vue', 'Combobox.vue', 'Menu.vue'],
+  'components/command-palette.css': ['CommandPalette.vue'],
+  'components/table.css': ['DataTable.vue'],
+  'components/tree.css': ['Tree.vue'],
+}
+
+describe('scrolling places of the kit', () => {
+  it('draw the bar over the content, or say why the native one stays', () => {
+    const scrolling = sheets.filter(sheet => /overflow(-[a-z]+)?:\s*(auto|scroll)/.test(sheet.css)).map(sheet => sheet.file).sort()
+    expect(scrolling).toEqual([...Object.keys(NATIVE_SCROLL), ...Object.keys(HOSTS)].sort())
+    const bare = Object.values(HOSTS).flat().filter(file => !components.find(component => component.file === file)!.source.includes('<ScrollBars '))
+    expect(bare).toEqual([])
+  })
+})

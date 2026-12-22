@@ -1,45 +1,35 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useOverflow } from '../composables/overflow.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
+import ScrollBars from './ScrollBars.vue'
+import type { ScrollBarsType } from './ScrollBars.vue'
 
 const props = withDefaults(defineProps<{
   orientation?: 'vertical' | 'horizontal' | 'both'
   maxHeight?: string
-  scrollbar?: 'thin' | 'hidden' | 'native'
+  scrollbar?: 'overlay' | 'thin' | 'hidden' | 'native'
+  type?: ScrollBarsType
   label?: string
   as?: string
   pt?: PassThrough<'root'>
   unstyled?: boolean
-}>(), { orientation: 'vertical', scrollbar: 'thin', as: 'div' })
+}>(), { orientation: 'vertical', scrollbar: 'overlay', type: 'hover', as: 'div' })
 
 defineSlots<{ default?: () => unknown }>()
 
 const part = usePart('scroll-area', props)
 const root = useTemplateRef<HTMLElement>('root')
 const scrollable = ref(false)
-let observer: ResizeObserver
-let mutations: MutationObserver
+const overlay = computed(() => props.scrollbar === 'overlay' && !part.unstyled.value)
 
-function measure() {
-  const el = root.value as HTMLElement
-  scrollable.value = el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth
-}
-
-onMounted(() => {
-  measure()
-  observer = new ResizeObserver(measure)
-  observer.observe(root.value as HTMLElement)
-  mutations = new MutationObserver(measure)
-  mutations.observe(root.value as HTMLElement, { childList: true, subtree: true, characterData: true })
+useOverflow(() => root.value as HTMLElement, () => {
+  const element = root.value as HTMLElement
+  scrollable.value = element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth
 })
 
-onBeforeUnmount(() => {
-  observer.disconnect()
-  mutations.disconnect()
-})
-
-const classes = { thin: 'm-scrollbar', hidden: 'm-scrollbar-none', native: undefined }
+const classes = { overlay: undefined, thin: 'm-scrollbar', hidden: 'm-scrollbar-none', native: undefined }
 </script>
 
 <template>
@@ -53,5 +43,6 @@ const classes = { thin: 'm-scrollbar', hidden: 'm-scrollbar-none', native: undef
     :aria-label="label"
   >
     <slot />
+    <ScrollBars v-if="overlay" :type="type" :as="as === 'ul' || as === 'ol' ? 'li' : 'div'" />
   </component>
 </template>

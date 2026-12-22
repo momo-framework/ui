@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref, useId, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
 import { useDelayedOpen } from '../composables/delay.ts'
+import { useDescription } from '../composables/description.ts'
 import { useDismiss } from '../composables/dismiss.ts'
+import { focusShown } from '../composables/focus.ts'
 import { useMounted } from '../composables/mounted.ts'
 import { useFloating } from '../composables/floating.ts'
 import type { Placement } from '../composables/floating.ts'
@@ -29,21 +31,11 @@ const { later, close: hide, cancel: stay } = useDelayedOpen(open, () => props.di
 const show = (now = false) => later(true, now ? 0 : props.delay)
 const linger = () => later(false, GRACE)
 const hover = (event: PointerEvent) => event.pointerType !== 'touch' && show()
+const focused = (event: FocusEvent) => focusShown(event) && show(true)
 useDismiss(open, () => [anchor.value, tip.value], hide, { outside: false })
 
-const describe = () => {
-  const trigger = anchor.value?.firstElementChild
-  if (props.disabled) {
-    trigger?.removeAttribute('aria-describedby')
-    hide()
-  }
-  else {
-    trigger?.setAttribute('aria-describedby', id)
-  }
-}
-
-watch(() => props.disabled, describe)
-onMounted(describe)
+useDescription(anchor, id, open, () => !props.disabled)
+watch(() => props.disabled, value => value && hide())
 
 const mounted = useMounted()
 </script>
@@ -54,7 +46,7 @@ const mounted = useMounted()
     v-bind="part('root')"
     @pointerenter="hover"
     @pointerleave="linger"
-    @focusin="show(true)"
+    @focusin="focused"
     @focusout="hide"
   >
     <slot />

@@ -381,7 +381,7 @@ describe('Escape inside a dialog', () => {
       template: `<MDialog v-model:open="open" title="Call"><Tooltip text="Mute the call"><button id="mute">Mute</button></Tooltip></MDialog>`,
     }), { attachTo: document.body })
     await tick()
-    document.getElementById('mute')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    document.getElementById('mute')!.focus()
     await tick()
     const tip = () => document.querySelector<HTMLElement>('[role="tooltip"]')!
     expect(tip().style.display).not.toBe('none')
@@ -419,7 +419,7 @@ describe('A hover card inside a dialog', () => {
     link.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
     await tick()
     expect(document.activeElement).toBe(link)
-    document.getElementById('mute')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    document.getElementById('mute')!.focus()
     await tick()
     const tip = document.querySelector<HTMLElement>('[role="tooltip"]')!
     tip.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))

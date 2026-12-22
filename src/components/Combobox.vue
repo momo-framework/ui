@@ -14,6 +14,7 @@ import { useVirtual } from '../composables/virtual.ts'
 import type { ControlSize } from '../scale.ts'
 import Input from './Input.vue'
 import type { SelectOption } from './Select.vue'
+import ScrollBars from './ScrollBars.vue'
 import Spinner from './Spinner.vue'
 import OverlayTransition from './OverlayTransition.vue'
 
@@ -237,6 +238,7 @@ const mounted = useMounted()
               <slot name="empty" :query="query">{{ t('no_results') }}</slot>
             </li>
           </ul>
+          <ScrollBars v-if="!part.unstyled.value" />
         </div>
       </OverlayTransition>
     </Teleport>

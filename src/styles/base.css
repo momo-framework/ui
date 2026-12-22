@@ -101,7 +101,7 @@ html[data-m-transition='fade']::view-transition-old(root) {
   mix-blend-mode: normal;
 }
 html[data-m-transition='fade']::view-transition-new(root) {
-  animation: m-morph-in var(--m-motion-slow) cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: m-morph-in var(--m-motion-normal) cubic-bezier(0.4, 0, 0.2, 1) both;
   mix-blend-mode: normal;
 }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { inheritFieldSize, useDraft, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import type { ControlSize } from '../scale.ts'
 import { useLang } from '../composables/locale.ts'
@@ -39,7 +39,7 @@ const props = withDefaults(defineProps<{
 const from = defineModel<DayMinute | null>('from', { default: null })
 const to = defineModel<DayMinute | null>('to', { default: null })
 
-const emit = defineEmits<{ pick: [range: { from: DayMinute, to: DayMinute }] }>()
+const emit = defineEmits<{ pick: [range: { from: DayMinute, to: DayMinute }], validity: [valid: boolean] }>()
 
 const part = usePart('time-range-picker', props)
 const field = useField(props)
@@ -64,7 +64,22 @@ const start = useTimeText(from, { cycle, locale: lang, step: () => props.step, l
 const end = useTimeText(to, { cycle, locale: lang, step: () => props.step, limits: endLimits })
 
 const reversed = computed(() => from.value !== null && to.value !== null && to.value <= from.value)
-const flagged = computed(() => field.invalid.value || start.wrong.value || end.wrong.value || reversed.value)
+const blocked = computed(() => (from.value !== null && blockedBy(startLimits(), from.value)) || (to.value !== null && blockedBy(endLimits(), to.value)))
+const flagged = computed(() => field.invalid.value || start.wrong.value || end.wrong.value || blocked.value)
+
+function trouble(): string | null {
+  const unread = [start, end].find(side => side.problem.value === 'format')
+  if (unread) {
+    return t('time_format', { pattern: unread.example.value })
+  }
+  return start.wrong.value || end.wrong.value || blocked.value ? t('out_of_range') : null
+}
+
+useDraft(trouble, () => {
+  start.restore()
+  end.restore()
+}, valid => emit('validity', valid))
+
 const length = computed(() => (from.value === null || to.value === null || reversed.value ? null : to.value - from.value))
 const total = computed(() => (length.value === null ? '' : formatDuration(length.value, lang.value)))
 const shown = (value: DayMinute | null) => (value === null ? '--:--' : formatTime(value, cycle.value, lang.value))
@@ -74,7 +89,8 @@ const startClock = computed({
   set: (value: DayMinute | null) => {
     const kept = length.value ?? props.duration
     from.value = value
-    to.value = Math.min((value as DayMinute) + kept, ceiling.value)
+    const next = Math.min((value as DayMinute) + kept, ceiling.value)
+    to.value = blockedBy(endLimits(), next) ? null : next
   },
 })
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { inheritFieldSize, useDraft, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import type { ControlSize } from '../scale.ts'
 import { useLang } from '../composables/locale.ts'
@@ -35,6 +35,8 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<DayMinute | null>({ default: null })
 
+const emit = defineEmits<{ validity: [valid: boolean] }>()
+
 const part = usePart('time-picker', props)
 const field = useField(props)
 const ui = useDefaults('TimePicker', props, { size: 'md' as ControlSize }, inheritFieldSize())
@@ -43,8 +45,14 @@ const open = ref(false)
 const view = ref<ClockView>('hours')
 const lang = useLang(props)
 const cycle = computed(() => props.hourCycle ?? hourCycleOf(lang.value))
-const { text, wrong, example, commit, nudge } = useTimeText(model, { cycle, locale: lang, step: () => props.step, limits: () => props })
+const { text, problem, wrong, example, commit, nudge, restore } = useTimeText(model, { cycle, locale: lang, step: () => props.step, limits: () => props })
+useDraft(() => (problem.value === 'format' ? t('time_format', { pattern: example.value }) : problem.value && t('out_of_range')), restore, valid => emit('validity', valid))
 const flagged = computed(() => field.invalid.value || wrong.value)
+
+function picked(close: () => void): void {
+  restore()
+  close()
+}
 
 function opened(value: boolean): void {
   open.value = value
@@ -84,7 +92,7 @@ function opened(value: boolean): void {
           </button>
         </template>
         <template #default="{ close }">
-          <Clock v-model="model" v-model:view="view" :min="min" :max="max" :step="step" :hour-cycle="cycle" :locale="lang" :unavailable="unavailable" autofocus @pick="close()" />
+          <Clock v-model="model" v-model:view="view" :min="min" :max="max" :step="step" :hour-cycle="cycle" :locale="lang" :unavailable="unavailable" autofocus @pick="picked(close)" />
         </template>
       </Popover>
     </span>

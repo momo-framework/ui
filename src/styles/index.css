@@ -13,6 +13,7 @@
 @import './components/app-shell.css';
 @import './components/aspect-ratio.css';
 @import './components/scroll-area.css';
+@import './components/scroll-bars.css';
 @import './components/icon.css';
 @import './components/button.css';
 @import './components/field.css';

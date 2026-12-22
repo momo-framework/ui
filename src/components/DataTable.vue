@@ -1,16 +1,18 @@
 <script setup lang="ts" generic="Row extends object, Key extends string | number = string | number">
 import { useEnterMotion } from '../motion/enter.ts'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useConfig, useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import { useRowDrag } from './DataTable.drag.ts'
+import { fitting, layoutsOf, minWidthOf, unmeasuredStyles, widthsOf } from './DataTable.layout.ts'
 import type { PassThrough } from '../pt.ts'
 import Checkbox from './Checkbox.vue'
 import { ICON } from '../icons/lucide.ts'
 import Icon from './Icon.vue'
 import Menu from './Menu.vue'
 import type { MenuItem } from './Menu.vue'
+import ScrollBars from './ScrollBars.vue'
 import Skeleton from './Skeleton.vue'
 import VisuallyHidden from './VisuallyHidden.vue'
 
@@ -20,6 +22,8 @@ export interface Column<R> {
   sortable?: boolean
   align?: 'start' | 'center' | 'end'
   width?: string
+  min?: string
+  grow?: number
   hideLabel?: boolean
   priority?: number
   filter?: ColumnFilter
@@ -51,7 +55,7 @@ const props = withDefaults(defineProps<{
   reorderable?: boolean
   virtual?: boolean
   label?: string
-  pt?: PassThrough<'root' | 'table' | 'head' | 'headerRow' | 'header' | 'sort' | 'filter' | 'body' | 'row' | 'cell' | 'select' | 'handle' | 'grip' | 'empty' | 'loading' | 'expand' | 'toggle' | 'detailsRow' | 'details' | 'detailsList' | 'detail' | 'spacer'>
+  pt?: PassThrough<'root' | 'table' | 'head' | 'headerRow' | 'header' | 'label' | 'sort' | 'filter' | 'body' | 'row' | 'cell' | 'select' | 'handle' | 'grip' | 'empty' | 'loading' | 'expand' | 'toggle' | 'detailsRow' | 'details' | 'detailsList' | 'detail' | 'spacer'>
   unstyled?: boolean
 }>(), { selectable: 'none', sorting: 'local', density: 'normal', loadingRows: 5 })
 
@@ -108,8 +112,8 @@ const shown = computed(() => {
   })
 })
 
-const SIDE = 2.5
-const DEFAULT_WIDTH = 8
+const id = useId()
+const measured = ref(false)
 const root = useTemplateRef<HTMLElement>('root')
 const room = ref(Number.POSITIVE_INFINITY)
 const scrolls = ref(false)
@@ -117,11 +121,13 @@ const expanded = shallowRef<Key[]>([])
 let watcher: ResizeObserver | undefined
 
 onMounted(() => {
+  const element = root.value as HTMLElement
+  measured.value = true
+  room.value = element.clientWidth || room.value
   if (typeof ResizeObserver === 'undefined') {
     return
   }
-  const element = root.value as HTMLElement
-  const table = element.firstElementChild as Element
+  const table = element.querySelector('table') as Element
   watcher = new ResizeObserver((entries) => {
     const frame = entries.find(entry => entry.target !== table)
     room.value = frame ? frame.contentRect.width : room.value
@@ -133,43 +139,40 @@ onMounted(() => {
 
 onBeforeUnmount(() => watcher?.disconnect())
 
-function rems(width: string | undefined): number {
-  if (width?.endsWith('rem')) {
-    return parseFloat(width)
-  }
-  if (width?.endsWith('px')) {
-    return parseFloat(width) / 16
-  }
-  return DEFAULT_WIDTH
-}
-
-const hidden = computed(() => {
+const sides = computed(() => (props.selectable === 'multiple' ? 1 : 0) + (props.reorderable ? 1 : 0))
+const layouts = computed(() => layoutsOf(props.columns, sides.value))
+const layout = computed(() => {
   if (room.value === Number.POSITIVE_INFINITY) {
-    return []
+    return layouts.value[0] as (typeof layouts.value)[number]
   }
-  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-  const sides = (props.selectable === 'multiple' ? SIDE : 0) + (props.reorderable ? SIDE : 0)
-  let need = sides + props.columns.reduce((sum, column) => sum + rems(column.width), 0)
-  const gone: Column<Row>[] = []
-  for (const column of props.columns.filter(c => c.priority).sort((a, b) => (b.priority as number) - (a.priority as number))) {
-    if (need * remPx <= room.value) {
-      break
-    }
-    need += gone.length ? 0 : SIDE
-    need -= rems(column.width)
-    gone.push(column)
-  }
-  return props.columns.filter(column => gone.includes(column))
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  return fitting(layouts.value, room.value / rem)
 })
-const visible = computed(() => props.columns.filter(column => !hidden.value.includes(column)))
-const filler = computed(() => {
-  const columns = visible.value
-  if (columns.some(column => !column.width)) {
-    return undefined
+const hidden = computed(() => layout.value.gone)
+const visible = computed(() => layout.value.shown)
+const fluid = computed(() => !measured.value && props.columns.some(column => column.priority || column.grow))
+const collapses = computed(() => hidden.value.length > 0 || (fluid.value && layouts.value.length > 1))
+const styles = computed(() => (fluid.value ? unmeasuredStyles(layouts.value, sides.value, id) : ''))
+const widths = computed(() => widthsOf(layout.value, sides.value, room.value === Number.POSITIVE_INFINITY ? null : `${room.value}px`))
+const minWidth = computed(() => (fluid.value ? undefined : minWidthOf(layout.value, sides.value)))
+const widthOf = (column: Column<Row>) => (fluid.value ? undefined : { width: widths.value.get(column.key) })
+const mark = (name: number | string) => (fluid.value ? `${id}-${name}` : undefined)
+
+const titled = shallowRef<Element | null>(null)
+
+function unfold(event: PointerEvent) {
+  const cell = (event.target as Element).closest<HTMLElement>('[data-part="cell"], [data-part="header"]')
+  if (cell === titled.value) {
+    return
   }
-  return (columns.find(column => column.width?.endsWith('%')) ?? columns[0])?.key
-})
-const widthOf = (column: Column<Row>) => (column.width && column.key !== filler.value ? { width: column.width } : undefined)
+  titled.value?.removeAttribute('title')
+  titled.value = null
+  const cut = cell && [cell, ...cell.querySelectorAll('[data-part="label"]')].some(element => element.scrollWidth > element.clientWidth)
+  if (cut && !cell.hasAttribute('title')) {
+    cell.title = (cell.textContent as string).trim()
+    titled.value = cell
+  }
+}
 
 function toggleDetails(row: Row) {
   const key = keyOf(row)
@@ -197,21 +200,13 @@ const chosen = computed(() => new Set(selection.value))
 const opened = computed(() => new Set(expanded.value))
 const allSelected = computed(() => keys.value.length > 0 && keys.value.every(k => chosen.value.has(k)))
 const someSelected = computed(() => !allSelected.value && keys.value.some(k => chosen.value.has(k)))
-const span = computed(() => visible.value.length + (props.selectable === 'multiple' ? 1 : 0) + (props.reorderable ? 1 : 0) + (hidden.value.length ? 1 : 0))
-
-const minWidth = computed(() => {
-  const parts = visible.value.map(column => column.width && !column.width.endsWith('%') ? column.width : '8rem')
-  if (hidden.value.length) {
-    parts.push('2.5rem')
-  }
-  if (props.selectable === 'multiple') {
-    parts.unshift('2.5rem')
-  }
-  if (props.reorderable) {
-    parts.unshift('2.5rem')
-  }
-  return `calc(${parts.join(' + ')})`
-})
+const tracks = computed(() => [
+  ...(props.reorderable ? ['handle'] : []),
+  ...(props.selectable === 'multiple' ? ['select'] : []),
+  ...visible.value.map((_, index) => index),
+  ...(collapses.value ? ['more'] : []),
+])
+const span = computed(() => (fluid.value ? tracks.value.length - (layouts.value.at(-1) as (typeof layouts.value)[number]).gone.length : tracks.value.length))
 
 function toggleSort(column: Column<Row>) {
   const current = sort.value?.key === column.key ? sort.value.direction : null
@@ -322,13 +317,14 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
 </script>
 
 <template>
-  <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: drag.dragging.value !== null, settling: drag.settling.value !== null, instant: drag.instant.value, scrolls })" :tabindex="scrolls ? 0 : undefined" :role="scrolls ? 'region' : undefined" :aria-label="scrolls ? label : undefined">
-    <table v-bind="part('table')" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined" :aria-rowcount="virtual ? shown.length + 1 : undefined">
+  <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: drag.dragging.value !== null, settling: drag.settling.value !== null, instant: drag.instant.value, scrolls, fluid })" :tabindex="scrolls ? 0 : undefined" :role="scrolls ? 'region' : undefined" :aria-label="scrolls ? label : undefined" @pointerover="unfold">
+    <component :is="'style'" v-if="styles">{{ styles }}</component>
+    <table v-bind="part('table')" :data-fit="fluid ? id : undefined" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined" :aria-rowcount="virtual ? shown.length + 1 : undefined">
       <colgroup>
         <col v-if="reorderable" style="width: var(--m-table-select-width)" />
         <col v-if="selectable === 'multiple'" style="width: var(--m-table-select-width)" />
-        <col v-for="column in visible" :key="column.key" :style="widthOf(column)" />
-        <col v-if="hidden.length" style="width: var(--m-table-select-width)" />
+        <col v-for="(column, index) in visible" :key="column.key" :data-col="mark(index)" :style="widthOf(column)" />
+        <col v-if="collapses" :data-col="mark('more')" style="width: var(--m-table-select-width)" />
       </colgroup>
       <thead v-bind="part('head')">
         <tr v-bind="part('headerRow')" :aria-rowindex="virtual ? 1 : undefined">
@@ -343,21 +339,22 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
               @update:model-value="toggleAll"
             />
           </th>
-          <template v-for="column in visible" :key="column.key">
-            <td v-if="!column.label && !$slots[`header-${column.key}`]" v-bind="part('header', { align: column.align ?? 'start', blank: true })" />
+          <template v-for="(column, at) in visible" :key="column.key">
+            <td v-if="!column.label && !$slots[`header-${column.key}`]" :data-col="mark(at)" v-bind="part('header', { align: column.align ?? 'start', blank: true })" />
             <th
               v-else
               v-bind="part('header', { align: column.align ?? 'start', sortable: column.sortable, sorted: sort?.key === column.key ? sort.direction : undefined, filtered: chosenOf(column).length > 0 })"
               scope="col"
+              :data-col="mark(at)"
               :aria-sort="ariaSort(column)"
             >
               <button v-if="column.sortable" v-bind="part('sort')" type="button" @click="toggleSort(column)">
-                <slot :name="`header-${column.key}`" :column="column">{{ column.label }}</slot>
+                <span v-bind="part('label')"><slot :name="`header-${column.key}`" :column="column">{{ column.label }}</slot></span>
                 <Icon :name="sort?.key === column.key ? (sort.direction === 'asc' ? ICON.chevronUp : ICON.chevronDown) : ICON.chevronsUpDown" />
               </button>
               <slot v-else :name="`header-${column.key}`" :column="column">
                 <VisuallyHidden v-if="column.hideLabel" :unstyled="unstyled">{{ column.label }}</VisuallyHidden>
-                <template v-else>{{ column.label }}</template>
+                <span v-else v-bind="part('label')">{{ column.label }}</span>
               </slot>
               <Menu v-if="column.filter" :items="filterItems(column, column.filter)" :label="t('filter_column', { column: column.label })" placement="bottom-start" :unstyled="unstyled">
                 <template #trigger="{ props: trigger }">
@@ -368,13 +365,13 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
               </Menu>
             </th>
           </template>
-          <td v-if="hidden.length" v-bind="part('expand')" />
+          <td v-if="collapses" :data-col="mark('more')" v-bind="part('expand')" />
         </tr>
       </thead>
       <tbody ref="body" v-enter="{ preset: 'fade', replay: signature }" v-bind="part('body')">
         <template v-if="loading && !settled && rows.length === 0">
           <tr v-for="n in loadingRows" :key="`loading-${n}`" v-bind="part('loading')">
-            <td v-for="c in span" :key="c" v-bind="part('cell')"><Skeleton :unstyled="unstyled" /></td>
+            <td v-for="track in tracks" :key="track" :data-col="mark(track)" v-bind="part('cell')"><Skeleton :unstyled="unstyled" /></td>
           </tr>
         </template>
         <tr v-else-if="rows.length === 0">
@@ -418,15 +415,16 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
                 />
               </td>
               <td
-                v-for="column in visible"
+                v-for="(column, at) in visible"
                 :key="column.key"
+                :data-col="mark(at)"
                 v-bind="part('cell', { align: column.align ?? 'start' })"
               >
                 <slot :name="`cell-${column.key}`" :row="row" :value="value(row, column)" :index="index">
                   <bdi>{{ value(row, column) ?? '' }}</bdi>
                 </slot>
               </td>
-              <td v-if="hidden.length" v-bind="part('expand')">
+              <td v-if="collapses" :data-col="mark('more')" v-bind="part('expand')">
                 <button
                   v-bind="part('toggle', { open: opened.has(keyOf(row)) })"
                   type="button"
@@ -458,6 +456,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
         </template>
       </tbody>
     </table>
+    <ScrollBars v-if="!part.unstyled.value" />
     <VisuallyHidden v-if="reorderable" as="p" aria-live="assertive" :unstyled="unstyled">{{ told }}</VisuallyHidden>
   </div>
 </template>

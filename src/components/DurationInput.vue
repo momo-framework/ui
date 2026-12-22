@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { inheritFieldSize, useDraft, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import { useDurationText } from './DurationInput.text.ts'
 import type { ControlSize } from '../scale.ts'
@@ -32,17 +32,23 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<number | null>({ default: null })
 
+const emit = defineEmits<{ validity: [valid: boolean] }>()
+
 const part = usePart('duration-input', props)
 const field = useField(props)
 const ui = useDefaults('DurationInput', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const t = useT()
 const lang = useLang(props)
-const { text, wrong, example, commit, nudge, show } = useDurationText(model, { step: () => props.step, locale: lang, limits: () => props })
+const { text, problem, wrong, example, commit, nudge, restore, show } = useDurationText(model, { step: () => props.step, locale: lang, limits: () => props })
+useDraft(() => (problem.value === 'format' ? t('duration_format', { example: example.value }) : problem.value && t('out_of_range')), restore, valid => emit('validity', valid))
 const flagged = computed(() => field.invalid.value || wrong.value)
 
 const items = computed<MenuItem[]>(() => props.presets
   .filter(minutes => minutes >= props.min && (props.max === undefined || minutes <= props.max))
-  .map(minutes => ({ label: show(minutes), checked: model.value === minutes, onSelect: () => void (model.value = minutes) })))
+  .map(minutes => ({ label: show(minutes), checked: model.value === minutes, onSelect: () => {
+    model.value = minutes
+    restore()
+  } })))
 </script>
 
 <template>

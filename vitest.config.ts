@@ -50,7 +50,7 @@ export default defineConfig({
       },
       {
         extends: true,
-        resolve: { alias: { vue: 'vue/dist/vue.esm-bundler.js' } },
+        resolve: { alias: [{ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' }] },
         test: {
           name: 'visual',
           include: ['test/visual/**/*.visual.ts'],

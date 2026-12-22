@@ -14,6 +14,7 @@ import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
 import { ICON } from '../icons/lucide.ts'
 import Icon from './Icon.vue'
+import ScrollBars from './ScrollBars.vue'
 import Tag from './Tag.vue'
 import OverlayTransition from './OverlayTransition.vue'
 
@@ -386,6 +387,7 @@ const mounted = useMounted()
           <div v-if="$slots.footer" v-bind="part('footer')" @pointerdown.prevent>
             <slot name="footer" :close="() => close(false)" />
           </div>
+          <ScrollBars v-if="!part.unstyled.value" />
         </div>
       </OverlayTransition>
     </Teleport>

@@ -3,9 +3,9 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-const CORE_BUDGET = 34 * 1024
-const COMPONENT_BUDGET = 6 * 1024
-const STYLES_BUDGET = 22 * 1024
+const CORE_BUDGET = 36 * 1024
+const COMPONENT_BUDGET = 6.5 * 1024
+const STYLES_BUDGET = 23 * 1024
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url))
 

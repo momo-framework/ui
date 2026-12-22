@@ -10,6 +10,7 @@ import Dialog from './Dialog.vue'
 import Glyph from './Glyph.vue'
 import Icon from './Icon.vue'
 import Kbd from './Kbd.vue'
+import ScrollBars from './ScrollBars.vue'
 import Spinner from './Spinner.vue'
 
 export interface PaletteCommand {
@@ -212,6 +213,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', global))
         </div>
       </div>
       <p v-if="found.length === 0 && !loading" v-bind="part('empty')" role="status">{{ t('no_results') }}</p>
+      <ScrollBars v-if="!part.unstyled.value" />
     </div>
     <div v-bind="part('footer')" aria-hidden="true">
       <span v-bind="part('key')"><Kbd :keys="['↑', '↓']" />{{ t('command_move') }}</span>

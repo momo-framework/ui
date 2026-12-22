@@ -1,6 +1,11 @@
-import { computed, inject, provide, useId } from 'vue'
+import { computed, inject, onBeforeUnmount, provide, useId, watch } from 'vue'
 import type { ComputedRef, InjectionKey } from 'vue'
 import type { ControlSize } from '../scale.ts'
+
+export interface FieldDraft {
+  problem: () => string | null
+  restore: () => void
+}
 
 export interface FieldContext {
   id: ComputedRef<string>
@@ -10,6 +15,7 @@ export interface FieldContext {
   required: ComputedRef<boolean>
   disabled: ComputedRef<boolean>
   size?: ComputedRef<ControlSize | undefined>
+  draft?: (draft: FieldDraft) => () => void
 }
 
 const FIELD: InjectionKey<FieldContext> = Symbol('momo-field')
@@ -30,6 +36,12 @@ export function useField(props: { id?: string | undefined, invalid?: boolean | u
     disabled: computed(() => props.disabled ?? field?.disabled.value ?? false),
     required: computed(() => props.required ?? field?.required.value ?? false),
   }
+}
+
+export function useDraft(problem: () => string | null, restore: () => void, report: (valid: boolean) => void): void {
+  const drop = inject(FIELD, null)?.draft?.({ problem, restore })
+  watch(() => problem() === null, report)
+  onBeforeUnmount(() => drop?.())
 }
 
 export function inheritFieldSize(): () => { size: ControlSize | undefined } {

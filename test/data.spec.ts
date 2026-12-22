@@ -195,6 +195,7 @@ describe('DataTable', () => {
       tr.element.getBoundingClientRect = () => ({ top: i * 40 - host.scrollTop, height: 40, bottom: i * 40 + 40 - host.scrollTop, left: 0, right: 100, width: 100, x: 0, y: i * 40, toJSON: () => ({}) })
     })
 
+    frames.length = 0
     await wrapper.find('[data-part="grip"][data-key="1"]').trigger('pointerdown', { button: 0, clientY: 20 })
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 100 }))
     frames.shift()?.(0)
@@ -375,6 +376,7 @@ describe('DataTable in a narrow place', () => {
     const { resize, disconnect } = sized()
     const wrapper = mount(DataTable<Patient>, { props: { rows, columns: wide, rowKey: 'id', selectable: 'multiple', reorderable: true }, slots: { 'cell-visits': '<template #cell-visits="{ value }">{{ value ?? "none" }} visits</template>' } })
     const headers = () => wrapper.findAll('th').map(th => th.text()).filter(Boolean)
+    await nextTick()
     expect(headers()).toEqual(['Name', 'Visits', 'Card'])
     expect(wrapper.find('[data-part="toggle"]').exists()).toBe(false)
 
@@ -384,7 +386,7 @@ describe('DataTable in a narrow place', () => {
     expect(headers()).toEqual(['Name', 'Visits'])
     await resize(250)
     expect(headers()).toEqual(['Name'])
-    expect(wrapper.find('table').attributes('style')).toContain('2.5rem')
+    expect(wrapper.find('table').attributes('style')).toContain('var(--m-table-select-width)')
 
     const toggle = wrapper.find('[data-part="toggle"]')
     expect(toggle.attributes()).toMatchObject({ 'aria-expanded': 'false', 'aria-label': 'Show the hidden columns' })
@@ -501,7 +503,67 @@ describe('narrow screens', () => {
   it('gives the table a minimum width from its columns, so the frame scrolls instead of cutting', () => {
     const wrapper = mount(DataTable, { props: { rows: [], rowKey: 'id', selectable: 'multiple', columns: [{ key: 'name', label: 'Name' }, { key: 'sum', label: 'Sum', width: '6rem' }, { key: 'note', label: 'Note', width: '30%' }] } })
 
-    expect(wrapper.find('table').attributes('style')).toContain('min-width: calc(2.5rem + 8rem + 6rem + 8rem)')
+    expect(wrapper.find('table').attributes('style')).toContain('min-width: calc(var(--m-table-select-width) + 8rem + 6rem + 8rem)')
+  })
+})
+
+describe('DataTable columns', () => {
+  const col = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('col').map(item => item.attributes('style') ?? '')
+  const wide = async (columns: Column<{ id: number }>[], width: number, props = {}) => {
+    const wrapper = mount(DataTable, { props: { rows: [{ id: 1 }], rowKey: 'id', columns, ...props } })
+    vi.spyOn(wrapper.element, 'clientWidth', 'get').mockReturnValue(width)
+    return wrapper
+  }
+
+  it('gives the free room to the columns that grow, by their shares', async () => {
+    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    const wrapper = await wide([{ key: 'id', label: 'Id', width: '80px' }, { key: 'name', label: 'Name', min: '10rem', grow: 3 }, { key: 'note', label: 'Note', grow: 1 }, { key: 'sum', label: 'Sum', min: '6rem' }], 800)
+    await nextTick()
+    const total = '80px + 10rem + 8rem + 6rem'
+    expect(col(wrapper)).toEqual(['width: 80px;', `width: calc(10rem + max(0px, 800px - (${total})) * 0.75);`, `width: calc(8rem + max(0px, 800px - (${total})) * 0.25);`, 'width: 6rem;'])
+    client.mockRestore()
+  })
+
+  it('leaves the shares to the browser until the width is known', async () => {
+    const wrapper = await wide([{ key: 'id', label: 'Id', width: '80px' }, { key: 'name', label: 'Name', grow: 1 }], 0)
+    await nextTick()
+    expect(col(wrapper)).toEqual(['width: 80px;', ''])
+  })
+
+  it('counts the smallest width of a column when it decides which one leaves', async () => {
+    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
+    const columns: Column<{ id: number }>[] = [{ key: 'id', label: 'Id', min: '10rem' }, { key: 'name', label: 'Name', min: '14rem', priority: 1 }]
+    const wrapper = await wide(columns, 400)
+    await nextTick()
+    expect(wrapper.findAll('th').map(th => th.text())).toEqual(['Id', 'Name'])
+    client.mockReturnValue(380)
+    const narrow = await wide(columns, 380)
+    await nextTick()
+    expect(narrow.findAll('th').map(th => th.text())).toEqual(['Id'])
+    client.mockRestore()
+  })
+
+  it('names the whole text of a cut cell under the pointer, and only then', async () => {
+    const wrapper = mount(DataTable, { props: { rows: [{ id: 1, name: 'Anahit' }], rowKey: 'id', columns: [{ key: 'name', label: 'Full name' }, { key: 'id', label: 'Id' }] }, slots: { 'cell-id': '<b title="own">1</b>' } })
+    const [name, id] = wrapper.findAll<HTMLElement>('td[data-part="cell"]')
+    const header = wrapper.get<HTMLElement>('th')
+    const over = (target: Element) => target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+    over(name!.element)
+    expect(name!.attributes('title')).toBeUndefined()
+    Object.defineProperty(name!.element, 'scrollWidth', { value: 300 })
+    over(wrapper.element)
+    over(name!.element)
+    over(name!.element.firstElementChild!)
+    expect(name!.attributes('title')).toBe('Anahit')
+    Object.defineProperty(header.get('[data-part="label"]').element, 'scrollWidth', { value: 300 })
+    over(header.element)
+    expect(name!.attributes('title')).toBeUndefined()
+    expect(header.attributes('title')).toBe('Full name')
+    id!.element.title = 'given'
+    Object.defineProperty(id!.element, 'scrollWidth', { value: 300 })
+    over(id!.element)
+    over(name!.element)
+    expect(id!.attributes('title')).toBe('given')
   })
 })
 

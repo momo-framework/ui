@@ -6,6 +6,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-22
+
+### Added
+
+- Overlay scroll bars: `ScrollArea`, `Dialog`, `DataTable`, `Tree`, `Menu`, `Select`, `Combobox` and `CommandPalette` draw the bar over the content, so the width of the content is the same with an overflow and without. The scrolling stays native. `ScrollArea` takes `type` (`hover`, `scroll`, `always`), the token `--m-scrollbar-inset` sets the gap around the thumb.
+- `min` and `grow` of a `DataTable` column: the free width goes to the columns that grow, by their shares.
+- `validity` event of `NumberInput`, `TimePicker`, `TimeRangePicker` and `DurationInput`. A text they cannot read is an error of the `Field` around them, and `Form` does not submit until it is corrected. A reset of the form puts the last value back into the text. `useField` contexts of an app may take the same drafts through `draft`.
+- Messages `out_of_range` and `number_format` in English, Russian and Armenian.
+
+### Changed
+
+- `scrollbar` of `ScrollArea` is `overlay` by default; `scrollbar="thin"` brings the thin native bar back.
+- The content of `HoverCard` is mounted only while the card is open: a page with 500 closed cards holds none of their content.
+- The fade of a theme or language change takes `--m-motion-normal` (200 ms in Material) instead of `--m-motion-slow`.
+
+### Fixed
+
+- `DataTable` drawn by the server hides the columns with a `priority` by container queries before the first paint, so the columns do not jump when the page wakes up.
+- A long link in a cell of `DataTable` ends with an ellipsis instead of running under the next column. Sortable headers end with an ellipsis too, and a cut cell or header shows its whole text in `title`.
+- `Tooltip` and `HoverCard` open on the focus of the keyboard only: the focus a closed menu gives back to its button no longer leaves a tooltip on the screen.
+- `Tooltip` and `HoverCard` add and remove only their own id in `aria-describedby`; the hint and the error of a field stay.
+- `HoverCard` stays open while the focus is in it, whichever way the pointer goes, and does not open again after Escape until the next hover or focus.
+- `parseTime` reads a whole text only: `abc9xyz30`, `-9:20` and `9:20 am pm` are no longer times.
+- `TimeRangePicker` keeps 24:00 at the end after a blur in the 12-hour cycle, and leaves the end empty when the moved one is `unavailable`. It is invalid when an end falls out of changed limits.
+- `parseDuration` answers `null` to a length above `Number.MAX_SAFE_INTEGER` instead of `Infinity`.
+- A `step` of zero, below zero or `NaN` no longer turns a time or a length into `NaN`: such a step counts as 5.
+- `NumberInput` reads decimals only: `0x10`, `0b10`, `1e5` and `1e999` keep the last value, stay in the field and mark it invalid instead of sending 16, 2, 100000 or `Infinity`. It reads back its own currency, percent and groups.
+
 ## [0.20.11] - 2026-12-17
 
 ### Fixed

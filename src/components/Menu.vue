@@ -24,6 +24,7 @@ import { ICON } from '../icons/lucide.ts'
 import Glyph from './Glyph.vue'
 import Icon from './Icon.vue'
 import OverlayTransition from './OverlayTransition.vue'
+import ScrollBars from './ScrollBars.vue'
 
 export interface MenuItem {
   label: string
@@ -304,6 +305,7 @@ defineExpose({ show, close, open })
               </template>
             </div>
           </template>
+          <ScrollBars v-if="!part.unstyled.value" />
         </div>
       </OverlayTransition>
     </Teleport>

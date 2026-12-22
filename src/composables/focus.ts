@@ -112,3 +112,7 @@ export function useFocusTrap(container: Ref<HTMLElement | null | undefined>, act
 
   onDispose(release)
 }
+
+export function focusShown(event: FocusEvent): boolean {
+  return (event.target as Element).matches(':focus-visible')
+}

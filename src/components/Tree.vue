@@ -8,6 +8,7 @@ import { useVirtual } from '../composables/virtual.ts'
 import type { ControlSize } from '../scale.ts'
 import { ICON } from '../icons/lucide.ts'
 import Icon from './Icon.vue'
+import ScrollBars from './ScrollBars.vue'
 
 export interface TreeNode {
   id: string
@@ -200,5 +201,6 @@ function keydown(event: KeyboardEvent, row: Row): void {
       </span>
     </li>
     <li v-if="virtualizer.after.value > 0" v-bind="part('spacer')" role="none" :style="{ height: `${virtualizer.after.value}px` }" />
+    <ScrollBars v-if="virtual && !part.unstyled.value" as="li" />
   </ul>
 </template>

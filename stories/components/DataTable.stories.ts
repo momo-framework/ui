@@ -32,6 +32,7 @@ The main screen of a CRM: a list to find a record in and to act on many at once.
 - \`sorting: 'server'\` only reports the sort through \`update:sort\` for lists paged by the API.
 - \`selectable: 'multiple'\` adds a column of boxes with "select all" that knows when only some rows are chosen.
 - A cell slot \`cell-{key}\` takes any markup: a badge, a menu, a link. A click on a control inside a row belongs to the control.
+- \`grow\` shares the free room between the columns, \`min\` is the width a column starts from.
 - Columns with a \`priority\` leave a narrow frame first; their values open under the row by the chevron at its end.
 `),
 }

@@ -4,6 +4,7 @@ import type { MaybeRefOrGetter, Ref } from 'vue'
 
 export type DayMinute = number
 export type HourCycle = 12 | 24
+export type DraftProblem = 'format' | 'range'
 
 export const DAY = 24 * 60
 
@@ -30,42 +31,33 @@ export function formatTime(minute: DayMinute, cycle: HourCycle = 24, locale = 'e
   return `${hour % 12 || 12}:${pad(minute % 60)} ${hour < 12 ? am : pm}`
 }
 
-function periodIn(text: string, locale: string): 'am' | 'pm' | null {
-  const bare = text.toLowerCase().replace(/[\s.]+/g, '')
-  const [am, pm] = periodsOf(locale).map(label => label.toLowerCase().replace(/[\s.]+/g, ''))
-  if (bare.includes(pm as string) || /\dp(m)?$/.test(bare)) {
-    return 'pm'
+const plain = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[\s\u200e\u200f\u061c.]/g, '')
+
+function periodWords(locale: string): [string, 'am' | 'pm'][] {
+  const [am, pm] = periodsOf(locale).map(plain) as [string, string]
+  const words: [string, 'am' | 'pm'][] = [[am, 'am'], [pm, 'pm'], ['am', 'am'], ['pm', 'pm'], ['a', 'am'], ['p', 'pm']]
+  return words.sort(([a], [b]) => b.length - a.length)
+}
+
+function splitPeriod(text: string, locale: string): { clock: string, period: 'am' | 'pm' | null } {
+  const typed = text.normalize('NFKC').toLowerCase().trim()
+  const [, before = '', clock = '', after = ''] = /^(\D*)(\d(?:.*\d)?)(\D*)$/su.exec(typed) ?? []
+  const [head, tail] = [plain(before), plain(after)]
+  if (!head && !tail) {
+    return { clock: before.trim() || after.trim() ? '' : clock, period: null }
   }
-  if (bare.includes(am as string) || /\da(m)?$/.test(bare)) {
-    return 'am'
-  }
-  return null
+  const period = head && tail ? undefined : periodWords(locale).find(([word]) => word === (head || tail))?.[1]
+  return { clock: period ? clock : '', period: period ?? null }
 }
 
 export function parseTime(text: string, locale = 'en'): DayMinute | null {
-  const groups = text.match(/\d+/g)
-  if (!groups || groups.length > 2) {
+  const { clock, period } = splitPeriod(text, locale)
+  const digits = /^(\d{1,2})(?:(?:\s*[:.]\s*|\s+)(\d{1,2})|(\d{2}))?$/u.exec(clock)
+  if (!digits) {
     return null
   }
-  const digits = groups.join('')
-  let hour: number
-  let minute: number
-  if (groups.length === 2) {
-    hour = Number(groups[0])
-    minute = Number(groups[1])
-  }
-  else if (digits.length <= 2) {
-    hour = Number(digits)
-    minute = 0
-  }
-  else if (digits.length <= 4) {
-    hour = Number(digits.slice(0, -2))
-    minute = Number(digits.slice(-2))
-  }
-  else {
-    return null
-  }
-  const period = periodIn(text, locale)
+  let hour = Number(digits[1])
+  const minute = Number(digits[2] ?? digits[3] ?? 0)
   if (period) {
     if (hour < 1 || hour > 12) {
       return null
@@ -105,6 +97,10 @@ export function walk(limits: TimeLimits, start: DayMinute, by: number, end = DAY
   return null
 }
 
+export function steadyStep(step: number, fallback = 5): number {
+  return Number.isFinite(step) && step > 0 ? step : fallback
+}
+
 export function snapStep(minute: DayMinute, unit: number, direction: number): DayMinute {
   return direction > 0 ? Math.floor(minute / unit) * unit + unit : Math.ceil(minute / unit) * unit - unit
 }
@@ -118,28 +114,40 @@ export function useTimeText(
   options: { cycle: MaybeRefOrGetter<HourCycle>, locale: MaybeRefOrGetter<string>, step: MaybeRefOrGetter<number>, limits: () => TimeLimits },
 ) {
   const text = ref('')
-  const wrong = ref(false)
+  const problem = ref<DraftProblem | null>(null)
+  const wrong = computed(() => problem.value !== null)
   const show = (minute: DayMinute) => formatTime(minute, toValue(options.cycle), toValue(options.locale))
   const example = computed(() => show(9 * 60 + 30))
 
-  watch([model, () => toValue(options.cycle), () => toValue(options.locale)], () => {
+  function restore(): void {
     text.value = model.value === null ? '' : show(model.value)
-    wrong.value = false
-  }, { immediate: true })
+    problem.value = null
+  }
+
+  watch([model, () => toValue(options.cycle), () => toValue(options.locale)], restore, { immediate: true })
+
+  function read(typed: string): DayMinute | null {
+    if (model.value !== null && typed === show(model.value)) {
+      return model.value
+    }
+    const minute = parseTime(typed, toValue(options.locale))
+    const limits = options.limits()
+    return minute === 0 && blockedBy(limits, minute) && lastMinute(limits) === DAY ? DAY : minute
+  }
 
   function commit(): void {
     const typed = text.value.trim()
     if (typed === '') {
-      wrong.value = false
+      problem.value = null
       model.value = null
       return
     }
-    const minute = parseTime(typed, toValue(options.locale))
+    const minute = read(typed)
     if (minute === null || blockedBy(options.limits(), minute)) {
-      wrong.value = true
+      problem.value = minute === null ? 'format' : 'range'
       return
     }
-    wrong.value = false
+    problem.value = null
     model.value = minute
     text.value = show(minute)
   }
@@ -151,7 +159,7 @@ export function useTimeText(
     }
     event.preventDefault()
     const limits = options.limits()
-    const unit = event.shiftKey ? 60 : toValue(options.step)
+    const unit = event.shiftKey ? 60 : steadyStep(toValue(options.step))
     const end = lastMinute(limits)
     const start = model.value === null ? (direction > 0 ? limits.min ?? 0 : Math.min(limits.max ?? end, end)) : snapStep(model.value, unit, direction)
     const next = walk(limits, start, direction * unit, end)
@@ -160,5 +168,5 @@ export function useTimeText(
     }
   }
 
-  return { text, wrong, example, commit, nudge }
+  return { text, problem, wrong, example, commit, nudge, restore }
 }

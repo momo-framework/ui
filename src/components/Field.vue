@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useEnterMotion } from '../motion/enter.ts'
-import { computed, ref, useId } from 'vue'
+import { computed, ref, shallowReactive, useId } from 'vue'
 import { useT } from '../config.ts'
 import { provideField } from '../composables/field.ts'
+import type { FieldDraft } from '../composables/field.ts'
 import { firstProblem, useForm } from '../composables/form.ts'
 import type { Rule } from '../composables/form.ts'
 import { usePart } from '../pt.ts'
@@ -43,8 +44,10 @@ const touched = ref(false)
 const root = ref<HTMLElement>()
 const disabled = computed(() => props.disabled ?? form?.disabled.value ?? false)
 const value = computed(() => (props.value === undefined && props.name ? form?.values.value?.[props.name] : props.value))
-const problem = computed(() => (form && !disabled.value ? firstProblem(value.value, props.rules ?? NO_RULES, props.required, t('fill_in')) : null))
-const shown = computed(() => props.error || ((touched.value || form?.submitted.value) ? problem.value : null))
+const drafts = shallowReactive(new Set<FieldDraft>())
+const unread = computed(() => (disabled.value ? null : [...drafts].map(draft => draft.problem()).find(Boolean) ?? null))
+const problem = computed(() => unread.value ?? (form && !disabled.value ? firstProblem(value.value, props.rules ?? NO_RULES, props.required, t('fill_in')) : null))
+const shown = computed(() => props.error || unread.value || ((touched.value || form?.submitted.value) ? problem.value : null))
 const invalid = computed(() => Boolean(shown.value))
 
 function left(event: FocusEvent) {
@@ -58,7 +61,10 @@ form?.register({
   element: () => root.value,
   name: computed(() => props.name ?? props.label ?? id.value),
   problem,
-  untouch: () => (touched.value = false),
+  untouch: () => {
+    touched.value = false
+    drafts.forEach(draft => draft.restore())
+  },
 })
 const describedBy = computed(() => (invalid.value ? `${id.value}-error` : props.hint ? `${id.value}-hint` : undefined))
 
@@ -70,6 +76,10 @@ provideField({
   required: computed(() => props.required),
   disabled,
   size: computed(() => props.size),
+  draft: (draft) => {
+    drafts.add(draft)
+    return () => drafts.delete(draft)
+  },
 })
 </script>
 
