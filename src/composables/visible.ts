@@ -2,12 +2,43 @@ export function watchVisible(root: HTMLElement | undefined, selector: string, se
   if (!root || typeof IntersectionObserver === 'undefined') {
     return () => undefined
   }
+  const visible = new Set<HTMLElement>()
+  const watched = new Set<Element>()
   const observer = new IntersectionObserver((entries) => {
-    const visible = entries.filter(entry => entry.isIntersecting && entry.intersectionRatio > 0.6).map(entry => entry.target as HTMLElement)
-    if (visible.length > 0) {
-      seen(visible)
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.intersectionRatio > 0.6) {
+        visible.add(entry.target as HTMLElement)
+      }
+      else {
+        visible.delete(entry.target as HTMLElement)
+      }
+    }
+    const order = [...root.querySelectorAll<HTMLElement>(selector)].filter(element => visible.has(element))
+    if (order.length > 0) {
+      seen(order)
     }
   }, { root, threshold: [0.6] })
-  root.querySelectorAll(selector).forEach(element => observer.observe(element))
-  return () => observer.disconnect()
+  const sync = () => {
+    const now = new Set(root.querySelectorAll(selector))
+    now.forEach((element) => {
+      if (!watched.has(element)) {
+        watched.add(element)
+        observer.observe(element)
+      }
+    })
+    watched.forEach((element) => {
+      if (!now.has(element)) {
+        watched.delete(element)
+        visible.delete(element as HTMLElement)
+        observer.unobserve(element)
+      }
+    })
+  }
+  sync()
+  const mutations = new MutationObserver(sync)
+  mutations.observe(root, { childList: true, subtree: true })
+  return () => {
+    observer.disconnect()
+    mutations.disconnect()
+  }
 }

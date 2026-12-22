@@ -18,15 +18,19 @@ const page = defineModel<number>('page', { default: 1 })
 const part = usePart('pagination', props)
 const t = useT()
 
-const pages = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
+const whole = (value: number, fallback: number) => (Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : fallback)
+const total = computed(() => whole(props.total, 0))
+const size = computed(() => whole(props.pageSize, 0) || 20)
+const siblings = computed(() => whole(props.siblings, 1))
+const pages = computed(() => Math.max(1, Math.ceil(total.value / size.value)))
 const current = computed(() => Math.min(pages.value, Math.max(1, Math.trunc(page.value) || 1)))
-const from = computed(() => (props.total === 0 ? 0 : (current.value - 1) * props.pageSize + 1))
-const to = computed(() => Math.min(props.total, current.value * props.pageSize))
+const from = computed(() => (total.value === 0 ? 0 : (current.value - 1) * size.value + 1))
+const to = computed(() => Math.min(total.value, current.value * size.value))
 
 const items = computed<(number | 'gap')[]>(() => {
   const last = pages.value
-  const start = Math.max(2, current.value - props.siblings)
-  const end = Math.min(last - 1, current.value + props.siblings)
+  const start = Math.max(2, current.value - siblings.value)
+  const end = Math.min(last - 1, current.value + siblings.value)
   const out: (number | 'gap')[] = [1]
   if (start > 2) {
     out.push(start === 3 ? 2 : 'gap')

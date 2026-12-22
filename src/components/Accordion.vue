@@ -50,6 +50,9 @@ function onKey(event: KeyboardEvent) {
   }
   const triggers = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>(':scope > * > [data-part="heading"] > [data-part="trigger"]:not(:disabled)')]
   const at = triggers.indexOf(target as HTMLButtonElement)
+  if (at < 0) {
+    return
+  }
   const moves: Record<string, number> = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: triggers.length - 1 }
   const next = moves[event.key]
   if (next === undefined) {

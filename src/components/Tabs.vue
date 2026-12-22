@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="V extends string | number">
 import { useEnterMotion } from '../motion/enter.ts'
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import { vRipple } from '../directives/ripple.ts'
 import { inlineStep } from '../composables/direction.ts'
 import { usePart } from '../pt.ts'
@@ -29,7 +29,12 @@ defineSlots<{
 const part = usePart('tabs', props)
 const vEnter = useEnterMotion(() => part.unstyled.value)
 const id = useId()
-const tabId = (value: V) => `${id}-tab-${Math.max(0, props.items.findIndex(tab => tab.value === value))}`
+const tabId = (index: number) => `${id}-tab-${index}`
+const selectedIndex = computed(() => props.items.findIndex(tab => tab.value === model.value))
+const entry = computed(() => {
+  const selected = props.items[selectedIndex.value]
+  return selected && !selected.disabled ? selectedIndex.value : props.items.findIndex(tab => !tab.disabled)
+})
 
 function onKey(event: KeyboardEvent) {
   const enabled = props.items.filter(t => !t.disabled)
@@ -41,7 +46,7 @@ function onKey(event: KeyboardEvent) {
   if (tab) {
     event.preventDefault()
     model.value = tab.value
-    ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>(`#${CSS.escape(tabId(tab.value))}`)?.focus()
+    ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>(`#${CSS.escape(tabId(props.items.indexOf(tab)))}`)?.focus()
   }
 }
 </script>
@@ -50,8 +55,8 @@ function onKey(event: KeyboardEvent) {
   <div v-bind="part('root')">
     <div v-bind="part('list')" role="tablist" :aria-label="label" @keydown="onKey">
       <button
-        v-for="tab in items"
-        :id="tabId(tab.value)"
+        v-for="(tab, index) in items"
+        :id="tabId(index)"
         :key="String(tab.value)"
         v-bind="part('tab', { selected: tab.value === model, disabled: tab.disabled })"
         v-ripple
@@ -59,7 +64,7 @@ function onKey(event: KeyboardEvent) {
         role="tab"
         :aria-selected="tab.value === model"
         :aria-controls="$slots.default ? `${id}-panel` : undefined"
-        :tabindex="tab.value === model ? 0 : -1"
+        :tabindex="index === entry ? 0 : -1"
         :disabled="tab.disabled"
         @click="model = tab.value"
       >
@@ -67,7 +72,7 @@ function onKey(event: KeyboardEvent) {
         <span v-if="tab.count !== undefined" v-bind="part('count')">{{ tab.count }}</span>
       </button>
     </div>
-    <div v-if="$slots.default" :id="`${id}-panel`" v-enter="{ preset: 'fade', replay: model }" v-bind="part('panel')" role="tabpanel" :aria-labelledby="tabId(model)" tabindex="0">
+    <div v-if="$slots.default" :id="`${id}-panel`" v-enter="{ preset: 'fade', replay: model }" v-bind="part('panel')" role="tabpanel" :aria-labelledby="selectedIndex < 0 ? undefined : tabId(selectedIndex)" tabindex="0">
       <slot :value="model" />
     </div>
   </div>

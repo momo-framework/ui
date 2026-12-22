@@ -1,4 +1,4 @@
-import { computed, inject, onBeforeUnmount, provide, useId, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, provide, useAttrs, useId, watch } from 'vue'
 import type { ComputedRef, InjectionKey } from 'vue'
 import type { ControlSize } from '../scale.ts'
 
@@ -29,10 +29,14 @@ export function provideField(context: FieldContext): void {
 export function useField(props: { id?: string | undefined, invalid?: boolean | undefined, disabled?: boolean | undefined, required?: boolean | undefined }) {
   const field = inject(FIELD, null)
   const own = useId()
+  const attrs = useAttrs()
 
   return {
     id: computed(() => props.id ?? field?.id.value ?? own),
-    describedBy: computed(() => field?.describedBy.value),
+    describedBy: computed(() => {
+      const ids = [attrs['aria-describedby'], field?.describedBy.value].filter(Boolean).join(' ').split(/\s+/)
+      return [...new Set(ids)].join(' ') || undefined
+    }),
     labelledBy: computed(() => field?.labelledBy?.value),
     invalid: computed(() => props.invalid ?? field?.invalid.value ?? false),
     disabled: computed(() => props.disabled ?? field?.disabled.value ?? false),
