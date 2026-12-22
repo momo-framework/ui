@@ -38,17 +38,26 @@ function overridesOf(archives) {
   return lines.length ? `\noverrides:\n${lines.join('\n')}\n` : ''
 }
 
+const root = join(here, '..')
+
+function placeOf(repo) {
+  if (!repo.sha) {
+    return { url: pathToFileURL(root).href, sha: run('git', ['rev-parse', 'HEAD'], root).trim() }
+  }
+  return { url: flags.source ? pathToFileURL(resolve(flags.source, repo.folder)).href : `https://github.com/${repo.repository}.git`, sha: repo.sha }
+}
+
 function pack(repo, archives) {
-  const ready = join(packs, `${repo.name}-${repo.sha.slice(0, 12)}.tgz`)
+  const { url, sha } = placeOf(repo)
+  const ready = join(packs, `${repo.name}-${sha.slice(0, 12)}.tgz`)
   if (existsSync(ready)) {
     return ready
   }
   const folder = join(work, 'repos', repo.name)
   rmSync(folder, { recursive: true, force: true })
   mkdirSync(folder, { recursive: true })
-  const url = flags.source ? pathToFileURL(resolve(flags.source, repo.folder)).href : `https://github.com/${repo.repository}.git`
   run('git', ['init', '-q'], folder)
-  run('git', ['fetch', '-q', '--depth', '1', url, repo.sha], folder)
+  run('git', ['fetch', '-q', '--depth', '1', url, sha], folder)
   run('git', ['checkout', '-q', 'FETCH_HEAD'], folder)
   appendFileSync(join(folder, 'pnpm-workspace.yaml'), overridesOf(archives))
   run('pnpm', ['install', '--no-frozen-lockfile', '--prefer-offline'], folder)
@@ -58,7 +67,7 @@ function pack(repo, archives) {
   copyFileSync(join(packs, `momo-framework-${repo.name}-${version}.tgz`), ready)
   rmSync(join(packs, `momo-framework-${repo.name}-${version}.tgz`))
   rmSync(folder, { recursive: true, force: true })
-  console.log(`${repo.name} ${version} at ${repo.sha.slice(0, 12)}`)
+  console.log(`${repo.name} ${version} at ${sha.slice(0, 12)}`)
   return ready
 }
 

@@ -4,7 +4,7 @@
       "name": "themes",
       "folder": "themes",
       "repository": "momo-framework/ui-themes",
-      "sha": "0768000a915cf1cfdf46f882314a0c7c5516ed1a"
+      "sha": "a34155990de16c081e6a73b5cb729d96f2f62603"
     },
     {
       "name": "motion",
@@ -15,8 +15,7 @@
     {
       "name": "ui",
       "folder": "vue",
-      "repository": "momo-framework/ui",
-      "sha": "98d5067c505b1266cbb93fd0b398a9f60787de24"
+      "repository": "momo-framework/ui"
     },
     {
       "name": "nuxt",
