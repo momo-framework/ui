@@ -65,9 +65,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `decorative` of `Spinner` hides it from screen readers when a text next to it says the same.
 - `momo-ui-skills --force` replaces skill files changed by hand and keeps a copy in `.momo-ui-skills`.
 - `momo-ui-icons` draws the icons named in `src/icons.json` into `src/icons.ts`, so a package ships only the glyphs it uses. `--check` finds a file that no longer matches.
+- `@momo-framework/ui/vitals`: `watchInteractions()` measures INP at the visitors by version, route, device and kind of interaction, and names the part of the kit that was touched. No text and no value of a field is sent. `compareInteractions()` gives p75 of two releases and says when there are too few visits.
 
 ### Fixed
 
+- The server renders a `DataTable` of 10,000 rows in 150 ms instead of 198 ms, and 1,000 rows in 11 ms instead of 15 ms.
 - `AppShell` with `header="full"` gives the page its whole width below the `breakpoint`. The content used to stand in a narrow column at the end of the window.
 - `virtual` lists measure each row by its key. A table with notes of one line and of ten reaches its last row, and the rows in view stay in place on the way back. The height used to be one average for all.
 - A `DataTable` that scrolls only down can be reached and scrolled from the keyboard.

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import * as motion from '@momo-framework/motion'
 import { catalog } from '../src/catalog.ts'
 import * as dates from '../src/dates.ts'
+import * as vitals from '../src/vitals.ts'
 import * as index from '../src/index.ts'
 import * as rules from '../src/rules.ts'
 import * as times from '../src/times.ts'
@@ -11,7 +12,7 @@ import * as times from '../src/times.ts'
 const root = join(import.meta.dirname, '..')
 const skill = join(root, 'skills', 'momo-ui')
 const componentsDir = join(root, 'src', 'components')
-const kit = { ...index, ...dates, ...rules, ...times }
+const kit = { ...index, ...dates, ...rules, ...times, ...vitals }
 const own = catalog.filter(entry => entry.public && entry.entry.startsWith('.')).map(entry => entry.name).sort()
 const fileOf = (name: string) => join(root, 'src', catalog.find(entry => entry.name === name)!.entry)
 const markdownIn = (folder: string) => readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.md')).map(file => basename(file, '.md')).sort()

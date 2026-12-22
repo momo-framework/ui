@@ -151,6 +151,8 @@ import MomoUI, { Button, Dialog } from '@momo-framework/ui'
   `ConversationItem`, `DateDivider`՝ իրենց `conversation.css`-ով
 - **`@momo-framework/ui/dates`, `/times`, `/rules`.** Ամսաթվեր, ժամ և ձևերի
   կանոններ առանց Vue-ի, նաև սերվերի համար
+- **`@momo-framework/ui/vitals`.** Այցելուների մոտ չափում է, թե որքան արագ է
+  հավելվածը պատասխանում սեղմումին և ստեղնին, առանց դաշտերի արժեքների
 - **`@momo-framework/ui/catalog`.** Կոմպոնենտների ցանկը հավաքման գործիքի
   համար
 
@@ -288,6 +290,8 @@ pnpm run visual
 pnpm run storybook
 pnpm run build
 pnpm run integration
+pnpm run bench:ssr
+pnpm run bench:browser
 ```
 
 `pnpm run test`-ը աշխատեցնում է unit թեստերը happy-dom-ում և յուրաքանչյուր
@@ -311,6 +315,13 @@ props-երը, իրադարձությունները, սլոթերը, մասերը
 հետ, իսկ Vue-ով նաև ամենահին հավաքածուով, որն ընդունում են ընդլայնումները։
 `--source ..`-ը քոմիթները վերցնում է հարևան թղթապանակներից,
 `node integration/pin.mjs ..`-ը դրանց քոմիթները գրում է ֆայլի մեջ։
+
+`pnpm run bench:ssr`-ը չափում է սերվերի վրա նկարելը, `--compare <ֆայլ>`-ը
+համեմատում է այն նախորդ չափման հետ։ `pnpm run bench:browser`-ը `.bench`-ում
+գրում է, թե որ ֆայլերն է էջը բեռնում և երբ, դանդաղեցված պրոցեսորով սեղմումի և
+ստեղնի պատասխանի ժամանակը, 100 000 գրառման ոլորումը և հիշողությունը
+երկխոսության, գրաֆիկի, քարտեզի և պատկերի խմբագրի 100 բացումից հետո։
+Տարբերակների արդյունքները `bench/results`-ում են։
 
 ## Կարգավիճակ
 

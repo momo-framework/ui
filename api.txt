@@ -1298,6 +1298,14 @@ entry ./times value formatTime (minute: DayMinute, cycle?: HourCycle, locale?: s
 entry ./times value hourCycleOf (locale: string): HourCycle
 entry ./times value parseDuration (text: string, locale?: string): number | null
 entry ./times value parseTime (text: string, locale?: string): DayMinute | null
+entry ./vitals
+entry ./vitals type InteractionDevice
+entry ./vitals type InteractionKind
+entry ./vitals type InteractionReport
+entry ./vitals type InteractionShift
+entry ./vitals type InteractionWatch
+entry ./vitals value compareInteractions (before: readonly InteractionReport[], after: readonly InteractionReport[], { least }?: { least?: number; }): InteractionShift[]
+entry ./vitals value watchInteractions ({ version, route, send, share }: InteractionWatch): () => void
 part accordion item
 part accordion root
 part alert actions

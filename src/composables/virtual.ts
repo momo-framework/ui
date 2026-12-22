@@ -77,14 +77,21 @@ export function useVirtual(options: VirtualOptions) {
     return places
   })
 
-  const topAt = (index: number) => tops.value[Math.min(index, tops.value.length - 1)] as number
+  const topAt = (index: number) => {
+    const at = Math.min(index, options.count())
+    return learned.value ? tops.value[at] as number : at * guess
+  }
+
+  const rowAt = (place: number) => (learned.value
+    ? indexAt(tops.value, place)
+    : Math.min(Math.max(0, Math.floor(place / guess)), Math.max(0, options.count() - 1)))
 
   const range = computed<VirtualRange>((previous) => {
     const total = options.count()
     let next: VirtualRange = { start: 0, end: total }
     if (options.enabled()) {
-      const first = indexAt(tops.value, offset.value)
-      const last = indexAt(tops.value, offset.value + viewport.value - NOTICEABLE) + 1
+      const first = rowAt(offset.value)
+      const last = rowAt(offset.value + viewport.value - NOTICEABLE) + 1
       const shown = Math.max(0, last - first) + overscan * 2
       const start = Math.min(Math.max(0, first - overscan), Math.max(0, total - shown))
       next = { start, end: Math.min(total, start + shown) }
@@ -113,7 +120,7 @@ export function useVirtual(options: VirtualOptions) {
     }
     const familiar = drawn.filter((_, at) => was(at) > 0).length
     const resized = drawn.filter((height, at) => was(at) > 0 && Math.abs(height - was(at)) > NOTICEABLE).length
-    const anchor = Math.min(end, Math.max(start, indexAt(tops.value, Math.max(0, place))))
+    const anchor = Math.min(end, Math.max(start, rowAt(Math.max(0, place))))
     const spacer = topAt(start)
     const inside = topAt(anchor) - spacer
     if (known.size === 0 || (familiar > 1 && resized > familiar / 2)) {

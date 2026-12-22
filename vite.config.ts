@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
 const source = (path: string) => fileURLToPath(new URL(`./src/${path}.ts`, import.meta.url))
-const ENTRIES = ['index', 'all', 'catalog', 'conversation', 'dates', 'rules', 'times']
+const ENTRIES = ['index', 'all', 'catalog', 'conversation', 'dates', 'rules', 'times', 'vitals']
 
 export default defineConfig({
   plugins: [vue()],

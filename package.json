@@ -55,6 +55,10 @@
       "types": "./dist/times.d.ts",
       "import": "./dist/times.js"
     },
+    "./vitals": {
+      "types": "./dist/vitals.d.ts",
+      "import": "./dist/vitals.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles": {
       "types": "./bin/styles/index.d.mts",
@@ -86,6 +90,8 @@
     "types": "node scripts/check-types.mjs && node scripts/api.mjs --check",
     "api": "node scripts/api.mjs",
     "integration": "node integration/run.mjs",
+    "bench:ssr": "NODE_ENV=production node bench/ssr.mjs",
+    "bench:browser": "NODE_ENV=production node bench/browser.mjs",
     "test": "vitest run --coverage --project unit --project storybook",
     "visual": "vitest run --project visual && vitest run --project visual-stories",
     "visual:update": "vitest run --project visual --project visual-stories --update",

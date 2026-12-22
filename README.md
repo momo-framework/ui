@@ -146,6 +146,8 @@ The other entries:
   `ConversationItem`, `DateDivider`, with their own `conversation.css`
 - **`@momo-framework/ui/dates`, `/times`, `/rules`.** Dates, times and form
   rules without Vue, for a server too
+- **`@momo-framework/ui/vitals`.** Measures how fast the app answers a click
+  or a key at the visitors, without the values of fields
 - **`@momo-framework/ui/catalog`.** The list of components for a build tool
 
 Unstyled, with any CSS framework:
@@ -278,6 +280,8 @@ pnpm run visual
 pnpm run storybook
 pnpm run build
 pnpm run integration
+pnpm run bench:ssr
+pnpm run bench:browser
 ```
 
 `pnpm run test` runs unit tests in happy-dom and every story in Chromium with
@@ -299,6 +303,13 @@ Nuxt from the archives: from npm to the new versions, back, and on Vue also with
 the oldest kit the extensions accept. `--source ..` takes the commits from
 folders next to this one, `node integration/pin.mjs ..` writes their commits
 into the file.
+
+`pnpm run bench:ssr` measures the render on the server, `--compare <file>`
+compares it with an earlier run. `pnpm run bench:browser` writes to `.bench`
+which files a page loads and when, the time to answer a click and a key on a
+slowed processor, a scroll through 100,000 records and the memory after 100
+openings of a dialog, a chart, a map and the image editor. The results of the
+versions are in `bench/results`.
 
 ## Status
 

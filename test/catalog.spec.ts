@@ -78,9 +78,9 @@ describe('imports inside the kit', () => {
         graph.get(file)?.forEach(visit)
       }
     }
-    ;[...['dates', 'times', 'rules', 'catalog'].map(name => join(source, `${name}.ts`)), ...filesIn(join(source, 'lib'))].forEach(visit)
+    ;[...['dates', 'times', 'rules', 'vitals', 'catalog'].map(name => join(source, `${name}.ts`)), ...filesIn(join(source, 'lib'))].forEach(visit)
     expect([...reached].flatMap(file => importsOf(file).filter(path => !path.startsWith('.')))).toEqual([])
-    expect([...reached].filter(file => !/\/(?:lib|locales)\/|\/(?:dates|times|rules|catalog)\.ts$/.test(file))).toEqual([])
+    expect([...reached].filter(file => !/\/(?:lib|locales)\/|\/(?:dates|times|rules|vitals|catalog)\.ts$/.test(file))).toEqual([])
   })
 
   it('let Node lay out a month and read a date with nothing installed', () => {

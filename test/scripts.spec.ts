@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { problemsOf, reportOf, targetsOf } from '../.github/actions/release/check-pack.mjs'
 import { known } from '../.github/actions/release/state.mjs'
 import { removedFrom, sortedUnions } from '../scripts/api-lines.mjs'
+import { changeOf, percentile, summaryOf } from '../bench/numbers.mjs'
 import { compare, growth, heavyParts, overLimit } from '../scripts/sizes.mjs'
 
 describe('the release check', () => {
@@ -76,5 +77,19 @@ describe('the snapshot of the public surface', () => {
 
   it('writes the names of a union in one order', () => {
     expect(sortedUnions('Record<"b" | "a", 1> | "d" | "c" | undefined')).toBe('Record<"a" | "b", 1> | "c" | "d" | undefined')
+  })
+})
+
+describe('the numbers of the benchmarks', () => {
+  it('takes the value below which the share of the runs stays', () => {
+    const values = Array.from({ length: 45 }, (_, at) => 45 - at)
+    expect([percentile(values, 0.5), percentile(values, 0.95), percentile([], 0.5)]).toEqual([23, 43, 0])
+    expect(summaryOf([1.234, 2])).toEqual({ runs: 2, p50: 1.23, p95: 2, max: 2 })
+  })
+
+  it('compares two runs by the median', () => {
+    const run = (p50: number) => ({ runs: 1, p50, p95: p50 * 2, max: p50 * 2 })
+    expect(changeOf({ table: run(10) }, { table: run(8), tree: run(1) })).toEqual(['table: 10 / 20 → 8 / 16 ms, p50 -20%', 'tree: 1 / 2 ms, new'])
+    expect(changeOf({ table: run(10) }, { table: run(11) })).toEqual(['table: 10 / 20 → 11 / 22 ms, p50 +10%'])
   })
 })

@@ -36,6 +36,7 @@ Components, `useToast`, `useConfirm`, `useTheme`, `useShell`, `useField` and `mo
 | `@momo-framework/ui/all` | the plugin that registers every component, option `prefix` |
 | `@momo-framework/ui/conversation` | `Message`, `MessageGroup`, `ConversationItem`, `DateDivider`; styles in `conversation.css` |
 | `@momo-framework/ui/dates`, `/times`, `/rules` | functions without Vue, also for a server |
+| `@momo-framework/ui/vitals` | how fast an app answers a click in the hands of its visitors |
 | `@momo-framework/motion` | `Motion`, `MotionGroup`, `v-reveal`, `pageTransition` |
 
 Vue without Nuxt:

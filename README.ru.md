@@ -150,6 +150,8 @@ import MomoUI, { Button, Dialog } from '@momo-framework/ui'
   `ConversationItem`, `DateDivider` со своим `conversation.css`
 - **`@momo-framework/ui/dates`, `/times`, `/rules`.** Даты, время и правила
   форм без Vue, подходят и для сервера
+- **`@momo-framework/ui/vitals`.** Измеряет у посетителей, как быстро
+  приложение отвечает на клик и клавишу, без значений полей
 - **`@momo-framework/ui/catalog`.** Список компонентов для сборщика
 
 Без стилей, с любым CSS-фреймворком:
@@ -284,6 +286,8 @@ pnpm run visual
 pnpm run storybook
 pnpm run build
 pnpm run integration
+pnpm run bench:ssr
+pnpm run bench:browser
 ```
 
 `pnpm run test` гоняет unit-тесты в happy-dom и каждую историю в Chromium с
@@ -305,6 +309,13 @@ Vue и приложение на Nuxt: переход с версий из npm �
 на Vue ещё и сборка с самым старым китом, который принимают расширения.
 `--source ..` берёт коммиты из соседних папок, `node integration/pin.mjs ..`
 записывает их коммиты в файл.
+
+`pnpm run bench:ssr` замеряет отрисовку на сервере, `--compare <файл>`
+сравнивает её с прошлым прогоном. `pnpm run bench:browser` пишет в `.bench`,
+какие файлы и когда загружает страница, время ответа на клик и клавишу при
+замедленном процессоре, прокрутку 100 000 записей и память после 100 открытий
+диалога, графика, карты и редактора изображений. Результаты версий лежат в
+`bench/results`.
 
 ## Статус
 
