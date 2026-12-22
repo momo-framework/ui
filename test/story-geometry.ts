@@ -62,6 +62,10 @@ const CONTROLS = [
   ':is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)[data-size]',
 ].join(', ')
 
+const CLOSE = '.m-dialog [data-scope="dialog"][data-part="close"]'
+
+export const SUBJECTS = `.m-icon, ${CLOSE}, ${CONTROLS}`
+
 export function sizedHeights(root: ParentNode): string[] {
   const found: string[] = []
   for (const element of root.querySelectorAll(CONTROLS)) {
@@ -84,7 +88,7 @@ export function sizedHeights(root: ParentNode): string[] {
 
 export function smallCloses(root: ParentNode): string[] {
   const found: string[] = []
-  for (const element of root.querySelectorAll('.m-dialog [data-scope="dialog"][data-part="close"]')) {
+  for (const element of root.querySelectorAll(CLOSE)) {
     const box = element.getBoundingClientRect()
     if (box.width === 0) {
       continue

@@ -230,6 +230,8 @@ app.use(MomoUI, {
 весит 22,6 КБ:
 
 ```ts
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
 import { momoStyles } from '@momo-framework/ui/styles'
 
 export default defineConfig({

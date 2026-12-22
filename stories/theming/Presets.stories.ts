@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 import { kit } from '../kit.ts'
 
-const meta: Meta = { title: 'Theming/Presets side by side', tags: ['!autodocs'] }
+const meta: Meta = { title: 'Theming/Presets side by side', tags: ['!autodocs'], parameters: { fonts: 'all' } }
 export default meta
 
 export const AllPresets: StoryObj = {

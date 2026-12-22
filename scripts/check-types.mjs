@@ -20,18 +20,41 @@ const code = [
   '',
 ].join('\n')
 
+const PAGES = ['README.md', 'stories/Introduction.mdx', 'stories/Packages.mdx']
+const importsOf = snippet => [...snippet.matchAll(/from '([^']+)'|^import '([^']+)'/gm)].map(([, from, bare]) => from ?? bare)
+const snippets = PAGES.flatMap(page => [...readFileSync(page, 'utf8').matchAll(/```ts\n([\s\S]*?)```/g)].map(([, text], index) => ({ page, index, text })))
+  .filter(({ text }) => importsOf(text).length > 0 && importsOf(text).every(from => /^(vue|vite|@vitejs\/plugin-vue|@momo-framework\/(ui|themes|motion))(\/|$)/.test(from)))
+const own = createRequire(join(resolve('.'), 'package.json'))
+const lostStyles = snippets.flatMap(({ page, text }) => importsOf(text).filter(from => from.endsWith('.css')).filter((from) => {
+  try {
+    own.resolve(from)
+    return false
+  }
+  catch {
+    return true
+  }
+}).map(from => `${page}: ${from}`))
+if (lostStyles.length > 0) {
+  throw new Error(`The pages import styles that the package does not have:\n${lostStyles.join('\n')}`)
+}
+const pages = snippets.map(({ text }, index) => [`page${index}.ts`, `import type { App } from 'vue'\ndeclare const app: App\n${text}\nexport { app }\n`])
+
 rmSync(folder, { recursive: true, force: true })
 mkdirSync(join(folder, 'node_modules', dirname(name)), { recursive: true })
 symlinkSync(resolve('.'), join(folder, 'node_modules', name))
 writeFileSync(join(folder, 'package.json'), '{ "type": "module" }\n')
 writeFileSync(join(folder, 'index.ts'), code)
+writeFileSync(join(folder, 'styles.d.ts'), `declare module '*.css'\n`)
+for (const [file, text] of pages) {
+  writeFileSync(join(folder, file), text)
+}
 let failed = false
 for (const [module, moduleResolution] of [['ESNext', 'Bundler'], ['NodeNext', 'NodeNext']]) {
   const config = join(folder, `tsconfig.${moduleResolution}.json`)
-  writeFileSync(config, JSON.stringify({ compilerOptions: { target: 'ES2023', module, moduleResolution, lib: ['ES2023', 'DOM', 'DOM.Iterable'], strict: true, skipLibCheck: false, noEmit: true, types: [] }, files: ['index.ts'] }))
+  writeFileSync(config, JSON.stringify({ compilerOptions: { target: 'ES2023', module, moduleResolution, lib: ['ES2023', 'DOM', 'DOM.Iterable'], strict: true, skipLibCheck: false, noEmit: true, types: [] }, files: ['index.ts', 'styles.d.ts', ...pages.map(([file]) => file)] }))
   try {
     execFileSync(process.execPath, [tsc, '-p', config], { encoding: 'utf8' })
-    console.log(`check-types: ${moduleResolution} reads ${entries.length} entries and ${components.length} components`)
+    console.log(`check-types: ${moduleResolution} reads ${entries.length} entries, ${components.length} components and ${pages.length} examples of the docs`)
   }
   catch (error) {
     failed = true

@@ -225,6 +225,8 @@ An app that draws a few components takes the styles of those components only.
 `Button` with its spinner is 3.5 KB gzip, the whole `styles.css` is 22.6 KB:
 
 ```ts
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
 import { momoStyles } from '@momo-framework/ui/styles'
 
 export default defineConfig({

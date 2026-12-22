@@ -14,7 +14,7 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vitest/globals", "node", "vite/client"]
+    "types": ["vitest/globals", "node", "vite/client", "@momo-framework/themes/storybook/icons-module"]
   },
   "include": ["src", "test", "stories", ".storybook", "*.config.ts"]
 }

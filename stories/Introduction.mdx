@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks'
-import { Lang } from '../.storybook/docs.ts'
+import { Lang } from '@momo-framework/themes/storybook/docs'
 
 <Meta title="Introduction" />
 
@@ -33,9 +33,21 @@ the contrast, the names or the roles are wrong.
 
 ## Install
 
+Three ways to connect the kit. The smallest one takes the plugin and the components a page draws:
+
 ```sh
-pnpm add @momo-framework/ui @momo-framework/themes
+pnpm add @momo-framework/ui
 ```
+
+```ts
+import MomoUI, { Button, Dialog } from '@momo-framework/ui'
+import '@momo-framework/ui/styles.css'
+
+app.use(MomoUI)
+app.component('MButton', Button).component('MDialog', Dialog)
+```
+
+The full one registers every component as `M<Name>`, with a theme and a language:
 
 ```ts
 import MomoUI from '@momo-framework/ui/all'
@@ -54,6 +66,18 @@ export default defineNuxtConfig({
   momoUI: { preset: 'material', theme: { primary: 'teal' }, dir: 'ltr' },
 })
 ```
+
+What an app adds when it needs it:
+
+| For | Install | Styles |
+| --- | --- | --- |
+| Every component but a chat | nothing more | `@momo-framework/ui/styles.css` |
+| `Message`, `MessageGroup`, `ConversationItem`, `DateDivider` | nothing more | `@momo-framework/ui/conversation.css` |
+| Motion presets that need GSAP, `v-reveal`, `v-parallax`, `v-magnetic` | `gsap` | none |
+| Smooth scroll | `lenis` | none |
+| Fonts of a preset | the `@fontsource` packages the preset names | one CSS file per weight |
+| Icons by name | an Iconify set, such as `@iconify-json/lucide` | none |
+| Charts, maps, phones, images, Markdown, QR codes | the package from the page Packages | `styles.css` of that package |
 
 ## How the kit is built
 
@@ -107,9 +131,22 @@ Vue-компоненты для веб-приложений на Momo: CRM, ад
 
 ## Установка
 
+Подключить кит можно тремя способами. Самый маленький берёт плагин и те компоненты, которые есть на
+странице:
+
 ```sh
-pnpm add @momo-framework/ui @momo-framework/themes
+pnpm add @momo-framework/ui
 ```
+
+```ts
+import MomoUI, { Button, Dialog } from '@momo-framework/ui'
+import '@momo-framework/ui/styles.css'
+
+app.use(MomoUI)
+app.component('MButton', Button).component('MDialog', Dialog)
+```
+
+Полный регистрирует каждый компонент как `M<Name>`, с темой и языком:
 
 ```ts
 import MomoUI from '@momo-framework/ui/all'
@@ -128,6 +165,18 @@ export default defineNuxtConfig({
   momoUI: { preset: 'material', theme: { primary: 'teal' }, dir: 'ltr' },
 })
 ```
+
+Что приложение добавляет, когда это понадобится:
+
+| Для чего | Установить | Стили |
+| --- | --- | --- |
+| Все компоненты, кроме чата | больше ничего | `@momo-framework/ui/styles.css` |
+| `Message`, `MessageGroup`, `ConversationItem`, `DateDivider` | больше ничего | `@momo-framework/ui/conversation.css` |
+| Пресеты движения на GSAP, `v-reveal`, `v-parallax`, `v-magnetic` | `gsap` | нет |
+| Плавная прокрутка | `lenis` | нет |
+| Шрифты пресета | пакеты `@fontsource`, которые называет пресет | один файл CSS на начертание |
+| Иконки по имени | набор Iconify, например `@iconify-json/lucide` | нет |
+| Графики, карты, телефоны, изображения, Markdown, QR-коды | пакет со страницы «Пакеты» | `styles.css` этого пакета |
 
 ## Как устроен кит
 

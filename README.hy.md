@@ -233,6 +233,8 @@ app.use(MomoUI, {
 ոճերը։ `Button`-ն իր սպիների հետ 3,5 ԿԲ gzip է, ամբողջ `styles.css`-ը՝ 22,6 ԿԲ․
 
 ```ts
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
 import { momoStyles } from '@momo-framework/ui/styles'
 
 export default defineConfig({

@@ -1,27 +1,6 @@
-.sb-momo {
-  box-sizing: border-box;
-  min-height: 100vh;
-  padding: 1.5rem;
-  background: var(--m-surface-canvas);
-  color: var(--m-text-default);
-  font-family: var(--m-font-sans);
-  font-size: var(--m-font-size-md);
-}
-
-.sb-momo--docs { min-height: 0; }
-.sb-momo--bleed { padding: 0; }
-.sb-momo--bleed.sb-momo--docs { height: 640px; overflow: hidden; }
 .sb-momo--bleed.sb-momo--docs .m-app-shell { min-height: 640px; }
 .sb-momo--bleed.sb-momo--docs .m-app-shell > [data-part='sidebar'] { height: 640px; }
 
-.sb-row { display: flex; flex-wrap: wrap; gap: var(--m-space-sm); align-items: center; }
-.sb-stack { display: grid; gap: var(--m-space-lg); }
-.sb-stack-sm { display: grid; gap: var(--m-space-sm); }
-.sb-form { display: grid; gap: var(--m-space-lg); max-width: 26rem; }
-.sb-narrow { max-width: 40rem; }
-.sb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--m-space-lg); }
-.sb-caption { margin: 0; color: var(--m-text-subtle); font-size: var(--m-font-size-xs); font-weight: var(--m-font-weight-medium); }
-.sb-card { padding: var(--m-space-lg); border: var(--m-border-width) solid var(--m-border-subtle); border-radius: var(--m-radius-surface); background: var(--m-surface-base); }
 .sb-code { font-family: var(--m-font-mono); font-size: var(--m-font-size-xs); color: var(--m-text-muted); overflow-wrap: anywhere; }
 .sb-matrix { display: grid; grid-template-columns: max-content repeat(var(--cols, 6), max-content); gap: var(--m-space-sm) var(--m-space-md); align-items: center; }
 
