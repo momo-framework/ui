@@ -25,9 +25,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A press on the grip of a reorderable `DataTable` picks a row, a press on another grip puts it there; Escape cancels.
 - `useDraft` and `useEmptyWhen` are public, with notes.
 - Messages `range_reversed`, `carousel`, `slide_kind`, `row_picked`, `retry`, `search_failed`, `load_failed`, `chip_current`, `chip_removed` and `chips_hint` in English, Russian and Armenian.
+- `@momo-framework/ui/styles`: `momoStyles({ components: ['Button'] })` for Vite and `stylesFor(['Button'])` give the styles of the named components and of those inside them. Button with its spinner is 3.5 KB gzip, `styles.css` is 23.2 KB.
 
 ### Changed
 
+- `ThemeScope` inside a `ThemeScope` starts from the theme of the outer one and keeps its scheme and direction. It used to start from the theme of the app.
+- `css.prefix` of the plugin is gone from the types, and a value other than `m` throws: the styles read `--m-*`, so any other prefix left the kit without colours. `toCss()` of the themes package still takes a prefix for a stylesheet of your own.
+- With `reset: false` the accent, the caret and the selection of the page keep their colours; the kit sets them only on its own elements.
 - `scrollbar` of `ScrollArea` is `overlay` by default; `scrollbar="thin"` brings the thin native bar back.
 - The content of `HoverCard` is mounted only while the card is open: a page with 500 closed cards holds none of their content.
 - The fade of a theme or language change takes `--m-motion-normal` (200 ms in Material) instead of `--m-motion-slow`.
@@ -39,6 +43,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A component in a slot of another keeps its look. Rules such as `.m-table [data-part='toggle']` reached parts of a `Tree` in a cell; every rule now names the component that owns the part, and the specificity is the same.
+- Popups of `Select`, `Combobox`, `Menu`, `Popover`, `HoverCard`, `Tooltip` and `Dialog` in a `ThemeScope` keep its colours, density, scheme and direction after they move to `body`.
+- `ScrollArea` with `unstyled` takes no scrollbar class.
 - `DataTable` drawn by the server hides the columns with a `priority` by container queries before the first paint, so the columns do not jump when the page wakes up.
 - A long link in a cell of `DataTable` ends with an ellipsis instead of running under the next column. Sortable headers end with an ellipsis too, and a cut cell or header shows its whole text in `title`.
 - `Tooltip` and `HoverCard` open on the focus of the keyboard only: the focus a closed menu gives back to its button no longer leaves a tooltip on the screen.

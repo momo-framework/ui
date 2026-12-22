@@ -31,6 +31,10 @@
       "import": "./dist/icons.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./styles": {
+      "types": "./bin/styles/index.d.mts",
+      "import": "./bin/styles/index.mjs"
+    },
     "./skills": {
       "types": "./bin/skills/index.d.mts",
       "import": "./bin/skills/index.mjs"
@@ -48,7 +52,7 @@
   ],
   "scripts": {
     "dev": "pnpm storybook",
-    "build": "node scripts/build-icons.mjs --check && rm -rf dist && vite build && vue-tsc -p tsconfig.build.json && node scripts/fix-declarations.mjs && node bin/momo-ui-skills.mjs build",
+    "build": "node scripts/build-icons.mjs --check && rm -rf dist && vite build && vue-tsc -p tsconfig.build.json && node scripts/build-styles.mjs && node scripts/fix-declarations.mjs && node bin/momo-ui-skills.mjs build",
     "size": "node scripts/check-size.mjs",
     "size:update": "node scripts/check-size.mjs --update",
     "lint": "node scripts/build-icons.mjs --check && eslint . && prettier --check \"src/styles/**/*.css\"",

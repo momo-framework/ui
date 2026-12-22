@@ -204,6 +204,23 @@ app.use(MomoUI, {
 - **`prefix`, `components`.** Префикс компонентов, по умолчанию `M`, или
   `false`, чтобы ничего не регистрировать глобально
 
+Приложение с несколькими компонентами может взять стили только этих
+компонентов. `Button` со своим спиннером весит 3,5 КБ gzip, весь `styles.css`
+весит 23,2 КБ:
+
+```ts
+import { momoStyles } from '@momo-framework/ui/styles'
+
+export default defineConfig({
+  plugins: [vue(), momoStyles({ components: ['Button', 'Dialog'] })],
+})
+```
+
+Импортируется `virtual:momo-ui/styles.css` вместо
+`@momo-framework/ui/styles.css`. Компоненты внутри названных добавляются сами,
+порядок имён на результат не влияет. Без Vite `stylesFor(['Button'])`
+возвращает текст.
+
 ## Скилл для ИИ-агентов
 
 Пакет поставляет скилл `momo-ui` для Claude Code, Codex, Cursor и других

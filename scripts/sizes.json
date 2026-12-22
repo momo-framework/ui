@@ -39,7 +39,7 @@
     }
   },
   "Dialog": {
-    "gzip": 16430,
+    "gzip": 16540,
     "modules": {
       "locales/en.json.js": 4228,
       "locales/hy.json.js": 4416,
@@ -66,6 +66,7 @@
       "composables/mounted.js": 161,
       "composables/dismiss.js": 1237,
       "composables/top-layer.js": 309,
+      "composables/theme-scope.js": 372,
       "components/OverlayTransition.vue_vue_type_part.js": 1687,
       "components/OverlayTransition.js": 135,
       "composables/overflow.js": 1119,
@@ -73,12 +74,12 @@
       "components/ScrollBars.vue_vue_type_part.js": 6465,
       "components/ScrollBars.js": 114,
       "composables/inert.js": 1815,
-      "components/Dialog.vue_vue_type_part.js": 5264,
+      "components/Dialog.vue_vue_type_part.js": 5348,
       "components/Dialog.js": 102
     }
   },
   "DataTable": {
-    "gzip": 28059,
+    "gzip": 28152,
     "modules": {
       "locales/en.json.js": 4228,
       "locales/hy.json.js": 4416,
@@ -106,6 +107,7 @@
       "composables/dismiss.js": 1237,
       "composables/top-layer.js": 309,
       "composables/floating.js": 8233,
+      "composables/theme-scope.js": 372,
       "components/OverlayTransition.vue_vue_type_part.js": 1687,
       "components/OverlayTransition.js": 135,
       "composables/defaults.js": 654,
@@ -120,7 +122,7 @@
       "components/ScrollBars.geometry.js": 521,
       "components/ScrollBars.vue_vue_type_part.js": 6465,
       "components/ScrollBars.js": 114,
-      "components/Menu.vue_vue_type_part.js": 12362,
+      "components/Menu.vue_vue_type_part.js": 12443,
       "components/Menu.js": 96,
       "components/DataTable.drag.js": 6074,
       "components/DataTable.layout.js": 3807,
@@ -131,7 +133,7 @@
     }
   },
   "full install": {
-    "gzip": 90373,
+    "gzip": 90712,
     "modules": {
       "locales/en.json.js": 4228,
       "locales/hy.json.js": 4416,
@@ -142,11 +144,11 @@
       "composables/warn-once.js": 167,
       "icons/resolve.js": 2923,
       "icons/registry.js": 5872,
-      "config.js": 1689,
+      "config.js": 2023,
       "composables/theme.js": 1379,
       "icons/glyphs.js": 10121,
       "icons/lucide.js": 1136,
-      "install.js": 1640,
+      "install.js": 1608,
       "pt.js": 1391,
       "icons/system.js": 343,
       "components/Icon.vue_vue_type_part.js": 2494,
@@ -173,13 +175,14 @@
       "composables/dismiss.js": 1237,
       "composables/top-layer.js": 309,
       "composables/floating.js": 8233,
+      "composables/theme-scope.js": 436,
       "components/OverlayTransition.vue_vue_type_part.js": 1687,
       "components/OverlayTransition.js": 135,
-      "components/Popover.vue_vue_type_part.js": 2861,
+      "components/Popover.vue_vue_type_part.js": 2942,
       "components/Popover.js": 105,
       "composables/delay.js": 376,
       "composables/description.js": 917,
-      "components/Tooltip.vue_vue_type_part.js": 2382,
+      "components/Tooltip.vue_vue_type_part.js": 2463,
       "components/Tooltip.js": 105,
       "components/NavList.vue_vue_type_part.js": 16484,
       "components/NavList.js": 105,
@@ -231,11 +234,11 @@
       "components/ScrollBars.geometry.js": 521,
       "components/ScrollBars.vue_vue_type_part.js": 6467,
       "components/ScrollBars.js": 114,
-      "components/Combobox.vue_vue_type_part.js": 12064,
+      "components/Combobox.vue_vue_type_part.js": 12145,
       "components/Combobox.js": 108,
       "composables/search.js": 149,
       "composables/inert.js": 1906,
-      "components/Dialog.vue_vue_type_part.js": 5290,
+      "components/Dialog.vue_vue_type_part.js": 5374,
       "components/Dialog.js": 102,
       "components/Kbd.vue_vue_type_part.js": 823,
       "components/Kbd.js": 93,
@@ -246,7 +249,7 @@
       "components/ConfirmDialog.js": 123,
       "components/Container.vue_vue_type_part.js": 911,
       "components/Container.js": 111,
-      "components/Menu.vue_vue_type_part.js": 12368,
+      "components/Menu.vue_vue_type_part.js": 12449,
       "components/Menu.js": 96,
       "components/ContextMenu.vue_vue_type_part.js": 2017,
       "components/ContextMenu.js": 117,
@@ -287,7 +290,7 @@
       "components/Grid.js": 96,
       "components/Heading.vue_vue_type_part.js": 878,
       "components/Heading.js": 105,
-      "components/HoverCard.vue_vue_type_part.js": 3394,
+      "components/HoverCard.vue_vue_type_part.js": 3475,
       "components/HoverCard.js": 111,
       "components/List.vue_vue_type_part.js": 1854,
       "components/List.js": 96,
@@ -315,13 +318,13 @@
       "components/RadioGroup.js": 114,
       "components/Rating.vue_vue_type_part.js": 3775,
       "components/Rating.js": 102,
-      "components/ScrollArea.vue_vue_type_part.js": 1814,
+      "components/ScrollArea.vue_vue_type_part.js": 1836,
       "components/ScrollArea.js": 114,
       "components/SegmentedControl.vue_vue_type_part.js": 3654,
       "components/SegmentedControl.js": 132,
       "components/Tag.vue_vue_type_part.js": 2266,
       "components/Tag.js": 93,
-      "components/Select.vue_vue_type_part.js": 19467,
+      "components/Select.vue_vue_type_part.js": 19551,
       "components/Select.js": 102,
       "components/SelectionBar.vue_vue_type_part.js": 2171,
       "components/SelectionBar.js": 120,
@@ -347,7 +350,7 @@
       "components/Text.js": 96,
       "components/Textarea.vue_vue_type_part.js": 4153,
       "components/Textarea.js": 108,
-      "components/ThemeScope.vue_vue_type_part.js": 1461,
+      "components/ThemeScope.vue_vue_type_part.js": 1750,
       "components/ThemeScope.js": 114,
       "components/ThemeSwitcher.vue_vue_type_part.js": 3413,
       "components/ThemeSwitcher.js": 123,
@@ -361,7 +364,7 @@
       "components/TimeRangePicker.vue_vue_type_part.js": 10482,
       "components/TimeRangePicker.js": 129,
       "composables/toast.js": 3063,
-      "components/ToastViewport.vue_vue_type_part.js": 4077,
+      "components/ToastViewport.vue_vue_type_part.js": 4155,
       "components/ToastViewport.js": 123,
       "components/ToggleButton.vue_vue_type_part.js": 1683,
       "components/ToggleButton.js": 120,
@@ -372,8 +375,12 @@
       "index.js": 2807
     }
   },
+  "styles of Button": {
+    "gzip": 3526,
+    "modules": {}
+  },
   "styles.css": {
-    "gzip": 22769,
+    "gzip": 23223,
     "modules": {}
   }
 }

@@ -200,6 +200,21 @@ Options of `app.use(MomoUI, options)`:
 - **`prefix`, `components`.** The component prefix, `M` by default, or
   `false` to register nothing globally
 
+An app that draws a few components takes the styles of those components only.
+`Button` with its spinner is 3.5 KB gzip, the whole `styles.css` is 23.2 KB:
+
+```ts
+import { momoStyles } from '@momo-framework/ui/styles'
+
+export default defineConfig({
+  plugins: [vue(), momoStyles({ components: ['Button', 'Dialog'] })],
+})
+```
+
+Import `virtual:momo-ui/styles.css` instead of `@momo-framework/ui/styles.css`.
+Components inside the named ones come along, and the order of the names does
+not change the result. Outside Vite `stylesFor(['Button'])` returns the text.
+
 ## Skill for AI agents
 
 The package ships the skill `momo-ui` for Claude Code, Codex, Cursor and other

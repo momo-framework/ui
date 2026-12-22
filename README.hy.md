@@ -207,6 +207,22 @@ app.use(MomoUI, {
 - **`prefix`, `components`.** Կոմպոնենտների նախածանցը, լռելյայն `M`, կամ
   `false`՝ գլոբալ ոչինչ չգրանցելու համար
 
+Մի քանի կոմպոնենտ օգտագործող հավելվածը կարող է վերցնել միայն դրանց
+ոճերը։ `Button`-ն իր սպիների հետ 3,5 ԿԲ gzip է, ամբողջ `styles.css`-ը՝ 23,2 ԿԲ․
+
+```ts
+import { momoStyles } from '@momo-framework/ui/styles'
+
+export default defineConfig({
+  plugins: [vue(), momoStyles({ components: ['Button', 'Dialog'] })],
+})
+```
+
+Ներմուծվում է `virtual:momo-ui/styles.css`-ը `@momo-framework/ui/styles.css`-ի
+փոխարեն։ Նշված կոմպոնենտների ներսի կոմպոնենտներն ավելանում են ինքնաբերաբար,
+անունների հերթականությունը արդյունքը չի փոխում։ Առանց Vite-ի
+`stylesFor(['Button'])`-ը վերադարձնում է տեքստը։
+
 ## Սքիլ ԱԲ գործակալների համար
 
 Փաթեթում կա `momo-ui` սքիլը Claude Code-ի, Codex-ի, Cursor-ի և այլ

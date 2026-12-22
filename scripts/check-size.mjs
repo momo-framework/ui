@@ -3,6 +3,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { build } from 'vite'
+import { stylesFor } from '../bin/styles/index.mjs'
 import { compare, heavyParts, overLimit } from './sizes.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -43,8 +44,9 @@ async function measure(code) {
 }
 
 const now = Object.fromEntries(await Promise.all(Object.entries(POINTS).map(async ([name, { code }]) => [name, await measure(code)])))
+now['styles of Button'] = { gzip: gzip(stylesFor(['Button'])), modules: {} }
 now['styles.css'] = { gzip: gzip(readFileSync(join(dist, 'styles.css'))), modules: {} }
-const limits = { ...Object.fromEntries(Object.entries(POINTS).map(([name, { limit }]) => [name, limit])), 'styles.css': 23 * KB }
+const limits = { ...Object.fromEntries(Object.entries(POINTS).map(([name, { limit }]) => [name, limit])), 'styles of Button': 4 * KB, 'styles.css': 23 * KB }
 
 if (update) {
   writeFileSync(baseline, `${JSON.stringify(now, null, 2)}\n`)
