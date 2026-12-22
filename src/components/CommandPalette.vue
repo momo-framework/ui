@@ -98,6 +98,7 @@ const virtualizer = useVirtual({
   count: () => lines.value.length,
   scroller: () => list.value,
   list: () => list.value,
+  keys: () => lines.value.map(line => line.key),
   estimate: 40,
 })
 const drawn = computed(() => lines.value.slice(virtualizer.range.value.start, virtualizer.range.value.end))

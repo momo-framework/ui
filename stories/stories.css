@@ -15,6 +15,9 @@
 .sb-step > span:first-child { height: 3rem; }
 .sb-step > .sb-code { padding: var(--m-space-xs) 0; background: var(--m-surface-base); text-align: center; }
 
+.sb-thumb { padding: 0; border: 0; border-radius: var(--m-radius-control); overflow: hidden; background: none; cursor: pointer; }
+.sb-thumb:focus-visible { outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring); outline-offset: var(--m-focus-offset); }
+
 .sb-brand { display: inline-flex; align-items: center; gap: var(--m-space-sm); font-size: var(--m-font-size-lg); font-weight: var(--m-font-weight-strong); }
 .sb-brand__mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--m-radius-control); background: var(--m-primary-solid); color: var(--m-primary-contrast); font-size: var(--m-font-size-md); }
 

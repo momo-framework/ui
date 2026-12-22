@@ -25,7 +25,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 | `formatDuration`, `formatTime`, `hourCycleOf`, `parseDuration`, `parseTime`, `DayMinute`, `HourCycle` from the root | `@momo-framework/ui/times` |
 | `rules`, `Rule` from the root | `@momo-framework/ui/rules` |
 | `registerMessages(code, words)` | `messages: { [code]: words }` of the plugin |
-| `@momo-framework/ui/components/DataTable.drag`, `Glyph` and other inner files | closed; `@momo-framework/ui/components/<Name>` opens the 88 public components |
+| `@momo-framework/ui/components/DataTable.drag`, `Glyph` and other inner files | closed; `@momo-framework/ui/components/<Name>` opens the 89 public components |
+| any key in `defaults` and `pt` | only the names of the kit: `defaults: { Buton: … }` and `pt: { button: { cell: … } }` are errors of TypeScript. A component of your own joins through `interface DefaultProps` and `interface PartNames` in `declare module '@momo-framework/ui'` |
+| `v-model` of `Select` and `Accordion` typed as one value or a list | the type follows `multiple`: a list with it, one value without it, both when `multiple` is a variable |
+| `import type { SelectOption } from '@momo-framework/ui/components/Select'` | the same type from `@momo-framework/ui` |
 
 ### Changed
 
@@ -42,6 +45,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `Actions`: buttons from the items of a menu. The ones without room move into "More actions", with the same words and handlers. It works in `Toolbar`, `ButtonGroup` and a row of `Stack`.
+- `Select` and `Combobox` take records of the app: `value-key="code" label-key="name"`. The model keeps the type of the code, the slots get the record.
+- `v-model:values` of `Form` and `field('email')` in its slot bind a control by the name of the field, written once and checked by TypeScript. The form gives a new object and never writes into yours.
+- `useSubmit()`: one request at a time, the words of a failure and a retry.
+- `useUploads()`: a queue of files with progress, a cancel and a retry for each one. The app decides how a file is sent.
+- The choice of a whole result of the server: `v-model:except` of `DataTable`, `total` and `@all` of `SelectionBar`, and `useSelection()` that counts. A row unchecked after "Select all 1240" stays unchecked on the other pages.
+- `defineColumns<Row>()` checks the keys of the columns against the row and types `value` in `format`.
+- `defineDefaults()` and typed `defaults` and `pt`: the editor lists the components, their props and their parts.
+- `icon` and `trailing-icon` of `Button`. Without a text the button is square, and the kit warns when it has no `aria-label`.
+- `v-model:range` of `DateRangePicker` and `TimeRangePicker`: both ends in one object that changes once per choice.
 - The fifth argument of `useDraft` keeps the message of a control quiet while its text is still being typed; `Form` refuses the submit all the same.
 - `useToast().promise(task, { loading, success, error })` shows one card that waits and then tells the result.
 - `useConfirm({ busy: 'queue' })` keeps the next question waiting while one is open.
@@ -54,6 +67,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `AppShell` with `header="full"` gives the page its whole width below the `breakpoint`. The content used to stand in a narrow column at the end of the window.
+- `virtual` lists measure each row by its key. A table with notes of one line and of ten reaches its last row, and the rows in view stay in place on the way back. The height used to be one average for all.
+- A `DataTable` that scrolls only down can be reached and scrolled from the keyboard.
+- A `DataTable` drawn by the server keeps its columns when the page wakes up in a frame of 591.6 px. The width was rounded, so a column came and went.
 - `Combobox` tells screen readers that nothing is found, that the search failed or that the query is too short. These words were only on the screen.
 - The chosen stars of `Rating` are filled, not only coloured, and on a touch screen a score that was reset no longer keeps the stars of the last tap.
 - `SegmentedControl` stays inside a phone of 320 px with long labels: they end with an ellipsis.

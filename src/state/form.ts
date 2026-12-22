@@ -10,10 +10,23 @@ export interface FormField {
   untouch: () => void
 }
 
+export interface FieldBinding<Value> {
+  'name': string
+  'value': Value
+  'onUpdate:value': (value: Value) => void
+}
+
+export interface ControlBinding<Value> {
+  'modelValue': Value
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  'onUpdate:modelValue': (value: any) => void
+}
+
 export interface FormContext {
   submitted: Ref<boolean>
   disabled: ComputedRef<boolean>
   values: ComputedRef<Readonly<Record<string, unknown>> | undefined>
+  write: (name: string, value: unknown) => void
   register: (field: FormField) => void
 }
 

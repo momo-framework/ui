@@ -43,7 +43,7 @@
 
 ## Հնարավորություններ
 
-- 88 կոմպոնենտ, գրանցվում են որպես `M<Name>`՝ `MButton`, `MDataTable`,
+- 89 կոմպոնենտ, գրանցվում են որպես `M<Name>`՝ `MButton`, `MDataTable`,
   `MField`
 - Ոճավորված ռեժիմում `styles.css`-ը նկարում է յուրաքանչյուր կոմպոնենտ
   թոքեններից
@@ -165,7 +165,7 @@ app.use(MomoUI, {
 
 ## Կոմպոնենտներ
 
-- **Գործողություններ.** `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
+- **Գործողություններ.** `Actions`, `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
   `SegmentedControl`, `CommandPalette`, `FullscreenButton`
 - **Ձևեր.** `Field`, `Input`, `Textarea`, `PasswordInput`, `Select`,
   `Combobox`, `TagsInput`, `Checkbox`, `RadioGroup`, `Switch`, `NumberInput`,

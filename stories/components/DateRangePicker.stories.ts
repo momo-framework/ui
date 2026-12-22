@@ -66,3 +66,25 @@ export const Reversed: Story = {
   args: { to: '2026-11-02' },
   parameters: note('The end stands before the start: the field says so and keeps both dates to be corrected.'),
 }
+
+export const OneObject: Story = {
+  parameters: note('`v-model:range` keeps both ends together: `{ from, to }`, or `null` when nothing is chosen. It changes once per choice, a clear gives one `null`.'),
+  render: () => ({
+    components: kit,
+    setup() {
+      const range = ref<{ from: string | null, to: string | null } | null>({ from: '2026-11-09', to: '2026-11-13' })
+      const heard = ref(0)
+      return { range, heard }
+    },
+    template: `
+      <Stack gap="sm">
+        <Field label="Report period"><DateRangePicker v-model:range="range" clearable @update:range="heard++" /></Field>
+        <p class="sb-code">range: {{ range ?? 'null' }}, changes: {{ heard }}</p>
+      </Stack>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }))
+    await expect(canvas.getByText('range: null, changes: 1')).toBeVisible()
+  },
+}

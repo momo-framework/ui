@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string | number">
+<script setup lang="ts" generic="T extends string | number, Row extends object = object, ValueKey extends keyof Row & string = never">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { vRipple } from '../directives/ripple.ts'
@@ -8,6 +8,8 @@ import { useFloating } from '../composables/floating.ts'
 import { useDefaults } from '../state/defaults.ts'
 import { inheritFieldSize, useField } from '../state/field.ts'
 import { composing } from '../lib/keys.ts'
+import { readOptions } from '../lib/options.ts'
+import type { OptionOf, SelectOption, ValueOf } from '../lib/options.ts'
 import { useScopeAttrs } from '../state/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -15,14 +17,22 @@ import { useVirtual } from '../composables/virtual.ts'
 import type { ControlSize } from '../scale.ts'
 import Button from './Button.vue'
 import Input from './Input.vue'
-import type { SelectOption } from './Select.vue'
 import ScrollBars from './ScrollBars.vue'
 import Spinner from './Spinner.vue'
 import VisuallyHidden from './VisuallyHidden.vue'
 import OverlayTransition from './OverlayTransition.vue'
 
-const props = withDefaults(defineProps<{
+const props = withDefaults(defineProps<({
   options: SelectOption<T>[]
+  valueKey?: undefined
+  labelKey?: undefined
+  source?: (query: string, signal: AbortSignal) => Promise<SelectOption<T>[]>
+} | {
+  options: Row[]
+  valueKey: ValueKey
+  labelKey: keyof Row & string
+  source?: (query: string, signal: AbortSignal) => Promise<Row[]>
+}) & {
   loading?: boolean
   placeholder?: string
   debounce?: number
@@ -37,21 +47,23 @@ const props = withDefaults(defineProps<{
   popupWidth?: string
   virtual?: boolean
   strict?: boolean
-  source?: (query: string, signal: AbortSignal) => Promise<SelectOption<T>[]>
   unstyled?: boolean
 }>(), { debounce: 200, minLength: 1, keepQuery: true, strict: true, source: undefined, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
-const model = defineModel<T | null>({ default: null })
+type Value = ValueOf<T, Row, ValueKey>
+type Option = OptionOf<T, Row, ValueKey>
+
+const model = defineModel<Value | null>({ default: null })
 
 const query = defineModel<string>('query', { default: '' })
 
 const emit = defineEmits<{
   search: [query: string]
-  select: [option: SelectOption<T>]
+  select: [option: Option]
 }>()
 
 defineSlots<{
-  option?: (props: { option: SelectOption<T>, active: boolean }) => unknown
+  option?: (props: { option: Option, active: boolean }) => unknown
   empty?: (props: { query: string }) => unknown
   leading?: () => unknown
 }>()
@@ -73,14 +85,16 @@ const anchor = computed(() => root.value)
 const { style, placement: side } = useFloating(anchor, popup, open, () => ({ topLayer: !part.unstyled.value, placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
 useDismiss(open, () => [root.value, popup.value], () => (open.value = false))
 
-const found = shallowRef<SelectOption<T>[]>([])
+const found = shallowRef<SelectOption<T>[] | Row[]>([])
 const fetching = ref(false)
 const failed = ref(false)
 let asking: AbortController | undefined
-const options = computed(() => (props.source ? found.value : props.options))
+const given = computed(() => readOptions<T, Row>(props.source ? found.value : props.options, props.valueKey, props.labelKey))
+const choices = computed(() => given.value.options)
+const origin = (option: SelectOption<T>) => given.value.origin(option) as Option
 const busy = computed(() => props.loading || fetching.value)
 const short = computed(() => query.value.trim().length < props.minLength)
-const visible = computed(() => (short.value ? [] : options.value))
+const visible = computed(() => (short.value ? [] : choices.value))
 const told = computed(() => {
   if (!open.value) {
     return ''
@@ -91,7 +105,7 @@ const told = computed(() => {
   if (failed.value) {
     return t('search_failed')
   }
-  return busy.value || options.value.length > 0 ? '' : t('no_results')
+  return busy.value || choices.value.length > 0 ? '' : t('no_results')
 })
 const chosenLabel = ref<string | null>(null)
 const optionId = (index: number) => `${listId}-${index}`
@@ -101,6 +115,7 @@ const virtualizer = useVirtual({
   count: () => visible.value.length,
   scroller: () => popup.value,
   list: () => listbox.value,
+  keys: () => visible.value.map(option => option.value),
   estimate: 36,
 })
 const drawn = computed(() => visible.value.slice(virtualizer.range.value.start, virtualizer.range.value.end).map((option, at) => ({ option, index: virtualizer.range.value.start + at })))
@@ -125,9 +140,9 @@ async function ask(text: string): Promise<void> {
   fetching.value = true
   failed.value = false
   try {
-    const list = await source(text, own.signal)
+    const answer = await source(text, own.signal)
     if (asking === own) {
-      found.value = list
+      found.value = answer
     }
   }
   catch {
@@ -166,8 +181,8 @@ watch(query, (value) => {
   }
 })
 
-watch(options, () => {
-  active.value = short.value ? -1 : options.value.findIndex(o => !o.disabled)
+watch(choices, () => {
+  active.value = short.value ? -1 : choices.value.findIndex(o => !o.disabled)
   if (active.value >= 0) {
     virtualizer.scrollTo(active.value)
   }
@@ -190,9 +205,9 @@ function choose(option: SelectOption<T>) {
     return
   }
   clearTimeout(timer)
-  model.value = option.value
+  model.value = option.value as Value
   chosenLabel.value = props.keepQuery ? option.label : ''
-  emit('select', option)
+  emit('select', origin(option))
   open.value = false
   const next = props.keepQuery ? option.label : ''
   quiet = next !== query.value
@@ -303,7 +318,7 @@ const mounted = useMounted()
               @pointerdown.prevent
               @click="choose(option)"
             >
-              <slot name="option" :option="option" :active="index === active">
+              <slot name="option" :option="origin(option)" :active="index === active">
                 <span>
                   {{ option.label }}
                   <span v-if="option.description" v-bind="part('description')" :title="option.description">{{ option.description }}</span>
@@ -316,7 +331,7 @@ const mounted = useMounted()
               {{ t('search_failed') }}
               <Button v-bind="part('retry')" size="sm" variant="ghost" :unstyled="unstyled" @click="search(query.trim())">{{ t('retry') }}</Button>
             </li>
-            <li v-else-if="busy && options.length === 0" v-bind="part('empty')" role="presentation">{{ t('loading') }}</li>
+            <li v-else-if="busy && choices.length === 0" v-bind="part('empty')" role="presentation">{{ t('loading') }}</li>
             <li v-else-if="options.length === 0" v-bind="part('empty')" role="presentation">
               <slot name="empty" :query="query">{{ t('no_results') }}</slot>
             </li>

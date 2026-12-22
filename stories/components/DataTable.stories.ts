@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { expect, waitFor } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import type { ConcreteComponent } from 'vue'
 import { computed, ref } from 'vue'
-import { DataTable } from '../../src/index.ts'
+import { DataTable, defineColumns, useSelection } from '../../src/index.ts'
 import type { Sort } from '../../src/index.ts'
 import { patients, tone } from '../data.ts'
 import type { Patient } from '../data.ts'
@@ -250,4 +250,72 @@ export const Comparison: StoryObj = {
     }),
     template: '<DataTable :rows="rows" :columns="columns" row-key="property" label="Comparison of kettles" />',
   }),
+}
+
+export const WholeResult: StoryObj = {
+  parameters: note('Pages come from the server, here 5 rows of 40. "Select all 40" chooses the whole result; a row unchecked after that is an exception and stays one on the next pages. `useSelection` counts and builds what goes to the server.'),
+  render: () => ({
+    components: kit,
+    setup() {
+      const page = ref(1)
+      const rows = computed(() => Array.from({ length: 5 }, (_, at) => ({ id: (page.value - 1) * 5 + at + 1, name: `Order ${(page.value - 1) * 5 + at + 1}` })))
+      return { page, rows, columns: defineColumns<{ id: number, name: string }>([{ key: 'name', label: 'Order' }]), ...useSelection<number>(40) }
+    },
+    template: `
+      <div class="sb-stack-sm">
+        <SelectionBar :count="count" :total="40" @all="chooseAll" @clear="clear" />
+        <DataTable v-model:selection="selection" v-model:except="except" :rows="rows" :columns="columns" row-key="id" selectable="multiple" label="Orders" />
+        <Pagination v-model:page="page" :total="40" :per-page="5" />
+        <p class="sb-code">{{ request }}</p>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getAllByRole('checkbox')[1]!)
+    await userEvent.click(await canvas.findByRole('button', { name: 'Select all 40' }))
+    await userEvent.click(canvas.getAllByRole('checkbox')[2]!)
+    await userEvent.click(canvas.getByRole('button', { name: /^2|page 2/i }))
+    await expect(canvas.getByText('Selected: 39')).toBeVisible()
+    await expect(canvas.getByText('{ "except": [ 2 ] }')).toBeVisible()
+  },
+}
+
+export const RowsOfDifferentHeight: StoryObj = {
+  parameters: note('Virtual rows with notes of one line and of ten. Each drawn row is measured and remembered by its key, so the end of the list is really the end and nothing jumps on the way back.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      rows: Array.from({ length: 2_000 }, (_, id) => ({ id: id + 1, note: Array.from({ length: 1 + ((id * 7) % 10) }, (_, line) => `Line ${line + 1} of the note ${id + 1}.`).join(' ') })),
+      columns: [{ key: 'id', label: 'No.', width: '6rem', align: 'end' }, { key: 'note', label: 'Note' }],
+    }),
+    template: `
+      <DataTable :rows="rows" :columns="columns" row-key="id" virtual sticky-header label="Notes" style="height: 24rem">
+        <template #cell-note="{ row }"><span style="display: block; max-width: 14rem; white-space: normal">{{ row.note }}</span></template>
+      </DataTable>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const table = canvasElement.querySelector<HTMLElement>('.m-table')!
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+    const rowAt = (index: number) => canvasElement.querySelector<HTMLElement>(`tbody tr[aria-rowindex="${index}"]`)
+    const settled = async () => {
+      for (let at = 0; at < 4; at++) {
+        await frame()
+      }
+    }
+    await settled()
+    table.scrollTop = table.scrollHeight
+    await waitFor(() => expect(rowAt(2001)).not.toBeNull())
+    await settled()
+    await expect(Math.abs(rowAt(2001)!.getBoundingClientRect().bottom - table.getBoundingClientRect().bottom)).toBeLessThan(3)
+    for (let step = 0; step < 12; step++) {
+      const box = table.getBoundingClientRect()
+      const seen = [...canvasElement.querySelectorAll<HTMLElement>('tbody tr[data-part="row"]')].find(row => row.getBoundingClientRect().top > box.top + 60)!
+      const [index, top] = [Number(seen.getAttribute('aria-rowindex')), seen.getBoundingClientRect().top]
+      table.scrollTop -= 90
+      await settled()
+      await expect(Math.abs(rowAt(index)!.getBoundingClientRect().top - top - 90)).toBeLessThan(2)
+    }
+    table.scrollTop = 0
+    await settled()
+  },
 }

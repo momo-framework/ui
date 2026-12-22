@@ -7,6 +7,7 @@ import { useVirtual } from '../../composables/virtual.ts'
 import { useRowDrag } from './drag.ts'
 import { warnOnce } from '../../state/warn-once.ts'
 import { fitting, layoutsOf, minWidthOf, unmeasuredStyles, widthsOf } from './layout.ts'
+import type { Column, ColumnFilter } from './columns.ts'
 import type { PassThrough } from '../../pt.ts'
 import Checkbox from '../Checkbox.vue'
 import SystemGlyph from '../SystemGlyph.vue'
@@ -17,25 +18,6 @@ import type { MenuItem } from '../Menu.vue'
 import ScrollBars from '../ScrollBars.vue'
 import Skeleton from '../Skeleton.vue'
 import VisuallyHidden from '../VisuallyHidden.vue'
-
-export interface Column<R> {
-  key: string
-  label: string
-  sortable?: boolean
-  align?: 'start' | 'center' | 'end'
-  width?: string
-  min?: string
-  grow?: number
-  hideLabel?: boolean
-  priority?: number
-  filter?: ColumnFilter
-  format?(row: R): string | number | null | undefined
-}
-
-export interface ColumnFilter {
-  options: { value: string, label: string }[]
-  multiple?: boolean
-}
 
 export interface Sort {
   key: string
@@ -62,6 +44,7 @@ const props = withDefaults(defineProps<{
 }>(), { selectable: 'none', sorting: 'local', density: 'normal', loadingRows: 5 })
 
 const selection = defineModel<Key[]>('selection', { default: () => [] })
+const except = defineModel<Key[] | null>('except', { default: null })
 const sort = defineModel<Sort | null>('sort', { default: null })
 const filters = defineModel<Record<string, string[]>>('filters', { default: () => ({}) })
 
@@ -80,7 +63,7 @@ const config = useConfig()
 
 const field = (row: Row, key: string): unknown => (row as Record<string, unknown>)[key]
 const keyOf = (row: Row) => field(row, props.rowKey) as Key
-const value = (row: Row, column: Column<Row>) => (column.format ? column.format(row) : field(row, column.key))
+const value = (row: Row, column: Column<Row>) => (column.format ? column.format(row, field(row, column.key)) : field(row, column.key))
 
 const draft = shallowRef<Row[] | null>(null)
 const body = useTemplateRef<HTMLElement>('body')
@@ -128,13 +111,21 @@ const measured = ref(false)
 const root = useTemplateRef<HTMLElement>('root')
 const room = ref(Number.POSITIVE_INFINITY)
 const scrolls = ref(false)
+const tall = ref(false)
+const reachable = computed(() => scrolls.value || tall.value)
 const expanded = shallowRef<Key[]>([])
 let watcher: ResizeObserver | undefined
+
+function roomIn(element: HTMLElement): number {
+  const style = getComputedStyle(element)
+  const exact = parseFloat(style.width) - parseFloat(style.borderInlineStartWidth) - parseFloat(style.borderInlineEndWidth)
+  return Math.abs(exact - element.clientWidth) < 1 ? exact : element.clientWidth
+}
 
 onMounted(() => {
   const element = root.value as HTMLElement
   measured.value = true
-  room.value = element.clientWidth || room.value
+  room.value = roomIn(element) || room.value
   if (typeof ResizeObserver === 'undefined') {
     return
   }
@@ -143,6 +134,7 @@ onMounted(() => {
     const frame = entries.find(entry => entry.target !== table)
     room.value = frame ? frame.contentRect.width : room.value
     scrolls.value = element.scrollWidth > element.clientWidth
+    tall.value = element.scrollHeight > element.clientHeight
   })
   watcher.observe(element)
   watcher.observe(table)
@@ -190,11 +182,14 @@ function toggleDetails(row: Row) {
   expanded.value = opened.value.has(key) ? expanded.value.filter(k => k !== key) : [...expanded.value, key]
 }
 
+const keys = computed(() => shown.value.map(keyOf))
 const virtualizer = useVirtual({
   enabled: () => Boolean(props.virtual),
   count: () => shown.value.length,
   scroller: () => root.value,
   list: () => body.value,
+  keys: () => keys.value,
+  starts: ':scope > tr[data-part="row"]',
   estimate: 40,
 })
 const windowed = computed(() => {
@@ -202,7 +197,6 @@ const windowed = computed(() => {
   return shown.value.slice(start, end).map((row, at) => ({ row, index: start + at }))
 })
 
-const keys = computed(() => shown.value.map(keyOf))
 const shownKeys = computed(() => new Set(keys.value))
 const replays = computed(() => config.motion !== false && !part.unstyled.value && typeof window !== 'undefined')
 const replay = computed(() => (replays.value ? keys.value.map(key => `${typeof key}:${key}`).join('\u0000') : undefined))
@@ -211,10 +205,11 @@ const rowIndexOf = (index: number) => 2 + index + openedAt.value.filter(at => at
 const rowCount = computed(() => shown.value.length + openedAt.value.length + 1)
 const settled = ref(false)
 watch(() => props.loading, loading => settled.value ||= !loading, { immediate: true })
-const chosen = computed(() => new Set(selection.value))
+const listed = computed(() => new Set(except.value ?? selection.value))
+const isChosen = (key: Key) => listed.value.has(key) === (except.value === null)
 const opened = computed(() => new Set(expanded.value))
-const allSelected = computed(() => keys.value.length > 0 && keys.value.every(k => chosen.value.has(k)))
-const someSelected = computed(() => !allSelected.value && keys.value.some(k => chosen.value.has(k)))
+const allSelected = computed(() => keys.value.length > 0 && keys.value.every(isChosen))
+const someSelected = computed(() => !allSelected.value && keys.value.some(isChosen))
 const tracks = computed(() => [
   ...(props.reorderable ? ['handle'] : []),
   ...(props.selectable === 'multiple' ? ['select'] : []),
@@ -270,13 +265,14 @@ function ariaSort(column: Column<Row>) {
   return sort.value?.key === column.key ? (sort.value.direction === 'asc' ? 'ascending' : 'descending') : 'none'
 }
 
-function toggleAll(on: boolean | unknown[]) {
-  selection.value = on ? [...new Set([...selection.value, ...keys.value])] : selection.value.filter(k => !shownKeys.value.has(k))
-}
-
-function toggleRow(row: Row, on: boolean | unknown[]) {
-  const key = keyOf(row)
-  selection.value = on ? [...selection.value, key] : selection.value.filter(k => k !== key)
+function setChosen(rowKeys: Key[], on: boolean) {
+  const changed = new Set(rowKeys)
+  if (except.value === null) {
+    selection.value = on ? [...new Set([...selection.value, ...rowKeys])] : selection.value.filter(key => !changed.has(key))
+  }
+  else {
+    except.value = on ? except.value.filter(key => !changed.has(key)) : [...new Set([...except.value, ...rowKeys])]
+  }
 }
 
 const OWN_ACTIVATION = 'a, button, input, label, select, textarea, summary, [role="button"], [role="link"], [role="menuitem"], [role="checkbox"], [role="switch"], [role="textbox"], [contenteditable]:not([contenteditable="false"]), [data-row-click="ignore"]'
@@ -395,7 +391,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
 </script>
 
 <template>
-  <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: drag.dragging.value !== null, settling: drag.settling.value !== null, instant: drag.instant.value, scrolls, fluid })" :tabindex="scrolls ? 0 : undefined" :role="scrolls ? 'region' : undefined" :aria-label="scrolls ? label : undefined" @pointerover="unfold">
+  <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: drag.dragging.value !== null, settling: drag.settling.value !== null, instant: drag.instant.value, scrolls, fluid })" :tabindex="reachable ? 0 : undefined" :role="reachable ? 'region' : undefined" :aria-label="reachable ? label : undefined" @pointerover="unfold">
     <component :is="'style'" v-if="styles">{{ styles }}</component>
     <table v-bind="part('table')" :data-fit="fluid ? id : undefined" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined" :aria-rowcount="virtual ? rowCount : undefined">
       <colgroup>
@@ -414,7 +410,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
               :disabled="keys.length === 0"
               :aria-label="t('select_all')"
               :unstyled="unstyled"
-              @update:model-value="toggleAll"
+              @update:model-value="setChosen(keys, Boolean($event))"
             />
           </th>
           <template v-for="(column, at) in visible" :key="column.key">
@@ -461,12 +457,12 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
           <tr v-if="virtualizer.before.value > 0" v-bind="part('spacer')" aria-hidden="true" :style="{ height: `${virtualizer.before.value}px` }"><td :colspan="span" /></tr>
           <template v-for="{ row, index } in windowed" :key="keyOf(row)">
             <tr
-              v-bind="part('row', { selected: chosen.has(keyOf(row)), dragging: drag.dragging.value === keyOf(row), settling: drag.settling.value === keyOf(row) })"
+              v-bind="part('row', { selected: isChosen(keyOf(row)), dragging: drag.dragging.value === keyOf(row), settling: drag.settling.value === keyOf(row) })"
               :data-key="reorderable ? String(keyOf(row)) : undefined"
               :data-row="reorderable || clickable ? keyText(keyOf(row)) : undefined"
               :style="reorderable ? drag.shift(keyOf(row)) : undefined"
               :aria-rowindex="virtual ? rowIndexOf(index) : undefined"
-              :aria-selected="selectable !== 'none' ? chosen.has(keyOf(row)) : undefined"
+              :aria-selected="selectable !== 'none' ? isChosen(keyOf(row)) : undefined"
               :tabindex="clickable ? (keyOf(row) === entryRow ? 0 : -1) : undefined"
               @click="onRowClick(row, $event)"
               @keydown.enter.self.prevent="clickable && activate(row, $event)"
@@ -493,10 +489,10 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
               </td>
               <td v-if="selectable === 'multiple'" v-bind="part('select')">
                 <Checkbox
-                  :model-value="chosen.has(keyOf(row))"
+                  :model-value="isChosen(keyOf(row))"
                   :aria-label="t('select_row')"
                   :unstyled="unstyled"
-                  @update:model-value="toggleRow(row, $event)"
+                  @update:model-value="setChosen([keyOf(row)], Boolean($event))"
                 />
               </td>
               <td

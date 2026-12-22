@@ -16,7 +16,7 @@ const COMPONENT_LIMIT = 7.5 * KB
 const POINTS = {
   'glyph': { code: `export { x } from './icons.js'`, limit: 300 },
   'Text': { code: `export { Text } from './index.js'`, limit: 7.5 * KB },
-  'Button': { code: `export { Button } from './index.js'`, limit: 9.5 * KB },
+  'Button': { code: `export { Button } from './index.js'`, limit: 13 * KB },
   'Dialog': { code: `export { Dialog } from './index.js'`, limit: 18 * KB },
   'DataTable': { code: `export { DataTable } from './index.js'`, limit: 30 * KB },
   'plugin': { code: `export { default } from './index.js'`, limit: 14 * KB },

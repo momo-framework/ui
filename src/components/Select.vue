@@ -1,9 +1,11 @@
-<script setup lang="ts" generic="T extends string | number | boolean | null">
+<script setup lang="ts" generic="T extends OptionValue, Row extends object = object, ValueKey extends keyof Row & string = never, Multiple extends boolean = false">
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { vRipple } from '../directives/ripple.ts'
 import { useConfig, useT } from '../state/kit.ts'
 import { searchText } from '../lib/search.ts'
+import { readOptions } from '../lib/options.ts'
+import type { OptionOf, OptionValue, SelectOption, ValueOf } from '../lib/options.ts'
 import { useDismiss } from '../composables/dismiss.ts'
 import { inheritFieldSize, useField } from '../state/field.ts'
 import { useFloating } from '../composables/floating.ts'
@@ -21,17 +23,16 @@ import OverlayTransition from './OverlayTransition.vue'
 import VisuallyHidden from './VisuallyHidden.vue'
 import SystemGlyph from './SystemGlyph.vue'
 
-export interface SelectOption<V> {
-  value: V
-  label: string
-  description?: string
-  disabled?: boolean
-  group?: string
-}
-
-const props = withDefaults(defineProps<{
+const props = withDefaults(defineProps<({
   options: SelectOption<T>[]
-  multiple?: boolean
+  valueKey?: undefined
+  labelKey?: undefined
+} | {
+  options: Row[]
+  valueKey: ValueKey
+  labelKey: keyof Row & string
+}) & {
+  multiple?: Multiple & boolean
   chips?: boolean
   placeholder?: string
   searchable?: boolean
@@ -50,14 +51,17 @@ const props = withDefaults(defineProps<{
   unstyled?: boolean
 }>(), { size: undefined, invalid: undefined, disabled: undefined, required: undefined, filtering: 'local' })
 
-const model = defineModel<T | T[] | null>({ default: null })
+type Value = ValueOf<T, Row, ValueKey>
+type Option = OptionOf<T, Row, ValueKey>
+
+const model = defineModel<Multiple extends true ? Value[] : Value | null>({ default: null as never })
 
 const emit = defineEmits<{ search: [query: string] }>()
 
 defineSlots<{
-  option?: (props: { option: SelectOption<T>, selected: boolean, active: boolean }) => unknown
-  value?: (props: { selected: SelectOption<T>[] }) => unknown
-  chip?: (props: { option: SelectOption<T> }) => unknown
+  option?: (props: { option: Option, selected: boolean, active: boolean }) => unknown
+  value?: (props: { selected: Option[] }) => unknown
+  chip?: (props: { option: Option }) => unknown
   empty?: () => unknown
   footer?: (props: { close: () => void }) => unknown
 }>()
@@ -83,17 +87,28 @@ const { style, placement: side } = useFloating(trigger, popup, open, () => ({ to
 useDismiss(open, () => [root.value, popup.value], reason => close(reason === 'escape'))
 
 const chipped = computed(() => Boolean(props.multiple && props.chips))
-const values = computed<T[]>(() => (Array.isArray(model.value) ? model.value : model.value === null ? [] : [model.value]))
+const given = computed(() => readOptions<T, Row>(props.options, props.valueKey, props.labelKey))
+const choices = computed(() => given.value.options)
+const origin = (option: SelectOption<T>) => given.value.origin(option) as Option
+const values = computed<T[]>(() => {
+  const value = model.value as T | T[] | null
+  return Array.isArray(value) ? value : value === null ? [] : [value]
+})
+
+function pick(value: T | T[] | null) {
+  model.value = value as typeof model.value
+}
+
 const picked = computed(() => new Set(values.value))
-const byValue = computed(() => new Map(props.options.map(o => [o.value, o])))
+const byValue = computed(() => new Map(choices.value.map(o => [o.value, o])))
 const fromModel = () => values.value.flatMap((v) => {
   const option = byValue.value.get(v)
   return option ? [option] : []
 })
-const selected = computed(() => (chipped.value || !props.multiple ? fromModel() : props.options.filter(o => picked.value.has(o.value))))
+const selected = computed(() => (chipped.value || !props.multiple ? fromModel() : choices.value.filter(o => picked.value.has(o.value))))
 const haystacks = computed(() => {
   const locale = config.i18n.locale.value
-  return new Map(props.options.map(o => [o, searchText(`${o.label} ${o.description ?? ''}`, locale)]))
+  return new Map(choices.value.map(o => [o, searchText(`${o.label} ${o.description ?? ''}`, locale)]))
 })
 function shown(options: SelectOption<T>[]): SelectOption<T>[] {
   const q = searchText(query.value.trim(), config.i18n.locale.value)
@@ -103,7 +118,7 @@ function shown(options: SelectOption<T>[]): SelectOption<T>[] {
   const known = haystacks.value
   return options.filter(o => (known.get(o) ?? searchText(`${o.label} ${o.description ?? ''}`, config.i18n.locale.value)).includes(q))
 }
-const visible = computed(() => shown(props.options))
+const visible = computed(() => shown(choices.value))
 const groups = computed(() => {
   const out: { name: string | undefined, items: { option: SelectOption<T>, index: number }[] }[] = []
   visible.value.forEach((option, index) => {
@@ -131,6 +146,7 @@ const virtualizer = useVirtual({
   count: () => lines.value.length,
   scroller: () => popup.value,
   list: () => listbox.value,
+  keys: () => lines.value.map(line => line.key),
   estimate: 36,
 })
 const drawn = computed(() => lines.value.slice(virtualizer.range.value.start, virtualizer.range.value.end))
@@ -143,7 +159,7 @@ watch(query, (value) => {
   scrollToActive()
 }, { flush: 'sync' })
 
-watch(() => props.options, (_, before) => {
+watch(choices, (_, before) => {
   const was = shown(before)[active.value]?.value
   const list = visible.value
   const kept = list.findIndex(o => !o.disabled && o.value === was)
@@ -178,12 +194,12 @@ function choose(option: SelectOption<T>) {
     return
   }
   if (props.multiple) {
-    model.value = picked.value.has(option.value)
+    pick(picked.value.has(option.value)
       ? values.value.filter(v => v !== option.value)
-      : [...values.value, option.value]
+      : [...values.value, option.value])
   }
   else {
-    model.value = option.value
+    pick(option.value)
     close()
   }
 }
@@ -192,7 +208,7 @@ const chipAt = ref(-1)
 const told = ref('')
 
 function unpick(option: SelectOption<T>) {
-  model.value = values.value.filter(v => v !== option.value)
+  pick(values.value.filter(v => v !== option.value))
   told.value = t('chip_removed', { label: option.label })
 }
 
@@ -223,7 +239,7 @@ function chipKey(event: KeyboardEvent): boolean {
 }
 
 function clear() {
-  model.value = props.multiple ? [] : null
+  pick(props.multiple ? [] : null)
   trigger.value?.focus()
 }
 
@@ -361,14 +377,14 @@ const mounted = useMounted()
     >
       <span v-if="chipped && selected.length" v-bind="part('chips')">
         <Tag v-for="(option, at) in selected" :key="String(option.value)" v-bind="part('chip', { current: at === chipAt })" size="sm" :disabled="field.disabled.value" :unstyled="unstyled">
-          <slot name="chip" :option="option">{{ option.label }}</slot>
+          <slot name="chip" :option="origin(option)">{{ option.label }}</slot>
           <template v-if="!field.disabled.value" #trailing>
             <span v-bind="part('unpick')" aria-hidden="true" @click.stop="unpick(option)"><SystemGlyph name="clear" /></span>
           </template>
         </Tag>
       </span>
       <span v-else-if="selected.length" v-bind="part('value')">
-        <slot name="value" :selected="selected">{{ selected.map(o => o.label).join(', ') }}</slot>
+        <slot name="value" :selected="selected.map(origin)">{{ selected.map(o => o.label).join(', ') }}</slot>
       </span>
       <span v-else v-bind="part('placeholder')">{{ placeholder ?? t('select') }}</span>
       <span v-bind="part('icon')"><SystemGlyph name="expand" /></span>
@@ -423,7 +439,7 @@ const mounted = useMounted()
                 @pointerdown.prevent
                 @click="choose(line.option)"
               >
-                <slot name="option" :option="line.option" :selected="picked.has(line.option.value)" :active="line.index === active">
+                <slot name="option" :option="origin(line.option)" :selected="picked.has(line.option.value)" :active="line.index === active">
                   <span v-bind="part('check')" aria-hidden="true">
                     <SystemGlyph v-if="picked.has(line.option.value)" name="check" />
                   </span>

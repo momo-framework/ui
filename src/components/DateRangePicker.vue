@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import { inheritFieldSize, useDraft, useField } from '../state/field.ts'
 import { useDefaults } from '../state/defaults.ts'
+import { useRangeModel } from '../state/range.ts'
+import type { Range } from '../state/range.ts'
 import type { ControlSize } from '../scale.ts'
 import { useLang } from '../state/locale.ts'
 import { useT } from '../state/kit.ts'
@@ -36,8 +38,10 @@ const props = withDefaults(defineProps<{
   unstyled?: boolean
 }>(), { firstDay: undefined, clearable: false, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
-const from = defineModel<IsoDate | null>('from', { default: null })
-const to = defineModel<IsoDate | null>('to', { default: null })
+const fromModel = defineModel<IsoDate | null>('from', { default: null })
+const toModel = defineModel<IsoDate | null>('to', { default: null })
+const rangeModel = defineModel<Range<IsoDate> | null>('range')
+const { from, to, set } = useRangeModel(fromModel, toModel, rangeModel)
 
 const emit = defineEmits<{ pick: [range: { from: IsoDate, to: IsoDate }], validity: [valid: boolean] }>()
 
@@ -76,8 +80,7 @@ function picked(date: IsoDate, close: () => void): void {
   ends.from.restore()
   ends.to.restore()
   if (from.value === null || to.value !== null || date < from.value) {
-    from.value = date
-    to.value = null
+    set({ from: date, to: null })
     return
   }
   to.value = date
@@ -100,8 +103,7 @@ const inputAttrs = (end: End) => ({
 })
 
 function clear(): void {
-  from.value = null
-  to.value = null
+  set({ from: null, to: null })
 }
 </script>
 

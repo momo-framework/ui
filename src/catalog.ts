@@ -12,6 +12,7 @@ const motion = (name: string): CatalogEntry => ({ name, entry: '@momo-framework/
 
 export const catalog: readonly CatalogEntry[] = [
   own('Accordion', 'disclosure'),
+  own('Actions', 'actions'),
   own('Alert', 'feedback'),
   own('AppShell', 'layout'),
   own('AspectRatio', 'layout'),

@@ -1,5 +1,6 @@
 import { computed, mergeProps } from 'vue'
 import type { ComputedRef } from 'vue'
+import type { PartNames } from './parts.ts'
 import { useConfig } from './state/kit.ts'
 
 type Attrs = Record<string, unknown>
@@ -8,7 +9,9 @@ export type PartValue<S = Record<string, unknown>> = Attrs | string | ((context:
 
 export type PassThrough<Parts extends string = string, S = Record<string, unknown>> = Partial<Record<Parts, PartValue<S>>>
 
-export type GlobalPassThrough = Record<string, PassThrough>
+export type GlobalPassThrough = { [Scope in keyof PartNames]?: PassThrough<PartNames[Scope]> }
+
+type Scopes = Partial<Record<string, PassThrough>>
 
 export function usePart<S extends Record<string, unknown>>(scope: string, props: { pt?: PassThrough | undefined, unstyled?: boolean | undefined }) {
   const config = useConfig()
@@ -22,7 +25,7 @@ export function usePart<S extends Record<string, unknown>>(scope: string, props:
     }
     const plain = own ? mergeProps(base, own) : base
     const inner = props.pt?.[name]
-    const outer = config.pt[scope]?.[name]
+    const outer = (config.pt as Scopes)[scope]?.[name]
     if (inner === undefined && outer === undefined) {
       return plain
     }

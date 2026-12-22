@@ -5,6 +5,7 @@ import { renderToString } from 'vue/server-renderer'
 import { createTheme, presets } from '@momo-framework/themes'
 import { applyPreset, DataTable, install } from '../../src/index.ts'
 import type { Column } from '../../src/index.ts'
+import { layoutsOf, remsOf } from '../../src/components/DataTable/layout.ts'
 
 interface Visit { id: number, name: string, status: string, source: string, created: string }
 
@@ -78,5 +79,48 @@ describe('a table drawn by the server', () => {
         expect(warned).not.toHaveBeenCalled()
       })
     }
+  }
+})
+
+const BORDERS = 2
+
+describe('a table drawn by the server at the edge of each priority', () => {
+  const shownIn = (root: Element) => [...root.querySelectorAll('thead th')].filter(cell => cell.getBoundingClientRect().width > 0).map(cell => cell.textContent?.trim())
+
+  afterEach(() => {
+    document.documentElement.style.fontSize = ''
+    document.documentElement.style.zoom = ''
+  })
+
+  for (const [zoom, size] of [[1, '16px'], [1.25, '16px'], [1, '20px']] as const) {
+    it(`shows the same columns before and after it wakes up: zoom ${zoom}, text ${size}`, async () => {
+      applyPreset(createTheme(presets.material))
+      document.documentElement.style.fontSize = size
+      document.documentElement.style.zoom = String(zoom)
+      for (const [name, columns] of Object.entries(tables)) {
+        const html = await renderToString(appOf({ columns }))
+        const rem = parseFloat(size)
+        const edges = layoutsOf(columns, 0).slice(0, -1).map(({ need }) => remsOf(need, rem) * rem)
+        expect(edges.length).toBeGreaterThan(0)
+        const seen = new Set<number>()
+        for (const width of edges.flatMap(edge => [-1, -0.4, 0, 0.4, 1].map(step => edge + BORDERS + step))) {
+          const frame = document.createElement('div')
+          frame.style.width = `${width}px`
+          frame.innerHTML = html
+          document.body.append(frame)
+          const before = shownIn(frame)
+          app = appOf({ columns })
+          app.mount(frame)
+          await nextTick()
+          await nextTick()
+          expect(shownIn(frame), `${name} at ${width}px`).toEqual(before)
+          seen.add(before.length)
+          app.unmount()
+          app = undefined
+          frame.remove()
+        }
+        expect(seen.size, name).toBeGreaterThan(1)
+      }
+    })
   }
 })

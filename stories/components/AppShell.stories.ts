@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { expect } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { reactive, ref } from 'vue'
 import { AppShell } from '../../src/index.ts'
 import type { NavGroup } from '../../src/index.ts'
@@ -133,4 +133,36 @@ export const HideOnScroll = story(shell('', page(40)), { navigation: 'bottom', r
 export const PhoneWithTabs = {
   ...story(shell(), { mobile: 'bottom' }, 'The same sidebar app on a phone: `mobile="bottom"` turns it into a tab bar.'),
   globals: { viewport: { value: 'mobile2', isRotated: false } },
+}
+
+const guide: NavGroup[] = [
+  { title: 'Start', items: [{ label: 'Installation', active: true, href: '#installation' }, { label: 'First page', href: '#first-page' }] },
+  { title: 'Guides', items: [{ label: 'Themes', href: '#themes' }, { label: 'Forms', href: '#forms' }, { label: 'Tables', href: '#tables' }] },
+]
+const documentation = `
+  <template #brand><span class="sb-brand"><span class="sb-brand__mark">M</span>Momo Docs</span></template>
+  <template #header><Input placeholder="Search the docs" aria-label="Search" style="max-width: 20rem" /></template>
+  <template #actions><ThemeSwitcher /></template>
+  <Container size="prose" as="article"><Stack gap="md"><Heading :level="1">Installation</Heading><Text>Add the package, register the plugin and import the styles.</Text><Text>The next chapter builds the first page.</Text></Stack></Container>`
+
+export const Documentation: StoryObj = {
+  parameters: note('A site of documentation: groups of links without icons, no rail and no button that collapses the column.'),
+  render: () => ({ components: kit, setup: () => ({ guide }), template: `<AppShell :items="guide" :collapsible="false" header="full">${documentation}</AppShell>` }),
+}
+
+export const DocumentationOnAPhone: StoryObj = {
+  parameters: note('The same site below its `breakpoint`: the links move into a drawer. Escape closes it and the focus goes back to the button of the menu.'),
+  render: () => ({ components: kit, setup: () => ({ guide }), template: `<AppShell :items="guide" :collapsible="false" header="full" :breakpoint="6000">${documentation}</AppShell>` }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const menu = await canvas.findByRole('button', { name: 'Open the menu' })
+    await userEvent.click(menu)
+    const drawer = canvas.getByRole('complementary')
+    await waitFor(() => expect(drawer).toContainElement(document.activeElement as HTMLElement))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(menu).toHaveFocus())
+    await expect(drawer).toHaveAttribute('inert')
+    const shell = canvasElement.querySelector('.m-app-shell') as HTMLElement
+    await expect(canvas.getByRole('main').getBoundingClientRect().width).toBe(shell.getBoundingClientRect().width)
+  },
 }

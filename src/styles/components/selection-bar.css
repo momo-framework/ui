@@ -20,9 +20,12 @@
   }
 
   .m-selection-bar [data-scope='selection-bar'][data-part='count'] {
-    margin-inline-end: auto;
     font-weight: var(--m-font-weight-strong);
     font-variant-numeric: tabular-nums;
+  }
+  .m-selection-bar [data-scope='selection-bar'][data-part='count']:not(:has(+ [data-part='all'])),
+  .m-selection-bar [data-scope='selection-bar'][data-part='all'] {
+    margin-inline-end: auto;
   }
   .m-selection-bar [data-scope='selection-bar'][data-part='actions'] {
     display: flex;

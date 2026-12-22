@@ -1,6 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
+import type { Component } from 'vue'
 import { Checkbox, DateRangePicker, Field, Form, Input, PinInput, RadioGroup, Rating, Switch } from '../src/index.ts'
 import { canFocus, focusable } from '../src/composables/focus.ts'
 import { rules } from '../src/rules.ts'
@@ -110,7 +112,7 @@ describe('Form', () => {
     expect(off.invalid).toEqual([])
     expect(off.wrapper.find('#name').attributes('disabled')).toBeDefined()
     expect(off.wrapper.find('form').attributes('aria-disabled')).toBe('true')
-    const vm = off.wrapper.findComponent(Form).vm as unknown as { validate: () => FormProblem[], submit: () => void }
+    const vm = (off.wrapper.findComponent(Form as Component) as unknown as VueWrapper).vm as unknown as { validate: () => FormProblem[], submit: () => void }
     expect(vm.validate()).toEqual([])
     off.wrapper.unmount()
   })
@@ -123,7 +125,7 @@ describe('Form', () => {
       setup: () => ({ sent, code }),
       template: '<MForm @submit="sent.push(1)"><Field label="Code" error="Taken" :value="code"><MInput v-model="code" /></Field></MForm>',
     }), { attachTo: document.body })
-    const form = wrapper.findComponent(Form).vm as unknown as { submit: () => void, validate: () => FormProblem[] }
+    const form = (wrapper.findComponent(Form as Component) as unknown as VueWrapper).vm as unknown as { submit: () => void, validate: () => FormProblem[] }
     form.submit()
     await flushPromises()
     expect(sent).toEqual([])

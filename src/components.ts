@@ -1,4 +1,5 @@
 export { default as Accordion } from './components/Accordion.vue'
+export { default as Actions } from './components/Actions.vue'
 export { default as Alert } from './components/Alert.vue'
 export { default as AppShell } from './components/AppShell.vue'
 export { default as AspectRatio } from './components/AspectRatio.vue'

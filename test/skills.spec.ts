@@ -53,7 +53,7 @@ describe('the skill of the kit', () => {
       const code = readFileSync(`${fileOf(name)}.vue`, 'utf8')
       const note = readFileSync(`${fileOf(name)}.md`, 'utf8')
       for (const [, prop] of note.matchAll(/v-model:(\w+)/g)) {
-        if (!new RegExp(`defineModel[^(]*\\(\\s*'${prop}'`).test(code)) {
+        if (!new RegExp(`defineModel[^(]*\\(\\s*'${prop}'`).test(code) && !code.includes(`'update:${prop}': [`)) {
           missing.push(`${name}: v-model:${prop}`)
         }
       }

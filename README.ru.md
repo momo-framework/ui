@@ -43,7 +43,7 @@
 
 ## Возможности
 
-- 88 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
+- 89 компонентов, регистрируются как `M<Name>`: `MButton`, `MDataTable`,
   `MField`
 - В режиме со стилями `styles.css` рисует каждый компонент из токенов
 - `unstyled: true` оставляет поведение, ARIA и клавиатуру, а внешний вид
@@ -163,7 +163,7 @@ app.use(MomoUI, {
 
 ## Компоненты
 
-- **Действия.** `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
+- **Действия.** `Actions`, `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
   `SegmentedControl`, `CommandPalette`, `FullscreenButton`
 - **Формы.** `Field`, `Input`, `Textarea`, `PasswordInput`, `Select`,
   `Combobox`, `TagsInput`, `Checkbox`, `RadioGroup`, `Switch`, `NumberInput`,

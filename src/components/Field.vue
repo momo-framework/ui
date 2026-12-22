@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Value">
 import { useEnterMotion } from '../motion/enter.ts'
 import { computed, ref, shallowReactive, useId, watch } from 'vue'
 import { useT } from '../state/kit.ts'
@@ -7,6 +7,7 @@ import type { FieldDraft } from '../state/field.ts'
 import { firstProblem } from '../lib/rules.ts'
 import type { Rule } from '../lib/rules.ts'
 import { useForm } from '../state/form.ts'
+import type { ControlBinding } from '../state/form.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
@@ -21,16 +22,18 @@ const props = withDefaults(defineProps<{
   size?: ControlSize
   id?: string
   name?: string
-  value?: unknown
+  value?: Value
   rules?: Rule[]
   pt?: PassThrough<'root' | 'label' | 'marker' | 'control' | 'hint' | 'error'>
   unstyled?: boolean
 }>(), { disabled: undefined })
 
+const emit = defineEmits<{ 'update:value': [value: Value] }>()
+
 const NO_RULES: Rule[] = []
 
 const slots = defineSlots<{
-  default?: (props: { id: string, invalid: boolean, describedBy: string | undefined }) => unknown
+  default?: (props: { id: string, invalid: boolean, describedBy: string | undefined, control: ControlBinding<Value> }) => unknown
   label?: () => unknown
   hint?: () => unknown
 }>()
@@ -45,6 +48,15 @@ const touched = ref(false)
 const root = ref<HTMLElement>()
 const disabled = computed(() => props.disabled ?? form?.disabled.value ?? false)
 const value = computed(() => (props.value === undefined && props.name ? form?.values.value?.[props.name] : props.value))
+const control = computed<ControlBinding<Value>>(() => ({
+  'modelValue': value.value as Value,
+  'onUpdate:modelValue': (next) => {
+    if (props.value === undefined && props.name) {
+      form?.write(props.name, next)
+    }
+    emit('update:value', next)
+  },
+}))
 const drafts = shallowReactive(new Set<FieldDraft>())
 const unreadDraft = computed(() => (disabled.value ? undefined : [...drafts].find(draft => draft.problem())))
 const unread = computed(() => unreadDraft.value?.problem() ?? null)
@@ -105,7 +117,7 @@ provideField({
       <span v-else-if="optional" v-bind="part('marker')">{{ t('optional') }}</span>
     </label>
     <div v-bind="part('control')">
-      <slot :id="id" :invalid="invalid" :described-by="describedBy" />
+      <slot :id="id" :invalid="invalid" :described-by="describedBy" :control="control" />
     </div>
     <p v-if="invalid" :id="`${id}-error`" v-enter="'fade-down'" v-bind="part('error')">{{ shown }}</p>
     <p v-if="hinted" :id="`${id}-hint`" v-bind="part('hint')" :hidden="invalid">

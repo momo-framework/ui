@@ -43,7 +43,7 @@
 
 ## Features
 
-- 88 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
+- 89 components, registered as `M<Name>`: `MButton`, `MDataTable`, `MField`
 - Styled mode draws every component from tokens through `styles.css`
 - `unstyled: true` keeps behaviour, ARIA and keyboard, and the app draws the
   look
@@ -159,7 +159,7 @@ app.use(MomoUI, {
 
 ## Components
 
-- **Actions.** `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
+- **Actions.** `Actions`, `Button`, `ButtonGroup`, `ToggleButton`, `Menu`,
   `SegmentedControl`, `CommandPalette`, `FullscreenButton`
 - **Forms.** `Field`, `Input`, `Textarea`, `PasswordInput`, `Select`,
   `Combobox`, `TagsInput`, `Checkbox`, `RadioGroup`, `Switch`, `NumberInput`,

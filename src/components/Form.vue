@@ -1,7 +1,7 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Values extends object = Record<string, unknown>">
 import { computed, nextTick, ref } from 'vue'
 import { provideForm, useFormRegistry } from '../state/form.ts'
-import type { FormField } from '../state/form.ts'
+import type { FieldBinding, FormField } from '../state/form.ts'
 import { canFocus, focusable } from '../composables/focus.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -12,20 +12,21 @@ export interface FormProblem {
 }
 
 const props = withDefaults(defineProps<{
-  values?: Readonly<Record<string, unknown>>
+  values?: Readonly<Values>
   disabled?: boolean
   pt?: PassThrough<'root'>
   unstyled?: boolean
 }>(), { disabled: false })
 
 const emit = defineEmits<{
-  submit: [event: SubmitEvent | Event]
-  invalid: [problems: FormProblem[]]
-  reset: []
+  'submit': [event: SubmitEvent | Event]
+  'invalid': [problems: FormProblem[]]
+  'reset': []
+  'update:values': [values: Values]
 }>()
 
 defineSlots<{
-  default?: (props: { submitted: boolean }) => unknown
+  default?: (props: { submitted: boolean, field: <Name extends keyof Values & string>(name: Name) => FieldBinding<Values[Name]> }) => unknown
 }>()
 
 const part = usePart('form', props)
@@ -33,7 +34,21 @@ const root = ref<HTMLFormElement>()
 const submitted = ref(false)
 const { fields, register } = useFormRegistry()
 
-provideForm({ submitted, disabled: computed(() => props.disabled), values: computed(() => props.values), register })
+let written: Values | undefined
+
+function write(name: string, value: unknown): void {
+  written = { ...(written ?? props.values as Values), [name]: value }
+  emit('update:values', written)
+  void nextTick(() => (written = undefined))
+}
+
+const field = <Name extends keyof Values & string>(name: Name): FieldBinding<Values[Name]> => ({
+  'name': name,
+  'value': (props.values as Values)[name],
+  'onUpdate:value': value => write(name, value),
+})
+
+provideForm({ submitted, disabled: computed(() => props.disabled), values: computed(() => props.values as Readonly<Record<string, unknown>> | undefined), write, register })
 
 const ordered = () => [...fields].filter(field => field.element() !== undefined).sort((a, b) => ((a.element() as Node).compareDocumentPosition(b.element() as Node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
 
@@ -83,6 +98,6 @@ defineExpose({ validate, reset, submit: () => root.value?.requestSubmit() })
 
 <template>
   <form ref="root" v-bind="part('root', { submitted, disabled })" novalidate :aria-disabled="disabled ? 'true' : undefined" @submit.prevent="submit" @reset.prevent="reset">
-    <slot :submitted="submitted" />
+    <slot :submitted="submitted" :field="field" />
   </form>
 </template>

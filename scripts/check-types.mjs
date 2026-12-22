@@ -13,9 +13,12 @@ const components = catalogOf('.').filter(({ entry, public: shown }) => shown && 
 const code = [
   ...entries.map((entry, index) => `import * as entry${index} from '${entry}'`),
   ...components.map(component => `import ${component} from '${name}/components/${component}'`),
-  `import type { MessageKey } from '${name}'`,
+  `import type { ComponentDefaults, GlobalPassThrough, MessageKey } from '${name}'`,
   'type Not<T> = T extends never ? never : string extends T ? never : T',
   `export const key: Not<MessageKey> = 'close'`,
+  `declare module '${name}' { interface DefaultProps { PatientBadge: { size?: 'sm' | 'md' } } interface PartNames { 'patient-badge': 'root' | 'dot' } }`,
+  `export const defaults: ComponentDefaults = { PatientBadge: { size: 'sm' }, Button: { size: 'sm' } }`,
+  `export const parts: GlobalPassThrough = { 'patient-badge': { dot: 'x' }, 'table': { cell: 'y' } }`,
   `export const used = [${[...entries.map((_, index) => `entry${index}`), ...components].join(', ')}]`,
   '',
 ].join('\n')

@@ -143,9 +143,9 @@ describe('Select chips from the keyboard', () => {
   it('walks the chips with the arrows, removes the current one and tells what happened', async () => {
     const { Select } = await import('../src/index.ts')
     const options = [{ value: 'a', label: 'Ani' }, { value: 'b', label: 'Aram' }, { value: 'c', label: 'Armen' }]
-    const wrapper = mount(Select<string>, {
+    const wrapper = mount(Select<string, object, never, true>, {
       attachTo: document.body,
-      props: { 'options': options, 'multiple': true, 'chips': true, 'modelValue': ['a', 'b', 'c'], 'onUpdate:modelValue': (value: string | string[] | null): unknown => wrapper.setProps({ modelValue: value }) },
+      props: { 'options': options, 'multiple': true, 'chips': true, 'modelValue': ['a', 'b', 'c'], 'onUpdate:modelValue': (value: string[]): unknown => wrapper.setProps({ modelValue: value }) },
     })
     const trigger = wrapper.get('[role="combobox"]')
     expect(document.getElementById(trigger.attributes('aria-describedby')!)!.textContent).toContain('Left arrow')
@@ -186,7 +186,7 @@ describe('Select active option', () => {
     const options = [{ value: 'a', label: 'Ani' }, { value: 'b', label: 'Aram' }, { value: 'c', label: 'Armen' }]
     const wrapper = mount(Select<string>, {
       attachTo: document.body,
-      props: { 'options': options, 'searchable': true, 'modelValue': null, 'onUpdate:modelValue': (value: string | string[] | null): unknown => wrapper.setProps({ modelValue: value }) },
+      props: { 'options': options, 'searchable': true, 'modelValue': null, 'onUpdate:modelValue': (value: string | null): unknown => wrapper.setProps({ modelValue: value }) },
     })
     const trigger = wrapper.get('[role="combobox"]')
     await trigger.trigger('click')

@@ -133,7 +133,7 @@ describe('without a page', () => {
       const state = scope.run(() => useVirtual({ enabled: () => true, count: () => 100, scroller: () => undefined, list: () => undefined, estimate: 40 }))
       await nextTick()
       await nextTick()
-      expect(state?.range.value).toEqual({ start: 0, end: 12 })
+      expect(state?.range.value).toEqual({ start: 0, end: 13 })
       scope.stop()
     })
   })

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, ref } from 'vue'
+import { effectScope, nextTick, ref, watch } from 'vue'
 import { Combobox, DataTable, Select, Tree } from '../src/index.ts'
 import { useVirtual } from '../src/composables/virtual.ts'
 
@@ -208,7 +208,7 @@ describe('Select virtual', () => {
 describe('useVirtual on a list that scrolls itself', () => {
   it('reads the offset from the scroll of the list', async () => {
     const list = fakeScroller(400)
-    Object.defineProperty(list, 'scrollHeight', { get: () => 14 * ROW })
+    Object.defineProperty(list, 'scrollHeight', { get: () => 1000 * ROW })
     let state!: ReturnType<typeof useVirtual>
     const scope = effectScope()
     scope.run(() => {
@@ -368,6 +368,80 @@ describe('useVirtual while the popup is drawn smaller', () => {
     await nextTick()
     state.scrollTo(count - 1)
     expect(state.range.value.end).toBe(count)
+    scope.stop()
+  })
+})
+
+describe('useVirtual with rows of different height', () => {
+  function laidOut(heightOf: (index: number) => number, count: number, viewport = 400) {
+    const scroller = fakeScroller(viewport)
+    const list = document.createElement('div')
+    scroller.append(list)
+    let state!: ReturnType<typeof useVirtual>
+    const scope = effectScope()
+    const top = () => HEAD - scroller.scrollTop
+    list.getBoundingClientRect = () => ({ top: top(), height: 0 }) as DOMRect
+    const draw = () => {
+      const { start, end } = state.range.value
+      list.replaceChildren(...Array.from({ length: end - start }, (_, at) => {
+        const item = document.createElement('p')
+        const above = () => state.before.value + Array.from({ length: at }, (_, index) => heightOf(start + index)).reduce((sum, height) => sum + height, 0)
+        item.getBoundingClientRect = () => ({ top: top() + above(), bottom: top() + above() + heightOf(start + at) }) as DOMRect
+        return item
+      }))
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: HEAD + state.before.value + state.after.value + Array.from({ length: end - start }, (_, at) => heightOf(start + at)).reduce((sum, height) => sum + height, 0) })
+    }
+    scope.run(() => {
+      state = useVirtual({ enabled: () => true, count: () => count, scroller: () => scroller, list: () => list, estimate: ROW, overscan: 2 })
+      watch([state.range, state.before, state.after], draw, { immediate: true, flush: 'pre' })
+    })
+    const settle = async () => {
+      for (let at = 0; at < 6; at++) {
+        await frames()
+        await nextTick()
+      }
+    }
+    const scroll = async (to: number) => {
+      scroller.scrollTop = to
+      scroller.dispatchEvent(new Event('scroll'))
+      await settle()
+    }
+    const placeOf = (index: number) => list.children[index - state.range.value.start]!.getBoundingClientRect()
+    return { scroller, state, scope, settle, scroll, placeOf }
+  }
+
+  it('lands on the last row and keeps the rows in view in place on the way back', async () => {
+    const heightOf = (index: number) => 20 + (index % 7) * 30
+    const { scroller, state, scope, settle, scroll, placeOf } = laidOut(heightOf, 500)
+    await settle()
+    state.scrollTo(499)
+    await settle()
+    expect(state.range.value.end).toBe(500)
+    expect(Math.round(placeOf(499).bottom)).toBe(400)
+
+    for (let step = 0; step < 20; step++) {
+      const index = state.range.value.start + 4
+      const was = placeOf(index).top
+      await scroll(scroller.scrollTop - 50)
+      expect(Math.abs(placeOf(index).top - was - 50)).toBeLessThan(1)
+    }
+
+    await scroll(scroller.scrollHeight - 400)
+    await scroll(scroller.scrollHeight - 400)
+    expect(Math.round(placeOf(499).bottom)).toBe(400)
+    scope.stop()
+  })
+
+  it('measures again when the density of all rows changes', async () => {
+    let height = 40
+    const { state, scope, settle, scroll } = laidOut(() => height, 100)
+    await settle()
+    await scroll(1000)
+    height = 60
+    await scroll(1010)
+    const { start, end } = state.range.value
+    expect(state.before.value).toBe(start * 60)
+    expect(state.after.value).toBe((100 - end) * 60)
     scope.stop()
   })
 })

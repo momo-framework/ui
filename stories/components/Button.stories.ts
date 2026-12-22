@@ -115,3 +115,20 @@ export const AsLink: Story = {
   parameters: note('as renders another element: a, RouterLink, NuxtLink. A link gets no type and no disabled attribute.'),
   render: () => ({ components: kit, template: '<div class="sb-row"><Button as="a" href="#patients" variant="soft">Open the list</Button><Button as="a" href="#help" variant="link">How booking works</Button></div>' }),
 }
+
+export const IconsFromProps: Story = {
+  parameters: note('`icon` and `trailing-icon` take a name or a component. Without a text the button is square and needs `aria-label`.'),
+  render: () => ({
+    components: { Button },
+    template: `
+      <div class="sb-row">
+        <Button icon="lucide:plus">New patient</Button>
+        <Button variant="soft" trailing-icon="lucide:chevron-right">Next</Button>
+        <Button icon="lucide:pencil" variant="ghost" tone="neutral" aria-label="Edit" />
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('button', { name: 'Edit' }).getBoundingClientRect()
+    await expect(Math.abs(box.width - box.height)).toBeLessThan(1)
+  },
+}

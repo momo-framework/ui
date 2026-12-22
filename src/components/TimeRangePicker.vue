@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { inheritFieldSize, useDraft, useField } from '../state/field.ts'
 import { useDefaults } from '../state/defaults.ts'
+import { useRangeModel } from '../state/range.ts'
+import type { Range } from '../state/range.ts'
 import type { ControlSize } from '../scale.ts'
 import { useLang } from '../state/locale.ts'
 import { useConfig, useT } from '../state/kit.ts'
@@ -37,8 +39,10 @@ const props = withDefaults(defineProps<{
   unstyled?: boolean
 }>(), { step: 5, hourCycle: undefined, duration: 60, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
-const from = defineModel<DayMinute | null>('from', { default: null })
-const to = defineModel<DayMinute | null>('to', { default: null })
+const fromModel = defineModel<DayMinute | null>('from', { default: null })
+const toModel = defineModel<DayMinute | null>('to', { default: null })
+const rangeModel = defineModel<Range<DayMinute> | null>('range')
+const { from, to, set } = useRangeModel(fromModel, toModel, rangeModel)
 
 const emit = defineEmits<{ pick: [range: { from: DayMinute, to: DayMinute }], validity: [valid: boolean] }>()
 
@@ -90,9 +94,8 @@ const startClock = computed({
   get: () => from.value,
   set: (value: DayMinute | null) => {
     const kept = length.value ?? props.duration
-    from.value = value
     const next = Math.min((value as DayMinute) + kept, ceiling.value)
-    to.value = blockedBy({ ...endLimits(), min: (value as DayMinute) + 1 }, next) ? null : next
+    set({ from: value, to: blockedBy({ ...endLimits(), min: (value as DayMinute) + 1 }, next) ? null : next })
   },
 })
 

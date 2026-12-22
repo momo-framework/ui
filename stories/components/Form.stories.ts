@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { ref } from 'vue'
-import { Form } from '../../src/index.ts'
+import { Form, useSubmit } from '../../src/index.ts'
 import type { FormProblem } from '../../src/index.ts'
 import { rules } from '../../src/rules.ts'
 import { docs, kit, note } from '../kit.ts'
@@ -128,5 +128,45 @@ export const WrongEntries: StoryObj = {
     await expect(model()).toEqual({ date: '2026-11-10', discount: 0.15, score: 0 })
     await expect(canvasElement.querySelectorAll('.m-rating [data-filled]')).toHaveLength(0)
     await expect(heard).toHaveTextContent(/submit; reset$/)
+  },
+}
+
+export const BoundFields: StoryObj = {
+  parameters: note('`field(\'email\')` of the form gives a `Field` its name, its value and the way to write it, and the slot of the field gives the control its `v-model`. The name is written once. `useSubmit` waits, ignores a second press and offers to try again after a failure.'),
+  render: () => ({
+    components: kit,
+    setup() {
+      const visit = ref({ email: '', visits: 1 as number | null })
+      const calls = ref(0)
+      const { pending, message, submit, retry } = useSubmit(async () => {
+        calls.value++
+        await new Promise(resolve => setTimeout(resolve, 60))
+        if (calls.value === 1) {
+          throw new Error('offline')
+        }
+      })
+      return { visit, calls, pending, message, submit, retry }
+    },
+    template: `
+      <Form v-model:values="visit" :disabled="pending" class="sb-form" @submit="submit()">
+        <template #default="{ field }">
+          <Stack gap="md">
+            <Field v-bind="field('email')" label="Email" required><template #default="{ control }"><Input v-bind="control" type="email" /></template></Field>
+            <Field v-bind="field('visits')" label="Visits" required><template #default="{ control }"><NumberInput v-bind="control" :min="1" /></template></Field>
+            <Alert v-if="message" tone="negative" :title="message"><Button size="sm" variant="soft" tone="negative" @click="retry">Try again</Button></Alert>
+            <Button type="submit" :loading="pending">Book</Button>
+            <p class="sb-code">{{ visit }}, sent: {{ calls }}</p>
+          </Stack>
+        </template>
+      </Form>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.type(canvas.getByRole('textbox', { name: /Email/ }), 'ani@example.am')
+    await userEvent.dblClick(canvas.getByRole('button', { name: 'Book' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(canvas.getByText(/"email": "ani@example.am", "visits": 1 \}, sent: 2/)).toBeVisible())
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Book' })).toBeEnabled())
+    await expect(canvas.queryByText('Could not send. Try again.')).toBeNull()
   },
 }

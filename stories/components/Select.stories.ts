@@ -95,3 +95,27 @@ export const LongList: StoryObj = {
     await userEvent.keyboard('{Escape}')
   },
 }
+
+export const Records: StoryObj = {
+  parameters: note('Records of the app go in as they are: `value-key="code"` and `label-key="name"`. The model is the code, the slot of an option gets the whole record.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      countries: [{ code: 'AM', name: 'Armenia', dial: '+374' }, { code: 'GE', name: 'Georgia', dial: '+995' }, { code: 'FR', name: 'France', dial: '+33' }],
+      code: ref<string | null>('AM'),
+    }),
+    template: `
+      <div class="sb-form">
+        <Field label="Country">
+          <Select v-model="code" :options="countries" value-key="code" label-key="name"><template #option="{ option }">{{ option.name }} <span class="sb-code">{{ option.dial }}</span></template></Select>
+        </Field>
+        <p class="sb-code">code: {{ code }}</p>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Country' }))
+    await userEvent.click(await within(document.body).findByRole('option', { name: /Georgia/ }))
+    await expect(canvas.getByText('code: GE')).toBeVisible()
+  },
+}
