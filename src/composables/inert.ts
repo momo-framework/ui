@@ -1,6 +1,7 @@
 import { nextTick, watch } from 'vue'
 import type { Ref } from 'vue'
 import { onDispose } from './dispose.ts'
+import { closeLayer, holdsLayerAfter, openLayer } from './layers.ts'
 
 const holds = new Map<Element, number>()
 
@@ -26,16 +27,32 @@ function free(el: Element) {
 
 const SKIPPED = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'LINK'])
 
-const FREE = new Set(['toast', 'tooltip', 'hover-card'])
+const reachable = new WeakSet<Element>()
 
-const covered = (el: Element) => !SKIPPED.has(el.tagName) && !FREE.has(el.getAttribute('data-scope') as string)
+export function keepReachable(el: Element): () => void {
+  reachable.add(el)
+  return () => reachable.delete(el)
+}
 
 export function useInertOutside(active: Ref<boolean>, root: () => HTMLElement | null | undefined) {
-  let held: Element[] = []
+  const id = Symbol('inert')
+  let held = new Set<Element>()
+  let watcher: MutationObserver | null = null
+
+  const covered = (el: Element, own: HTMLElement) => !SKIPPED.has(el.tagName) && !el.contains(own) && !reachable.has(el) && !holdsLayerAfter(id, el)
+
+  const take = (el: Element, own: HTMLElement) => {
+    if (!held.has(el) && covered(el, own) && hold(el)) {
+      held.add(el)
+    }
+  }
 
   const release = () => {
+    watcher?.disconnect()
+    watcher = null
+    closeLayer(id)
     held.forEach(free)
-    held = []
+    held = new Set()
   }
 
   watch(active, async (value) => {
@@ -51,7 +68,20 @@ export function useInertOutside(active: Ref<boolean>, root: () => HTMLElement | 
     if (!own || !active.value) {
       return
     }
-    held = [...document.body.children].filter(el => !el.contains(own) && covered(el) && hold(el))
+    openLayer(id, () => [root()], 'inert')
+    const body = own.ownerDocument.body
+    ;[...body.children].forEach(el => take(el, own))
+    watcher = new MutationObserver((changes) => {
+      changes.forEach((change) => {
+        change.addedNodes.forEach(node => node instanceof Element && node.parentElement === body && take(node, own))
+        change.removedNodes.forEach((node) => {
+          if (node instanceof Element && held.delete(node)) {
+            free(node)
+          }
+        })
+      })
+    })
+    watcher.observe(body, { childList: true })
   }, { immediate: true })
 
   onDispose(release)

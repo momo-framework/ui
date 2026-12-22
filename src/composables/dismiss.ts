@@ -1,22 +1,20 @@
 import { onDispose } from './dispose.ts'
-import { watch } from 'vue'
+import { nextTick, watch } from 'vue'
 import type { Ref } from 'vue'
-import { closeLayer, openLayer } from './layers.ts'
-
-const stack: symbol[] = []
+import { closeLayer, documentOf, onTop, openLayer } from './layers.ts'
 
 export function useDismiss(open: Ref<boolean>, inside: () => (HTMLElement | null | undefined)[], close: (reason: 'escape' | 'outside', event: Event) => void, options: { outside?: boolean } = {}) {
   const id = Symbol('layer')
 
   const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && !event.isComposing && stack.at(-1) === id) {
+    if (event.key === 'Escape' && !event.isComposing && onTop(id, 'dismiss')) {
       event.stopPropagation()
       close('escape', event)
     }
   }
 
   const onPointer = (event: PointerEvent) => {
-    if (stack.at(-1) !== id || options.outside === false) {
+    if (!onTop(id, 'dismiss') || options.outside === false) {
       return
     }
     const path = event.composedPath()
@@ -25,28 +23,38 @@ export function useDismiss(open: Ref<boolean>, inside: () => (HTMLElement | null
     }
   }
 
-  const stop = () => {
-    const index = stack.indexOf(id)
-    if (index >= 0) {
-      stack.splice(index, 1)
+  const docs = new Set<Document>()
+
+  const listenIn = (doc: Document) => {
+    if (!docs.has(doc)) {
+      docs.add(doc)
+      doc.addEventListener('keydown', onKey, true)
+      doc.addEventListener('pointerdown', onPointer, true)
     }
-    closeLayer(id)
-    document.removeEventListener('keydown', onKey, true)
-    document.removeEventListener('pointerdown', onPointer, true)
   }
 
-  watch(open, (value) => {
+  const stop = () => {
+    closeLayer(id)
+    docs.forEach((doc) => {
+      doc.removeEventListener('keydown', onKey, true)
+      doc.removeEventListener('pointerdown', onPointer, true)
+    })
+    docs.clear()
+  }
+
+  watch(open, async (value) => {
     if (typeof document === 'undefined') {
       return
     }
-    if (value) {
-      stack.push(id)
-      openLayer(id, inside)
-      document.addEventListener('keydown', onKey, true)
-      document.addEventListener('pointerdown', onPointer, true)
+    stop()
+    if (!value) {
+      return
     }
-    else {
-      stop()
+    openLayer(id, inside, 'dismiss')
+    listenIn(document)
+    await nextTick()
+    if (open.value) {
+      listenIn(documentOf(inside))
     }
   }, { immediate: true })
 

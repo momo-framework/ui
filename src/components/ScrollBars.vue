@@ -84,16 +84,25 @@ const pointAt = (event: PointerEvent, track: HTMLElement, axis: ScrollAxis) => {
   return axis === 'block' ? event.clientY - box.top : mirrored.value ? box.right - event.clientX : event.clientX - box.left
 }
 
+let holder: number | null = null
+
 function drag(event: PointerEvent, axis: ScrollAxis): void {
-  if (held.value !== axis) {
+  if (held.value !== axis || event.pointerId !== holder) {
     return
   }
   const to = scrollAt(sizes[axis], tracks[axis], (thumbs[axis] as Thumb).size, pointAt(event, event.currentTarget as HTMLElement, axis) - grip)
   ;(scroller as HTMLElement).scrollTo({ [axis === 'block' ? 'top' : 'left']: axis === 'inline' && mirrored.value ? -to : to, behavior: 'instant' })
 }
 
+function letGo(event: PointerEvent): void {
+  if (event.pointerId === holder) {
+    held.value = null
+    holder = null
+  }
+}
+
 function hold(event: PointerEvent, axis: ScrollAxis): void {
-  if (event.button !== 0) {
+  if (event.button !== 0 || held.value !== null) {
     return
   }
   event.preventDefault()
@@ -102,6 +111,7 @@ function hold(event: PointerEvent, axis: ScrollAxis): void {
   const at = pointAt(event, track, axis)
   track.setPointerCapture(event.pointerId)
   held.value = axis
+  holder = event.pointerId
   grip = at >= offset && at <= offset + size ? at - offset : size / 2
   drag(event, axis)
 }
@@ -129,7 +139,7 @@ onBeforeUnmount(() => {
         :style="{ '--_track': `${tracks[axis]}px`, '--_far': `${axis === 'block' ? sizes.inline.view : sizes.block.view}px`, '--_size': `${thumbs[axis]!.size}px`, '--_at': `${mirrored && axis === 'inline' ? -thumbs[axis]!.offset : thumbs[axis]!.offset}px` }"
         @pointerdown="hold($event, axis)"
         @pointermove="drag($event, axis)"
-        @lostpointercapture="held = null"
+        @lostpointercapture="letGo"
       >
         <span data-scope="scroll-bars" data-part="thumb" />
       </span>

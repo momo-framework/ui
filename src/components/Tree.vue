@@ -86,7 +86,7 @@ const rows = computed<Row[]>(() => {
       continue
     }
     if (path.has(node.id)) {
-      warnOnce(`tree-loop-${node.id}`, `[momo] Tree: node "${node.id}" is its own ancestor, its children are skipped.`)
+      warnOnce(`tree-loop-${node.id}`, `[Momo] Tree: node "${node.id}" is its own ancestor, its children are skipped.`)
       continue
     }
     const children = childrenOf(node)

@@ -3,6 +3,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { sheet } from './sheets.ts'
+import { keepReachable } from '../src/composables/inert.ts'
 import { Alert, Button as MButton, CONFIG, createConfig, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast } from '../src/index.ts'
 
 const tick = async () => {
@@ -72,8 +73,10 @@ describe('Dialog', () => {
     const alreadyInert = document.createElement('div')
     alreadyInert.setAttribute('inert', '')
     const layerOfKit = document.createElement('div')
-    layerOfKit.dataset.scope = 'toast'
-    document.body.append(outside, alreadyInert, layerOfKit, document.createElement('script'))
+    keepReachable(layerOfKit)
+    const foreignToast = document.createElement('div')
+    foreignToast.dataset.scope = 'toast'
+    document.body.append(outside, alreadyInert, layerOfKit, foreignToast, document.createElement('script'))
     const wrapper = mount(App, { attachTo: document.body })
     const page = wrapper.find('#opener').element.parentElement!
     await wrapper.find('#opener').trigger('click')
@@ -82,7 +85,15 @@ describe('Dialog', () => {
     expect(page.hasAttribute('inert')).toBe(true)
     expect(outside.hasAttribute('inert')).toBe(true)
     expect(layerOfKit.hasAttribute('inert')).toBe(false)
+    expect(foreignToast.hasAttribute('inert')).toBe(true)
     expect(document.querySelector('.m-dialog')!.closest('[inert]')).toBeNull()
+    const latePanel = document.createElement('aside')
+    document.body.append(latePanel)
+    await tick()
+    expect(latePanel.hasAttribute('inert')).toBe(true)
+    latePanel.remove()
+    await tick()
+    expect(latePanel.hasAttribute('inert')).toBe(false)
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await tick()

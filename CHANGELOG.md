@@ -62,6 +62,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A `DataTable` column of `160px` stays 160px at any root font size; `grow` below zero, `NaN` or `Infinity` counts as zero.
 - `Tree` draws a branch 5000 levels deep and cuts a node that is its own ancestor with a warning.
 - `Combobox` keeps no active option under `minLength`, `Select` opens on an enabled picked option.
+- Two floating layers on one button share one anchor name, and the anchor name of the app comes back after the last one has left. A new anchor, popup, width or gap applies to an open layer; with CSS anchors the drawn side is read again on scroll.
+- A layer placed by script stays inside `visualViewport`, above a phone keyboard.
+- Two dialogs opened in one tick give the focus to the top one only. A dialog whose opener was removed gives the focus to the next row or to `restore` of `useFocusTrap`.
+- A panel added to `body` after a dialog opened is inert too; a toast, tooltip or hover card of another app no longer stays reachable behind a modal.
+- Escape and an outside press close only the top layer of their own document.
+- `useScrollLock` pads the left side in RTL and adds no padding under `scrollbar-gutter: stable`.
+- Overflow of `ScrollArea` watches only the added and removed children and measures once a frame. The thumb follows only the pointer that took it.
+- A failed motion engine ends the enter and the leave of an overlay once and says which kind failed.
 
 ## [0.20.11] - 2026-12-17
 

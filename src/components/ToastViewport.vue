@@ -4,6 +4,7 @@ import { useMounted } from '../composables/mounted.ts'
 import { useT } from '../config.ts'
 import { useToast } from '../composables/toast.ts'
 import { useTopLayer } from '../composables/top-layer.ts'
+import { keepReachable } from '../composables/inert.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import { ICON } from '../icons/lucide.ts'
@@ -25,6 +26,7 @@ const t = useT()
 const { toasts, shown, dismiss, hold, release, showAtMost } = useToast()
 watch(() => props.limit, showAtMost, { immediate: true })
 const viewport = ref<HTMLElement>()
+watch(viewport, (el, _, cleanup) => el && cleanup(keepReachable(el)), { immediate: true })
 useTopLayer(() => viewport.value, () => !part.unstyled.value && toasts.length)
 
 const mounted = useMounted()

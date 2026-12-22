@@ -1,7 +1,7 @@
 import { onDispose } from './dispose.ts'
 import { nextTick, watch } from 'vue'
 import type { Ref } from 'vue'
-import { closeLayer, inLayersFrom, openLayer } from './layers.ts'
+import { closeLayer, inLayersFrom, onTop, openLayer } from './layers.ts'
 
 const FOCUSABLE = [
   'a[href]',
@@ -12,8 +12,6 @@ const FOCUSABLE = [
   '[tabindex]:not([tabindex="-1"])',
   '[contenteditable="true"]',
 ].join(',')
-
-const traps: symbol[] = []
 
 function rendered(el: HTMLElement): boolean {
   return typeof el.checkVisibility !== 'function' || el.checkVisibility({ visibilityProperty: true })
@@ -37,14 +35,48 @@ export function focusable(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(reachable)
 }
 
-export function useFocusTrap(container: Ref<HTMLElement | null | undefined>, active: Ref<boolean>, initial?: () => HTMLElement | null | undefined) {
+interface Spot {
+  next: Element | null
+  previous: Element | null
+}
+
+function spotsAround(el: HTMLElement | null): Spot[] {
+  const spots: Spot[] = []
+  for (let at: Element | null = el; at && at !== at.ownerDocument.body; at = at.parentElement) {
+    spots.push({ next: at.nextElementSibling, previous: at.previousElementSibling })
+  }
+  return spots
+}
+
+function nearest(spots: Spot[]): HTMLElement | undefined {
+  for (const spot of spots) {
+    for (const candidate of [spot.next, spot.previous]) {
+      if (candidate instanceof HTMLElement && candidate.isConnected) {
+        const target = canFocus(candidate) ? candidate : focusable(candidate)[0]
+        if (target) {
+          return target
+        }
+      }
+    }
+  }
+  return undefined
+}
+
+export interface FocusTrapOptions {
+  restore?: () => HTMLElement | null | undefined
+}
+
+export function useFocusTrap(container: Ref<HTMLElement | null | undefined>, active: Ref<boolean>, initial?: () => HTMLElement | null | undefined, options: FocusTrapOptions = {}) {
   const id = Symbol('trap')
   let previous: HTMLElement | null = null
+  let spots: Spot[] = []
   let lastInside: HTMLElement | null = null
+  let trapped = false
+  const top = () => trapped && onTop(id, 'trap')
 
   const onKey = (event: KeyboardEvent) => {
     const root = container.value
-    if (event.key !== 'Tab' || !root || traps.at(-1) !== id) {
+    if (event.key !== 'Tab' || !root || !top()) {
       return
     }
     const items = focusable(root)
@@ -73,7 +105,7 @@ export function useFocusTrap(container: Ref<HTMLElement | null | undefined>, act
   const onFocusIn = (event: FocusEvent) => {
     const root = container.value
     const target = event.target
-    if (!root || traps.at(-1) !== id || !(target instanceof HTMLElement)) {
+    if (!root || !top() || !(target instanceof HTMLElement)) {
       return
     }
     if (root.contains(target)) {
@@ -88,19 +120,19 @@ export function useFocusTrap(container: Ref<HTMLElement | null | undefined>, act
   }
 
   const release = () => {
-    const index = traps.indexOf(id)
-    if (index < 0) {
+    if (!trapped) {
       return
     }
-    traps.splice(index, 1)
+    trapped = false
     closeLayer(id)
     document.removeEventListener('keydown', onKey)
     document.removeEventListener('focusin', onFocusIn)
     lastInside = null
-    if (previous?.isConnected) {
-      previous.focus({ preventScroll: true })
-    }
+    const chosen = options.restore?.()
+    const back = [chosen, previous].find((el): el is HTMLElement => !!el && canFocus(el)) ?? nearest(spots)
+    back?.focus({ preventScroll: true })
     previous = null
+    spots = []
   }
 
   watch(active, async (value) => {
@@ -112,13 +144,14 @@ export function useFocusTrap(container: Ref<HTMLElement | null | undefined>, act
       return
     }
     previous = document.activeElement as HTMLElement | null
-    traps.push(id)
-    openLayer(id, () => [container.value])
+    spots = spotsAround(previous)
+    trapped = true
+    openLayer(id, () => [container.value], 'trap')
     document.addEventListener('keydown', onKey)
     document.addEventListener('focusin', onFocusIn)
     await nextTick()
     const root = container.value
-    if (root) {
+    if (root && active.value && top()) {
       const target = initial?.() ?? root.querySelector<HTMLElement>('[autofocus]') ?? focusable(root)[0] ?? root
       target.focus({ preventScroll: true })
     }
