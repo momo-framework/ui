@@ -275,7 +275,7 @@ const mounted = useMounted()
             <li
               v-for="{ option, index } in drawn"
               :id="optionId(index)"
-              :key="String(option.value)"
+              :key="`${typeof option.value}:${String(option.value)}`"
               v-bind="part('option', { active: index === active, selected: option.value === model, disabled: option.disabled })"
               v-ripple
               role="option"
