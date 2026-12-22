@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { inheritFieldSize, useEmptyWhen, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import type { ControlSize } from '../scale.ts'
 import { useT } from '../config.ts'
@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<{
 }>(), { size: undefined, max: 5, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<number>({ default: 0 })
+useEmptyWhen(() => model.value === 0)
 
 const part = usePart('rating', props)
 const field = useField(props)
@@ -51,7 +52,8 @@ const stars = computed(() => Array.from({ length: props.max }, (_, index) => ind
     :id="field.id.value"
     v-bind="part('root', { size: ui.size, invalid: field.invalid.value, disabled: field.disabled.value })"
     role="radiogroup"
-    :aria-label="label ?? t('rating')"
+    :aria-label="label ?? (field.labelledBy.value ? undefined : t('rating'))"
+    :aria-labelledby="label ? undefined : field.labelledBy.value"
     :aria-describedby="field.describedBy.value"
     :aria-invalid="field.invalid.value ? 'true' : undefined"
     :aria-required="field.required.value ? 'true' : undefined"

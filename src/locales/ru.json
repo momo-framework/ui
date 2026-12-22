@@ -83,6 +83,7 @@
     "previous_years": "Ранние годы",
     "progress": "Выполнение",
     "range": "{from}-{to} из {total}",
+    "range_reversed": "Конец раньше начала",
     "rating": "Оценка",
     "rating_value": "{value} из {max}",
     "remove": "Убрать",

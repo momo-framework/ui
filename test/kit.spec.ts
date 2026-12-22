@@ -437,6 +437,33 @@ describe('PinInput', () => {
     await cells()[2]!.trigger('focus')
     wrapper.unmount()
   })
+  it('does not send a full code again for a refused character or an empty paste', async () => {
+    const wrapper = make({ length: 6, modelValue: '123456' })
+    const cells = () => wrapper.findAll('input')
+    await cells()[5]!.setValue('z')
+    const paste = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => '' } })
+    cells()[2]!.element.dispatchEvent(paste)
+    await cells()[0]!.setValue('1')
+    expect(wrapper.emitted('complete')).toBeUndefined()
+    await cells()[0]!.setValue('9')
+    expect(wrapper.emitted('complete')).toEqual([['923456']])
+    wrapper.unmount()
+  })
+
+  it('takes a two digit autofill into an empty cell and one new digit into a full one', async () => {
+    const wrapper = make()
+    const cells = () => wrapper.findAll('input')
+    await cells()[0]!.setValue('12')
+    expect(wrapper.props('modelValue')).toBe('12')
+    const cell = cells()[0]!.element
+    cell.value = '17'
+    cell.setSelectionRange(2, 2)
+    cell.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe('72')
+    wrapper.unmount()
+  })
 })
 
 describe('Stepper', () => {

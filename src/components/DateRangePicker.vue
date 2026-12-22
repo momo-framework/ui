@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { inheritFieldSize, useDraft, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import type { ControlSize } from '../scale.ts'
 import { useLang } from '../composables/locale.ts'
 import { useT } from '../config.ts'
-import { formatNumeric, parseDate, sampleDate } from '../composables/dates.ts'
+import { sampleDate } from '../composables/dates.ts'
+import { useDateText } from '../composables/date-text.ts'
 import type { IsoDate } from '../composables/dates.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -37,7 +38,7 @@ const props = withDefaults(defineProps<{
 const from = defineModel<IsoDate | null>('from', { default: null })
 const to = defineModel<IsoDate | null>('to', { default: null })
 
-const emit = defineEmits<{ pick: [range: { from: IsoDate, to: IsoDate }] }>()
+const emit = defineEmits<{ pick: [range: { from: IsoDate, to: IsoDate }], validity: [valid: boolean] }>()
 
 const part = usePart('date-range-picker', props)
 const field = useField(props)
@@ -46,43 +47,33 @@ const t = useT()
 const open = ref(false)
 const lang = useLang(props)
 const example = computed(() => sampleDate(lang.value))
-const texts = { from: ref(''), to: ref('') }
-const wrong = { from: ref(false), to: ref(false) }
-const models: Record<End, Ref<IsoDate | null>> = { from, to }
-
-const reversed = computed(() => from.value !== null && to.value !== null && to.value < from.value)
-const flagged = computed(() => field.invalid.value || wrong.from.value || wrong.to.value || reversed.value)
-
-watch([from, to, lang], () => {
-  for (const end of ['from', 'to'] as End[]) {
-    const value = models[end].value
-    texts[end].value = value ? formatNumeric(value, lang.value) : ''
-    wrong[end].value = false
-  }
-}, { immediate: true })
-
 function outside(date: IsoDate): boolean {
   return (!!props.min && date < props.min) || (!!props.max && date > props.max) || (props.unavailable?.(date) ?? false)
 }
 
-function commit(end: End): void {
-  const typed = texts[end].value.trim()
-  if (typed === '') {
-    wrong[end].value = false
-    models[end].value = null
-    return
+const ends: Record<End, ReturnType<typeof useDateText>> = { from: useDateText(from, lang, outside), to: useDateText(to, lang, outside) }
+const inputs: Record<End, Ref<HTMLInputElement | undefined>> = { from: ref(), to: ref() }
+const reversed = computed(() => from.value !== null && to.value !== null && to.value < from.value)
+const wrongEnd = computed<End | null>(() => (['from', 'to'] as End[]).find(end => ends[end].problem.value !== null) ?? (reversed.value ? 'to' : null))
+const flagged = computed(() => field.invalid.value || wrongEnd.value !== null)
+
+function trouble(): string | null {
+  const end = wrongEnd.value
+  if (end === null) {
+    return null
   }
-  const date = parseDate(typed, lang.value)
-  if (!date || outside(date)) {
-    wrong[end].value = true
-    return
-  }
-  wrong[end].value = false
-  models[end].value = date
-  texts[end].value = formatNumeric(date, lang.value)
+  const problem = ends[end].problem.value
+  return problem === 'format' ? t('date_format', { pattern: example.value }) : problem === 'range' ? t('out_of_range') : t('range_reversed')
 }
 
+useDraft(trouble, () => {
+  ends.from.restore()
+  ends.to.restore()
+}, valid => emit('validity', valid), () => inputs[wrongEnd.value as End].value)
+
 function picked(date: IsoDate, close: () => void): void {
+  ends.from.restore()
+  ends.to.restore()
   if (from.value === null || to.value !== null || date < from.value) {
     from.value = date
     to.value = null
@@ -103,7 +94,7 @@ const inputAttrs = (end: End) => ({
   'disabled': field.disabled.value,
   'aria-label': t(end === 'from' ? 'time_start' : 'time_end'),
   'aria-describedby': field.describedBy.value,
-  'aria-invalid': flagged.value ? true : undefined,
+  'aria-invalid': field.invalid.value || wrongEnd.value === end ? true : undefined,
   'aria-required': field.required.value ? true : undefined,
 })
 
@@ -115,14 +106,14 @@ function clear(): void {
 
 <template>
   <div v-bind="part('root', { size: ui.size, invalid: flagged, disabled: field.disabled.value, filled: from !== null && to !== null })">
-    <input :id="field.id.value" v-model="texts.from.value" v-bind="inputAttrs('from')" @blur="commit('from')" @keydown.enter.prevent="commit('from')" />
+    <input :id="field.id.value" :ref="inputs.from" v-model="ends.from.text.value" v-bind="inputAttrs('from')" @blur="ends.from.commit()" @keydown.enter.prevent="ends.from.commit()" />
     <span v-bind="part('separator')" aria-hidden="true">–</span>
-    <input v-model="texts.to.value" v-bind="inputAttrs('to')" @blur="commit('to')" @keydown.enter.prevent="commit('to')" />
+    <input :ref="inputs.to" v-model="ends.to.text.value" v-bind="inputAttrs('to')" @blur="ends.to.commit()" @keydown.enter.prevent="ends.to.commit()" />
     <span v-bind="part('end')">
       <button v-if="clearable && (from || to) && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="clear">
         <Icon :name="ICON.x" />
       </button>
-      <Popover v-model:open="open" :title="t('choose_dates')">
+      <Popover v-model:open="open" :title="t('choose_dates')" :unstyled="part.unstyled.value">
         <template #trigger="{ props: trigger }">
           <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_dates')" :disabled="field.disabled.value">
             <Icon v-bind="part('icon')" :name="ICON.calendar" />
@@ -131,6 +122,7 @@ function clear(): void {
         <template #default="{ close }">
           <Calendar
             :range="{ from, to }"
+            :unstyled="part.unstyled.value"
             :min="min"
             :max="max"
             :first-day="firstDay"

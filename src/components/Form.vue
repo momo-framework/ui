@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { provideForm, useFormRegistry } from '../composables/form.ts'
-import { focusable } from '../composables/focus.ts'
+import type { FormField } from '../composables/form.ts'
+import { canFocus, focusable } from '../composables/focus.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 
@@ -36,29 +37,39 @@ provideForm({ submitted, disabled: computed(() => props.disabled), values: compu
 
 const ordered = () => [...fields].filter(field => field.element() !== undefined).sort((a, b) => ((a.element() as Node).compareDocumentPosition(b.element() as Node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
 
-function problems(): FormProblem[] {
-  return ordered().flatMap(field => (field.problem.value === null ? [] : [{ name: field.name.value, message: field.problem.value }]))
-}
+const problemsOf = (list: FormField[]): FormProblem[] => list.flatMap(field => (field.problem.value === null ? [] : [{ name: field.name.value, message: field.problem.value }]))
 
 function validate(): FormProblem[] {
   submitted.value = true
-  return problems()
+  return problemsOf(ordered())
+}
+
+function controlOf(field: FormField): HTMLElement | undefined {
+  const root = field.element() as HTMLElement
+  const named = field.target?.() ?? document.getElementById(field.id.value) ?? undefined
+  if (named && canFocus(named)) {
+    return named
+  }
+  return (named && focusable(named)[0]) ?? focusable(root)[0]
 }
 
 async function submit(event: Event): Promise<void> {
   if (props.disabled) {
     return
   }
-  const found = validate()
+  submitted.value = true
+  const list = ordered()
+  const found = problemsOf(list)
   if (found.length === 0) {
     emit('submit', event)
     return
   }
   emit('invalid', found)
   await nextTick()
-  const first = ordered().find(field => field.problem.value !== null && field.element()?.isConnected)
-  const control = first && (document.getElementById(first.id.value) ?? focusable(first.element() as HTMLElement)[0])
-  control?.focus()
+  const first = list.find(field => field.problem.value !== null && field.element()?.isConnected)
+  if (first) {
+    controlOf(first)?.focus()
+  }
 }
 
 function reset(): void {

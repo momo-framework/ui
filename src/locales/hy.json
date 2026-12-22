@@ -83,6 +83,7 @@
     "previous_years": "Ավելի վաղ տարիներ",
     "progress": "Ընթացք",
     "range": "{from}-{to}՝ {total}-ից",
+    "range_reversed": "Ավարտը սկզբից առաջ է",
     "rating": "Գնահատական",
     "rating_value": "{value}՝ {max}-ից",
     "remove": "Հեռացնել",

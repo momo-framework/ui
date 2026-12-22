@@ -83,6 +83,7 @@
     "previous_years": "Earlier years",
     "progress": "Progress",
     "range": "{from}-{to} of {total}",
+    "range_reversed": "The end comes before the start",
     "rating": "Rating",
     "rating_value": "{value} of {max}",
     "remove": "Remove",

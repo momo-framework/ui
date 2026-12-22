@@ -64,7 +64,8 @@ describe('Field', () => {
     await nextTick()
 
     expect(input.attributes('aria-invalid')).toBe('true')
-    expect(input.attributes('aria-describedby')).toBe(`${id}-error`)
+    expect(input.attributes('aria-describedby')).toBe(`${id}-error ${id}-hint`)
+    expect(wrapper.find(`#${id}-hint`).attributes('hidden')).toBeDefined()
     expect(wrapper.find(`#${id}-error`).text()).toBe('Phone needs 8 digits after +374')
   })
 

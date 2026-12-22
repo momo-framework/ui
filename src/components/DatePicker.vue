@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { computed, ref } from 'vue'
+import { inheritFieldSize, useDraft, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import type { ControlSize } from '../scale.ts'
 import { useLang } from '../composables/locale.ts'
 import { useT } from '../config.ts'
-import { formatNumeric, parseDate, sampleDate } from '../composables/dates.ts'
+import { sampleDate } from '../composables/dates.ts'
+import { useDateText } from '../composables/date-text.ts'
 import type { IsoDate } from '../composables/dates.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -34,6 +35,8 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<IsoDate | null>({ default: null })
 
+const emit = defineEmits<{ validity: [valid: boolean] }>()
+
 const part = usePart('date-picker', props)
 const field = useField(props)
 const ui = useDefaults('DatePicker', props, { size: 'md' as ControlSize }, inheritFieldSize())
@@ -41,34 +44,18 @@ const t = useT()
 const open = ref(false)
 const lang = useLang(props)
 const example = computed(() => sampleDate(lang.value))
-const text = ref('')
-const wrong = ref(false)
-const flagged = computed(() => field.invalid.value || wrong.value)
-
-watch([model, lang], () => {
-  text.value = model.value ? formatNumeric(model.value, lang.value) : ''
-  wrong.value = false
-}, { immediate: true })
 
 function outside(date: IsoDate): boolean {
   return (!!props.min && date < props.min) || (!!props.max && date > props.max) || (props.unavailable?.(date) ?? false)
 }
 
-function commit(): void {
-  const typed = text.value.trim()
-  if (typed === '') {
-    wrong.value = false
-    model.value = null
-    return
-  }
-  const date = parseDate(typed, lang.value)
-  if (!date || outside(date)) {
-    wrong.value = true
-    return
-  }
-  wrong.value = false
-  model.value = date
-  text.value = formatNumeric(date, lang.value)
+const { text, problem, restore, commit } = useDateText(model, lang, outside)
+const flagged = computed(() => field.invalid.value || problem.value !== null)
+useDraft(() => (problem.value === 'format' ? t('date_format', { pattern: example.value }) : problem.value && t('out_of_range')), restore, valid => emit('validity', valid))
+
+function picked(close: () => void): void {
+  restore()
+  close()
 }
 </script>
 
@@ -94,14 +81,14 @@ function commit(): void {
       <button v-if="clearable && model && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
         <Icon :name="ICON.x" />
       </button>
-      <Popover v-model:open="open" :title="t('choose_date')">
+      <Popover v-model:open="open" :title="t('choose_date')" :unstyled="part.unstyled.value">
         <template #trigger="{ props: trigger }">
           <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_date')" :disabled="field.disabled.value">
             <Icon v-bind="part('icon')" :name="ICON.calendar" />
           </button>
         </template>
         <template #default="{ close }">
-          <Calendar v-model="model" :min="min" :max="max" :first-day="firstDay" :locale="locale" :unavailable="unavailable" :start-view="startView" autofocus @pick="close()" />
+          <Calendar v-model="model" :unstyled="part.unstyled.value" :min="min" :max="max" :first-day="firstDay" :locale="locale" :unavailable="unavailable" :start-view="startView" autofocus @pick="picked(close)" />
         </template>
       </Popover>
     </span>

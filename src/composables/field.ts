@@ -5,6 +5,8 @@ import type { ControlSize } from '../scale.ts'
 export interface FieldDraft {
   problem: () => string | null
   restore: () => void
+  target?: () => HTMLElement | undefined
+  empty?: () => boolean
 }
 
 export interface FieldContext {
@@ -38,8 +40,8 @@ export function useField(props: { id?: string | undefined, invalid?: boolean | u
   }
 }
 
-export function useDraft(problem: () => string | null, restore: () => void, report: (valid: boolean) => void): void {
-  const drop = inject(FIELD, null)?.draft?.({ problem, restore })
+export function useDraft(problem: () => string | null, restore: () => void, report: (valid: boolean) => void, target?: () => HTMLElement | undefined): void {
+  const drop = inject(FIELD, null)?.draft?.({ problem, restore, target })
   watch(() => problem() === null, report)
   onBeforeUnmount(() => drop?.())
 }
@@ -47,4 +49,9 @@ export function useDraft(problem: () => string | null, restore: () => void, repo
 export function inheritFieldSize(): () => { size: ControlSize | undefined } {
   const field = inject(FIELD, null)
   return () => ({ size: field?.size?.value })
+}
+
+export function useEmptyWhen(empty: () => boolean): void {
+  const drop = inject(FIELD, null)?.draft?.({ problem: () => null, restore: () => {}, empty })
+  onBeforeUnmount(() => drop?.())
 }

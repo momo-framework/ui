@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useEnterMotion } from '../motion/enter.ts'
 import { computed, ref, watchEffect } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { inheritFieldSize, useEmptyWhen, useField } from '../composables/field.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import type { ControlSize } from '../scale.ts'
 import { usePart } from '../pt.ts'
@@ -30,6 +30,7 @@ const ui = useDefaults('Checkbox', props, { size: 'md' as ControlSize }, inherit
 const input = ref<HTMLInputElement>()
 
 const checked = computed(() => (Array.isArray(model.value) ? model.value.includes(props.value) : model.value))
+useEmptyWhen(() => model.value === false)
 
 watchEffect(() => {
   if (input.value) {

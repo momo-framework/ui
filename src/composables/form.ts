@@ -8,6 +8,7 @@ export interface FormField {
   element: () => HTMLElement | undefined
   name: ComputedRef<string>
   problem: ComputedRef<string | null>
+  target?: () => HTMLElement | undefined
   untouch: () => void
 }
 
@@ -29,7 +30,7 @@ export function useForm(): FormContext | null {
 }
 
 export function isEmpty(value: unknown): boolean {
-  return value === null || value === undefined || value === false || (typeof value === 'string' && value.trim() === '') || (Array.isArray(value) && value.length === 0)
+  return value === null || value === undefined || (typeof value === 'string' && value.trim() === '') || (Array.isArray(value) && value.length === 0)
 }
 
 export function firstProblem(value: unknown, rules: readonly Rule[], required: boolean, emptyText: string): string | null {

@@ -41,8 +41,17 @@ const t = useT()
 
 const formatter = computed(() => new Intl.NumberFormat(config.i18n.locale.value, { useGrouping: false, maximumFractionDigits: 20, ...props.format }))
 const decimal = computed(() => formatter.value.formatToParts(1.1).find(p => p.type === 'decimal')?.value ?? '.')
-const group = computed(() => new Intl.NumberFormat(config.i18n.locale.value).formatToParts(-1234567.8).find(p => p.type === 'group')?.value.trim() ?? '')
-const affixes = computed(() => formatter.value.formatToParts(-1.1).filter(p => ['currency', 'literal', 'percentSign', 'unit'].includes(p.type)).map(p => p.value.replace(/\s/g, '')).filter(Boolean))
+const grouping = computed(() => {
+  const parts = new Intl.NumberFormat(config.i18n.locale.value).formatToParts(-1234567890.8)
+  const sizes = parts.filter(p => p.type === 'integer').map(p => p.value.length)
+  const mark = parts.find(p => p.type === 'group')?.value ?? ''
+  return { mark: /^\s+$/.test(mark) ? ' ' : mark, middle: sizes.at(-2) as number, last: sizes.at(-1) as number }
+})
+const affixes = computed(() => formatter.value.formatToParts(-1.1)
+  .filter(p => ['currency', 'literal', 'percentSign', 'unit'].includes(p.type))
+  .map(p => p.value.replace(/\s/g, ''))
+  .filter(Boolean)
+  .map(affix => new RegExp([...affix].map(char => char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*'))))
 const digits = computed(() => {
   const plain = new Intl.NumberFormat(config.i18n.locale.value, { useGrouping: false })
   return new Map(Array.from({ length: 10 }, (_, digit) => [plain.format(digit), String(digit)]))
@@ -72,24 +81,31 @@ function decimalsOf(value: number): number {
 }
 
 function bounded(value: number, decimals: number): number {
-  return Number(Math.min(props.max, Math.max(props.min, value)).toFixed(Math.min(20, decimals)))
+  return Math.min(props.max, Math.max(props.min, Number(value.toFixed(Math.min(20, decimals)))))
 }
 
-const shownDecimals = computed(() => formatter.value.resolvedOptions().maximumFractionDigits as number)
+const shownDecimals = computed(() => {
+  const options = formatter.value.resolvedOptions()
+  return (options.maximumFractionDigits as number) + (options.style === 'percent' ? 2 : 0)
+})
 
 function ungrouped(raw: string): string {
-  if (!group.value) {
+  const { mark, middle, last } = grouping.value
+  const [whole = '', ...rest] = raw.split(decimal.value)
+  const parts = mark ? whole.split(mark) : [whole]
+  if (parts.length === 1) {
     return raw
   }
-  const [whole = '', ...rest] = raw.split(decimal.value)
-  const parts = whole.split(group.value)
-  const grouped = parts.length > 1 && parts.slice(1, -1).every(part => /^\d{2,3}$/.test(part)) && /^\d{3}$/.test(parts.at(-1) as string)
+  const [first = '', ...tail] = parts
+  const grouped = new RegExp(`^-?\\d{1,${middle}}$`).test(first)
+    && tail.slice(0, -1).every(part => part.length === middle && /^\d+$/.test(part))
+    && new RegExp(`^\\d{${last}}$`).test(tail.at(-1) as string)
   return grouped ? [parts.join(''), ...rest].join(decimal.value) : raw
 }
 
 function parse(raw: string): number | null {
-  const bare = affixes.value.reduce((rest, affix) => rest.replace(affix, ''), raw.replace(/\s/g, ''))
-  const plain = [...bare].map(char => (MINUS.has(char) ? '-' : digits.value.get(char) ?? char)).join('')
+  const bare = affixes.value.reduce((rest, affix) => rest.replace(affix, ''), raw).trim().replace(/\s+/g, ' ')
+  const plain = [...bare].map(char => (MINUS.has(char) ? '-' : digits.value.get(char) ?? char)).join('').replace(/^- /, '-')
   const clean = ungrouped(plain).replace(decimal.value, '.')
   if (clean === '' || clean === '-') {
     return null
@@ -135,9 +151,13 @@ function onKey(event: KeyboardEvent) {
     ArrowDown: () => by(-props.step),
     PageUp: () => by(big),
     PageDown: () => by(-big),
-    Home: () => Number.isFinite(props.min) && (model.value = props.min),
-    End: () => Number.isFinite(props.max) && (model.value = props.max),
     Enter: commit,
+  }
+  if (Number.isFinite(props.min)) {
+    moves.Home = () => (model.value = props.min)
+  }
+  if (Number.isFinite(props.max)) {
+    moves.End = () => (model.value = props.max)
   }
   const move = moves[event.key]
   if (!move || inactive.value) {

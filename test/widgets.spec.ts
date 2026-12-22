@@ -432,6 +432,30 @@ describe('typed dates', () => {
     expect(parseDate('12.04', 'ru')).toBeNull()
     expect(formatNumeric('1990-04-12', 'ru')).toBe('12.04.1990')
   })
+
+  it('reads only digits and the separators of a date', () => {
+    expect(parseDate('abc12xyz31xyz2026', 'en-US')).toBeNull()
+    expect(parseDate('12/31/2026 x', 'en-US')).toBeNull()
+    expect(parseDate(' 12-31-2026 ', 'en-US')).toBe('2026-12-31')
+    expect(parseDate('12 31 2026', 'en-US')).toBe('2026-12-31')
+    expect(parseDate('31.12.2026', 'ru')).toBe('2026-12-31')
+  })
+
+  it('reads back what each language writes', () => {
+    for (const locale of ['ar-EG', 'ru', 'hy', 'en', 'th-TH', 'fa-IR', 'ko']) {
+      expect(parseDate(formatNumeric('2026-12-31', locale), locale), locale).toBe('2026-12-31')
+    }
+    expect(formatNumeric('2026-12-31', 'th-TH')).toContain('2026')
+  })
+
+  it('keeps years below a hundred and stops at 9999', () => {
+    expect(parseDate('01.03.0099', 'ru')).toBe('0099-03-01')
+    expect(parseDate('29.02.0100', 'ru')).toBeNull()
+    expect(parseDate('28.02.0100', 'ru')).toBe('0100-02-28')
+    expect(parseDate('31.12.9999', 'ru')).toBe('9999-12-31')
+    expect(parseDate('01.01.0000', 'ru')).toBeNull()
+    expect(addMonths('0099-01-31', 1)).toBe('0099-02-28')
+  })
 })
 
 describe('DatePicker', () => {

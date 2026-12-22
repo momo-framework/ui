@@ -19,8 +19,22 @@ function rendered(el: HTMLElement): boolean {
   return typeof el.checkVisibility !== 'function' || el.checkVisibility({ visibilityProperty: true })
 }
 
+function reachable(el: HTMLElement): boolean {
+  const fieldset = el.closest('fieldset[disabled]')
+  const freedByLegend = !!fieldset && !!el.closest('legend') && el.closest('legend') === fieldset.querySelector(':scope > legend')
+  return el.getAttribute('tabindex') !== '-1'
+    && (!fieldset || freedByLegend || !el.matches('button, input, select, textarea'))
+    && !el.closest('[inert], [hidden]')
+    && el.getAttribute('aria-hidden') !== 'true'
+    && rendered(el)
+}
+
+export function canFocus(el: HTMLElement): boolean {
+  return el.isConnected && el.matches(FOCUSABLE) && reachable(el)
+}
+
 export function focusable(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => !el.closest('[inert], [hidden]') && el.getAttribute('aria-hidden') !== 'true' && rendered(el))
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(reachable)
 }
 
 export function useFocusTrap(container: Ref<HTMLElement | null | undefined>, active: Ref<boolean>, initial?: () => HTMLElement | null | undefined) {

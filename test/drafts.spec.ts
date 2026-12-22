@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import type { Component, Ref } from 'vue'
-import MomoUI, { DurationInput, Field, Form, NumberInput, parseDuration, parseTime, formatTime, TimePicker, TimeRangePicker } from '../src/index.ts'
+import MomoUI, { DatePicker, DurationInput, Field, Form, NumberInput, parseDuration, parseTime, formatTime, TimePicker, TimeRangePicker } from '../src/index.ts'
 import { steadyStep } from '../src/composables/times.ts'
 
 const plugin = (locale: string) => ({ global: { plugins: [[MomoUI, { preset: false, locale }] as [typeof MomoUI, object]] } })
@@ -270,6 +270,42 @@ describe('reading a number', () => {
     expect(await share.type('70%')).toBe(0.7)
   })
 
+  it('keeps the scale of a percent shown without fractions', async () => {
+    const share = make({ format: { style: 'percent', maximumFractionDigits: 0 }, modelValue: null })
+    expect(await share.type('25%')).toBe(0.25)
+    expect(share.wrapper.get('input').element.value).toBe('25%')
+    expect(await share.type('1%')).toBe(0.01)
+    expect(await share.type('33.4%')).toBe(0.33)
+  })
+
+  it('reads groups only where the locale puts them', async () => {
+    const en = make()
+    for (const text of ['1 2 3', '1,23,456', '12,3456', '1234,567']) {
+      expect(await en.type(text), text).toBe(5)
+    }
+    expect(await make({}, 'hi-IN').type('12,34,567')).toBe(1234567)
+    expect(await make({}, 'ru').type('12 34')).toBe(5)
+    expect(await make({}, 'ru').type(' 1 234 567 ')).toBe(1234567)
+  })
+
+  it('stays inside the limits after rounding', async () => {
+    const low = make({ min: 0.4, max: 9.6, format: { maximumFractionDigits: 0 } })
+    expect(await low.type('0')).toBe(0.4)
+    expect(await low.type('9.9')).toBe(9.6)
+  })
+
+  it('leaves Home and End to the caret without limits', async () => {
+    const { wrapper } = make()
+    for (const key of ['Home', 'End']) {
+      const event = new KeyboardEvent('keydown', { key, cancelable: true })
+      wrapper.get('input').element.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+    const bounded = make({ min: 1, max: 9 })
+    await bounded.wrapper.get('input').trigger('keydown', { key: 'End' })
+    expect(bounded.wrapper.props('modelValue')).toBe(9)
+  })
+
   it('reads a number where the locale writes no groups', async () => {
     const real = Intl.NumberFormat.prototype.formatToParts
     const parts = vi.spyOn(Intl.NumberFormat.prototype, 'formatToParts').mockImplementation(function (this: Intl.NumberFormat, ...given) {
@@ -283,5 +319,57 @@ describe('reading a number', () => {
     const { wrapper } = make({ step: Number.POSITIVE_INFINITY })
     await wrapper.get('input').trigger('keydown', { key: 'ArrowUp' })
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+})
+
+describe('reading a date', () => {
+  it('stops the form on an unread date and keeps the last good one out of the submit', async () => {
+    const value = ref<unknown>('2026-12-31')
+    const { wrapper, input, type, submit, sent, invalid } = inForm(DatePicker, value)
+    await type('bad')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(wrapper.get('[data-part="error"]').text()).toBe('Enter the date as 11/22/2006')
+    await submit()
+    expect(sent).not.toHaveBeenCalled()
+    expect(invalid).toHaveBeenCalledTimes(1)
+    await type('1/5/2026')
+    expect(value.value).toBe('2026-01-05')
+    await submit()
+    expect(sent).toHaveBeenCalledTimes(1)
+  })
+
+  it('names a date out of the limits, also when the limits move under it', async () => {
+    const value = ref<unknown>('2026-03-10')
+    const { wrapper, type, submit, sent } = inForm(DatePicker, value, 'max="2026-06-30"')
+    await type('7/1/2026')
+    expect(wrapper.get('[data-part="error"]').text()).toBe('This value is not available')
+    expect(value.value).toBe('2026-03-10')
+    await type('3/10/2026')
+    expect(wrapper.find('[data-part="error"]').exists()).toBe(false)
+    const limited = mount(DatePicker, { ...plugin('en'), props: { modelValue: '2026-03-10', min: '2026-01-01' } })
+    expect(limited.get('input').attributes('aria-invalid')).toBeUndefined()
+    await limited.setProps({ min: '2026-04-01' })
+    expect(limited.get('input').attributes('aria-invalid')).toBe('true')
+    expect(limited.emitted('update:modelValue')).toBeUndefined()
+    expect(limited.emitted('validity')).toEqual([[false]])
+    await submit()
+    expect(sent).toHaveBeenCalledTimes(1)
+  })
+
+  it('puts the date back on reset and when the same day is picked again', async () => {
+    const value = ref<unknown>('2026-12-31')
+    const { wrapper, input, type } = inForm(DatePicker, value)
+    await type('nonsense')
+    await wrapper.get('form').trigger('reset')
+    expect(input.element.value).toBe('12/31/2026')
+    await type('nonsense')
+    await wrapper.get('[data-part="trigger"]').trigger('click')
+    await flushPromises()
+    const day = document.querySelector<HTMLElement>('[data-date="2026-12-31"]') as HTMLElement
+    day.click()
+    await flushPromises()
+    expect(input.element.value).toBe('12/31/2026')
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    wrapper.unmount()
   })
 })
