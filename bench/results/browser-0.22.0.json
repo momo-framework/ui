@@ -1,5 +1,5 @@
 {
-  "sha": "fe1b90ad7c5f",
+  "sha": "9eb7a7d9b21b",
   "version": "0.22.0",
   "node": "v24.22.2",
   "vue": "3.5.47",
@@ -12,32 +12,63 @@
     "open": {
       "har": "traces/open.har",
       "preloads": [
-        "vue-5ahq8NCA.js",
+        "engine-CrGyvQ10.js",
+        "kit-DR70EkfW.js",
+        "color-Diu_9bmR.js",
+        "page-BPeMRO9Z.js",
         "preload-helper-DdBB-4Xk.js"
       ],
       "stages": {
         "page": {
-          "gzip": 108.2,
+          "gzip": 93.5,
           "files": [
             {
-              "name": "index-C1KcTvvZ.js",
-              "gzip": 0.9
+              "name": "index-VgDej7aj.css",
+              "gzip": 22.5
             },
             {
-              "name": "vue-VgDej7aj.css",
-              "gzip": 22.5
+              "name": "index-C6oNcl91.js",
+              "gzip": 7.9
+            },
+            {
+              "name": "color-Diu_9bmR.js",
+              "gzip": 2.3
             },
             {
               "name": "preload-helper-DdBB-4Xk.js",
               "gzip": 0.9
             },
             {
-              "name": "vue-5ahq8NCA.js",
-              "gzip": 83.5
+              "name": "kit-DR70EkfW.js",
+              "gzip": 21.8
             },
             {
-              "name": "open-Dbf8AIGY.js",
-              "gzip": 0.4
+              "name": "engine-CrGyvQ10.js",
+              "gzip": 27.2
+            },
+            {
+              "name": "page-BPeMRO9Z.js",
+              "gzip": 0.6
+            },
+            {
+              "name": "open-DpBfSyC4.js",
+              "gzip": 0.5
+            },
+            {
+              "name": "Button-B04cmn10.js",
+              "gzip": 2.4
+            },
+            {
+              "name": "Glyph-KTU-sGj5.js",
+              "gzip": 1.2
+            },
+            {
+              "name": "Dialog-Tpi2h1BX.js",
+              "gzip": 3
+            },
+            {
+              "name": "ScrollBars-DDo87tR4.js",
+              "gzip": 3.2
             }
           ]
         },
@@ -45,7 +76,7 @@
           "gzip": 6.9,
           "files": [
             {
-              "name": "smooth-DkpMdeZ8.js",
+              "name": "smooth-C-TUvRgt.js",
               "gzip": 0.8
             },
             {
@@ -93,8 +124,8 @@
           "gzip": 0.1
         },
         {
-          "name": "dist-C_xmyQQD.js",
-          "gzip": 9.7
+          "name": "dist-GxXWynqm.js",
+          "gzip": 9.8
         },
         {
           "name": "line-ByJppFf9-RyO7RK9Q.js",
@@ -121,8 +152,8 @@
           "gzip": 0.1
         },
         {
-          "name": "dist-PfSnFgWG.js",
-          "gzip": 4.3
+          "name": "dist-XhIYRwn3.js",
+          "gzip": 4.8
         },
         {
           "name": "esm-B3FEjiuE.js",
@@ -141,8 +172,8 @@
           "gzip": 7.2
         },
         {
-          "name": "dist-THuv0PSB.js",
-          "gzip": 7
+          "name": "dist-C0e61Ln3.js",
+          "gzip": 10.1
         },
         {
           "name": "CustomEase-BshCjK-u.js",
@@ -165,6 +196,10 @@
           "gzip": 49.2
         },
         {
+          "name": "EmptyState-C_pC2g1u.js",
+          "gzip": 0.5
+        },
+        {
           "name": "Image-C5Gzt_ll.js",
           "gzip": 32.2
         },
@@ -177,8 +212,20 @@
           "gzip": 1.9
         },
         {
+          "name": "Select-Dy1mcvi1.js",
+          "gzip": 12.9
+        },
+        {
+          "name": "Skeleton-CNHbQ5uC.js",
+          "gzip": 0.4
+        },
+        {
           "name": "VisualMapping-CDSs4xIw.js",
           "gzip": 1.8
+        },
+        {
+          "name": "VisuallyHidden-D2_COV9F.js",
+          "gzip": 2.8
         },
         {
           "name": "axisAlignTicks-DqFQElTy.js",
@@ -217,6 +264,10 @@
           "gzip": 0.7
         },
         {
+          "name": "direction-6EG6ggC4.js",
+          "gzip": 2
+        },
+        {
           "name": "echarts-klHN8JCx.js",
           "gzip": 26.8
         },
@@ -227,6 +278,10 @@
         {
           "name": "extension-BwS8G0p7.js",
           "gzip": 11.8
+        },
+        {
+          "name": "field-BS-DhAIE.js",
+          "gzip": 0.4
         },
         {
           "name": "graphic-BFsnIlke.js",
@@ -309,6 +364,10 @@
           "gzip": 2.4
         },
         {
+          "name": "locale-DOv8VBtN.js",
+          "gzip": 0.3
+        },
+        {
           "name": "points-1bcindAl.js",
           "gzip": 0.6
         },
@@ -329,16 +388,16 @@
           "gzip": 1.2
         },
         {
-          "name": "input-BuMrYwn-.js",
+          "name": "input-DL0TOqZv.js",
           "gzip": 0.5
         },
         {
-          "name": "leaks-CB-8acTc.js",
-          "gzip": 1
+          "name": "leaks-D88-l8pr.js",
+          "gzip": 1.2
         },
         {
-          "name": "scroll-Ccgvs9nb.js",
-          "gzip": 0.5
+          "name": "scroll-CdbjQfSx.js",
+          "gzip": 2.9
         }
       ]
     },
@@ -372,11 +431,11 @@
       "table": {
         "runs": 300,
         "p50": 16.7,
-        "p95": 16.8,
+        "p95": 16.7,
         "max": 16.8,
         "dropped": "0%",
-        "nodes": 226,
-        "layoutPerFrame": 1.02
+        "nodes": 237,
+        "layoutPerFrame": 1.06
       },
       "tree": {
         "runs": 300,
@@ -384,8 +443,8 @@
         "p95": 16.7,
         "max": 16.8,
         "dropped": "0%",
-        "nodes": 117,
-        "layoutPerFrame": 0.31
+        "nodes": 122,
+        "layoutPerFrame": 0.33
       },
       "select": {
         "runs": 300,
@@ -393,38 +452,38 @@
         "p95": 16.7,
         "max": 16.8,
         "dropped": "0%",
-        "nodes": 97,
-        "layoutPerFrame": 0.92
+        "nodes": 108,
+        "layoutPerFrame": 0.91
       }
     },
     "leaks": {
       "dialog": {
-        "nodes": "60 → 60",
-        "listeners": "15 → 15",
-        "heap": "2800.5 → 3334.2",
-        "timers": "0 → 0",
-        "urls": "0 → 0"
+        "nodes": "60 \u2192 60",
+        "listeners": "15 \u2192 15",
+        "heap": "2800.5 \u2192 3334.2",
+        "timers": "0 \u2192 0",
+        "urls": "0 \u2192 0"
       },
       "chart": {
-        "nodes": "63 → 63",
-        "listeners": "13 → 13",
-        "heap": "5606 → 6525.6",
-        "timers": "0 → 0",
-        "urls": "0 → 0"
+        "nodes": "63 \u2192 63",
+        "listeners": "13 \u2192 13",
+        "heap": "5606 \u2192 6525.6",
+        "timers": "0 \u2192 0",
+        "urls": "0 \u2192 0"
       },
       "map": {
-        "nodes": "103 → 103",
-        "listeners": "23 → 23",
-        "heap": "7547.2 → 9342.6",
-        "timers": "0 → 0",
-        "urls": "0 → 0"
+        "nodes": "103 \u2192 103",
+        "listeners": "23 \u2192 23",
+        "heap": "7547.2 \u2192 9342.6",
+        "timers": "0 \u2192 0",
+        "urls": "0 \u2192 0"
       },
       "image": {
-        "nodes": "242 → 242",
-        "listeners": "62 → 62",
-        "heap": "3575 → 4241.2",
-        "timers": "0 → 0",
-        "urls": "0 → 0"
+        "nodes": "242 \u2192 242",
+        "listeners": "62 \u2192 62",
+        "heap": "3575 \u2192 4241.2",
+        "timers": "0 \u2192 0",
+        "urls": "0 \u2192 0"
       }
     }
   }

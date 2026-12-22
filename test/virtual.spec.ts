@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref, watch } from 'vue'
-import { Combobox, DataTable, Select, Tree } from '../src/index.ts'
+import { Combobox, CommandPalette, DataTable, Select, Tree } from '../src/index.ts'
 import { useVirtual } from '../src/composables/virtual.ts'
 
 const ROW = 40
@@ -443,5 +443,31 @@ describe('useVirtual with rows of different height', () => {
     expect(state.before.value).toBe(start * 60)
     expect(state.after.value).toBe((100 - end) * 60)
     scope.stop()
+  })
+})
+
+describe('the components that measure their rows', () => {
+  const HEIGHT = 50
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('Tree and CommandPalette take the real height of a row instead of the guess', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const at = [...(this.parentElement?.children ?? [])].filter(item => !item.matches('[data-part="spacer"]')).indexOf(this)
+      return { top: at * HEIGHT, bottom: (at + 1) * HEIGHT, height: 0 } as DOMRect
+    })
+    const tree = mount(Tree, { attachTo: document.body, props: { 'virtual': true, 'aria-label': 'Pages', 'nodes': Array.from({ length: 200 }, (_, id) => ({ id: String(id), label: `Page ${id}` })) } })
+    const palette = mount(CommandPalette, { attachTo: document.body, props: { open: true, shortcut: false, virtual: true, commands: Array.from({ length: 200 }, (_, id) => ({ id: String(id), label: `Command ${id}` })) } })
+    for (let turn = 0; turn < 4; turn++) {
+      await frames()
+      await nextTick()
+    }
+    for (const role of ['treeitem', 'option']) {
+      const rows = document.querySelectorAll(`[role="${role}"]`)
+      const after = [...rows[rows.length - 1]!.closest(`[role="${role === 'treeitem' ? 'tree' : 'listbox'}"]`)!.querySelectorAll<HTMLElement>('[data-part="spacer"]')].at(-1)!
+      expect(after.style.height, role).toBe(`${(200 - rows.length) * HEIGHT}px`)
+    }
+    tree.unmount()
+    palette.unmount()
   })
 })

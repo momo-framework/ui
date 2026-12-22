@@ -17,7 +17,7 @@ export interface VirtualRange {
   end: number
 }
 
-const SPACER = '[data-part="spacer"]'
+const NOT_ROWS = '[data-part="spacer"], [data-scope="scroll-bars"]'
 const NOTICEABLE = 0.5
 
 function shrinkOf(list: HTMLElement): number {
@@ -27,7 +27,7 @@ function shrinkOf(list: HTMLElement): number {
 
 function heightsIn(list: HTMLElement, starts: string): number[] {
   const items = [...list.querySelectorAll(starts)]
-  const children = [...list.children].filter(child => !child.matches(SPACER))
+  const children = [...list.children].filter(child => !child.matches(NOT_ROWS))
   const shrink = shrinkOf(list)
   const edges = [...items.map(item => item.getBoundingClientRect().top), children.at(-1)?.getBoundingClientRect().bottom ?? 0]
   return items.map((_, at) => ((edges[at + 1] as number) - (edges[at] as number)) / shrink)
@@ -50,7 +50,7 @@ function indexAt(tops: Float64Array, place: number): number {
 
 export function useVirtual(options: VirtualOptions) {
   const overscan = options.overscan ?? 6
-  const starts = options.starts ?? `:scope > :not(${SPACER})`
+  const starts = options.starts ?? `:scope > :not(${NOT_ROWS})`
   const known = new Map<unknown, number>()
   const learned = shallowRef<{ base: Float64Array, heights: Float64Array }>()
   const offset = ref(0)
