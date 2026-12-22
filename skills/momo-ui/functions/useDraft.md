@@ -12,6 +12,7 @@ useDraft(
   },
   valid => emit('validity', valid),
   () => input.value,
+  () => typing.value,
 )
 ```
 
@@ -19,5 +20,6 @@ useDraft(
 - The second puts the text back from the model. The form calls it on reset.
 - The third hears every change between readable and unreadable.
 - The fourth, optional, names the element that gets the focus after a refused submit. Without it the form focuses the element with the id of the field.
+- The fifth, optional, keeps the message off the screen while it returns `true`, for a text that is still being typed. `MForm` refuses the submit all the same and shows the message then.
 - `useDraft` leaves the field when the control unmounts. Without a field around it, it only reports the changes.
 - Kit controls with typed text (`MDatePicker`, `MTimePicker`, `MNumberInput`, `MDurationInput`) do this themselves.

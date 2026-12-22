@@ -26,7 +26,7 @@ const meta: Meta = {
     sorting: { control: 'inline-radio', options: ['local', 'server'] },
   },
   parameters: docs(`
-The main screen of a CRM: a list to find a record in and to act on many at once. Tables instead of cards.
+Records of one kind in rows: patients of a clinic, products of a shop, plans to compare. It suits a reader who looks down a column; for one record at a time take \`List\` or \`Card\`.
 
 - Numbers and sums go right with tabular figures (\`align: 'end'\`), statuses carry a word next to the colour.
 - \`sorting: 'server'\` only reports the sort through \`update:sort\` for lists paged by the API.
@@ -203,4 +203,51 @@ export const TenThousandRows: StoryObj = {
     table.scrollTop = table.scrollHeight
     await waitFor(() => expect(canvasElement.querySelector('tbody tr[aria-rowindex="10001"]')).not.toBeNull())
   },
+}
+
+const products = [
+  { id: 'kettle', name: 'Kettle Alpina 1.7 l', price: 18900, stock: 14, rating: 4.6, power: '2,200 W', warranty: '24 months', cordless: true },
+  { id: 'kettle-glass', name: 'Glass kettle Tefal 1.5 l', price: 27500, stock: 3, rating: 4.8, power: '2,400 W', warranty: '24 months', cordless: true },
+  { id: 'samovar', name: 'Electric samovar 3 l', price: 46000, stock: 0, rating: 4.1, power: '1,800 W', warranty: '12 months', cordless: false },
+]
+
+const money = new Intl.NumberFormat('en', { style: 'currency', currency: 'AMD', maximumFractionDigits: 0 })
+
+export const Catalog: StoryObj = {
+  parameters: note('A catalogue of a shop: the price and the stock are sorted as numbers, the button of a product out of stock says why it is off.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      products,
+      sort: ref<Sort | null>({ key: 'price', direction: 'asc' }),
+      columns: [
+        { key: 'name', label: 'Product', sortable: true },
+        { key: 'rating', label: 'Rating', align: 'end', width: '7rem', sortable: true },
+        { key: 'price', label: 'Price', align: 'end', width: '9rem', sortable: true, format: (row: typeof products[number]) => money.format(row.price) },
+        { key: 'stock', label: 'In stock', align: 'end', width: '8rem', sortable: true },
+        { key: 'buy', label: 'Order', align: 'end', width: '10rem' },
+      ],
+    }),
+    template: `
+      <DataTable v-model:sort="sort" :rows="products" :columns="columns" row-key="id" label="Kettles">
+        <template #cell-buy="{ row }"><Button size="sm" variant="soft" :disabled="row.stock === 0" :aria-label="(row.stock ? 'Add to the cart: ' : 'Sold out: ') + row.name">{{ row.stock ? 'Add to the cart' : 'Sold out' }}</Button></template>
+      </DataTable>`,
+  }),
+}
+
+export const Comparison: StoryObj = {
+  parameters: note('Three products side by side: a row is a property, a column is a product. The first column stays in place while the frame scrolls.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({
+      columns: [{ key: 'property', label: 'Property', width: '9rem' }, ...products.map(({ id, name }) => ({ key: id, label: name, min: '10rem' }))],
+      rows: [
+        { property: 'Price', of: (product: typeof products[number]) => money.format(product.price) },
+        { property: 'Power', of: (product: typeof products[number]) => product.power },
+        { property: 'Warranty', of: (product: typeof products[number]) => product.warranty },
+        { property: 'Cordless', of: (product: typeof products[number]) => (product.cordless ? 'Yes' : 'No') },
+      ].map(({ property, of }) => ({ property, ...Object.fromEntries(products.map(product => [product.id, of(product)])) })),
+    }),
+    template: '<DataTable :rows="rows" :columns="columns" row-key="property" label="Comparison of kettles" />',
+  }),
 }

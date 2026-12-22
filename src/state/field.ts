@@ -7,6 +7,7 @@ export interface FieldDraft {
   restore: () => void
   target?: () => HTMLElement | undefined
   empty?: () => boolean
+  waiting?: () => boolean
 }
 
 export interface FieldContext {
@@ -44,8 +45,8 @@ export function useField(props: { id?: string | undefined, invalid?: boolean | u
   }
 }
 
-export function useDraft(problem: () => string | null, restore: () => void, report: (valid: boolean) => void, target?: () => HTMLElement | undefined): void {
-  const drop = inject(FIELD, null)?.draft?.({ problem, restore, target })
+export function useDraft(problem: () => string | null, restore: () => void, report: (valid: boolean) => void, target?: () => HTMLElement | undefined, waiting?: () => boolean): void {
+  const drop = inject(FIELD, null)?.draft?.({ problem, restore, target, waiting })
   watch(() => problem() === null, report)
   onBeforeUnmount(() => drop?.())
 }

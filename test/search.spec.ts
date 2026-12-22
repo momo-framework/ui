@@ -92,6 +92,31 @@ describe('Combobox choice', () => {
   })
 })
 
+describe('what a Combobox tells a screen reader', () => {
+  it('says that nothing is found, that the query is short or that the search failed, and nothing about a list', async () => {
+    const { wrapper, input } = combobox({ minLength: 2 })
+    const said = () => wrapper.get('[aria-live="polite"]').text()
+    expect(said()).toBe('')
+    await input.setValue('a')
+    expect(said()).toBe('Type at least 2 characters')
+    await input.setValue('an')
+    expect(said()).toBe('')
+    await wrapper.setProps({ options: [], loading: true })
+    expect(said()).toBe('')
+    await wrapper.setProps({ loading: false })
+    expect(said()).toBe('Nothing found')
+    await input.trigger('keydown', { key: 'Tab' })
+    expect(said()).toBe('')
+
+    vi.useFakeTimers()
+    const broken = combobox({ options: [], source: () => Promise.reject(new Error('offline')) })
+    await broken.input.setValue('an')
+    vi.advanceTimersByTime(1)
+    await flushPromises()
+    expect(broken.wrapper.get('[aria-live="polite"]').text()).toBe('Search failed')
+  })
+})
+
 describe('local search with a search listener', () => {
   it('still filters the list in Select and CommandPalette and finds words without accents', async () => {
     const { CommandPalette, Select } = await import('../src/index.ts')

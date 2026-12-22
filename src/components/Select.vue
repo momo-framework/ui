@@ -68,6 +68,7 @@ const themeAttrs = useScopeAttrs()
 const t = useT()
 const config = useConfig()
 const field = useField(props)
+const labelledBy = computed(() => props.ariaLabelledby ?? (props.ariaLabel ? undefined : field.labelledBy.value))
 const listId = useId()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -351,7 +352,7 @@ const mounted = useMounted()
       :aria-invalid="field.invalid.value ? 'true' : undefined"
       :aria-required="field.required.value ? 'true' : undefined"
       :aria-label="ariaLabel"
-      :aria-labelledby="ariaLabelledby ?? field.labelledBy.value"
+      :aria-labelledby="labelledBy"
       :aria-describedby="[field.describedBy.value, chipped && selected.length ? `${listId}-chips` : ''].filter(Boolean).join(' ') || undefined"
       :disabled="field.disabled.value"
       @click="open ? close(false) : show()"
@@ -404,7 +405,7 @@ const mounted = useMounted()
             :aria-label="t('search')"
             @keydown="onKey"
           />
-          <ul :id="listId" ref="listbox" v-bind="part('listbox')" role="listbox" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby ?? field.labelledBy.value" :aria-multiselectable="multiple ? 'true' : undefined" tabindex="-1">
+          <ul :id="listId" ref="listbox" v-bind="part('listbox')" role="listbox" :aria-label="ariaLabel" :aria-labelledby="labelledBy" :aria-multiselectable="multiple ? 'true' : undefined" tabindex="-1">
             <li v-if="virtualizer.before.value > 0" v-bind="part('spacer')" role="presentation" :style="{ height: `${virtualizer.before.value}px` }" />
             <template v-for="line in drawn" :key="line.key">
               <li v-if="line.kind === 'group'" v-bind="part('group')" role="presentation">{{ line.name }}</li>

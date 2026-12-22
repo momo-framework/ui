@@ -10,7 +10,7 @@ const meta = {
   parameters: docs(`
 The label, the hint and the error around one control. The control inside takes its id, \`aria-describedby\`, \`aria-invalid\`, \`required\` and \`disabled\` from the field, so nothing is wired by hand.
 
-Labels sit above the control: a CRM form is read more often than it is filled. An error says what is wrong and how to fix it, and replaces the hint while it is there. Mark the required fields, or with \`optional\` the optional ones in a form where most are required.
+Labels sit above the control, so a long label does not squeeze the input on a phone. An error says what is wrong and how to fix it, and replaces the hint while it is there. Mark the required fields, or with \`optional\` the optional ones in a form where most are required.
 `),
   render: args => ({
     components: kit,
@@ -51,6 +51,20 @@ export const AnyControl: Story = {
         <Field label="Kind of visit"><RadioGroup v-model="kind" orientation="horizontal" :options="[{ value: 'first', label: 'First' }, { value: 'repeat', label: 'Repeat' }]" /></Field>
         <Field label="Doctor" error="Choose a doctor to book the visit"><Select v-model="doctor" :options="[{ value: 1, label: 'Dr. Hakobyan' }]" /></Field>
         <Field label="Note" optional><Textarea v-model="note" autosize /></Field>
+      </div>`,
+  }),
+}
+
+export const Subscription: Story = {
+  parameters: note('A page of a subscription: the plan, the seats and a promo code that the server refused.'),
+  render: () => ({
+    components: kit,
+    setup: () => ({ plan: ref('year'), seats: ref(5), code: ref('SPRING25') }),
+    template: `
+      <div class="sb-form">
+        <Field label="Billing" hint="A year costs as much as 10 months"><SegmentedControl v-model="plan" :options="[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]" /></Field>
+        <Field label="Seats" hint="3 of 5 are taken"><NumberInput v-model="seats" :min="3" :max="50" /></Field>
+        <Field label="Promo code" optional error="SPRING25 ended on 31 May 2026"><Input v-model="code" /></Field>
       </div>`,
   }),
 }

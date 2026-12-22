@@ -42,6 +42,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The fifth argument of `useDraft` keeps the message of a control quiet while its text is still being typed; `Form` refuses the submit all the same.
 - `useToast().promise(task, { loading, success, error })` shows one card that waits and then tells the result.
 - `useConfirm({ busy: 'queue' })` keeps the next question waiting while one is open.
 - `timeZone` of the plugin and `today` of `Calendar`: the server and the browser mark the same day.
@@ -53,6 +54,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `Combobox` tells screen readers that nothing is found, that the search failed or that the query is too short. These words were only on the screen.
+- The chosen stars of `Rating` are filled, not only coloured, and on a touch screen a score that was reset no longer keeps the stars of the last tap.
+- `SegmentedControl` stays inside a phone of 320 px with long labels: they end with an ellipsis.
+- `NumberInput` with a `format` written in the template keeps a wrong text until it is corrected. Any redraw of the page used to put the last good number back and let the form through.
+- `aria-label` of a `Select` inside a `Field` names the list. The label of the field used to take its place.
 - `MessageKey` and `Messages` keep their names of keys in an app with `skipLibCheck: false`: the published types pointed to a file that is not in the package. CI reads every entry and every component with TypeScript in the modes Bundler and NodeNext.
 - A toast stays while the focus is inside, also after the pointer has left it.
 - No ripple in an app with `motion: false` and with reduced motion in the system.

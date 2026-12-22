@@ -58,7 +58,8 @@ watch(value, () => {
 })
 const outerError = computed(() => (props.error && !answered.value ? props.error : null))
 const problem = computed(() => unread.value ?? outerError.value ?? (form && !disabled.value ? firstProblem(blank.value ? null : value.value, props.rules ?? NO_RULES, props.required, t('fill_in')) : null))
-const shown = computed(() => outerError.value || unread.value || ((touched.value || form?.submitted.value) ? problem.value : null))
+const asked = computed(() => touched.value || form?.submitted.value)
+const shown = computed(() => outerError.value || (asked.value ? problem.value : unreadDraft.value?.waiting?.() ? null : unread.value))
 const invalid = computed(() => Boolean(shown.value))
 
 function left(event: FocusEvent) {

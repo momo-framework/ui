@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import type { Component, Ref } from 'vue'
-import MomoUI, { DatePicker, DurationInput, Field, Form, NumberInput, TimePicker, TimeRangePicker } from '../src/index.ts'
+import MomoUI, { DatePicker, DurationInput, Field, Form, NumberInput, Select, TimePicker, TimeRangePicker, useDraft } from '../src/index.ts'
 import { parseDuration, parseTime, formatTime } from '../src/times.ts'
 import { formatDuration as durationText, periodsOf, steadyStep } from '../src/lib/times.ts'
 import { remembered } from '../src/lib/remembered.ts'
@@ -445,5 +445,60 @@ describe('the end of the day', () => {
     await day.get('input').trigger('blur')
     expect(day.props('modelValue')).toBe(0)
     expect(day.get('input').attributes('aria-invalid')).toBe('true')
+  })
+})
+
+describe('a number with a format written in the template', () => {
+  it('keeps a wrong text when the page around it is drawn again, and takes a new format', async () => {
+    const page = ref(0)
+    const style = ref('percent')
+    const wrapper = mount(defineComponent({
+      components: { NumberInput },
+      setup: () => ({ page, style, share: ref(0.15) }),
+      template: '<NumberInput v-model="share" :format="{ style }" /><p>{{ page }}</p>',
+    }), plugin('en'))
+    const input = wrapper.get('input')
+    await input.setValue('a third')
+    await input.trigger('blur')
+    page.value = 1
+    await nextTick()
+    expect(input.element.value).toBe('a third')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    style.value = 'decimal'
+    await nextTick()
+    expect(input.element.value).toBe('0.15')
+  })
+})
+
+describe('a control of an app', () => {
+  it('keeps a text that is still typed quiet, and the form refuses it with the reason', async () => {
+    const waiting = ref(true)
+    const Code = defineComponent({
+      setup() {
+        useDraft(() => 'Enter a code like AB-12', () => {}, () => {}, undefined, () => waiting.value)
+      },
+      template: '<input>',
+    })
+    const { wrapper, sent } = inForm(Code, ref('AB'))
+    expect(wrapper.text()).not.toContain('AB-12')
+    waiting.value = false
+    await nextTick()
+    expect(wrapper.text()).toContain('AB-12')
+    waiting.value = true
+    await nextTick()
+    expect(wrapper.text()).not.toContain('AB-12')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(sent).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('AB-12')
+  })
+
+  it('keeps the name of its own list inside a field with a label', () => {
+    const wrapper = mount(defineComponent({
+      components: { Field, MSelect: Select },
+      template: '<Field label="Phone"><MSelect :model-value="null" :options="[]" aria-label="Country" /></Field>',
+    }))
+    expect(wrapper.get('[role="combobox"]').attributes()).toMatchObject({ 'aria-label': 'Country' })
+    expect(wrapper.get('[role="combobox"]').attributes('aria-labelledby')).toBeUndefined()
   })
 })

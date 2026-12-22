@@ -5,4 +5,5 @@ A text field that suggests options from the server as the person types.
 - `source(query, signal)` loads the options itself: a late answer is dropped, closing or unmounting aborts the `signal`, a failure shows "Search failed" with Try again.
 - Slots: `option` for a rich row, `empty` for no results, `leading` for an icon. A fixed list is `MSelect` with `searchable`.
 - The list is as wide as the field; a description stops at two lines. `popup-width` for a narrow field.
+- An empty answer, a failed search and a query that is too short are said to screen readers, with the focus still in the field.
 - `virtual` draws only the found options in view, when a search can return thousands.

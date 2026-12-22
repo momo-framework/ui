@@ -84,7 +84,7 @@
     "typecheck": "vue-tsc --noEmit",
     "types": "node scripts/check-types.mjs",
     "test": "vitest run --coverage --project unit --project storybook",
-    "visual": "vitest run --project visual --project visual-stories",
+    "visual": "vitest run --project visual && vitest run --project visual-stories",
     "visual:update": "vitest run --project visual --project visual-stories --update",
     "prepack": "pnpm run build",
     "storybook": "storybook dev -p 6006",

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { ref } from 'vue'
-import { Calendar, DatePicker, DateRangePicker } from '../../src/index.ts'
+import { Calendar, DatePicker } from '../../src/index.ts'
 import { docs, kit, note } from '../kit.ts'
 
 const meta = {
@@ -13,7 +13,7 @@ A month as a grid of days. Dates are plain \`YYYY-MM-DD\` strings, so a birth da
 
 The week starts on the day of the locale (Monday in Armenian and Russian, Sunday in American English) unless \`first-day\` says otherwise.
 
-\`DatePicker\` is a field where the date is typed in the order of the language, with the same calendar behind a button. The calendar opens on the chosen day.
+\`DatePicker\` is a field where the date is typed in the order of the language, with the same calendar behind a button. The calendar opens on the chosen day. A start and an end live on the page \`DateRangePicker\`.
 `),
   render: args => ({
     components: kit,
@@ -80,22 +80,5 @@ export const WeekStart: Story = {
     const [us, hy] = [...canvasElement.querySelectorAll('table')].map(table => table.querySelector('th')!)
     await expect(us).toHaveAttribute('abbr', 'Sunday')
     await expect(hy).not.toHaveAttribute('abbr', 'Sunday')
-  },
-}
-
-export const DateRange: StoryObj<typeof DateRangePicker> = {
-  parameters: note('`DateRangePicker` holds a start and an end date: the first click in the calendar sets the start, the second sets the end and closes. Until then the days up to the pointer are lit. Both ends can be typed.'),
-  render: () => ({
-    components: kit,
-    setup: () => ({ from: ref<string | null>('2026-11-09'), to: ref<string | null>('2026-11-13') }),
-    template: '<Field label="Vacation" hint="Up to 28 days a year"><DateRangePicker v-model:from="from" v-model:to="to" clearable min="2026-01-01" max="2027-12-31" /></Field>',
-  }),
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('button', { name: /Choose dates/ }))
-    const grid = await within(document.body).findByRole('grid')
-    await waitFor(() => expect(grid).toBeVisible())
-    await expect(grid).toHaveAttribute('aria-multiselectable', 'true')
-    await expect(grid.querySelector('[data-date="2026-11-11"]')).toHaveAttribute('data-in-range')
-    await userEvent.keyboard('{Escape}')
   },
 }

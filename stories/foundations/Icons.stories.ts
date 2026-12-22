@@ -76,7 +76,7 @@ export const NotFound: StoryObj = {
 }
 
 export const ByName: StoryObj = {
-  parameters: note('These glyphs do not come with the kit: Storybook registers the whole Lucide set.'),
+  parameters: note('These glyphs do not come with the kit: Storybook registers the ones that its stories name, an app registers its own set.'),
   render: () => ({
     components: { Icon },
     setup: () => ({ names: ['lucide:phone-incoming', 'lucide:phone-missed', 'lucide:stethoscope', 'lucide:calendar-check', 'lucide:shield', 'lucide:users'] }),

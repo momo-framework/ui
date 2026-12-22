@@ -32,7 +32,7 @@
     inline-size: 1.25em;
     block-size: 1.25em;
   }
-  .m-rating > [data-part='item'][data-filled] :where([data-scope='rating'])[data-part='icon'] {
+  .m-rating > [data-part='item'][data-filled] :where([data-scope='rating'])[data-part='icon'] > * {
     fill: currentColor;
   }
   .m-rating[data-disabled] > [data-part='item'],

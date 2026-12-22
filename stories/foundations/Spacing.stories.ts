@@ -27,7 +27,7 @@ export const ControlHeights: StoryObj = {
       <div class="sb-stack">
         <div v-for="s in sizes" :key="s" class="sb-stack-sm">
           <span class="sb-code">control-height-{{ s }} <TokenValue :name="'--m-control-height-' + s" /></span>
-          <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; max-width: 36rem; align-items: center">
+          <div style="display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: .5rem; max-width: 36rem; align-items: center">
             <Input :size="s" placeholder="Phone" aria-label="Phone" />
             <Select :size="s" :options="doctors" model-value="a" aria-label="Doctor" />
             <Button :size="s">Book</Button>

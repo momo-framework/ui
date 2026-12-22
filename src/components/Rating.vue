@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { inheritFieldSize, useEmptyWhen, useField } from '../state/field.ts'
 import { useDefaults } from '../state/defaults.ts'
 import type { ControlSize } from '../scale.ts'
@@ -33,6 +33,7 @@ const t = useT()
 const own = useId()
 const hover = ref(0)
 const shown = computed(() => hover.value || model.value)
+watch(model, () => (hover.value = 0))
 const stars = computed(() => Array.from({ length: props.max }, (_, index) => index + 1))
 </script>
 

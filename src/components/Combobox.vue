@@ -18,6 +18,7 @@ import Input from './Input.vue'
 import type { SelectOption } from './Select.vue'
 import ScrollBars from './ScrollBars.vue'
 import Spinner from './Spinner.vue'
+import VisuallyHidden from './VisuallyHidden.vue'
 import OverlayTransition from './OverlayTransition.vue'
 
 const props = withDefaults(defineProps<{
@@ -80,6 +81,18 @@ const options = computed(() => (props.source ? found.value : props.options))
 const busy = computed(() => props.loading || fetching.value)
 const short = computed(() => query.value.trim().length < props.minLength)
 const visible = computed(() => (short.value ? [] : options.value))
+const told = computed(() => {
+  if (!open.value) {
+    return ''
+  }
+  if (short.value) {
+    return t('type_more', { min: props.minLength })
+  }
+  if (failed.value) {
+    return t('search_failed')
+  }
+  return busy.value || options.value.length > 0 ? '' : t('no_results')
+})
 const chosenLabel = ref<string | null>(null)
 const optionId = (index: number) => `${listId}-${index}`
 const listbox = ref<HTMLElement>()
@@ -268,6 +281,7 @@ const mounted = useMounted()
       <template v-if="$slots.leading" #leading><slot name="leading" /></template>
       <template v-if="busy" #trailing><Spinner v-bind="part('spinner')" size="sm" :unstyled="unstyled" /></template>
     </Input>
+    <VisuallyHidden as="p" aria-live="polite" :unstyled="unstyled">{{ told }}</VisuallyHidden>
 
     <Teleport to="body" :disabled="!mounted">
       <OverlayTransition kind="select" :placement="side">

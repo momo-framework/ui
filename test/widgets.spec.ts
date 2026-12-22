@@ -68,6 +68,10 @@ describe('Rating', () => {
     await root.trigger('mouseleave')
     await wrapper.findAll('input')[4]!.trigger('change')
     expect(wrapper.props('modelValue')).toBe(5)
+    await items[3]!.trigger('mouseenter')
+    await wrapper.setProps({ modelValue: 0 })
+    expect(wrapper.findAll('[data-filled]')).toHaveLength(0)
+    await wrapper.setProps({ modelValue: 5 })
     expect(wrapper.findAll('input')[0]!.attributes('aria-label')).toBe('1 of 5')
 
     await wrapper.setProps({ disabled: true, invalid: true, required: true, label: 'Doctor' })

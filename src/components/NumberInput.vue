@@ -70,7 +70,9 @@ function restore() {
   show(model.value)
 }
 
-watch([model, formatter], restore, { immediate: true })
+const writing = computed(() => JSON.stringify(formatter.value.resolvedOptions()))
+
+watch([model, writing], restore, { immediate: true })
 
 useDraft(() => (wrong.value ? t('number_format', { example: formatter.value.format(1234.5) }) : null), restore, valid => emit('validity', valid))
 const flagged = computed(() => field.invalid.value || wrong.value)
