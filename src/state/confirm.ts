@@ -48,7 +48,7 @@ export function useConfirm({ busy = 'replace' }: ConfirmPolicy = {}) {
     }
     return new Promise((resolve) => {
       const asked = { ...options, resolve }
-      if (store.pending.value && busy === 'queue') {
+      if (busy === 'queue' && (store.pending.value || store.queue.length > 0)) {
         store.queue.push(asked)
         return
       }

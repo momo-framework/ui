@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { Actions, ButtonGroup, ICON, Toolbar } from '../src/index.ts'
 import type { MenuItem } from '../src/index.ts'
 import { fitting, useFitting } from '../src/composables/room.ts'
@@ -107,6 +107,26 @@ describe('Actions', () => {
     expect(wrapper.get('[data-action="1"] button').attributes('aria-label')).toBe('Open')
     expect(wrapper.get('[data-action="2"]').text()).toBe('Text')
     expect(wrapper.get('[role="group"]').attributes('data-fitted')).toBe('')
+    wrapper.unmount()
+  })
+
+  it('counts the room again when the size changes', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(250)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.size === 'lg' ? 150 : 100
+    })
+    const size = ref<'sm' | 'lg'>('sm')
+    const items = [{ label: 'A' }, { label: 'B' }]
+    const wrapper = mount(() => h(Toolbar, { label: 'Bar' }, () => h(Actions, { items, size: size.value })), { attachTo: document.body })
+    await flushPromises()
+    const shown = () => wrapper.findAll('[data-action]').map(element => element.attributes('data-action'))
+    expect(shown()).toEqual(['0', '1'])
+    size.value = 'lg'
+    await flushPromises()
+    expect(shown()).toContain('more')
+    size.value = 'sm'
+    await flushPromises()
+    expect(shown()).toEqual(['0', '1'])
     wrapper.unmount()
   })
 

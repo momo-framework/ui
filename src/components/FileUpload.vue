@@ -45,7 +45,7 @@ function accepted(file: File): boolean {
   if (!props.accept) {
     return true
   }
-  return props.accept.split(',').map(rule => rule.trim().toLowerCase()).some((rule) => {
+  return props.accept.split(',').map(rule => rule.trim().toLowerCase()).filter(Boolean).some((rule) => {
     if (rule.startsWith('.')) {
       return file.name.toLowerCase().endsWith(rule)
     }

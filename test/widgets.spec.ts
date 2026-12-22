@@ -198,13 +198,13 @@ describe('FileUpload', () => {
     const wrapper = mount(defineComponent({
       components: { FileUpload },
       setup: () => ({ files, refuse: (f: File, reason: string) => refused.push(`${reason}:${f.name}`) }),
-      template: '<FileUpload v-model="files" multiple accept=".pdf, image/*, text/plain" :max-bytes="2048" :max-files="3" @refuse="refuse" />',
+      template: '<FileUpload v-model="files" multiple accept=".pdf, image/*, text/plain," :max-bytes="2048" :max-files="3" @refuse="refuse" />',
     }))
     const input = wrapper.get('input')
-    Object.defineProperty(input.element, 'files', { value: [file('scan.pdf', 'application/pdf'), file('photo.png', 'image/png', 1500), file('notes.txt', 'text/plain'), file('virus.exe', 'application/x-msdownload'), file('huge.pdf', 'application/pdf', 4096), file('fourth.pdf', 'application/pdf')], configurable: true })
+    Object.defineProperty(input.element, 'files', { value: [file('scan.pdf', 'application/pdf'), file('photo.png', 'image/png', 1500), file('notes.txt', 'text/plain'), file('virus.exe', 'application/x-msdownload'), file('unknown', ''), file('huge.pdf', 'application/pdf', 4096), file('fourth.pdf', 'application/pdf')], configurable: true })
     await input.trigger('change')
     expect(files.value.map(f => f.name)).toEqual(['scan.pdf', 'photo.png', 'notes.txt'])
-    expect(refused).toEqual(['type:virus.exe', 'size:huge.pdf', 'count:fourth.pdf'])
+    expect(refused).toEqual(['type:virus.exe', 'type:unknown', 'size:huge.pdf', 'count:fourth.pdf'])
     expect(wrapper.findAll('[data-part="size"]').map(size => size.text())).toEqual(['10 bytes', '1.5 kB', '10 bytes'])
     expect(wrapper.get('[data-part="label"]').text()).toBe('Choose files')
     expect(wrapper.get('[data-part="hint"]').text()).toBe('or drop here')

@@ -44,7 +44,7 @@ function isIconSet(collection: IconCollection): collection is IconifyJSON {
   return typeof icons === 'object' && icons !== null && typeof (icons as { body?: unknown }).body !== 'string'
 }
 
-export function turnedIcon(icon: IconifyIcon, turn: Turn): IconData {
+function turnedIcon(icon: IconifyIcon, turn: Turn): IconData {
   const box = { left: icon.left ?? 0, top: icon.top ?? 0, width: icon.width ?? 24, height: icon.height ?? 24 }
   const steps: string[] = []
   let rotation = turn.rotate
@@ -120,7 +120,7 @@ function addCollection(store: IconStore, prefix: string, icons: IconCollection):
   entry.revision.value++
 }
 
-export function lookupIn(store: IconStore, prefix: string, name: string): IconData | null {
+function lookupIn(store: IconStore, prefix: string, name: string): IconData | null {
   const entry = prefixOf(store, prefix)
   void entry.revision.value
   if (entry.cache.has(name)) {

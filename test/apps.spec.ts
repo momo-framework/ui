@@ -189,11 +189,12 @@ describe('confirm', () => {
     await nextTick()
     expect(opened()).toContain('Two?')
     ;[...document.querySelectorAll<HTMLElement>('[role="alertdialog"] button')].at(-1)!.click()
+    const fifth = given.wait({ title: 'Five?' })
     expect(await second).toBe(true)
     await flushPromises()
     expect(opened()).toContain('Three?')
     stop(app)
-    expect(await Promise.all([third, fourth])).toEqual([false, false])
+    expect(await Promise.all([third, fourth, fifth])).toEqual([false, false, false])
   })
 })
 

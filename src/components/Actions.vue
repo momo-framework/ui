@@ -32,7 +32,7 @@ inject(ACTIONS_HOST, null)?.()
 
 const count = useFitting({
   count: () => props.items.length,
-  look: () => props.items.map(({ label, icon, items }) => `${label}|${Boolean(icon)}|${Boolean(items)}`).join('\n') + String(props.compact),
+  look: () => props.items.map(({ label, icon, items }) => `${label}|${Boolean(icon)}|${Boolean(items)}`).concat(String(props.compact), look.value.size, String(props.unstyled)).join('\n'),
   host: () => (instance?.vnode.el as Node | null)?.parentElement,
   own: '[data-action]',
 })

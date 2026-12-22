@@ -10,7 +10,7 @@ export function fromIso(value: IsoDate): Date {
   return new Date(`${value}T00:00:00Z`)
 }
 
-export function utcDate(year: number, month: number, day: number): Date {
+function utcDate(year: number, month: number, day: number): Date {
   const date = new Date(Date.UTC(2000, month, day))
   date.setUTCFullYear(year, month, day)
   return date

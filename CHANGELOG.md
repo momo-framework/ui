@@ -69,6 +69,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `useConfirm({ busy: 'queue' })` keeps the order of questions: one asked right after an answer no longer passes those that wait.
+- `Actions` counts the room again when `size` changes, before that buttons could leave the bar.
+- `FileUpload` with a spare comma in `accept` no longer takes files of an unknown type.
 - `ScrollArea` and every list with its own scroll bars keep the bars at the edge in Safari on a right-to-left page. The bars went away with the content on a sideways scroll and made the content wider.
 - The server renders a `DataTable` of 10,000 rows in 150 ms instead of 198 ms, and 1,000 rows in 11 ms instead of 15 ms.
 - `AppShell` with `header="full"` gives the page its whole width below the `breakpoint`. The content used to stand in a narrow column at the end of the window.

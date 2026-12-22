@@ -1,4 +1,4 @@
-export const camel = name => name.replace(/-([a-z0-9])/g, (_, char) => char.toUpperCase())
+const camel = name => name.replace(/-([a-z0-9])/g, (_, char) => char.toUpperCase())
 
 export function camelIndex(names) {
   const byCamel = new Map()
