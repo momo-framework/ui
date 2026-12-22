@@ -93,6 +93,7 @@
     "reveal_hover": "Show on hover",
     "reveal_scroll": "Hide on scroll",
     "row_moved": "Row moved to place {position} of {total}",
+    "row_picked": "Row picked. Press the handle of the row whose place it takes",
     "rule_met": ", done",
     "rule_unmet": ", not yet",
     "search": "Search",

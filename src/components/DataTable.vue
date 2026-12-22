@@ -5,6 +5,7 @@ import { useConfig, useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import { useRowDrag } from './DataTable.drag.ts'
+import { warnOnce } from '../composables/warn-once.ts'
 import { fitting, layoutsOf, minWidthOf, unmeasuredStyles, widthsOf } from './DataTable.layout.ts'
 import type { PassThrough } from '../pt.ts'
 import Checkbox from './Checkbox.vue'
@@ -85,31 +86,38 @@ const body = useTemplateRef<HTMLElement>('body')
 
 watch(() => props.rows, () => {
   draft.value = null
-})
+}, { deep: 1 })
+
+const sortsLocally = computed(() => !props.reorderable && props.sorting === 'local')
+
+if (props.reorderable && props.sorting === 'local' && props.columns.some(column => column.sortable)) {
+  warnOnce('table-reorder-sort', '[Momo] MDataTable with `reorderable` keeps the order of the rows: local sorting is off. Use `sorting="server"` to sort elsewhere.')
+}
+
+const blank = (cell: unknown) => cell === null || cell === undefined || cell === ''
 
 const shown = computed(() => {
   if (draft.value) {
     return draft.value
   }
-  if (props.reorderable || props.sorting === 'server' || !sort.value) {
+  if (!sortsLocally.value || !sort.value) {
     return props.rows
   }
   const { key, direction } = sort.value
   const column = props.columns.find(c => c.key === key)
   const collator = new Intl.Collator(config.i18n.locale.value, { numeric: true, sensitivity: 'base' })
   const read = (row: Row) => (column ? value(row, column) : field(row, key))
+  const sign = direction === 'asc' ? 1 : -1
 
-  return [...props.rows].sort((a, b) => {
-    const [x, y] = [read(a), read(b)]
-    if (x === null || x === undefined || x === '') {
-      return 1
-    }
-    if (y === null || y === undefined || y === '') {
-      return -1
-    }
-    const order = typeof x === 'number' && typeof y === 'number' ? x - y : collator.compare(String(x), String(y))
-    return direction === 'asc' ? order : -order
-  })
+  return props.rows
+    .map(row => ({ row, cell: read(row) }))
+    .sort(({ cell: x }, { cell: y }) => {
+      if (blank(x) || blank(y)) {
+        return Number(blank(x)) - Number(blank(y))
+      }
+      return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : collator.compare(String(x), String(y)))
+    })
+    .map(entry => entry.row)
 })
 
 const id = useId()
@@ -193,7 +201,11 @@ const windowed = computed(() => {
 
 const keys = computed(() => shown.value.map(keyOf))
 const shownKeys = computed(() => new Set(keys.value))
-const signature = computed(() => keys.value.join('\u0000'))
+const replays = computed(() => config.motion !== false && !part.unstyled.value && typeof window !== 'undefined')
+const replay = computed(() => (replays.value ? keys.value.map(key => `${typeof key}:${key}`).join('\u0000') : undefined))
+const openedAt = computed(() => (hidden.value.length === 0 || opened.value.size === 0 ? [] : shown.value.flatMap((row, index) => (opened.value.has(keyOf(row)) ? [index] : []))))
+const rowIndexOf = (index: number) => 2 + index + openedAt.value.filter(at => at < index).length
+const rowCount = computed(() => shown.value.length + openedAt.value.length + 1)
 const settled = ref(false)
 watch(() => props.loading, loading => settled.value ||= !loading, { immediate: true })
 const chosen = computed(() => new Set(selection.value))
@@ -217,6 +229,10 @@ function chosenOf(column: Column<Row>): string[] {
   return filters.value[column.key] ?? []
 }
 
+function sortable(column: Column<Row>): boolean {
+  return Boolean(column.sortable) && (props.sorting === 'server' || !props.reorderable)
+}
+
 function choose(column: Column<Row>, values: string[]): void {
   const rest = Object.fromEntries(Object.entries(filters.value).filter(([key]) => key !== column.key))
   filters.value = values.length ? { ...rest, [column.key]: values } : rest
@@ -224,13 +240,14 @@ function choose(column: Column<Row>, values: string[]): void {
 
 function filterItems(column: Column<Row>, filter: ColumnFilter): MenuItem[] {
   const chosen = chosenOf(column)
+  const picked = new Set(chosen)
   if (filter.multiple) {
     return [
       ...filter.options.map(option => ({
         label: option.label,
         kind: 'checkbox' as const,
-        checked: chosen.includes(option.value),
-        onSelect: () => choose(column, chosen.includes(option.value) ? chosen.filter(v => v !== option.value) : [...chosen, option.value]),
+        checked: picked.has(option.value),
+        onSelect: () => choose(column, picked.has(option.value) ? chosen.filter(v => v !== option.value) : [...chosen, option.value]),
       })),
       { label: t('filter_clear'), separated: true, disabled: chosen.length === 0, onSelect: () => choose(column, []) },
     ]
@@ -241,8 +258,10 @@ function filterItems(column: Column<Row>, filter: ColumnFilter): MenuItem[] {
   ]
 }
 
+const filterMenus = computed(() => new Map(visible.value.flatMap(column => (column.filter ? [[column.key, filterItems(column, column.filter)] as const] : []))))
+
 function ariaSort(column: Column<Row>) {
-  if (!column.sortable) {
+  if (!sortable(column)) {
     return undefined
   }
   return sort.value?.key === column.key ? (sort.value.direction === 'asc' ? 'ascending' : 'descending') : 'none'
@@ -257,38 +276,94 @@ function toggleRow(row: Row, on: boolean | unknown[]) {
   selection.value = on ? [...selection.value, key] : selection.value.filter(k => k !== key)
 }
 
+const OWN_ACTIVATION = 'a, button, input, label, select, textarea, summary, [role="button"], [role="link"], [role="menuitem"], [role="checkbox"], [role="switch"], [role="textbox"], [contenteditable]:not([contenteditable="false"]), [data-row-click="ignore"]'
+
 function onRowClick(row: Row, event: MouseEvent) {
-  if ((event.target as HTMLElement).closest('a, button, input, label, select, textarea, [role="menuitem"]')) {
+  if ((event.target as HTMLElement).closest(OWN_ACTIVATION)) {
     return
   }
   activate(row, event)
 }
 
-function moved(list: Row[], key: Key, to: number): Row[] {
+const current = ref<Key | null>(null)
+const entryRow = computed(() => (current.value !== null && shownKeys.value.has(current.value) ? current.value : keyOf(shown.value[0] as Row)))
+
+function walkRows(event: KeyboardEvent) {
+  const moves: Record<string, (at: number, last: number) => number> = { ArrowDown: at => at + 1, ArrowUp: at => at - 1, Home: () => 0, End: (_, last) => last }
+  const move = moves[event.key]
+  if (!move || event.target !== event.currentTarget) {
+    return
+  }
+  event.preventDefault()
+  const rowsInBody = [...(body.value as HTMLElement).querySelectorAll<HTMLElement>(':scope > tr[data-part="row"]')]
+  const at = rowsInBody.indexOf(event.currentTarget as HTMLElement)
+  const next = rowsInBody[Math.min(rowsInBody.length - 1, Math.max(0, move(at, rowsInBody.length - 1)))] as HTMLElement
+  current.value = textKeys.value.get(next.dataset.row as string) as Key
+  next.focus()
+}
+
+function moved(list: Row[], key: Key, to: number): Row[] | null {
   const next = [...list]
   const from = next.findIndex(row => keyOf(row) === key)
+  if (from < 0) {
+    return null
+  }
   next.splice(to, 0, ...next.splice(from, 1))
   return next
 }
 
-function commit(list: Row[]) {
+function commit(list: Row[] | null): boolean {
+  if (list === null) {
+    return false
+  }
   draft.value = list
   emit('reorder', list.map(keyOf))
+  return true
 }
 
-const keyByText = computed(() => new Map(shown.value.map(row => [String(keyOf(row)), keyOf(row)] as const)))
+const keyText = (key: Key) => `${typeof key === 'number' ? 'n' : 's'}${key}`
+const textKeys = computed(() => new Map(shown.value.map(row => [keyText(keyOf(row)), keyOf(row)] as const)))
 
 const drag = useRowDrag<Key>({
   rows: () => (body.value ? [...body.value.querySelectorAll<HTMLElement>(':scope > tr[data-part="row"]')] : []),
-  keyOf: row => keyByText.value.get(row.dataset.key as string) as Key,
-  order: () => shown.value.map(keyOf),
+  keyOf: row => textKeys.value.get(row.dataset.row as string) as Key,
+  order: () => keys.value,
   drop: (key, to) => {
-    commit(moved(shown.value, key, to))
-    tell(key)
+    if (commit(moved(shown.value, key, to))) {
+      tell(key)
+    }
   },
 })
 
 const told = ref('')
+const picking = ref<Key | null>(null)
+
+async function focusGrip(key: Key) {
+  await nextTick()
+  body.value?.querySelector<HTMLElement>(`[data-part="grip"][data-row="${CSS.escape(keyText(key))}"]`)?.focus()
+}
+
+function pick(row: Row) {
+  const key = keyOf(row)
+  if (drag.moved()) {
+    return
+  }
+  const held = picking.value
+  if (held === null) {
+    picking.value = key
+    told.value = t('row_picked')
+    return
+  }
+  picking.value = null
+  if (held === key) {
+    told.value = ''
+    return
+  }
+  if (commit(moved(shown.value, held, keys.value.indexOf(key)))) {
+    tell(held)
+    void focusGrip(held)
+  }
+}
 
 function tell(key: Key) {
   const list = shown.value
@@ -304,11 +379,11 @@ async function step(row: Row, by: -1 | 1) {
   }
   commit(moved(list, key, to))
   tell(key)
-  await nextTick()
-  body.value?.querySelector<HTMLElement>(`[data-part="grip"][data-key="${CSS.escape(String(key))}"]`)?.focus()
+  await focusGrip(key)
 }
 
 function activate(row: Row, event: MouseEvent | KeyboardEvent) {
+  current.value = keyOf(row)
   if (props.selectable === 'single') {
     selection.value = [keyOf(row)]
   }
@@ -319,7 +394,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
 <template>
   <div ref="root" v-bind="part('root', { density, loading, sticky: stickyHeader, striped, clickable, reordering: drag.dragging.value !== null, settling: drag.settling.value !== null, instant: drag.instant.value, scrolls, fluid })" :tabindex="scrolls ? 0 : undefined" :role="scrolls ? 'region' : undefined" :aria-label="scrolls ? label : undefined" @pointerover="unfold">
     <component :is="'style'" v-if="styles">{{ styles }}</component>
-    <table v-bind="part('table')" :data-fit="fluid ? id : undefined" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined" :aria-rowcount="virtual ? shown.length + 1 : undefined">
+    <table v-bind="part('table')" :data-fit="fluid ? id : undefined" :style="{ minWidth }" :aria-label="label" :aria-busy="loading ? 'true' : undefined" :aria-rowcount="virtual ? rowCount : undefined">
       <colgroup>
         <col v-if="reorderable" style="width: var(--m-table-select-width)" />
         <col v-if="selectable === 'multiple'" style="width: var(--m-table-select-width)" />
@@ -343,12 +418,12 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
             <td v-if="!column.label && !$slots[`header-${column.key}`]" :data-col="mark(at)" v-bind="part('header', { align: column.align ?? 'start', blank: true })" />
             <th
               v-else
-              v-bind="part('header', { align: column.align ?? 'start', sortable: column.sortable, sorted: sort?.key === column.key ? sort.direction : undefined, filtered: chosenOf(column).length > 0 })"
+              v-bind="part('header', { align: column.align ?? 'start', sortable: sortable(column), sorted: sortable(column) && sort?.key === column.key ? sort.direction : undefined, filtered: chosenOf(column).length > 0 })"
               scope="col"
               :data-col="mark(at)"
               :aria-sort="ariaSort(column)"
             >
-              <button v-if="column.sortable" v-bind="part('sort')" type="button" @click="toggleSort(column)">
+              <button v-if="sortable(column)" v-bind="part('sort')" type="button" @click="toggleSort(column)">
                 <span v-bind="part('label')"><slot :name="`header-${column.key}`" :column="column">{{ column.label }}</slot></span>
                 <Icon :name="sort?.key === column.key ? (sort.direction === 'asc' ? ICON.chevronUp : ICON.chevronDown) : ICON.chevronsUpDown" />
               </button>
@@ -356,7 +431,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
                 <VisuallyHidden v-if="column.hideLabel" :unstyled="unstyled">{{ column.label }}</VisuallyHidden>
                 <span v-else v-bind="part('label')">{{ column.label }}</span>
               </slot>
-              <Menu v-if="column.filter" :items="filterItems(column, column.filter)" :label="t('filter_column', { column: column.label })" placement="bottom-start" :unstyled="unstyled">
+              <Menu v-if="column.filter" :items="filterMenus.get(column.key) as MenuItem[]" :label="t('filter_column', { column: column.label })" placement="bottom-start" :unstyled="unstyled">
                 <template #trigger="{ props: trigger }">
                   <button v-bind="{ ...trigger, ...part('filter', { active: chosenOf(column).length > 0 }) }" type="button" :aria-label="t('filter_column', { column: column.label })">
                     <Icon :name="ICON.funnel" />
@@ -368,7 +443,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
           <td v-if="collapses" :data-col="mark('more')" v-bind="part('expand')" />
         </tr>
       </thead>
-      <tbody ref="body" v-enter="{ preset: 'fade', replay: signature }" v-bind="part('body')">
+      <tbody ref="body" v-enter="{ preset: 'fade', replay }" v-bind="part('body')">
         <template v-if="loading && !settled && rows.length === 0">
           <tr v-for="n in loadingRows" :key="`loading-${n}`" v-bind="part('loading')">
             <td v-for="track in tracks" :key="track" :data-col="mark(track)" v-bind="part('cell')"><Skeleton :unstyled="unstyled" /></td>
@@ -381,25 +456,32 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
         </tr>
         <template v-else>
           <tr v-if="virtualizer.before.value > 0" v-bind="part('spacer')" aria-hidden="true" :style="{ height: `${virtualizer.before.value}px` }"><td :colspan="span" /></tr>
-          <template v-for="{ row, index } in windowed" :key="String(keyOf(row))">
+          <template v-for="{ row, index } in windowed" :key="keyOf(row)">
             <tr
               v-bind="part('row', { selected: chosen.has(keyOf(row)), dragging: drag.dragging.value === keyOf(row), settling: drag.settling.value === keyOf(row) })"
               :data-key="reorderable ? String(keyOf(row)) : undefined"
+              :data-row="reorderable || clickable ? keyText(keyOf(row)) : undefined"
               :style="reorderable ? drag.shift(keyOf(row)) : undefined"
-              :aria-rowindex="virtual ? index + 2 : undefined"
+              :aria-rowindex="virtual ? rowIndexOf(index) : undefined"
               :aria-selected="selectable !== 'none' ? chosen.has(keyOf(row)) : undefined"
-              :tabindex="clickable ? 0 : undefined"
+              :tabindex="clickable ? (keyOf(row) === entryRow ? 0 : -1) : undefined"
               @click="onRowClick(row, $event)"
               @keydown.enter.self.prevent="clickable && activate(row, $event)"
+              @keydown="clickable && walkRows($event)"
+              @focus="clickable && (current = keyOf(row))"
             >
               <td v-if="reorderable" v-bind="part('handle')">
                 <button
                   v-bind="part('grip')"
                   type="button"
                   :data-key="String(keyOf(row))"
+                  :data-row="keyText(keyOf(row))"
                   :aria-label="t('move_row')"
+                  :aria-pressed="picking === keyOf(row)"
                   :title="t('move_row')"
                   @pointerdown="drag.grab(keyOf(row), $event)"
+                  @click="pick(row)"
+                  @keydown.esc="picking = null"
                   @keydown.up.prevent="step(row, -1)"
                   @keydown.down.prevent="step(row, 1)"
                 >
@@ -437,7 +519,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
                 </button>
               </td>
             </tr>
-            <tr v-if="hidden.length && opened.has(keyOf(row))" v-bind="part('detailsRow')">
+            <tr v-if="hidden.length && opened.has(keyOf(row))" v-bind="part('detailsRow')" :aria-rowindex="virtual ? rowIndexOf(index) + 1 : undefined">
               <td :colspan="span" v-bind="part('details')">
                 <dl v-bind="part('detailsList')">
                   <div v-for="column in hidden" :key="column.key" v-bind="part('detail')">
