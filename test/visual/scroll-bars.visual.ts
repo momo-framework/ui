@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { userEvent } from 'vitest/browser'
+import { commands, userEvent } from 'vitest/browser'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { createTheme, presets } from '@momo-framework/themes'
@@ -99,5 +99,24 @@ describe('scroll bars over the content', () => {
     const bar = track(box, 'block').getBoundingClientRect()
     near(bar.top, frame.top + 1)
     near(bar.right, frame.right - 1)
+  })
+
+  it('give the place back to the system bars in forced colors, where the drawn thumb could vanish', async () => {
+    const box = await area({}, LONG)
+    expect(getComputedStyle(box).scrollbarWidth).toBe('none')
+    await (commands as unknown as { forcedColors: (active: boolean) => Promise<void> }).forcedColors(true)
+    try {
+      expect(getComputedStyle(box).scrollbarWidth).toBe('auto')
+      expect(getComputedStyle(box.querySelector('.m-scroll-bars')!).display).toBe('none')
+      const plain = document.createElement('div')
+      plain.style.cssText = 'width: 300px; height: 200px; overflow: auto'
+      plain.innerHTML = LONG
+      document.body.append(plain)
+      expect(box.offsetWidth - box.clientWidth).toBe(plain.offsetWidth - plain.clientWidth)
+      plain.remove()
+    }
+    finally {
+      await (commands as unknown as { forcedColors: (active: boolean) => Promise<void> }).forcedColors(false)
+    }
   })
 })

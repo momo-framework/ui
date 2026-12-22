@@ -90,9 +90,11 @@ watch(() => props.rows, () => {
 
 const sortsLocally = computed(() => !props.reorderable && props.sorting === 'local')
 
-if (props.reorderable && props.sorting === 'local' && props.columns.some(column => column.sortable)) {
-  warnOnce('table-reorder-sort', '[Momo] MDataTable with `reorderable` keeps the order of the rows: local sorting is off. Use `sorting="server"` to sort elsewhere.')
-}
+watch(() => Boolean(props.reorderable && props.sorting === 'local' && sort.value), (both) => {
+  if (both) {
+    warnOnce('table-reorder-sort', '[Momo] MDataTable with `reorderable` keeps the order of the rows: a local `sort` is not applied. Use `sorting="server"` to sort elsewhere.')
+  }
+}, { immediate: true })
 
 const blank = (cell: unknown) => cell === null || cell === undefined || cell === ''
 

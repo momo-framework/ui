@@ -70,6 +70,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `useScrollLock` pads the left side in RTL and adds no padding under `scrollbar-gutter: stable`.
 - Overflow of `ScrollArea` watches only the added and removed children and measures once a frame. The thumb follows only the pointer that took it.
 - A failed motion engine ends the enter and the leave of an overlay once and says which kind failed.
+- In forced colors (Windows high contrast) `ScrollArea` and the other overlay bars give the place back to the system scroll bars.
+- `DataTable` with `reorderable` warns only when a local `sort` is set, not for every sortable column.
 
 ## [0.20.11] - 2026-12-17
 

@@ -61,6 +61,11 @@ export default defineConfig({
             provider: playwright(),
             instances: [{ browser: 'chromium', viewport: { width: 800, height: 1200 } }],
             expect: { toMatchScreenshot: screenshots },
+            commands: {
+              forcedColors: async ({ page }, active: boolean) => {
+                await page.emulateMedia({ forcedColors: active ? 'active' : 'none' })
+              },
+            },
           },
         },
       },

@@ -1,9 +1,11 @@
 @layer momo.components {
-  :has(> .m-scroll-bars) {
-    scrollbar-width: none;
-  }
-  :has(> .m-scroll-bars)::-webkit-scrollbar {
-    display: none;
+  @media not (forced-colors: active) {
+    :has(> .m-scroll-bars) {
+      scrollbar-width: none;
+    }
+    :has(> .m-scroll-bars)::-webkit-scrollbar {
+      display: none;
+    }
   }
   .m-scroll-bars {
     position: sticky;
@@ -77,8 +79,8 @@
     scale: 1 1;
   }
   @media (forced-colors: active) {
-    .m-scroll-bars [data-part='thumb'] {
-      background: ButtonText;
+    .m-scroll-bars {
+      display: none;
     }
   }
 }
