@@ -9,7 +9,7 @@ import { blockedBy, DAY, formatDuration, formatTime, hourCycleOf, useTimeText } 
 import type { DayMinute, HourCycle, TimeLimits } from '../composables/times.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Clock from './Clock.vue'
 import type { ClockView } from './Clock.vue'
 import Icon from './Icon.vue'

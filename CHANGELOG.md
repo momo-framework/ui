@@ -72,6 +72,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A failed motion engine ends the enter and the leave of an overlay once and says which kind failed.
 - In forced colors (Windows high contrast) `ScrollArea` and the other overlay bars give the place back to the system scroll bars.
 - `DataTable` with `reorderable` warns only when a local `sort` is set, not for every sortable column.
+- Icons: every glyph of the kit is its own export, so a bundle takes only the glyphs it uses. Names like `lucide:x` are known after `install` or the plugin; without them call `registerIconCollection('lucide', LUCIDE)`. Collections given to `install` belong to that app only. A registered collection draws icons already on the page, aliases resolve on first use, a fetched SVG passes an allow list of elements and attributes.
 
 ## [0.20.11] - 2026-12-17
 

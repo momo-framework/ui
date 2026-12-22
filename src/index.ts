@@ -1,6 +1,6 @@
 import { Motion, MotionGroup } from '@momo-framework/motion'
 import type { App, Plugin } from 'vue'
-import { install } from './config.ts'
+import { install } from './install.ts'
 import type { MomoUIOptions } from './config.ts'
 import Accordion from './components/Accordion.vue'
 import Alert from './components/Alert.vue'
@@ -195,7 +195,8 @@ export const MomoUI: Plugin<[MomoUIOptions?]> = {
 export default MomoUI
 
 export { Accordion, Alert, AppShell, AspectRatio, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Calendar, Card, Carousel, Checkbox, Clock, Collapsible, ColorPicker, Combobox, CommandPalette, ConfirmDialog, Container, ContextMenu, ConversationItem, DataTable, DateDivider, DatePicker, DateRangePicker, Defaults, DescriptionList, Dialog, Divider, DurationInput, EmptyState, Field, FileUpload, Form, FullscreenButton, Grid, Heading, HoverCard, Icon, Input, Kbd, Link, List, LocaleSwitcher, Menu, Message, MessageGroup, Motion, MotionGroup, NavigationSwitcher, NavList, NumberInput, Pagination, Panel, PasswordInput, PinInput, Popover, Progress, RadioGroup, Rating, ScrollArea, SegmentedControl, Select, SelectionBar, Skeleton, Slider, Spacer, Spinner, Split, Stack, Stat, Stepper, Switch, Tabs, Tag, TagsInput, Text, Textarea, ThemeScope, ThemeSwitcher, Timeline, TimePicker, TimeRangePicker, ToastViewport, ToggleButton, Toolbar, Tooltip, Tree, VisuallyHidden }
-export { applyPreset, CONFIG, createConfig, install, useConfig, useT } from './config.ts'
+export { applyPreset, CONFIG, createConfig, useConfig, useT } from './config.ts'
+export { install } from './install.ts'
 export { useTheme } from './composables/use-theme.ts'
 export { vRipple } from './directives/ripple.ts'
 export { tokens } from './tokens.ts'
@@ -214,8 +215,8 @@ export type { ColorMode, ColorModeSource } from './composables/theme.ts'
 export { useToast } from './composables/toast.ts'
 export { useConfirm } from './composables/confirm.ts'
 export type { ConfirmOptions } from './composables/confirm.ts'
-export { ICON, isIconData, isIconProp, LUCIDE, lookupIcon, normalizeIcon, parseIconName, registerIconCollection, resetIconRegistry } from './icons/index.ts'
-export type { IconCollection, IconData, IconifyAlias, IconifyIcon, IconifyJSON, IconName, IconProp, IconSource } from './icons/index.ts'
+export { createIconStore, fetchableName, ICON, isIconData, isIconProp, LUCIDE, lookupIcon, normalizeIcon, parseIconName, registerIconCollection, remoteState, resetIconRegistry, SYSTEM_ICONS, useSystemIcons } from './icons/index.ts'
+export type { IconCollection, IconData, IconifyAlias, IconifyIcon, IconifyJSON, IconName, IconProp, IconSource, IconStore, SystemIcon } from './icons/index.ts'
 export type { IconConfig, IconOptions } from './config.ts'
 export { useFullscreen } from './composables/fullscreen.ts'
 export { useLocale } from './composables/locale.ts'

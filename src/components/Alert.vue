@@ -5,7 +5,7 @@ import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { Tone } from '../composables/toast.ts'
 import type { IconData } from '../icons/types.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 
 const props = withDefaults(defineProps<{

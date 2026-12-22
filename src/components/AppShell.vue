@@ -9,7 +9,7 @@ import type { NavOrientation, ShellLayout, ShellNavigation, ShellRail, ShellReve
 import { withViewTransition } from '../composables/view-transition.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 import NavList from './NavList.vue'
 import OverlayTransition from './OverlayTransition.vue'

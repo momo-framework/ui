@@ -7,7 +7,7 @@ import type { IsoDate } from '../composables/dates.ts'
 import { inlineStep } from '../composables/direction.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 
 const YEARS_PER_PAGE = 12

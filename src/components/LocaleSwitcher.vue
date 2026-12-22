@@ -7,7 +7,7 @@ import { withViewTransition } from '../composables/view-transition.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Button from './Button.vue'
-import { ICON } from '../icons/lucide.ts'
+import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 import Menu from './Menu.vue'
 

@@ -24,14 +24,14 @@ const bridge = ((): Component | null => {
 
 const parsed = computed(() => (typeof props.name === 'string' ? parseIconName(props.name) : null))
 
-const bridged = computed(() => bridge !== null && parsed.value !== null)
-
 const local = computed<IconData | null>(() => {
   if (isIconData(props.name)) {
     return normalizeIcon(props.name)
   }
-  return parsed.value && !bridged.value ? lookupIcon(...parsed.value) : null
+  return parsed.value ? lookupIcon(...parsed.value, config.icons.store) : null
 })
+
+const bridged = computed(() => bridge !== null && parsed.value !== null && local.value === null)
 
 const remote = computed(() => {
   if (local.value || bridged.value || !parsed.value || !config.icons.fallbackToApi || typeof document === 'undefined') {
