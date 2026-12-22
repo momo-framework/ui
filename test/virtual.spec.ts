@@ -350,3 +350,24 @@ describe('useVirtual edges', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('useVirtual while the popup is drawn smaller', () => {
+  it('counts rows by their own size, not by the size on the screen', async () => {
+    const SHRINK = 0.95
+    const scroller = fakeScroller(400)
+    const list = document.createElement('div')
+    const count = 5000
+    Object.defineProperty(list, 'offsetHeight', { value: count * ROW })
+    list.getBoundingClientRect = () => ({ top: -scroller.scrollTop * SHRINK, height: count * ROW * SHRINK }) as DOMRect
+    let state!: ReturnType<typeof useVirtual>
+    const scope = effectScope()
+    scope.run(() => {
+      state = useVirtual({ enabled: () => true, count: () => count, scroller: () => scroller, list: () => list, estimate: ROW, overscan: 2 })
+    })
+    await nextTick()
+    await nextTick()
+    state.scrollTo(count - 1)
+    expect(state.range.value.end).toBe(count)
+    scope.stop()
+  })
+})

@@ -1,6 +1,6 @@
 import { computed, inject, provide, toValue } from 'vue'
 import type { ComputedRef, InjectionKey, MaybeRefOrGetter } from 'vue'
-import { useConfig } from '../config.ts'
+import { useConfig } from './kit.ts'
 
 export type ComponentDefaults = Partial<Record<string, Record<string, unknown>>>
 

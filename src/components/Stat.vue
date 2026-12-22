@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useConfig } from '../config.ts'
+import { useConfig } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import * as ICON from '../icons/glyphs.ts'

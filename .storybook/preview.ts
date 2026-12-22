@@ -3,9 +3,11 @@ import type { PresetName, ThemeOptions } from '@momo-framework/themes'
 import type { ArgTypesEnhancer, Preview, VueRenderer } from '@storybook/vue3-vite'
 import { setup } from '@storybook/vue3-vite'
 import { icons as lucide } from '@iconify-json/lucide'
-import { applyPreset, components, ConfirmDialog, install, registerIconCollection, ToastViewport } from '../src/index.ts'
+import { applyPreset, ConfirmDialog, install, registerIconCollection, ToastViewport } from '../src/index.ts'
+import { gsapEngine } from '@momo-framework/motion/gsap'
+import { registerAll } from '../src/all.ts'
 import type { MomoUIConfig } from '../src/index.ts'
-import '../src/styles/index.css'
+import '../src/styles/all.css'
 import '@momo-framework/qrcode/styles.css'
 import '../stories/stories.css'
 import './docs.css'
@@ -38,7 +40,8 @@ const configs = new Set<MomoUIConfig>()
 const TEST_SPEED = 1000
 
 setup((app) => {
-  configs.add(install(app, { preset: false, motion: { speed: import.meta.env.MODE === 'test' ? TEST_SPEED : 1 } }, components))
+  configs.add(install(app, { preset: false, motion: { speed: import.meta.env.MODE === 'test' ? TEST_SPEED : 1, engine: gsapEngine() } }))
+  registerAll(app)
 })
 
 const item = (value: string, title = value) => ({ value, title })
@@ -51,7 +54,24 @@ const quietControls: ArgTypesEnhancer<VueRenderer> = context => Object.fromEntri
   }),
 )
 
+const LONGEST_WAIT = 2000
+
+const moving = (root: Document) => root.querySelector('.m-ripple > span') !== null
+  || root.getAnimations().some(animation => animation.playState === 'running' && animation.effect?.getComputedTiming().endTime !== Infinity)
+
+const quiet = async (root: Document) => {
+  const until = performance.now() + LONGEST_WAIT
+  while (moving(root) && performance.now() < until) {
+    await new Promise(resolve => setTimeout(resolve, 16))
+  }
+}
+
 const preview: Preview = {
+  afterEach: async ({ canvasElement }) => {
+    if (import.meta.env.MODE === 'test') {
+      await quiet(canvasElement.ownerDocument)
+    }
+  },
   globalTypes: {
     preset: { description: 'Preset: the design language', toolbar: { title: 'Preset', icon: 'paintbrush', items: Object.keys(presets).map(n => item(n)), dynamicTitle: true } },
     primary: { description: 'Primary colour', toolbar: { title: 'Primary', icon: 'circle', items: [item('default'), item('noir'), ...Object.keys(colors).map(n => item(n))], dynamicTitle: true } },

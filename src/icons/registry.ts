@@ -1,6 +1,6 @@
 import { markRaw, shallowRef } from 'vue'
 import type { Raw, ShallowRef } from 'vue'
-import { warnOnce } from '../composables/warn-once.ts'
+import { warnOnce } from '../state/warn-once.ts'
 import { fetchableName, normalizeIcon, parseSvg } from './resolve.ts'
 import type { IconCollection, IconData, IconifyAlias, IconifyIcon, IconifyJSON } from './types.ts'
 

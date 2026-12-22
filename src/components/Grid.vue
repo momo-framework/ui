@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useDefaults } from '../composables/defaults.ts'
+import { useDefaults } from '../state/defaults.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { Align, Space } from '../scale.ts'

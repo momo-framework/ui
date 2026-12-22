@@ -1,10 +1,12 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { config as vtu, flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { sheet } from './sheets.ts'
 import { keepReachable } from '../src/composables/inert.ts'
-import { Alert, Button as MButton, CONFIG, createConfig, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast } from '../src/index.ts'
+import { Alert, Button as MButton, CONFIG, createConfig, Dialog as MDialog, HoverCard, Menu, Select, Tabs, ToastViewport, Tooltip, useToast, useConfig } from '../src/index.ts'
+
+vtu.global.provide = { [CONFIG as symbol]: useConfig() }
 
 const tick = async () => {
   await flushPromises()

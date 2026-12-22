@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useLang } from '../composables/locale.ts'
-import { useT } from '../config.ts'
-import { addDays, addMonths, clamp, dateLabel, firstDayOf, fromIso, monthGrid, today } from '../composables/dates.ts'
-import type { IsoDate } from '../composables/dates.ts'
+import { useLang } from '../state/locale.ts'
+import { useConfig, useT } from '../state/kit.ts'
+import { addDays, addMonths, clamp, dateLabel, firstDayOf, fromIso, monthGrid, today as dayIn } from '../lib/dates.ts'
+import type { IsoDate } from '../lib/dates.ts'
 import { inlineStep } from '../composables/direction.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -14,6 +14,7 @@ import SystemGlyph from './SystemGlyph.vue'
 const props = withDefaults(defineProps<{
   min?: IsoDate
   max?: IsoDate
+  today?: IsoDate
   firstDay?: number
   locale?: string
   unavailable?: (date: IsoDate) => boolean
@@ -31,10 +32,12 @@ const emit = defineEmits<{ pick: [date: IsoDate] }>()
 
 const part = usePart('calendar', props)
 const t = useT()
+const config = useConfig()
+const currentDay = () => props.today ?? dayIn(config.timeZone)
 const grid = ref<HTMLElement>()
 const cells = ref<HTMLElement>()
 const COLUMNS = 3
-const focus = ref<IsoDate>(clamp(model.value ?? props.range?.from ?? today(), props.min, props.max))
+const focus = ref<IsoDate>(clamp(model.value ?? props.range?.from ?? currentDay(), props.min, props.max))
 const month = computed(() => `${focus.value.slice(0, 7)}-01`)
 const lang = useLang(props)
 const weekStart = computed(() => props.firstDay ?? firstDayOf(lang.value))
@@ -44,16 +47,18 @@ const weekdays = computed(() => weeks.value.flat().slice(0, 7).map(date => ({
   short: dateLabel(date, lang.value, 'weekday'),
   long: dateLabel(date, lang.value, 'weekdayLong'),
 })))
-const now = ref(today())
+const now = ref(currentDay())
 let midnight: ReturnType<typeof setTimeout> | undefined
 
 function refreshToday(): void {
-  now.value = today()
+  now.value = currentDay()
   clearTimeout(midnight)
   const clock = new Date()
   const next = new Date(clock.getFullYear(), clock.getMonth(), clock.getDate() + 1).getTime() - clock.getTime()
   midnight = setTimeout(refreshToday, next + 1000)
 }
+
+watch(() => props.today, refreshToday)
 
 onMounted(() => {
   refreshToday()

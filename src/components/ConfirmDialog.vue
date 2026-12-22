@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
-import type { ConfirmOptions } from '../composables/confirm.ts'
-import { useT } from '../config.ts'
-import { useConfirmHost, useConfirmState } from '../composables/confirm.ts'
+import type { ConfirmOptions } from '../state/confirm.ts'
+import { useT } from '../state/kit.ts'
+import { useConfirmHost } from '../state/confirm.ts'
 import Button from './Button.vue'
 import Dialog from './Dialog.vue'
 
 defineProps<{ unstyled?: boolean }>()
 
 const t = useT()
-const { pending, answer } = useConfirmState()
+const { pending, answer, enter } = useConfirmHost()
 let leave: () => void
 onMounted(() => {
-  leave = useConfirmHost()
+  leave = enter()
 })
 onBeforeUnmount(() => leave())
 const open = computed({

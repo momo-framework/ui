@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { inheritFieldSize, useField } from '../composables/field.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { inheritFieldSize, useField } from '../state/field.ts'
+import { useDefaults } from '../state/defaults.ts'
 import type { ControlSize } from '../scale.ts'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 

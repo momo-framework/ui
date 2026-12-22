@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { ScrollArea } from '../src/index.ts'
-import { scrollAt, thumbOf } from '../src/components/ScrollBars.geometry.ts'
+import { scrollAt, thumbOf } from '../src/lib/scroll-bars.ts'
 
 interface Box { clientHeight?: number, scrollHeight?: number, clientWidth?: number, scrollWidth?: number }
 

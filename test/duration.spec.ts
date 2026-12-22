@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, ref } from 'vue'
-import { DurationInput, Field, parseDuration } from '../src/index.ts'
+import { DurationInput, Field } from '../src/index.ts'
+import { parseDuration } from '../src/times.ts'
 
 const tick = async () => {
   await flushPromises()

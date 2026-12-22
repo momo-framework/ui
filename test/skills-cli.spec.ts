@@ -29,9 +29,10 @@ const SKILL = '---\nname: momo-demo\ndescription: Demo package of Momo UI. Use w
 
 function demo(overrides: Record<string, string | null> = {}): string {
   const base: Record<string, string> = {
-    'package.json': JSON.stringify({ name: '@momo-framework/demo', version: '1.2.3' }),
+    'package.json': JSON.stringify({ name: '@momo-framework/demo', version: '1.2.3', exports: { '.': { import: './dist/index.js' } } }),
     'tsconfig.json': JSON.stringify({ compilerOptions: { strict: true, module: 'ESNext', moduleResolution: 'Bundler', allowImportingTsExtensions: true, noEmit: true, skipLibCheck: true }, include: ['src'] }),
-    'src/index.ts': 'import Badge from \'./components/Badge.vue\'\n\nexport const components = { Badge }\n\nexport function useDemo(size: number): string {\n  return String(size)\n}\n',
+    'src/catalog.ts': 'export const catalog = [{ name: \'Badge\', entry: \'./components/Badge\', public: true }, { name: \'Hidden\', entry: \'./components/Hidden\', public: false }]\n',
+    'src/index.ts': 'export function useDemo(size: number): string {\n  return String(size)\n}\n',
     'src/components/Badge.vue': '<script setup lang="ts">\ndefineProps<{ label: string, tone?: \'info\' | \'positive\' }>()\n</script>\n\n<template><span>{{ label }}</span></template>\n',
     'src/components/Badge.md': 'A short status next to a name.\n\nPut the word in `label`.\n',
     'skills/momo-demo/SKILL.md': SKILL,
@@ -101,10 +102,10 @@ describe('momo-ui-skills build', () => {
     ['a missing skill', { 'skills/momo-demo/SKILL.md': null }, 'skills/momo-demo/SKILL.md is missing'],
     ['a second skill', { 'skills/other/SKILL.md': SKILL }, 'skills/ holds other besides momo-demo'],
     ['a missing note', { 'src/components/Badge.md': null }, 'src/components/Badge.md is missing'],
-    ['a note of no component', { 'src/components/Ghost.md': 'Nothing.\n' }, 'Ghost.md describes a component that src/index.ts does not register'],
+    ['a note of no component', { 'src/components/Ghost.md': 'Nothing.\n' }, 'Ghost.md describes a component that src/catalog.ts does not list'],
     ['a note that opens with a heading', { 'src/components/Badge.md': '# Badge\n' }, 'must open with a one-line summary'],
     ['a composable without a page', { 'skills/momo-demo/functions/useDemo.md': null }, 'functions/useDemo.md is missing'],
-    ['a page of no export', { 'skills/momo-demo/functions/useGhost.md': 'Nothing.\n' }, 'describes useGhost, which src/index.ts does not export'],
+    ['a page of no export', { 'skills/momo-demo/functions/useGhost.md': 'Nothing.\n' }, 'describes useGhost, which no entry of the package exports'],
     ['no place for the index', { 'skills/momo-demo/SKILL.md': SKILL.replace('{{components}}', '') }, 'has no {{components}} marker for its 1 pages'],
     ['a broken link', { 'skills/momo-demo/references/guide.md': '[x](missing.md)\n' }, 'broken link references/guide.md → missing.md'],
     ['a body over 500 lines', { 'skills/momo-demo/SKILL.md': SKILL + 'line\n'.repeat(500) }, 'the limit is 500'],
@@ -114,7 +115,7 @@ describe('momo-ui-skills build', () => {
   })
 
   it('builds a package without components or an index from its hand-written skill', () => {
-    const dir = demo({ 'src/index.ts': null, 'src/components/Badge.vue': null, 'src/components/Badge.md': null, 'skills/momo-demo/functions/useDemo.md': null })
+    const dir = demo({ 'src/index.ts': null, 'src/catalog.ts': null, 'src/components/Badge.vue': null, 'src/components/Badge.md': null, 'skills/momo-demo/functions/useDemo.md': null })
     expect(buildSkill(dir, quiet)).toMatchObject({ components: [], functions: [] })
     expect(readFileSync(join(dir, 'dist/skills/momo-demo/SKILL.md'), 'utf8')).not.toContain('{{')
   })

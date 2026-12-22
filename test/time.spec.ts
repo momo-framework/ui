@@ -2,8 +2,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
-import { Clock, Field, formatDuration, formatTime, hourCycleOf, parseTime, TimePicker, TimeRangePicker } from '../src/index.ts'
-import { blockedBy, lastMinute, periodsOf, snapStep, useTimeText, walk } from '../src/composables/times.ts'
+import { Clock, Field, TimePicker, TimeRangePicker } from '../src/index.ts'
+import { formatDuration, formatTime, hourCycleOf, parseTime } from '../src/times.ts'
+import { blockedBy, lastMinute, periodsOf, snapStep, walk } from '../src/lib/times.ts'
+import { useTimeText } from '../src/composables/time-text.ts'
 
 const tick = async () => {
   await flushPromises()

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import { useOverflow } from '../composables/overflow.ts'
-import { scrollAt, thumbOf } from './ScrollBars.geometry.ts'
-import type { ScrollAxis, ScrollSize, Thumb } from './ScrollBars.geometry.ts'
+import { scrollAt, thumbOf } from '../lib/scroll-bars.ts'
+import type { ScrollAxis, ScrollSize, Thumb } from '../lib/scroll-bars.ts'
 
 export type ScrollBarsType = 'hover' | 'scroll' | 'always'
 

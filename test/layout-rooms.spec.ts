@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cssOf, fitting, layoutsOf, remsOf, unmeasuredStyles, weightOf, widthsOf } from '../src/components/DataTable.layout.ts'
+import { cssOf, fitting, layoutsOf, remsOf, unmeasuredStyles, weightOf, widthsOf } from '../src/components/DataTable/layout.ts'
 
 describe('table layout with a root font size of its own', () => {
   const columns = [{ key: 'name', width: '160px' }, { key: 'note', min: '10rem', priority: 1 }]

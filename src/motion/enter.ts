@@ -1,7 +1,7 @@
 import { motionEnter, useMotionSettings } from '@momo-framework/motion'
 import type { PresetInput } from '@momo-framework/motion'
 import type { Directive } from 'vue'
-import { useConfig } from '../config.ts'
+import { useConfig } from '../state/kit.ts'
 
 export interface EnterMotion {
   preset?: PresetInput

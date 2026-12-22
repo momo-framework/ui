@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useDefaults } from '../composables/defaults.ts'
-import { useLang } from '../composables/locale.ts'
+import { useDefaults } from '../state/defaults.ts'
+import { useLang } from '../state/locale.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 

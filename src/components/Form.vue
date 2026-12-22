@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { provideForm, useFormRegistry } from '../composables/form.ts'
-import type { FormField } from '../composables/form.ts'
+import { provideForm, useFormRegistry } from '../state/form.ts'
+import type { FormField } from '../state/form.ts'
 import { canFocus, focusable } from '../composables/focus.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'

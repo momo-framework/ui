@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { Calendar, Carousel, ColorPicker, CommandPalette, DatePicker, Field, FileUpload, Rating, TagsInput, Tree } from '../src/index.ts'
 import type { PaletteCommand, TreeNode } from '../src/index.ts'
-import { addDays, addMonths, clamp, dateOrder, formatNumeric, monthGrid, parseDate, today, toIso } from '../src/composables/dates.ts'
+import { addDays, addMonths, clamp, dateOrder, formatNumeric, monthGrid, parseDate, today, toIso } from '../src/lib/dates.ts'
 import { inlineStep, isRtl } from '../src/composables/direction.ts'
 import { watchVisible } from '../src/composables/visible.ts'
 

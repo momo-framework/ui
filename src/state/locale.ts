@@ -1,6 +1,7 @@
 import { computed } from 'vue'
-import { useConfig } from '../config.ts'
+import { useConfig } from './kit.ts'
 import { directionOf, nameOf } from '../i18n.ts'
+import { paintPage } from './page.ts'
 
 export interface LocaleOption {
   code: string
@@ -15,10 +16,7 @@ export function useLocale() {
 
   const set = async (next: string) => {
     await config.i18n.setLocale(next)
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = next
-      document.documentElement.dir = config.dir ?? directionOf(next)
-    }
+    paintPage(config, { lang: next, dir: config.dir ?? directionOf(next) })
   }
 
   return { code, locales, set }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useId, useSlots } from 'vue'
-import { useT } from '../config.ts'
-import type { Tone } from '../composables/toast.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { useT } from '../state/kit.ts'
+import type { Tone } from '../state/toast.ts'
+import { useDefaults } from '../state/defaults.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import SystemGlyph from './SystemGlyph.vue'

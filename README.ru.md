@@ -72,7 +72,7 @@
 - RTL через `dir: 'rtl'`: логические свойства, отзеркаленные меню, телефоны и
   числа остаются слева направо
 - Оверлеи анимирует сам браузер через `@momo-framework/motion`, GSAP
-  загружается только для пресета, которому он нужен. Кит реэкспортирует API пакета
+  загружается только для пресета, которому он нужен.
 - Значения по умолчанию на трёх уровнях: проп, ближайший `<MDefaults>`,
   плагин
 - У каждого контрола одна высота на размер, тесты меряют её в Chromium
@@ -105,9 +105,10 @@ pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI from '@momo-framework/ui'
+import MomoUI from '@momo-framework/ui/all'
 import { carbon } from '@momo-framework/themes'
 import '@momo-framework/ui/styles.css'
+import '@momo-framework/ui/conversation.css'
 
 app.use(MomoUI, {
   preset: carbon,
@@ -132,6 +133,22 @@ app.use(MomoUI, {
   sticky-header
 />
 ```
+
+`@momo-framework/ui/all` регистрирует все компоненты как `M<Name>`. Приложение
+с несколькими компонентами берёт плагин из корня, 10,1 КБ gzip, и импортирует
+компоненты по имени:
+
+```ts
+import MomoUI, { Button, Dialog } from '@momo-framework/ui'
+```
+
+Остальные входы:
+
+- **`@momo-framework/ui/conversation`.** `Message`, `MessageGroup`,
+  `ConversationItem`, `DateDivider` со своим `conversation.css`
+- **`@momo-framework/ui/dates`, `/times`, `/rules`.** Даты, время и правила
+  форм без Vue, подходят и для сервера
+- **`@momo-framework/ui/catalog`.** Список компонентов для сборщика
 
 Без стилей, с любым CSS-фреймворком:
 
@@ -189,24 +206,28 @@ app.use(MomoUI, {
   surface, плотность, ripple и вариант полей
 - **`unstyled`, `pt`, `ptOptions`.** Без стилей кита, и pass-through по
   частям
-- **`locale`, `i18n`.** Язык, и экземпляр vue-i18n или `false` для
-  встроенного переводчика
+- **`locale`, `i18n`, `messages`.** Язык, экземпляр vue-i18n или `false` для
+  встроенного переводчика и свои слова
+- **`timeZone`.** Часовой пояс для сегодняшнего дня в `Calendar`, например
+  `Asia/Yerevan`: сервер и браузер отмечают один день
 - **`dir`.** `ltr` или `rtl`
 - **`colorMode`.** Внешний источник светлой или тёмной схемы, например cookie
   в Nuxt
 - **`defaults`.** Пропсы по компонентам, например
   `{ Button: { variant: 'outline' } }`
-- **`motion`.** Пресет для каждого оверлея, или `false` для CSS-переходов
+- **`motion`.** Пресет для каждого оверлея, или `false` для CSS-переходов.
+  Пресетам вроде `pop` и директиве `v-reveal` нужны `gsap` в приложении и
+  `engine: gsapEngine()` из `@momo-framework/motion/gsap`
 - **`reset`.** `false` выключает reset кита в слое `momo.reset`
 - **`icons`.** Коллекции иконок сверх 39 встроенных иконок Lucide, например
   `@iconify-json/lucide`. `fallbackToApi: true` грузит незнакомое имя из API
   Iconify, по умолчанию выключено
-- **`prefix`, `components`.** Префикс компонентов, по умолчанию `M`, или
-  `false`, чтобы ничего не регистрировать глобально
+- **`prefix`.** Только в `@momo-framework/ui/all`: префикс компонентов, по
+  умолчанию `M`
 
 Приложение с несколькими компонентами может взять стили только этих
 компонентов. `Button` со своим спиннером весит 3,5 КБ gzip, весь `styles.css`
-весит 23,2 КБ:
+весит 22,6 КБ:
 
 ```ts
 import { momoStyles } from '@momo-framework/ui/styles'
@@ -252,6 +273,7 @@ pnpm install
 pnpm exec playwright install chromium
 pnpm run lint
 pnpm run typecheck
+pnpm run types
 pnpm run size
 pnpm run test
 pnpm run visual
@@ -262,18 +284,18 @@ pnpm run build
 `pnpm run test` гоняет unit-тесты в happy-dom и каждую историю в Chromium с
 axe, затем падает при покрытии строк, веток и функций ниже 100%.
 `pnpm run visual` сравнивает 12 снимков `material`, `carbon` и `fluent` в
-светлой и тёмной схеме и снимок каждой из 325 историй в `material`, светлой и
+светлой и тёмной схеме и снимок каждой из 232 историй в `material`, светлой и
 тёмной схеме, с `test/visual/__screenshots__`. История выходит из снимков через
 `parameters: { visual: false }`. CI запускает `lint`,
-`typecheck`, `size`, `test` и `visual` на каждый pull request и push в
+`typecheck`, `types`, `size`, `test` и `visual` на каждый pull request и push в
 `main`. Workflow Visual references заново снимает экраны в CI после
 задуманной смены вида.
 
 ## Статус
 
-0.19, поддерживается. Изменения по версиям в [CHANGELOG.md](CHANGELOG.md).
+0.22, поддерживается. Изменения по версиям в [CHANGELOG.md](CHANGELOG.md).
 Публичный API: плагин и его опции, компоненты с пропсами, слотами и частями
-`pt`, и экспорты `src/index.ts`. Решения по внешнему виду в
+`pt`, и экспорты входов из `package.json`. Решения по внешнему виду в
 [DESIGN.md](DESIGN.md).
 
 ## Лицензия

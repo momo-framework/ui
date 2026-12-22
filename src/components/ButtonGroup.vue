@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { provideDefaults } from '../composables/defaults.ts'
+import { provideDefaults } from '../state/defaults.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import type { Tone } from '../composables/toast.ts'
+import type { Tone } from '../state/toast.ts'
 import type { ControlSize } from '../scale.ts'
 import type { ButtonProps } from './Button.vue'
 

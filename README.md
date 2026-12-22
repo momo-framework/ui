@@ -71,7 +71,7 @@
 - RTL with `dir: 'rtl'`: logical properties, mirrored menus, phones and
   numbers stay left to right
 - Overlays animate through `@momo-framework/motion` in the browser itself; GSAP
-  loads only for a preset that needs it. The kit re-exports its API
+  loads only for a preset that needs it
 - Defaults on three levels: a prop, the nearest `<MDefaults>`, the plugin
 - Every control has one height per size, measured in Chromium by the tests
 - Storybook with every component at
@@ -101,9 +101,10 @@ pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI from '@momo-framework/ui'
+import MomoUI from '@momo-framework/ui/all'
 import { carbon } from '@momo-framework/themes'
 import '@momo-framework/ui/styles.css'
+import '@momo-framework/ui/conversation.css'
 
 app.use(MomoUI, {
   preset: carbon,
@@ -128,6 +129,22 @@ app.use(MomoUI, {
   sticky-header
 />
 ```
+
+`@momo-framework/ui/all` registers every component as `M<Name>`. An app that
+draws a few of them takes the plugin of the root, 10.1 KB gzip, and imports
+components by name:
+
+```ts
+import MomoUI, { Button, Dialog } from '@momo-framework/ui'
+```
+
+The other entries:
+
+- **`@momo-framework/ui/conversation`.** `Message`, `MessageGroup`,
+  `ConversationItem`, `DateDivider`, with their own `conversation.css`
+- **`@momo-framework/ui/dates`, `/times`, `/rules`.** Dates, times and form
+  rules without Vue, for a server too
+- **`@momo-framework/ui/catalog`.** The list of components for a build tool
 
 Unstyled, with any CSS framework:
 
@@ -185,23 +202,27 @@ Options of `app.use(MomoUI, options)`:
   primary, surface, density, ripple and field variant
 - **`unstyled`, `pt`, `ptOptions`.** No kit styles, and the pass-through per
   part
-- **`locale`, `i18n`.** The language, and a vue-i18n instance or `false` for
-  the built-in translator
+- **`locale`, `i18n`, `messages`.** The language, a vue-i18n instance or
+  `false` for the built-in translator, and your own words
+- **`timeZone`.** The zone of today in `Calendar`, such as `Asia/Yerevan`, so
+  the server and the browser mark one day
 - **`dir`.** `ltr` or `rtl`
 - **`colorMode`.** An outside source of the light or dark scheme, such as a
   cookie in Nuxt
 - **`defaults`.** Props per component, such as
   `{ Button: { variant: 'outline' } }`
-- **`motion`.** A preset per overlay, or `false` for CSS transitions
+- **`motion`.** A preset per overlay, or `false` for CSS transitions. Presets
+  such as `pop` and the directive `v-reveal` need `gsap` in the app and
+  `engine: gsapEngine()` from `@momo-framework/motion/gsap`
 - **`reset`.** `false` turns off the kit reset in the layer `momo.reset`
 - **`icons`.** Icon collections beyond the 39 built-in Lucide icons, such as
   `@iconify-json/lucide`. `fallbackToApi: true` loads an unknown name from
   the Iconify API, off by default
-- **`prefix`, `components`.** The component prefix, `M` by default, or
-  `false` to register nothing globally
+- **`prefix`.** Only in `@momo-framework/ui/all`: the prefix of components,
+  `M` by default
 
 An app that draws a few components takes the styles of those components only.
-`Button` with its spinner is 3.5 KB gzip, the whole `styles.css` is 23.2 KB:
+`Button` with its spinner is 3.5 KB gzip, the whole `styles.css` is 22.6 KB:
 
 ```ts
 import { momoStyles } from '@momo-framework/ui/styles'
@@ -246,6 +267,7 @@ pnpm install
 pnpm exec playwright install chromium
 pnpm run lint
 pnpm run typecheck
+pnpm run types
 pnpm run size
 pnpm run test
 pnpm run visual
@@ -256,19 +278,19 @@ pnpm run build
 `pnpm run test` runs unit tests in happy-dom and every story in Chromium with
 axe, then fails below 100% coverage of lines, branches and functions.
 `pnpm run visual` compares 12 screenshots of `material`, `carbon` and
-`fluent`, light and dark, and a screenshot of each of the 325 stories in
+`fluent`, light and dark, and a screenshot of each of the 232 stories in
 `material`, light and dark, with `test/visual/__screenshots__`. A story leaves
 the screenshots with `parameters: { visual: false }`. CI runs `lint`,
-`typecheck`, `size`, `test` and `visual` on every pull request and push to
+`typecheck`, `types`, `size`, `test` and `visual` on every pull request and push to
 `main`. The workflow Visual references draws the screenshots again in CI
 after a planned change of the look.
 
 ## Status
 
-0.19, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
+0.22, maintained. Changes by version are in [CHANGELOG.md](CHANGELOG.md).
 Public API: the plugin and
 its options, the components with their props, slots and `pt` parts, and the
-exports of `src/index.ts`. Design decisions are in [DESIGN.md](DESIGN.md).
+exports of the entries in `package.json`. Design decisions are in [DESIGN.md](DESIGN.md).
 
 ## License
 

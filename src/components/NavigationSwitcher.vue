@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useT } from '../config.ts'
-import { useShell } from '../composables/shell.ts'
-import type { ShellContext, ShellNavigation, ShellReveal } from '../composables/shell.ts'
+import { useT } from '../state/kit.ts'
+import { useShell } from '../state/shell.ts'
+import type { ShellContext, ShellNavigation, ShellReveal } from '../state/shell.ts'
 import type { MessageKey } from '../i18n.ts'
 import * as ICON from '../icons/glyphs.ts'
 import type { IconData } from '../icons/types.ts'

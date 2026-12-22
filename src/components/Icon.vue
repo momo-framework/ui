@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, resolveComponent, watchEffect } from 'vue'
 import type { Component } from 'vue'
-import { useConfig } from '../config.ts'
+import { useConfig } from '../state/kit.ts'
 import { loadRemoteIcon, lookupIcon, reportBareIconName, reportMissingIcon } from '../icons/registry.ts'
 import { isIconData, normalizeIcon, parseIconName } from '../icons/resolve.ts'
 import type { IconData, IconProp } from '../icons/types.ts'

@@ -5,7 +5,7 @@ import '@fontsource/ibm-plex-sans/400.css'
 import '@fontsource/ibm-plex-sans/600.css'
 import '@fontsource/noto-sans/400.css'
 import '@fontsource/noto-sans/600.css'
-import '../../src/styles/index.css'
+import '../../src/styles/all.css'
 
 const still = document.createElement('style')
 still.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }'

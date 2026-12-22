@@ -1,5 +1,7 @@
 import { ref } from 'vue'
 import type { Ref } from 'vue'
+import type { MomoUIConfig } from '../config.ts'
+import { perApp } from './kit.ts'
 
 export type ColorMode = 'light' | 'dark' | 'system'
 
@@ -10,9 +12,7 @@ export interface ColorModeSource {
 
 const STORAGE = 'momo-theme'
 const DARK = '(prefers-color-scheme: dark)'
-const own: Ref<ColorMode> = ref('system')
 const systemChanges = ref(0)
-let source: ColorModeSource | null = null
 let listening = false
 
 function followSystem(): void {
@@ -23,11 +23,14 @@ function followSystem(): void {
   window.matchMedia(DARK).addEventListener?.('change', () => systemChanges.value++)
 }
 
-export function useColorModeSource(next: ColorModeSource | null): void {
-  source = next
+const stateOf = perApp((): { source: ColorModeSource | null, own: Ref<ColorMode> } => ({ source: null, own: ref('system') }))
+
+export function bindColorMode(config: MomoUIConfig, source: ColorModeSource | null): void {
+  stateOf(config).source = source
 }
 
 export function useColorMode() {
+  const { source, own } = stateOf()
   const mode = source?.mode ?? own
   followSystem()
 

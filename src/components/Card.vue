@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useDefaults } from '../composables/defaults.ts'
+import { useDefaults } from '../state/defaults.ts'
 import { computed } from 'vue'
-import { warnOnce } from '../composables/warn-once.ts'
+import { warnOnce } from '../state/warn-once.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { Space } from '../scale.ts'

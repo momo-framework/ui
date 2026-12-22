@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
-import { formatNumeric, parseDate } from './dates.ts'
-import type { IsoDate } from './dates.ts'
+import { formatNumeric, parseDate } from '../lib/dates.ts'
+import type { IsoDate } from '../lib/dates.ts'
 
 export type DateProblem = 'format' | 'range'
 

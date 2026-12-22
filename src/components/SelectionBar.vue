@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { motionTransition } from '@momo-framework/motion'
 import { computed, ref, watch } from 'vue'
-import { useConfig, useT } from '../config.ts'
+import { useConfig, useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import Button from './Button.vue'

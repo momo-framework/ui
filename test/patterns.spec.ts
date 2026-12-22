@@ -1,7 +1,9 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { config as vtu, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
-import MomoUI, { Accordion, Calendar, CommandPalette, Menu, Select, Textarea, ToastViewport, Tree, useConfirm, useLocale, useToast } from '../src/index.ts'
+import MomoUI, { Accordion, Calendar, CommandPalette, Menu, Select, Textarea, ToastViewport, Tree, useConfirm, useLocale, useToast, CONFIG, useConfig } from '../src/index.ts'
+
+vtu.global.provide = { [CONFIG as symbol]: useConfig() }
 
 const tick = async () => {
   await flushPromises()

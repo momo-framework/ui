@@ -1,13 +1,15 @@
-import { useMotion, useMotionSettings } from '@momo-framework/motion'
+import { useMotionSettings } from '@momo-framework/motion'
 import { smoothScroll, startSmoothScroll, stopSmoothScroll, useSmoothScroll } from '@momo-framework/motion/smooth'
+import { loadScroll } from '@momo-framework/motion/gsap'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { createApp } from 'vue'
+import { registerAll } from '../../src/all.ts'
 import { install } from '../../src/index.ts'
 
 const app = () => createApp({ render: () => null })
 
 afterAll(async () => {
-  (await useMotion().scroll()).ScrollTrigger.disable(false, true)
+  (await loadScroll()).ScrollTrigger.disable(false, true)
 })
 
 afterEach(() => {
@@ -15,13 +17,15 @@ afterEach(() => {
 })
 
 describe('motion of the kit', () => {
-  it('is on by default: overlays, directives without global components, no smooth scroll', () => {
+  it('is on by default: overlays, no global components or directives, no smooth scroll', () => {
     const host = app()
     expect(install(host, { preset: false }).motion).toEqual({})
-    expect(host.directive('reveal')).toBeDefined()
-    expect(host.directive('parallax')).toBeDefined()
-    expect(host.directive('magnetic')).toBeDefined()
+    expect(host.directive('reveal')).toBeUndefined()
     expect(host.component('Motion')).toBeUndefined()
+    const whole = app()
+    registerAll(whole, { prefix: 'X' })
+    expect(['reveal', 'parallax', 'magnetic'].every(name => whole.directive(name))).toBe(true)
+    expect(['XMotion', 'XMotionGroup', 'XMessage', 'XButton'].every(name => whole.component(name))).toBe(true)
     expect(useSmoothScroll().lenis.value).toBeNull()
   })
 
@@ -41,6 +45,7 @@ describe('motion of the kit', () => {
   it('leaves overlays to CSS when off or unstyled, unless unstyled asks for it', () => {
     const off = app()
     expect(install(off, { preset: false, motion: false }).motion).toBe(false)
+    registerAll(off, { motion: false })
     expect(off.directive('reveal')).toBeUndefined()
     expect(install(app(), { preset: false, unstyled: true }).motion).toBe(false)
     expect(install(app(), { preset: false, unstyled: true, motion: { overlays: {} } }).motion).toEqual({})

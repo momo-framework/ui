@@ -44,11 +44,7 @@
 @import './components/kbd.css';
 @import './components/description-list.css';
 @import './components/timeline.css';
-@import './components/message.css';
-@import './components/message-group.css';
-@import './components/date-divider.css';
 @import './components/list.css';
-@import './components/conversation-item.css';
 @import './components/popover.css';
 @import './components/collapsible.css';
 @import './components/accordion.css';

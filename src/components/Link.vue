@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, resolveDynamicComponent } from 'vue'
-import { warnOnce } from '../composables/warn-once.ts'
-import { useT } from '../config.ts'
+import { warnOnce } from '../state/warn-once.ts'
+import { useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import * as ICON from '../icons/glyphs.ts'

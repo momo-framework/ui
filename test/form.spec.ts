@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { Checkbox, DateRangePicker, Field, Form, Input, PinInput, RadioGroup, Rating, Switch } from '../src/index.ts'
 import { canFocus, focusable } from '../src/composables/focus.ts'
-import { rules } from '../src/index.ts'
-import type { FormProblem, Rule } from '../src/index.ts'
-import { firstProblem, isEmpty } from '../src/composables/form.ts'
+import { rules } from '../src/rules.ts'
+import type { FormProblem } from '../src/index.ts'
+import type { Rule } from '../src/rules.ts'
+import { firstProblem, isEmpty } from '../src/lib/rules.ts'
 
 const email: Rule = value => (String(value).includes('@') ? true : 'Write the email with @')
 

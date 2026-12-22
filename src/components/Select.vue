@@ -2,15 +2,15 @@
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useMounted } from '../composables/mounted.ts'
 import { vRipple } from '../directives/ripple.ts'
-import { useConfig, useT } from '../config.ts'
-import { searchText } from '../composables/search.ts'
+import { useConfig, useT } from '../state/kit.ts'
+import { searchText } from '../lib/search.ts'
 import { useDismiss } from '../composables/dismiss.ts'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { inheritFieldSize, useField } from '../state/field.ts'
 import { useFloating } from '../composables/floating.ts'
-import { useDefaults } from '../composables/defaults.ts'
-import { composing } from '../composables/keys.ts'
+import { useDefaults } from '../state/defaults.ts'
+import { composing } from '../lib/keys.ts'
 import { inlineStep } from '../composables/direction.ts'
-import { useScopeAttrs } from '../composables/theme-scope.ts'
+import { useScopeAttrs } from '../state/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import type { PassThrough } from '../pt.ts'
@@ -139,9 +139,7 @@ const optionId = (index: number) => `${listId}-${index}`
 watch(query, (value) => {
   active.value = visible.value.findIndex(o => !o.disabled)
   emit('search', value)
-  if (open.value) {
-    scrollToActive()
-  }
+  scrollToActive()
 }, { flush: 'sync' })
 
 watch(() => props.options, (_, before) => {

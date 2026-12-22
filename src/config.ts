@@ -1,11 +1,11 @@
-import { DEFAULT_PREFIX, material, toCss } from '@momo-framework/themes'
 import type { CssOptions, Preset, ThemeOptions } from '@momo-framework/themes'
-import { inject, markRaw, reactive, shallowReactive } from 'vue'
+import { markRaw, reactive } from 'vue'
 import type { InjectionKey, Raw } from 'vue'
-import type { ColorModeSource } from './composables/theme.ts'
-import type { ComponentDefaults } from './composables/defaults.ts'
+import type { ColorModeSource } from './state/theme.ts'
+import type { ComponentDefaults } from './state/defaults.ts'
 import { createTranslator } from './i18n.ts'
 import type { Translator, VueI18nLike } from './i18n.ts'
+import type { Catalogs } from './lib/messages.ts'
 import { overlayMotion } from './motion/install.ts'
 import type { MotionOptions } from './motion/install.ts'
 import type { OverlayMotion } from './motion/overlays.ts'
@@ -59,9 +59,9 @@ export interface MomoUIOptions {
   }
   locale?: string
   i18n?: VueI18nLike | false
+  messages?: Catalogs
+  timeZone?: string
   colorMode?: ColorModeSource
-  prefix?: string
-  components?: boolean
   motion?: MotionOptions | false
   defaults?: ComponentDefaults
   reset?: boolean
@@ -71,6 +71,7 @@ export interface MomoUIOptions {
 export interface MomoUIConfig {
   unstyled: boolean
   dir: 'ltr' | 'rtl' | null
+  timeZone: string | null
   pt: GlobalPassThrough
   ptOptions: { mergeSections: boolean, mergeProps: boolean }
   i18n: Translator
@@ -81,65 +82,17 @@ export interface MomoUIConfig {
 
 export const CONFIG: InjectionKey<MomoUIConfig> = Symbol('momo-ui')
 
-const STYLE_ID = 'momo-tokens'
-
-const fallback: MomoUIConfig = reactive({
-  unstyled: false,
-  dir: null,
-  pt: {},
-  ptOptions: { mergeSections: true, mergeProps: true },
-  i18n: markRaw(createTranslator()),
-  motion: {},
-  defaults: {},
-  icons: iconConfig(),
-})
-
-export function createConfig(options: MomoUIOptions = {}): MomoUIConfig {
+export function createConfig(options: MomoUIOptions = {}, i18n: Translator = createTranslator(options.locale, options.messages)): MomoUIConfig {
   const unstyled = options.unstyled ?? false
   return reactive({
     unstyled,
     dir: options.dir ?? null,
+    timeZone: options.timeZone ?? null,
     pt: options.pt ?? {},
     ptOptions: { mergeSections: true, mergeProps: true, ...options.ptOptions },
-    i18n: markRaw(createTranslator(options.locale)),
+    i18n: markRaw(i18n),
     motion: overlayMotion(options.motion, unstyled),
     defaults: options.defaults ?? {},
     icons: iconConfig(options.icons),
   })
-}
-
-export function useConfig(): MomoUIConfig {
-  return inject(CONFIG, fallback)
-}
-
-export function choosePreset(preset: Preset, options: KitCssOptions = {}): void {
-  const { prefix = DEFAULT_PREFIX } = options as CssOptions
-  if (prefix !== DEFAULT_PREFIX) {
-    throw new RangeError(`css.prefix is "${prefix}", and the styles of Momo UI read --${DEFAULT_PREFIX}-*: leave it out here and pass it to toCss() for a stylesheet of your own`)
-  }
-  current.preset = preset
-  current.css = options
-}
-
-export function applyPreset(preset: Preset, options: KitCssOptions = {}): void {
-  choosePreset(preset, options)
-  if (typeof document === 'undefined') {
-    return
-  }
-
-  let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null
-  if (!style) {
-    style = document.createElement('style')
-    style.id = STYLE_ID
-    document.head.append(style)
-  }
-  style.textContent = toCss(preset, options)
-  document.documentElement.dataset.preset = preset.name
-}
-
-export const current: { preset: Preset, css: KitCssOptions } = shallowReactive({ preset: material, css: {} })
-
-export function useT(): Translator['t'] {
-  const config = useConfig()
-  return (key, params) => config.i18n.t(key, params)
 }

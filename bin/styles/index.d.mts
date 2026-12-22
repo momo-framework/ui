@@ -1,4 +1,4 @@
-import type { ComponentName } from '../../dist/index.js'
+import type { ComponentName } from '../../dist/all.js'
 
 export function stylesFor(names: readonly ComponentName[]): string
 export function momoStyles(options: { components: readonly ComponentName[] }): {

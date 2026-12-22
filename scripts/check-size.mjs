@@ -19,7 +19,9 @@ const POINTS = {
   'Button': { code: `export { Button } from './index.js'`, limit: 9.5 * KB },
   'Dialog': { code: `export { Dialog } from './index.js'`, limit: 18 * KB },
   'DataTable': { code: `export { DataTable } from './index.js'`, limit: 30 * KB },
-  'full install': { code: `export { default } from './index.js'`, limit: 96 * KB },
+  'plugin': { code: `export { default } from './index.js'`, limit: 14 * KB },
+  'parseDate': { code: `export { parseDate } from './dates.js'`, limit: 1.5 * KB },
+  'full install': { code: `export { default } from './all.js'`, limit: 96 * KB },
 }
 
 const gzip = content => gzipSync(content, { level: 9 }).length

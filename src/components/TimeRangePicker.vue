@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { inheritFieldSize, useDraft, useField } from '../composables/field.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { inheritFieldSize, useDraft, useField } from '../state/field.ts'
+import { useDefaults } from '../state/defaults.ts'
 import type { ControlSize } from '../scale.ts'
-import { useLang } from '../composables/locale.ts'
-import { useT } from '../config.ts'
-import { blockedBy, DAY, formatDuration, formatTime, hourCycleOf, useTimeText } from '../composables/times.ts'
-import type { DayMinute, HourCycle, TimeLimits } from '../composables/times.ts'
+import { useLang } from '../state/locale.ts'
+import { useConfig, useT } from '../state/kit.ts'
+import { useTimeText } from '../composables/time-text.ts'
+import { blockedBy, DAY, formatDuration, formatTime, hourCycleOf } from '../lib/times.ts'
+import type { DayMinute, HourCycle, TimeLimits } from '../lib/times.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import * as ICON from '../icons/glyphs.ts'
@@ -45,6 +46,7 @@ const part = usePart('time-range-picker', props)
 const field = useField(props)
 const ui = useDefaults('TimeRangePicker', props, { size: 'md' as ControlSize }, inheritFieldSize())
 const t = useT()
+const config = useConfig()
 const open = ref(false)
 const active = ref<End>('from')
 const view = ref<ClockView>('hours')
@@ -81,7 +83,7 @@ useDraft(trouble, () => {
 }, valid => emit('validity', valid))
 
 const length = computed(() => (from.value === null || to.value === null || reversed.value ? null : to.value - from.value))
-const total = computed(() => (length.value === null ? '' : formatDuration(length.value, lang.value)))
+const total = computed(() => (length.value === null ? '' : formatDuration(length.value, lang.value, config.i18n.catalogs)))
 const shown = (value: DayMinute | null) => (value === null ? '--:--' : formatTime(value, cycle.value, lang.value))
 
 const startClock = computed({

@@ -15,6 +15,11 @@ export interface VirtualRange {
   end: number
 }
 
+function shrinkOf(list: HTMLElement): number {
+  const drawn = list.getBoundingClientRect().height
+  return drawn > 0 && list.offsetHeight > 0 ? drawn / list.offsetHeight : 1
+}
+
 export function useVirtual(options: VirtualOptions) {
   const overscan = options.overscan ?? 6
   const size = ref(options.estimate)
@@ -41,7 +46,7 @@ export function useVirtual(options: VirtualOptions) {
 
   const topOf = (scroller: HTMLElement, list: HTMLElement) => (list === scroller
     ? 0
-    : list.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop)
+    : (list.getBoundingClientRect().top - scroller.getBoundingClientRect().top) / shrinkOf(list) + scroller.scrollTop)
 
   const measure = () => {
     const scroller = options.scroller()
@@ -51,7 +56,7 @@ export function useVirtual(options: VirtualOptions) {
     }
     const rendered = range.value.end - range.value.start
     const own = list === scroller
-    const drawn = (own ? list.scrollHeight : list.getBoundingClientRect().height) - before.value - after.value
+    const drawn = (own ? list.scrollHeight : list.getBoundingClientRect().height / shrinkOf(list)) - before.value - after.value
     const stretched = own && list.scrollHeight <= list.clientHeight
     if (rendered > 0 && drawn > 0 && !stretched) {
       size.value = drawn / rendered

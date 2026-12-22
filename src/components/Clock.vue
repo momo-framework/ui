@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useLang } from '../composables/locale.ts'
-import { useT } from '../config.ts'
-import { blockedBy, DAY, formatTime, hourCycleOf, periodsOf, snapStep, steadyStep, walk } from '../composables/times.ts'
-import type { DayMinute, HourCycle } from '../composables/times.ts'
+import { useLang } from '../state/locale.ts'
+import { useT } from '../state/kit.ts'
+import { blockedBy, DAY, formatTime, hourCycleOf, periodsOf, snapStep, steadyStep, walk } from '../lib/times.ts'
+import type { DayMinute, HourCycle } from '../lib/times.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 

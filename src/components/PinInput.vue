@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useT } from '../config.ts'
-import { useDefaults } from '../composables/defaults.ts'
-import { inheritFieldSize, useField } from '../composables/field.ts'
+import { useT } from '../state/kit.ts'
+import { useDefaults } from '../state/defaults.ts'
+import { inheritFieldSize, useField } from '../state/field.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'

@@ -5,7 +5,7 @@ import { sheets } from './sheets.ts'
 
 const componentsDir = join(process.cwd(), 'src/components')
 
-const components = readdirSync(componentsDir).filter(file => file.endsWith('.vue')).map(file => ({ file, source: readFileSync(join(componentsDir, file), 'utf8') }))
+const components = readdirSync(componentsDir, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.vue')).map(file => ({ file, source: readFileSync(join(componentsDir, file), 'utf8') }))
 
 function declarations(css: string): { property: string, value: string, line: string }[] {
   const out: { property: string, value: string, line: string }[] = []
@@ -148,7 +148,7 @@ const HOSTS: Record<string, string[]> = {
   'components/dialog.css': ['Dialog.vue'],
   'components/select.css': ['Select.vue', 'Combobox.vue', 'Menu.vue'],
   'components/command-palette.css': ['CommandPalette.vue'],
-  'components/table.css': ['DataTable.vue'],
+  'components/table.css': ['DataTable/DataTable.vue'],
   'components/tree.css': ['Tree.vue'],
 }
 

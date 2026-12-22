@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import type { ComputedRef } from 'vue'
-import { useConfig } from '../config.ts'
+import { useConfig } from '../state/kit.ts'
 import * as ICON from './glyphs.ts'
 import type { IconSource } from './types.ts'
 

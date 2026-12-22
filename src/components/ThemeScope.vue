@@ -2,8 +2,8 @@
 import { createTheme, toCss } from '@momo-framework/themes'
 import type { Preset, ThemeOptions } from '@momo-framework/themes'
 import { computed, useId } from 'vue'
-import { provideThemeScope, useThemeScope } from '../composables/theme-scope.ts'
-import { current } from '../config.ts'
+import { provideThemeScope, useThemeScope } from '../state/theme-scope.ts'
+import { themeOf } from '../state/use-theme.ts'
 
 const props = withDefaults(defineProps<{
   preset?: Preset
@@ -19,6 +19,7 @@ const props = withDefaults(defineProps<{
 
 defineSlots<{ default?: () => unknown }>()
 
+const current = themeOf()
 const id = useId()
 const scope = `[data-momo-theme="${id}"]`
 
@@ -32,7 +33,7 @@ const scheme = computed(() => props.scheme ?? parent?.scheme.value)
 const direction = computed(() => props.dir ?? parent?.dir.value)
 const css = computed(() => {
   const around = parent ? [current.preset, parent.preset.value] : current.preset
-  return toCss(theme.value, { ...current.css, scope, base: scheme.value ? undefined : around })
+  return toCss(theme.value, { ...current.css, scope, base: scheme.value ? undefined : around }).replaceAll('<', '\\3C ')
 })
 
 provideThemeScope({ id, preset: theme, scheme, dir: direction })
@@ -40,7 +41,7 @@ provideThemeScope({ id, preset: theme, scheme, dir: direction })
 
 <template>
   <component :is="as" :data-momo-theme="id" :data-theme="scheme" :data-preset="theme.name" :dir="dir">
-    <component :is="'style'">{{ css }}</component>
+    <component :is="'style'" v-bind="{ innerHTML: css }" />
     <slot />
   </component>
 </template>

@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { config as vtu, flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import {
@@ -18,7 +18,11 @@ import {
   Tag,
   Timeline,
   useConfirm,
+  CONFIG,
+  useConfig,
 } from '../src/index.ts'
+
+vtu.global.provide = { [CONFIG as symbol]: useConfig() }
 
 const tick = async () => {
   await flushPromises()

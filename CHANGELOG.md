@@ -6,20 +6,60 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-22
+
+### Moving from 0.21
+
+| 0.21 | 0.22 |
+| --- | --- |
+| `import MomoUI from '@momo-framework/ui'` registers every component | the same from `@momo-framework/ui/all`; the root plugin registers none, components are imported by name |
+| `prefix` of the plugin | `prefix` of the plugin of `@momo-framework/ui/all` |
+| `components: false` of the plugin | the plugin of `@momo-framework/ui` |
+| `components`, `ComponentName` from the root | `@momo-framework/ui/all` |
+| `Message`, `MessageGroup`, `ConversationItem`, `DateDivider` from the root and in `styles.css` | `@momo-framework/ui/conversation` and `@momo-framework/ui/conversation.css` |
+| `Motion`, `MotionGroup`, `useMotion`, `motionTransition`, `pageTransition`, `defineMotionPreset`, `v-reveal` and the rest of motion from the root | `@momo-framework/motion` |
+| `useGsap` from the root | `@momo-framework/motion/gsap` |
+| `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll` from the root, `motion: { smooth: true }` | `@momo-framework/motion/smooth`, `motion: { smooth: smoothScroll() }`, and the app installs `lenis` |
+| presets on GSAP (`pop`, `bounce`, `elastic`, `flip-x` and others) and `v-reveal` work at once | the app installs `gsap` and passes `motion: { engine: gsapEngine() }` from `@momo-framework/motion/gsap` |
+| `addDays`, `addMonths`, `firstDayOf`, `formatNumeric`, `fromIso`, `parseDate`, `today`, `toIso`, `IsoDate` from the root | `@momo-framework/ui/dates` |
+| `formatDuration`, `formatTime`, `hourCycleOf`, `parseDuration`, `parseTime`, `DayMinute`, `HourCycle` from the root | `@momo-framework/ui/times` |
+| `rules`, `Rule` from the root | `@momo-framework/ui/rules` |
+| `registerMessages(code, words)` | `messages: { [code]: words }` of the plugin |
+| `@momo-framework/ui/components/DataTable.drag`, `Glyph` and other inner files | closed; `@momo-framework/ui/components/<Name>` opens the 88 public components |
+
 ### Changed
 
+- The plugin of the root sets the kit up and registers no components, so a page with a few of them does not carry the table and the calendar: the plugin alone is 10.1 KB gzip, the full install 93 KB.
+- An app without presets on GSAP installs neither GSAP nor Lenis.
+- `@momo-framework/ui/dates`, `/times` and `/rules` run in Node without Vue: `parseDate` alone is 0.9 KB gzip.
+- Toasts, the confirm dialog, the scheme, the language and the theme belong to one app. Two apps on a page do not see each other, and two requests on a server do not share a preset or a language. A call outside of a component reaches the app installed last.
+- An app that is unmounted stops its timers, answers its open question with `false` and gives `lang`, `dir`, the preset and the tokens of the page back.
+- `withViewTransition` returns a promise.
 - Sizes in `FileUpload` count 1,000 bytes in a kilobyte and follow the language: `2,5 МБ`, `2.5 MB`. `formatBytes(bytes, locale)` is public.
 - Dialogs, menus, tooltips, toasts and the other overlays are played by the browser through the Web Animations API. A page that opens them makes no request for GSAP, and the first one is animated too.
-- Smooth scroll is `motion: { smooth: smoothScroll() }` with `smoothScroll` from `@momo-framework/motion/smooth`, and the app installs `lenis`. The kit no longer exports `useSmoothScroll`, `startSmoothScroll` and `stopSmoothScroll`.
 - `speed`, `reducedMotion` and `presets` of `motion` belong to the app they are given to.
 - `ThemeScope` without a `scheme` writes only the tokens that differ from the theme around it: 20 blocks with `density="compact"` take 21.8 KB of HTML from the server, 0.7 KB with gzip.
 
 ### Added
 
+- `useToast().promise(task, { loading, success, error })` shows one card that waits and then tells the result.
+- `useConfirm({ busy: 'queue' })` keeps the next question waiting while one is open.
+- `timeZone` of the plugin and `today` of `Calendar`: the server and the browser mark the same day.
+- `messages` of the plugin: your own words for a language, or a language of your own. Missing words come from the kit.
+- Regional languages: `ru-RU` reads the Russian words, also with vue-i18n. A language added to vue-i18n later gets the words of the kit too.
+- `@momo-framework/ui/catalog` lists every component with its name, entry and group.
+- `decorative` of `Spinner` hides it from screen readers when a text next to it says the same.
 - `momo-ui-skills --force` replaces skill files changed by hand and keeps a copy in `.momo-ui-skills`.
 
 ### Fixed
 
+- `MessageKey` and `Messages` keep their names of keys in an app with `skipLibCheck: false`: the published types pointed to a file that is not in the package. CI reads every entry and every component with TypeScript in the modes Bundler and NodeNext.
+- `ThemeScope` drawn by a server has its colours before the page wakes up. The quotes in its styles were escaped, so the browser skipped the rules until hydration.
+- End pressed while a long virtual list of `Select` or `Combobox` was still opening left the list empty: rows were counted by their size on the screen, 95% of the real one.
+- A toast stays while the focus is inside, also after the pointer has left it.
+- No ripple in an app with `motion: false` and with reduced motion in the system.
+- A language written with its script gets the right direction: `az-Arab` is right to left, `ar-Latn` is left to right.
+- A limit lowered from 1,000 toasts to 3 closes the extra ones in one pass.
 - `momo-ui-skills` checks every skill, name and changed file before it writes, and puts the previous skills back when a copy fails. It used to delete the folder of a skill with the changes in it.
 - An own preset given in `motion.presets` can be named in `motion.overlays` of the same install.
 - A button removed while it is pressed takes its ripple and the listeners of the window with it, and a ripple ends only with the pointer that started it.

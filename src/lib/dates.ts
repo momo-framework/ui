@@ -16,8 +16,12 @@ export function utcDate(year: number, month: number, day: number): Date {
   return date
 }
 
-export function today(): IsoDate {
+export function today(timeZone?: string | null): IsoDate {
   const now = new Date()
+  if (timeZone) {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-gregory-nu-latn', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now).map(part => [part.type, part.value]))
+    return `${parts.year}-${parts.month}-${parts.day}`
+  }
   return toIso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())))
 }
 

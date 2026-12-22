@@ -1,8 +1,12 @@
+import { setupMotion } from '@momo-framework/motion'
+import { gsapEngine, loadGsap } from '@momo-framework/motion/gsap'
 import { describe, expect, it } from 'vitest'
-import { overlayEnter, overlayLeave, useMotion } from '../../src/index.ts'
+import { createApp } from 'vue'
+import { overlayEnter, overlayLeave } from '../../src/index.ts'
 import type { OverlayContext } from '../../src/index.ts'
 
-const gsap = await useMotion().gsap()
+setupMotion(createApp({}), { engine: gsapEngine() })
+const gsap = await loadGsap()
 
 const overlay = (dialog = false) => {
   const root = document.createElement('div')

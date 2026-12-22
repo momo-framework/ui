@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { ConversationItem, DateDivider, Message, MessageGroup } from '../src/index.ts'
+import { ConversationItem, DateDivider, Message, MessageGroup } from '../src/conversation.ts'
 
 describe('Message and MessageGroup', () => {
   it('draw an outgoing failed message with what sits under it, and an incoming one bare', () => {

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowReactive } from 'vue'
-import { useT } from '../config.ts'
-import { warnOnce } from '../composables/warn-once.ts'
-import { useDefaults } from '../composables/defaults.ts'
+import { useT } from '../state/kit.ts'
+import { warnOnce } from '../state/warn-once.ts'
+import { useDefaults } from '../state/defaults.ts'
 import { inlineStep } from '../composables/direction.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -134,21 +134,17 @@ async function fetchChildren(node: TreeNode): Promise<void> {
   const own = new AbortController()
   loading.set(node.id, own)
   failed.delete(node.id)
+  let settle: () => void
   try {
     const children = await load(node, own.signal)
-    if (loading.get(node.id) === own) {
-      loaded.set(node.id, children)
-    }
+    settle = () => loaded.set(node.id, children)
   }
   catch {
-    if (loading.get(node.id) === own) {
-      failed.add(node.id)
-    }
+    settle = () => failed.add(node.id)
   }
-  finally {
-    if (loading.get(node.id) === own) {
-      loading.delete(node.id)
-    }
+  if (loading.get(node.id) === own) {
+    loading.delete(node.id)
+    settle()
   }
 }
 

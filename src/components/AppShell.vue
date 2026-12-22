@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useEnterMotion } from '../motion/enter.ts'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { useFocusTrap } from '../composables/focus.ts'
 import { useScrollLock } from '../composables/scroll-lock.ts'
-import { provideShell } from '../composables/shell.ts'
-import type { NavOrientation, ShellLayout, ShellNavigation, ShellRail, ShellReveal } from '../composables/shell.ts'
+import { provideShell } from '../state/shell.ts'
+import type { NavOrientation, ShellLayout, ShellNavigation, ShellRail, ShellReveal } from '../state/shell.ts'
 import { withViewTransition } from '../composables/view-transition.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -245,7 +245,7 @@ function set(change: Partial<ShellLayout>) {
     await nextTick()
   }
   if (change.navigation && change.navigation !== navigation.value) {
-    withViewTransition(apply, 'morph')
+    void withViewTransition(apply, 'morph')
   }
   else {
     void apply()

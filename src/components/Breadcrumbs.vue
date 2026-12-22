@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, resolveDynamicComponent } from 'vue'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import * as ICON from '../icons/glyphs.ts'

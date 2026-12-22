@@ -73,7 +73,7 @@
 - RTL `dir: 'rtl'`-ով՝ տրամաբանական հատկություններ, հայելային մենյուներ,
   հեռախոսներն ու թվերը մնում են ձախից աջ
 - Օվերլեյներն անիմացնում է հենց բրաուզերը `@momo-framework/motion`-ի միջոցով, GSAP-ը
-  բեռնվում է միայն այն պրեսեթի համար, որին պետք է։ Հավաքածուն վերաարտահանում է փաթեթի API-ն
+  բեռնվում է միայն այն պրեսեթի համար, որին պետք է
 - Լռելյայն արժեքներ երեք մակարդակում՝ prop, մոտակա `<MDefaults>`, պլագին
 - Յուրաքանչյուր կոնտրոլ ունի մեկ բարձրություն ամեն չափի համար, թեստերը այն
   չափում են Chromium-ում
@@ -106,9 +106,10 @@ pnpm add @momo-framework/ui
 ```
 
 ```ts
-import MomoUI from '@momo-framework/ui'
+import MomoUI from '@momo-framework/ui/all'
 import { carbon } from '@momo-framework/themes'
 import '@momo-framework/ui/styles.css'
+import '@momo-framework/ui/conversation.css'
 
 app.use(MomoUI, {
   preset: carbon,
@@ -133,6 +134,23 @@ app.use(MomoUI, {
   sticky-header
 />
 ```
+
+`@momo-framework/ui/all`-ը բոլոր կոմպոնենտները գրանցում է որպես `M<Name>`։
+Մի քանի կոմպոնենտ օգտագործող հավելվածը վերցնում է արմատի պլագինը՝ 10,1 ԿԲ
+gzip, և կոմպոնենտները ներմուծում է անունով՝
+
+```ts
+import MomoUI, { Button, Dialog } from '@momo-framework/ui'
+```
+
+Մյուս մուտքերը՝
+
+- **`@momo-framework/ui/conversation`.** `Message`, `MessageGroup`,
+  `ConversationItem`, `DateDivider`՝ իրենց `conversation.css`-ով
+- **`@momo-framework/ui/dates`, `/times`, `/rules`.** Ամսաթվեր, ժամ և ձևերի
+  կանոններ առանց Vue-ի, նաև սերվերի համար
+- **`@momo-framework/ui/catalog`.** Կոմպոնենտների ցանկը հավաքման գործիքի
+  համար
 
 Առանց ոճերի, ցանկացած CSS ֆրեյմվորքով՝
 
@@ -191,24 +209,28 @@ app.use(MomoUI, {
   surface-ը, խտությունը, ripple-ը և դաշտերի տարբերակը
 - **`unstyled`, `pt`, `ptOptions`.** Առանց կիտի ոճերի, և pass-through ըստ
   մասերի
-- **`locale`, `i18n`.** Լեզուն, և vue-i18n օրինակ կամ `false`՝ ներկառուցված
-  թարգմանչի համար
+- **`locale`, `i18n`, `messages`.** Լեզուն, vue-i18n օրինակ կամ `false`՝
+  ներկառուցված թարգմանչի համար, և սեփական բառերը
+- **`timeZone`.** `Calendar`-ի այսօրվա օրվա ժամային գոտին, օրինակ
+  `Asia/Yerevan`․ սերվերն ու զննարկիչը նշում են նույն օրը
 - **`dir`.** `ltr` կամ `rtl`
 - **`colorMode`.** Լուսավոր կամ մուգ սխեմայի արտաքին աղբյուր, օրինակ cookie
   Nuxt-ում
 - **`defaults`.** Props ըստ կոմպոնենտների, օրինակ
   `{ Button: { variant: 'outline' } }`
 - **`motion`.** Պրեսեթ յուրաքանչյուր օվերլեյի համար, կամ `false`՝ CSS
-  անցումների համար
+  անցումների համար։ `pop`-ի նման պրեսեթներին և `v-reveal` դիրեկտիվին պետք են
+  `gsap`-ը հավելվածում և `engine: gsapEngine()`-ը
+  `@momo-framework/motion/gsap`-ից
 - **`reset`.** `false`-ն անջատում է կիտի reset-ը `momo.reset` շերտում
 - **`icons`.** Պատկերակների հավաքածուներ ներկառուցված 39 Lucide պատկերակներից
   բացի, օրինակ `@iconify-json/lucide`։ `fallbackToApi: true`-ն անծանոթ անունը
   բեռնում է Iconify API-ից, լռելյայն անջատված է
-- **`prefix`, `components`.** Կոմպոնենտների նախածանցը, լռելյայն `M`, կամ
-  `false`՝ գլոբալ ոչինչ չգրանցելու համար
+- **`prefix`.** Միայն `@momo-framework/ui/all`-ում՝ կոմպոնենտների նախածանցը,
+  լռելյայն `M`
 
 Մի քանի կոմպոնենտ օգտագործող հավելվածը կարող է վերցնել միայն դրանց
-ոճերը։ `Button`-ն իր սպիների հետ 3,5 ԿԲ gzip է, ամբողջ `styles.css`-ը՝ 23,2 ԿԲ․
+ոճերը։ `Button`-ն իր սպիների հետ 3,5 ԿԲ gzip է, ամբողջ `styles.css`-ը՝ 22,6 ԿԲ․
 
 ```ts
 import { momoStyles } from '@momo-framework/ui/styles'
@@ -255,6 +277,7 @@ pnpm install
 pnpm exec playwright install chromium
 pnpm run lint
 pnpm run typecheck
+pnpm run types
 pnpm run size
 pnpm run test
 pnpm run visual
@@ -266,19 +289,19 @@ pnpm run build
 պատմություն Chromium-ում axe-ով, հետո ձախողվում է, եթե տողերի, ճյուղերի
 կամ ֆունկցիաների ծածկույթը 100%-ից ցածր է։ `pnpm run visual`-ը
 համեմատում է `material`, `carbon` և `fluent` պրեսեթների 12 նկար՝ լուսավոր
-և մութ սխեմայով, ինչպես նաև 325 պատմություններից յուրաքանչյուրի նկարը
+և մութ սխեմայով, ինչպես նաև 232 պատմություններից յուրաքանչյուրի նկարը
 `material`-ով՝ լուսավոր և մութ սխեմայով, `test/visual/__screenshots__`-ի հետ։
 Պատմությունը դուրս է գալիս նկարներից `parameters: { visual: false }`-ով։ CI-ը գործարկում է
-`lint`, `typecheck`, `size`, `test` և `visual` յուրաքանչյուր pull request-ի
+`lint`, `typecheck`, `types`, `size`, `test` և `visual` յուրաքանչյուր pull request-ի
 և `main`-ի push-ի ժամանակ։ Visual references workflow-ը CI-ում նորից է
 նկարում էկրանները տեսքի պլանավորված փոփոխությունից հետո։
 
 ## Կարգավիճակ
 
-0.19, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
+0.22, աջակցվում է։ Փոփոխություններն ըստ տարբերակների
 [CHANGELOG.md](CHANGELOG.md)-ում են։ Հանրային API՝ պլագինը և դրա
 կարգավորումները, կոմպոնենտները իրենց props-ով, սլոթերով և `pt` մասերով, և
-`src/index.ts`-ի արտահանումները։ Տեսքի որոշումները [DESIGN.md](DESIGN.md)-ում
+`package.json`-ի մուտքերի արտահանումները։ Տեսքի որոշումները [DESIGN.md](DESIGN.md)-ում
 են։
 
 ## Լիցենզիա

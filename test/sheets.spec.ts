@@ -44,10 +44,11 @@ describe('stylesheets of the kit', () => {
   })
 
   it('import every sheet once, the reset first', () => {
-    const imported = [...sheet('index.css').matchAll(/@import '\.\/([\w/-]+\.css)';/g)].map(match => match[1])
+    const books = ['all.css', 'index.css', 'conversation.css']
+    const imported = books.slice(1).flatMap(book => [...sheet(book).matchAll(/@import '\.\/([\w/-]+\.css)';/g)].map(match => match[1]))
 
     expect(imported[0]).toBe('reset.css')
-    expect([...imported].sort()).toEqual(sheets.map(s => s.file).filter(file => file !== 'index.css').sort())
+    expect([...imported].sort()).toEqual(sheets.map(s => s.file).filter(file => !books.includes(file)).sort())
   })
 
   it('put every rule of a component inside the layer of components', () => {

@@ -1,9 +1,16 @@
 import { motionEnter, motionLeave, motionSettingsOf } from '@momo-framework/motion'
 import type { MotionPreset, MotionSettings } from '@momo-framework/motion'
-import type { Directive } from 'vue'
+import type { ComponentPublicInstance, Directive } from 'vue'
+import { CONFIG } from '../config.ts'
+import type { MomoUIConfig } from '../config.ts'
 
 const SPREAD: MotionPreset = { from: { scale: 0 }, to: { scale: 1 }, pace: 'slow', ease: 'enter' }
 const FADE: MotionPreset = { from: {}, leave: { opacity: 0 }, pace: 'slow' }
+
+function still(instance: unknown, settings: MotionSettings): boolean {
+  const config = (instance as ComponentPublicInstance | null)?.$.appContext.provides[CONFIG as symbol] as MomoUIConfig | undefined
+  return config?.motion === false || (settings.reducedMotion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+}
 
 export const vRipple: Directive<HTMLElement, boolean | undefined> = {
   mounted(el, binding) {
@@ -14,7 +21,11 @@ export const vRipple: Directive<HTMLElement, boolean | undefined> = {
       if (getComputedStyle(el).getPropertyValue('--m-ripple').trim() !== 'on') {
         return
       }
-      wave(el as RippleHost, event, motionSettingsOf(binding.instance))
+      const settings = motionSettingsOf(binding.instance)
+      if (still(binding.instance, settings)) {
+        return
+      }
+      wave(el as RippleHost, event, settings)
     }
     el.addEventListener('pointerdown', press)
     ;(el as RippleHost)[KEY] = press

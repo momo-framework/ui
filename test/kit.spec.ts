@@ -26,7 +26,7 @@ import MomoUI, {
   useDefaults,
 } from '../src/index.ts'
 
-const plugin = (options = {}) => ({ global: { plugins: [[MomoUI, { preset: false, components: false, ...options }]] as never } })
+const plugin = (options = {}) => ({ global: { plugins: [[MomoUI, { preset: false, ...options }]] as never } })
 
 describe('defaults on three levels', () => {
   it('takes the prop first, then the nearest parent, then the plugin, then the kit', () => {

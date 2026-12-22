@@ -2,9 +2,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import type { Component, Ref } from 'vue'
-import MomoUI, { DatePicker, DurationInput, Field, Form, NumberInput, parseDuration, parseTime, formatTime, TimePicker, TimeRangePicker } from '../src/index.ts'
-import { formatDuration as durationText, periodsOf, steadyStep } from '../src/composables/times.ts'
-import { remembered } from '../src/composables/remembered.ts'
+import MomoUI, { DatePicker, DurationInput, Field, Form, NumberInput, TimePicker, TimeRangePicker } from '../src/index.ts'
+import { parseDuration, parseTime, formatTime } from '../src/times.ts'
+import { formatDuration as durationText, periodsOf, steadyStep } from '../src/lib/times.ts'
+import { remembered } from '../src/lib/remembered.ts'
 
 const plugin = (locale: string) => ({ global: { plugins: [[MomoUI, { preset: false, locale }] as [typeof MomoUI, object]] } })
 

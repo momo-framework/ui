@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { watchVisible } from '../composables/visible.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'

@@ -4,8 +4,9 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import type { Ref } from 'vue'
 import { createTheme, presets } from '@momo-framework/themes'
 import { applyPreset, focusable, useColorMode, useDismiss, useFloating, useFocusTrap, useFullscreen, useScrollLock, useTheme, useToast, vRipple, withViewTransition } from '../src/index.ts'
-import { useColorModeSource } from '../src/composables/theme.ts'
-import type { ColorMode } from '../src/composables/theme.ts'
+import { useConfig } from '../src/index.ts'
+import { bindColorMode } from '../src/state/theme.ts'
+import type { ColorMode } from '../src/state/theme.ts'
 import type { FloatingOptions } from '../src/composables/floating.ts'
 
 const tick = async () => {
@@ -469,7 +470,7 @@ describe('useToast on a crowded screen', () => {
 
 describe('useColorMode', () => {
   afterEach(() => {
-    useColorModeSource(null)
+    bindColorMode(useConfig(), null)
     localStorage.clear()
     delete document.documentElement.dataset.theme
   })
@@ -521,7 +522,7 @@ describe('useColorMode', () => {
     const set = vi.fn((value: ColorMode) => {
       mode.value = value
     })
-    useColorModeSource({ mode, set })
+    bindColorMode(useConfig(), { mode, set })
     const color = useColorMode()
     color.set('dark')
     color.restore()

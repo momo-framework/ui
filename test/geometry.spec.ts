@@ -61,7 +61,7 @@ describe('reset', () => {
   })
 
   it('is turned off by the plugin option', () => {
-    mount(ThemeScope, { global: { plugins: [[MomoUI, { preset: false, components: false, reset: false }]] as never } })
+    mount(ThemeScope, { global: { plugins: [[MomoUI, { preset: false, reset: false }]] as never } })
     expect(document.documentElement.dataset.mReset).toBe('off')
     delete document.documentElement.dataset.mReset
   })

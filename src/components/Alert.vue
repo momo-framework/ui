@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useEnterMotion } from '../motion/enter.ts'
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import type { Tone } from '../composables/toast.ts'
+import type { Tone } from '../state/toast.ts'
 import type { IconData } from '../icons/types.ts'
 import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'

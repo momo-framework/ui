@@ -1,6 +1,8 @@
 Date helpers on plain `YYYY-MM-DD` strings that never move a day with the time zone.
 
 ```ts
+import { toIso } from '@momo-framework/ui/dates'
+
 const visit = toIso(new Date())
 const next = addMonths(visit, 1)
 const due = addDays(today(), 14)

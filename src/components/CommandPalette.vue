@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { useConfig, useT } from '../config.ts'
-import { searchText } from '../composables/search.ts'
-import { composing } from '../composables/keys.ts'
+import { useConfig, useT } from '../state/kit.ts'
+import { searchText } from '../lib/search.ts'
+import { composing } from '../lib/keys.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'

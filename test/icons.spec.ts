@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
+import { createApp, defineComponent, h, nextTick } from 'vue'
 import { CONFIG, createConfig, ICON, Icon, install, isIconProp, LUCIDE, lookupIcon, Menu, NavList, normalizeIcon, parseIconName, registerIconCollection, resetIconRegistry, SegmentedControl } from '../src/index.ts'
 import type { MomoUIOptions } from '../src/index.ts'
 import { loadRemoteIcon } from '../src/icons/registry.ts'
@@ -101,8 +101,7 @@ describe('the icon registry', () => {
   })
 
   it('registers the collections given to install', () => {
-    const app = { provide: vi.fn(), config: { globalProperties: {} }, directive: vi.fn(), component: vi.fn() }
-    const config = install(app as never, { preset: false, motion: false, icons: { collections: { acme: { logo: { body: '<rect/>' } } } } })
+    const config = install(createApp({}), { preset: false, motion: false, icons: { collections: { acme: { logo: { body: '<rect/>' } } } } })
     expect(lookupIcon('acme', 'logo', config.icons.store)?.body).toBe('<rect/>')
     expect(lookupIcon('lucide', 'x', config.icons.store)).toEqual(ICON.x)
     expect(lookupIcon('acme', 'logo')).toBeNull()

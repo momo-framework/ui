@@ -1,10 +1,10 @@
-import { installMotion as installEngine } from '@momo-framework/motion'
-import type { MomoMotionOptions } from '@momo-framework/motion'
+import { setupMotion } from '@momo-framework/motion'
+import type { MotionSetup } from '@momo-framework/motion'
 import type { App } from 'vue'
 import { checkOverlayMotion } from './overlays.ts'
 import type { OverlayMotion } from './overlays.ts'
 
-export interface MotionOptions extends Omit<MomoMotionOptions, 'components' | 'directives'> {
+export interface MotionOptions extends MotionSetup {
   overlays?: OverlayMotion | false
 }
 
@@ -21,6 +21,6 @@ export function installMotion(app: App, options: MotionOptions | false | undefin
     return false
   }
   const { overlays, ...engine } = options ?? {}
-  installEngine(app, { ...engine, components: false })
+  setupMotion(app, engine)
   return overlayMotion({ overlays, presets: engine.presets }, unstyled)
 }

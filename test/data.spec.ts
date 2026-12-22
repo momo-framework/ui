@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick, reactive } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import MomoUI, { DataTable, Pagination, SelectionBar } from '../src/index.ts'
-import { edgeSpeed } from '../src/components/DataTable.drag.ts'
+import { edgeSpeed } from '../src/components/DataTable/drag.ts'
 
 const frame = () => new Promise<void>(done => requestAnimationFrame(() => done()))
 import type { Column } from '../src/index.ts'

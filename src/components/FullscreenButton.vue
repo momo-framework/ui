@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useT } from '../config.ts'
+import { useT } from '../state/kit.ts'
 import { useFullscreen } from '../composables/fullscreen.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'

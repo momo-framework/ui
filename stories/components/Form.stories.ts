@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { ref } from 'vue'
-import { Form, rules } from '../../src/index.ts'
+import { Form } from '../../src/index.ts'
+import { rules } from '../../src/rules.ts'
 import { docs, kit } from '../kit.ts'
 
 const meta: Meta = {
