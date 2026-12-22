@@ -69,6 +69,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
+    "momo-ui-icons": "./bin/momo-ui-icons.mjs",
     "momo-ui-skills": "./bin/momo-ui-skills.mjs"
   },
   "files": [

@@ -64,6 +64,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `@momo-framework/ui/catalog` lists every component with its name, entry and group.
 - `decorative` of `Spinner` hides it from screen readers when a text next to it says the same.
 - `momo-ui-skills --force` replaces skill files changed by hand and keeps a copy in `.momo-ui-skills`.
+- `momo-ui-icons` draws the icons named in `src/icons.json` into `src/icons.ts`, so a package ships only the glyphs it uses. `--check` finds a file that no longer matches.
 
 ### Fixed
 
