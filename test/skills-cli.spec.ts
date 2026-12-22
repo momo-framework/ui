@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildSkill } from '../bin/skills/build.mjs'
@@ -138,6 +138,64 @@ describe('momo-ui-skills install', () => {
       expect(existsSync(join(dir, base, 'momo-ui/references/a.md'))).toBe(true)
       expect(existsSync(join(dir, base, 'momo-phone/SKILL.md'))).toBe(true)
     }
+  })
+
+  const UI = '---\nname: momo-ui\ndescription: The kit.\n---\n'
+  const PHONE = '---\nname: momo-phone\ndescription: The phone.\n---\n'
+  const skill = (dir: string, name: string) => join(dir, '.claude/skills', name)
+
+  it('updates its own files and drops those a new version no longer has', () => {
+    const dir = app({ ui: UI })
+    installSkills(dir, quiet)
+    rmSync(join(dir, 'node_modules/@momo-framework/ui/dist/skills/momo-ui/references'), { recursive: true })
+    installSkills(dir, quiet)
+    expect(existsSync(join(skill(dir, 'momo-ui'), 'references'))).toBe(false)
+    expect(existsSync(join(dir, '.momo-ui-skills'))).toBe(false)
+    expect(readdirSync(join(dir, '.claude/skills'))).toEqual(['momo-ui'])
+  })
+
+  it('copies nothing over files changed by hand, and keeps them aside with force', () => {
+    const dir = app({ phone: PHONE, ui: UI })
+    installSkills(dir, quiet)
+    write(skill(dir, 'momo-ui'), { 'references/a.md': 'Mine.\n', 'references/own.md': 'Own.\n' })
+    write(dir, { 'node_modules/@momo-framework/phone/dist/skills/momo-phone/references/a.md': 'B.\n' })
+    expect(() => installSkills(dir, quiet)).toThrow('.claude/skills/momo-ui/references/a.md, .claude/skills/momo-ui/references/own.md')
+    expect(readFileSync(join(skill(dir, 'momo-phone'), 'references/a.md'), 'utf8')).toBe('A.\n')
+    const lines: string[] = []
+    installSkills(dir, { force: true, log: line => lines.push(line) })
+    expect(lines).toContain('momo-ui-skills: the previous .claude/skills/momo-ui is kept in .momo-ui-skills/.claude/skills/momo-ui')
+    expect(readFileSync(join(skill(dir, 'momo-ui'), 'references/a.md'), 'utf8')).toBe('A.\n')
+    expect(readFileSync(join(dir, '.momo-ui-skills/.claude/skills/momo-ui/references/own.md'), 'utf8')).toBe('Own.\n')
+  })
+
+  it('keeps a skill it did not install in a copy, each time in a new one', () => {
+    const dir = app({ ui: UI })
+    for (const text of ['One.\n', 'Two.\n']) {
+      rmSync(skill(dir, 'momo-ui'), { recursive: true, force: true })
+      write(skill(dir, 'momo-ui'), { 'SKILL.md': text })
+      installSkills(dir, quiet)
+    }
+    expect(readFileSync(join(dir, '.momo-ui-skills/.claude/skills/momo-ui/SKILL.md'), 'utf8')).toBe('One.\n')
+    expect(readFileSync(join(dir, '.momo-ui-skills/.claude/skills/momo-ui-2/SKILL.md'), 'utf8')).toBe('Two.\n')
+  })
+
+  it('puts everything back when a later skill fails', () => {
+    const dir = app({ phone: PHONE, ui: UI })
+    installSkills(dir, quiet)
+    write(dir, { 'node_modules/@momo-framework/phone/dist/skills/momo-phone/references/a.md': 'B.\n', '.momo-ui-skills': 'a file in the way\n' })
+    rmSync(join(skill(dir, 'momo-ui'), '.momo-skill.json'))
+    write(skill(dir, 'momo-ui'), { 'references/a.md': 'Mine.\n' })
+    expect(() => installSkills(dir, quiet)).toThrow()
+    expect(readFileSync(join(skill(dir, 'momo-phone'), 'references/a.md'), 'utf8')).toBe('A.\n')
+    expect(readFileSync(join(skill(dir, 'momo-ui'), 'references/a.md'), 'utf8')).toBe('Mine.\n')
+    expect(readdirSync(join(dir, '.claude/skills')).sort()).toEqual(['momo-phone', 'momo-ui'])
+  })
+
+  it('stops before writing when two packages ship one name', () => {
+    const dir = app({ ui: UI })
+    write(dir, { 'node_modules/@momo-framework/other/dist/skills/momo-ui/SKILL.md': UI })
+    expect(() => installSkills(dir, quiet)).toThrow('@momo-framework/other and @momo-framework/ui both ship a skill momo-ui')
+    expect(existsSync(join(dir, '.claude'))).toBe(false)
   })
 
   it('refuses a broken skill and a project without packages', () => {

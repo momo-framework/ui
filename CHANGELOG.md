@@ -13,11 +13,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `speed`, `reducedMotion` and `presets` of `motion` belong to the app they are given to.
 - `ThemeScope` without a `scheme` writes only the tokens that differ from the theme around it: 20 blocks with `density="compact"` take 21.8 KB of HTML from the server, 0.7 KB with gzip.
 
+### Added
+
+- `momo-ui-skills --force` replaces skill files changed by hand and keeps a copy in `.momo-ui-skills`.
+
 ### Fixed
 
+- `momo-ui-skills` checks every skill, name and changed file before it writes, and puts the previous skills back when a copy fails. It used to delete the folder of a skill with the changes in it.
 - An own preset given in `motion.presets` can be named in `motion.overlays` of the same install.
 - A button removed while it is pressed takes its ripple and the listeners of the window with it, and a ripple ends only with the pointer that started it.
-- The bar of a scroll area shorter than 24 px has a thumb of half its length, so it can be dragged.
+- The bar of a scroll area shorter than 48 px has a thumb smaller than its track, so it can be dragged.
 
 ## [0.21.0] - 2026-12-22
 

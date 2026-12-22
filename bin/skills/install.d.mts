@@ -8,6 +8,7 @@ export interface FoundSkill {
 
 export interface InstallOptions {
   agents?: boolean
+  force?: boolean
   log?: (message: string) => void
 }
 

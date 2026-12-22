@@ -227,6 +227,7 @@ copies the skills of `@momo-framework/phone`, `charts`, `maps`, `media`,
 ```bash
 pnpm exec momo-ui-skills            # copies the skill of every @momo-framework package to .claude/skills
 pnpm exec momo-ui-skills --agents   # also to .agents/skills
+pnpm exec momo-ui-skills --force    # replaces files you changed, a copy goes to .momo-ui-skills
 pnpm exec momo-ui-skills --list     # prints the skills it would copy
 pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into dist/skills/<skill>
 ```
