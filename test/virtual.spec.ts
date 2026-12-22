@@ -94,9 +94,9 @@ describe('useVirtual disposed before it starts', () => {
     const added = vi.spyOn(scroller, 'addEventListener')
     const observed = new Set<Element>()
     const Observer = vi.fn(function (this: ResizeObserver) {
-      let target: Element | undefined
-      this.observe = (element: Element) => void observed.add(target = element)
-      this.disconnect = () => void (target && observed.delete(target))
+      const own = new Set<Element>()
+      this.observe = (element: Element) => void [own, observed].forEach(set => set.add(element))
+      this.disconnect = () => own.forEach(element => observed.delete(element))
     })
     vi.stubGlobal('ResizeObserver', Observer)
     const scroller2 = ref<HTMLElement>(scroller)
@@ -115,7 +115,8 @@ describe('useVirtual disposed before it starts', () => {
     scroller2.value = next
     await nextTick()
     await nextTick()
-    expect([...observed]).toEqual([next])
+    expect([...observed][0]).toBe(next)
+    expect(observed.size).toBe(2)
     live.stop()
     expect(observed.size).toBe(0)
     vi.unstubAllGlobals()
@@ -276,5 +277,76 @@ describe('Combobox virtual', () => {
     await frames()
     expect(wrapper.find('input').attributes('aria-activedescendant')).toMatch(/-2999$/)
     wrapper.unmount()
+  })
+})
+
+describe('useVirtual edges', () => {
+  it('shows the last rows after the list shrinks under a deep scroll', async () => {
+    const scroller = fakeScroller(400)
+    const count = ref(10_000)
+    const scope = effectScope()
+    const state = scope.run(() => useVirtual({ enabled: () => true, count: () => count.value, scroller: () => scroller, list: () => null, estimate: ROW }))!
+    scroller.scrollTop = 9_000 * ROW
+    state.measure()
+    count.value = 3
+    expect(state.range.value).toEqual({ start: 0, end: 3 })
+    scope.stop()
+  })
+
+  it('keeps the same range object while the window does not move', async () => {
+    const scroller = fakeScroller(400)
+    const scope = effectScope()
+    let state!: ReturnType<typeof useVirtual>
+    scope.run(() => {
+      state = useVirtual({ enabled: () => true, count: () => 1000, scroller: () => scroller, list: () => fakeList(scroller, () => (state.range.value.end - state.range.value.start) * ROW + state.before.value + state.after.value), estimate: ROW })
+    })
+    await nextTick()
+    await nextTick()
+    const first = state.range.value
+    scroller.scrollTop = 5
+    state.measure()
+    expect(state.range.value).toBe(first)
+    scroller.scrollTop = 2000
+    state.measure()
+    expect(state.range.value).not.toBe(first)
+    scope.stop()
+  })
+
+  it('does not take the height of a short list that scrolls itself as the height of its rows', async () => {
+    const list = document.createElement('div')
+    let rows = 2
+    Object.defineProperty(list, 'clientHeight', { value: 300 })
+    Object.defineProperty(list, 'scrollHeight', { get: () => Math.max(300, rows * ROW) })
+    const count = ref(2)
+    const scope = effectScope()
+    const state = scope.run(() => useVirtual({ enabled: () => true, count: () => count.value, scroller: () => list, list: () => list, estimate: ROW }))!
+    state.measure()
+    rows = 10_000
+    count.value = 10_000
+    list.scrollTop = 9_990 * ROW
+    state.measure()
+    expect(state.range.value.end).toBe(10_000)
+    scope.stop()
+  })
+
+  it('watches the list it is given, also after the list is replaced', async () => {
+    const watched = new Set<Element>()
+    vi.stubGlobal('ResizeObserver', vi.fn(function (this: ResizeObserver) {
+      this.observe = (element: Element) => void watched.add(element)
+      this.disconnect = () => watched.clear()
+    }))
+    const scroller = fakeScroller(400)
+    const list = ref(fakeList(scroller, () => 0))
+    const scope = effectScope()
+    scope.run(() => useVirtual({ enabled: () => true, count: () => 10, scroller: () => scroller, list: () => list.value, estimate: ROW }))
+    await nextTick()
+    await nextTick()
+    expect(watched.has(list.value)).toBe(true)
+    list.value = fakeList(scroller, () => 0)
+    await nextTick()
+    await nextTick()
+    expect(watched.has(list.value)).toBe(true)
+    scope.stop()
+    vi.unstubAllGlobals()
   })
 })

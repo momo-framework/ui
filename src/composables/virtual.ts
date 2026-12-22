@@ -24,15 +24,16 @@ export function useVirtual(options: VirtualOptions) {
   let observer: ResizeObserver | null = null
   let listening: HTMLElement | null = null
 
-  const range = computed<VirtualRange>(() => {
+  const range = computed<VirtualRange>((previous) => {
     const total = options.count()
-    if (!options.enabled()) {
-      return { start: 0, end: total }
+    let next: VirtualRange = { start: 0, end: total }
+    if (options.enabled()) {
+      const first = Math.max(0, Math.floor(offset.value / size.value) - overscan)
+      const shown = Math.ceil(viewport.value / size.value) + overscan * 2
+      const start = Math.min(first, Math.max(0, total - shown))
+      next = { start, end: Math.min(total, start + shown) }
     }
-    const first = Math.max(0, Math.floor(offset.value / size.value) - overscan)
-    const shown = Math.ceil(viewport.value / size.value) + overscan * 2
-    const start = Math.min(first, total)
-    return { start, end: Math.min(total, start + shown) }
+    return previous && previous.start === next.start && previous.end === next.end ? previous : next
   })
 
   const before = computed(() => (options.enabled() ? range.value.start * size.value : 0))
@@ -49,8 +50,10 @@ export function useVirtual(options: VirtualOptions) {
       return
     }
     const rendered = range.value.end - range.value.start
-    const drawn = (list === scroller ? list.scrollHeight : list.getBoundingClientRect().height) - before.value - after.value
-    if (rendered > 0 && drawn > 0) {
+    const own = list === scroller
+    const drawn = (own ? list.scrollHeight : list.getBoundingClientRect().height) - before.value - after.value
+    const stretched = own && list.scrollHeight <= list.clientHeight
+    if (rendered > 0 && drawn > 0 && !stretched) {
       size.value = drawn / rendered
     }
     offset.value = Math.max(0, scroller.scrollTop - topOf(scroller, list))
@@ -84,6 +87,10 @@ export function useVirtual(options: VirtualOptions) {
     if (typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(schedule)
       observer.observe(scroller)
+      const list = options.list()
+      if (list && list !== scroller) {
+        observer.observe(list)
+      }
     }
     measure()
   }
@@ -107,7 +114,7 @@ export function useVirtual(options: VirtualOptions) {
 
   if (typeof document !== 'undefined') {
     let planned = 0
-    watch([options.enabled, options.scroller], () => {
+    watch([options.enabled, options.scroller, options.list], () => {
       const plan = ++planned
       void nextTick(() => plan === planned && start())
     }, { immediate: true, flush: 'post' })

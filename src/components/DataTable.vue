@@ -154,7 +154,7 @@ const layout = computed(() => {
     return layouts.value[0] as (typeof layouts.value)[number]
   }
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-  return fitting(layouts.value, room.value / rem)
+  return fitting(layouts.value, room.value / rem, rem)
 })
 const hidden = computed(() => layout.value.gone)
 const visible = computed(() => layout.value.shown)
