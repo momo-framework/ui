@@ -5,5 +5,6 @@ registerIconCollection('med', { tooth: { body: '<path d="…"/>', width: 24, hei
 ```
 
 - Takes Iconify JSON icons or `{ body, width, height }`.
-- Call it once at start, before the icons render, e.g. in a plugin.
-- Lucide icons work without this: `lucide:trash-2`.
+- Icons already on the page appear once their collection is registered; a second collection under the same prefix covers the names of the first.
+- The collection is shared by every app of the page. On a server with different brands give `icons.collections` to `install` instead: it belongs to that app only.
+- The 39 Lucide icons of the kit are registered by the plugin. For any other, such as `lucide:trash-2`, register `icons` of `@iconify-json/lucide`.

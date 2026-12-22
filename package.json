@@ -26,6 +26,10 @@
       "types": "./dist/components/*.d.ts",
       "import": "./dist/components/*.js"
     },
+    "./icons": {
+      "types": "./dist/icons/kit.d.ts",
+      "import": "./dist/icons.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./skills": {
       "types": "./bin/skills/index.d.mts",
@@ -46,6 +50,7 @@
     "dev": "pnpm storybook",
     "build": "node scripts/build-icons.mjs --check && rm -rf dist && vite build && vue-tsc -p tsconfig.build.json && node scripts/fix-declarations.mjs && node bin/momo-ui-skills.mjs build",
     "size": "node scripts/check-size.mjs",
+    "size:update": "node scripts/check-size.mjs --update",
     "lint": "node scripts/build-icons.mjs --check && eslint . && prettier --check \"src/styles/**/*.css\"",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run --coverage --project unit --project storybook",

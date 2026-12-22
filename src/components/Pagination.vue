@@ -3,8 +3,7 @@ import { computed } from 'vue'
 import { useT } from '../config.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import * as ICON from '../icons/glyphs.ts'
-import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   total: number
@@ -56,7 +55,7 @@ const go = (to: number) => (page.value = Math.min(pages.value, Math.max(1, to)))
     <ul v-bind="part('list')">
       <li>
         <button v-bind="part('previous')" type="button" :disabled="current <= 1" :aria-label="t('previous')" @click="go(current - 1)">
-          <Icon :name="ICON.chevronLeft" />
+          <SystemGlyph name="previous" />
         </button>
       </li>
       <li v-for="(item, index) in items" :key="`${item}-${index}`">
@@ -74,7 +73,7 @@ const go = (to: number) => (page.value = Math.min(pages.value, Math.max(1, to)))
       </li>
       <li>
         <button v-bind="part('next')" type="button" :disabled="current >= pages" :aria-label="t('next')" @click="go(current + 1)">
-          <Icon :name="ICON.chevronRight" />
+          <SystemGlyph name="next" />
         </button>
       </li>
     </ul>

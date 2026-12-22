@@ -4,8 +4,7 @@ import { useT } from '../config.ts'
 import { watchVisible } from '../composables/visible.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import * as ICON from '../icons/glyphs.ts'
-import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   items: T[]
@@ -108,10 +107,10 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <button v-bind="part('nav', { direction: 'previous' })" type="button" :aria-controls="`${id}-viewport`" :aria-label="t('previous_slide')" :disabled="!canPrevious" @click="go(index - 1)">
-      <Icon :name="ICON.chevronLeft" />
+      <SystemGlyph name="previous" />
     </button>
     <button v-bind="part('nav', { direction: 'next' })" type="button" :aria-controls="`${id}-viewport`" :aria-label="t('next_slide')" :disabled="!canNext" @click="go(index + 1)">
-      <Icon :name="ICON.chevronRight" />
+      <SystemGlyph name="next" />
     </button>
     <div v-if="dots && last > 0" v-bind="part('dots')">
       <button

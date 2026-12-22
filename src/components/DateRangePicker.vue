@@ -15,6 +15,7 @@ import * as ICON from '../icons/glyphs.ts'
 import Calendar from './Calendar.vue'
 import Icon from './Icon.vue'
 import Popover from './Popover.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 type End = 'from' | 'to'
 
@@ -111,7 +112,7 @@ function clear(): void {
     <input :ref="inputs.to" v-model="ends.to.text.value" v-bind="inputAttrs('to')" @blur="ends.to.commit()" @keydown.enter.prevent="ends.to.commit()" />
     <span v-bind="part('end')">
       <button v-if="clearable && (from || to) && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="clear">
-        <Icon :name="ICON.x" />
+        <SystemGlyph name="clear" />
       </button>
       <Popover v-model:open="open" :title="t('choose_dates')" :unstyled="part.unstyled.value">
         <template #trigger="{ props: trigger }">

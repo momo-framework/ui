@@ -9,6 +9,7 @@ import { warnOnce } from '../composables/warn-once.ts'
 import { fitting, layoutsOf, minWidthOf, unmeasuredStyles, widthsOf } from './DataTable.layout.ts'
 import type { PassThrough } from '../pt.ts'
 import Checkbox from './Checkbox.vue'
+import SystemGlyph from './SystemGlyph.vue'
 import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 import Menu from './Menu.vue'
@@ -517,7 +518,7 @@ function activate(row: Row, event: MouseEvent | KeyboardEvent) {
                   :title="t('more_columns')"
                   @click.stop="toggleDetails(row)"
                 >
-                  <Icon :name="ICON.chevronDown" />
+                  <SystemGlyph name="expand" />
                 </button>
               </td>
             </tr>

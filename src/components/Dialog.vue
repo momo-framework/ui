@@ -10,10 +10,9 @@ import { useInertOutside } from '../composables/inert.ts'
 import { warnOnce } from '../composables/warn-once.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import * as ICON from '../icons/glyphs.ts'
-import Icon from './Icon.vue'
 import OverlayTransition from './OverlayTransition.vue'
 import ScrollBars from './ScrollBars.vue'
+import SystemGlyph from './SystemGlyph.vue'
 import { useTopLayer } from '../composables/top-layer.ts'
 
 const props = withDefaults(defineProps<{
@@ -102,7 +101,7 @@ const order = useModalOrder(visible)
               <p v-if="description" :id="`${id}-description`" v-bind="part('description')">{{ description }}</p>
             </div>
             <button v-if="closable" v-bind="part('close')" type="button" :aria-label="t('close')" @click="close('button')">
-              <Icon :name="ICON.x" />
+              <SystemGlyph name="close" />
             </button>
           </div>
           <div v-bind="part('body')" @scroll.passive="scrolled = ($event.target as HTMLElement).scrollTop > 0"><slot /><ScrollBars v-if="!part.unstyled.value" /></div>

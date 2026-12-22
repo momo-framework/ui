@@ -14,6 +14,7 @@ import Clock from './Clock.vue'
 import type { ClockView } from './Clock.vue'
 import Icon from './Icon.vue'
 import Popover from './Popover.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   min?: DayMinute
@@ -83,7 +84,7 @@ function opened(value: boolean): void {
     />
     <span v-bind="part('end')">
       <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
-        <Icon :name="ICON.x" />
+        <SystemGlyph name="clear" />
       </button>
       <Popover :open="open" :title="t('choose_time')" @update:open="opened">
         <template #trigger="{ props: trigger }">

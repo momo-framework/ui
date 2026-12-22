@@ -194,7 +194,7 @@ Options of `app.use(MomoUI, options)`:
   `{ Button: { variant: 'outline' } }`
 - **`motion`.** A preset per overlay, or `false` for CSS transitions
 - **`reset`.** `false` turns off the kit reset in the layer `momo.reset`
-- **`icons`.** Icon collections beyond the 38 built-in Lucide icons, such as
+- **`icons`.** Icon collections beyond the 39 built-in Lucide icons, such as
   `@iconify-json/lucide`. `fallbackToApi: true` loads an unknown name from
   the Iconify API, off by default
 - **`prefix`, `components`.** The component prefix, `M` by default, or

@@ -11,6 +11,7 @@ import * as ICON from '../icons/glyphs.ts'
 import Badge from './Badge.vue'
 import Icon from './Icon.vue'
 import OverlayTransition from './OverlayTransition.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   placement?: 'top-end' | 'top-center' | 'bottom-end' | 'bottom-center'
@@ -60,7 +61,7 @@ const mounted = useMounted()
             {{ toast.action.label }}
           </button>
           <button v-bind="part('close')" type="button" :aria-label="t('dismiss')" @click="dismiss(toast.id)">
-            <Icon :name="ICON.x" />
+            <SystemGlyph name="close" />
           </button>
         </li>
       </OverlayTransition>

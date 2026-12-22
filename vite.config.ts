@@ -22,9 +22,8 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+      entry: { index: fileURLToPath(new URL('./src/index.ts', import.meta.url)), icons: fileURLToPath(new URL('./src/icons/kit.ts', import.meta.url)) },
       formats: ['es'],
-      fileName: 'index',
     },
     rollupOptions: {
       external: ['vue', /^@momo-framework\/(themes|motion)/],

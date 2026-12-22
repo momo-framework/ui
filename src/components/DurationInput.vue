@@ -12,6 +12,7 @@ import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
 import Menu from './Menu.vue'
 import type { MenuItem } from './Menu.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   min?: number
@@ -72,7 +73,7 @@ const items = computed<MenuItem[]>(() => props.presets
     />
     <span v-bind="part('end')">
       <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
-        <Icon :name="ICON.x" />
+        <SystemGlyph name="clear" />
       </button>
       <Menu v-if="items.length" :items="items" :label="t('choose_duration')" :unstyled="unstyled">
         <template #trigger="{ props: trigger }">

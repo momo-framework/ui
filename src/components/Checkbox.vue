@@ -8,6 +8,7 @@ import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   value?: unknown
@@ -65,7 +66,7 @@ function toggle(event: Event) {
     />
     <span v-bind="part('box')" aria-hidden="true">
       <Icon v-if="indeterminate" v-enter="'pop'" :name="ICON.minus" />
-      <Icon v-else-if="checked" v-enter="'pop'" :name="ICON.check" />
+      <SystemGlyph v-else-if="checked" v-enter="'pop'" name="check" />
     </span>
     <span v-if="label || $slots.default" v-bind="part('label')"><slot>{{ label }}</slot></span>
   </label>

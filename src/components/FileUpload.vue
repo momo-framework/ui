@@ -8,6 +8,7 @@ import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import * as ICON from '../icons/glyphs.ts'
 import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   accept?: string
@@ -139,7 +140,7 @@ function remove(index: number): void {
         <span v-bind="part('name')">{{ file.name }}</span>
         <span v-bind="part('size')">{{ bytesOf(file.size) }}</span>
         <button v-bind="part('remove')" type="button" :disabled="field.disabled.value" :aria-label="`${t('remove')} ${file.name}`" @click="remove(index)">
-          <Icon :name="ICON.x" />
+          <SystemGlyph name="close" />
         </button>
       </li>
     </ul>

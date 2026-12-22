@@ -13,6 +13,7 @@ import Glyph from './Glyph.vue'
 import Icon from './Icon.vue'
 import Popover from './Popover.vue'
 import Tooltip from './Tooltip.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 export interface NavItem {
   id?: string
@@ -231,7 +232,7 @@ function chosen(item: NavItem) {
             >
               <span v-if="item.icon || $slots.icon" v-bind="part('icon')" data-ripple-surface><slot name="icon" :item="item"><Glyph v-if="item.icon" :source="item.icon" /></slot></span>
               <span v-bind="part('label')">{{ item.label }}</span>
-              <span v-if="!collapsed" v-bind="part('chevron')"><Icon :name="ICON.chevronDown" /></span>
+              <span v-if="!collapsed" v-bind="part('chevron')"><SystemGlyph name="expand" /></span>
             </button>
           </template>
           <nav :aria-label="item.label">
@@ -250,7 +251,7 @@ function chosen(item: NavItem) {
             <span v-if="item.icon || $slots.icon" v-bind="part('icon')" data-ripple-surface><slot name="icon" :item="item"><Glyph v-if="item.icon" :source="item.icon" /></slot></span>
             <span v-bind="part('label')">{{ item.label }}</span>
             <span v-if="item.badge !== undefined && item.badge !== 0 && !expanded(index)" v-bind="part('badge')">{{ item.badge }}</span>
-            <span v-bind="part('chevron', { expanded: expanded(index) })"><Icon :name="ICON.chevronDown" /></span>
+            <span v-bind="part('chevron', { expanded: expanded(index) })"><SystemGlyph name="expand" /></span>
           </button>
           <NavList
             v-if="expanded(index)"

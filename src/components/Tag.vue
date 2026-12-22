@@ -5,8 +5,7 @@ import type { Tone } from '../composables/toast.ts'
 import { useDefaults } from '../composables/defaults.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import * as ICON from '../icons/glyphs.ts'
-import Icon from './Icon.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   tone?: Tone
@@ -47,7 +46,7 @@ const slots = useSlots()
       @click="emit('remove')"
     >
       <span :id="`${id}-remove`" hidden>{{ t('remove') }}</span>
-      <Icon :name="ICON.x" />
+      <SystemGlyph name="close" />
     </button>
   </span>
 </template>

@@ -7,10 +7,9 @@ import type { IsoDate } from '../composables/dates.ts'
 import { inlineStep } from '../composables/direction.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import * as ICON from '../icons/glyphs.ts'
-import Icon from './Icon.vue'
 
 const YEARS_PER_PAGE = 12
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   min?: IsoDate
@@ -228,7 +227,7 @@ function keydown(event: KeyboardEvent, date: IsoDate): void {
   <div v-bind="part('root')" role="group" :aria-label="label ?? title">
     <div v-bind="part('header')">
       <button v-bind="part('nav', { direction: 'previous' })" type="button" :aria-label="previousLabel" :disabled="!!min && addDays(view === 'days' ? month : `${view === 'months' ? year : page}-01-01`, -1) < min" @click="shiftMonth(-step)">
-        <Icon :name="ICON.chevronLeft" />
+        <SystemGlyph name="previous" />
       </button>
       <h2 v-bind="part('title')" aria-live="polite">
         <button v-if="view !== 'years'" type="button" @click="zoomOut">{{ heading }}</button>
@@ -237,7 +236,7 @@ function keydown(event: KeyboardEvent, date: IsoDate): void {
         </template>
       </h2>
       <button v-bind="part('nav', { direction: 'next' })" type="button" :aria-label="nextLabel" :disabled="!!max && (view === 'days' ? addMonths(month, 1) : `${(view === 'months' ? year : page + YEARS_PER_PAGE - 1) + 1}-01-01`) > max" @click="shiftMonth(step)">
-        <Icon :name="ICON.chevronRight" />
+        <SystemGlyph name="next" />
       </button>
     </div>
     <div v-if="view === 'years'" ref="cells" v-bind="part('cells', { kind: 'years' })" role="group" :aria-label="t('choose_year')" @keydown="cellKey">

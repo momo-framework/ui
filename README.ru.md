@@ -198,7 +198,7 @@ app.use(MomoUI, {
   `{ Button: { variant: 'outline' } }`
 - **`motion`.** Пресет для каждого оверлея, или `false` для CSS-переходов
 - **`reset`.** `false` выключает reset кита в слое `momo.reset`
-- **`icons`.** Коллекции иконок сверх 38 встроенных иконок Lucide, например
+- **`icons`.** Коллекции иконок сверх 39 встроенных иконок Lucide, например
   `@iconify-json/lucide`. `fallbackToApi: true` грузит незнакомое имя из API
   Iconify, по умолчанию выключено
 - **`prefix`, `components`.** Префикс компонентов, по умолчанию `M`, или

@@ -14,12 +14,11 @@ import { usePart } from '../pt.ts'
 import { useVirtual } from '../composables/virtual.ts'
 import type { PassThrough } from '../pt.ts'
 import type { ControlSize } from '../scale.ts'
-import * as ICON from '../icons/glyphs.ts'
-import Icon from './Icon.vue'
 import ScrollBars from './ScrollBars.vue'
 import Tag from './Tag.vue'
 import OverlayTransition from './OverlayTransition.vue'
 import VisuallyHidden from './VisuallyHidden.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 export interface SelectOption<V> {
   value: V
@@ -363,7 +362,7 @@ const mounted = useMounted()
         <Tag v-for="(option, at) in selected" :key="String(option.value)" v-bind="part('chip', { current: at === chipAt })" size="sm" :disabled="field.disabled.value" :unstyled="unstyled">
           <slot name="chip" :option="option">{{ option.label }}</slot>
           <template v-if="!field.disabled.value" #trailing>
-            <span v-bind="part('unpick')" aria-hidden="true" @click.stop="unpick(option)"><Icon :name="ICON.x" /></span>
+            <span v-bind="part('unpick')" aria-hidden="true" @click.stop="unpick(option)"><SystemGlyph name="clear" /></span>
           </template>
         </Tag>
       </span>
@@ -371,7 +370,7 @@ const mounted = useMounted()
         <slot name="value" :selected="selected">{{ selected.map(o => o.label).join(', ') }}</slot>
       </span>
       <span v-else v-bind="part('placeholder')">{{ placeholder ?? t('select') }}</span>
-      <span v-bind="part('icon')"><Icon :name="ICON.chevronDown" /></span>
+      <span v-bind="part('icon')"><SystemGlyph name="expand" /></span>
     </button>
     <button
       v-if="clearable && selected.length && !field.disabled.value"
@@ -380,7 +379,7 @@ const mounted = useMounted()
       :aria-label="t('clear')"
       @click="clear"
     >
-      <Icon :name="ICON.x" />
+      <SystemGlyph name="clear" />
     </button>
 
     <template v-if="chipped">
@@ -425,7 +424,7 @@ const mounted = useMounted()
               >
                 <slot name="option" :option="line.option" :selected="picked.has(line.option.value)" :active="line.index === active">
                   <span v-bind="part('check')" aria-hidden="true">
-                    <Icon v-if="picked.has(line.option.value)" :name="ICON.check" />
+                    <SystemGlyph v-if="picked.has(line.option.value)" name="check" />
                   </span>
                   <span>
                     {{ line.option.label }}

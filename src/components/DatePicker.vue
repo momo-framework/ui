@@ -14,6 +14,7 @@ import * as ICON from '../icons/glyphs.ts'
 import Calendar from './Calendar.vue'
 import Icon from './Icon.vue'
 import Popover from './Popover.vue'
+import SystemGlyph from './SystemGlyph.vue'
 
 const props = withDefaults(defineProps<{
   min?: IsoDate
@@ -79,7 +80,7 @@ function picked(close: () => void): void {
     />
     <span v-bind="part('end')">
       <button v-if="clearable && model && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
-        <Icon :name="ICON.x" />
+        <SystemGlyph name="clear" />
       </button>
       <Popover v-model:open="open" :title="t('choose_date')" :unstyled="part.unstyled.value">
         <template #trigger="{ props: trigger }">

@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { InjectionKey } from 'vue'
 import type { IconSource } from '../icons/types.ts'
+import SystemGlyph from './SystemGlyph.vue'
 
 export interface MenuItem {
   id?: string
@@ -61,9 +62,7 @@ import { inlineStep } from '../composables/direction.ts'
 import type { Placement } from '../composables/floating.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
-import * as ICON from '../icons/glyphs.ts'
 import Glyph from './Glyph.vue'
-import Icon from './Icon.vue'
 import OverlayTransition from './OverlayTransition.vue'
 import ScrollBars from './ScrollBars.vue'
 
@@ -319,7 +318,7 @@ defineExpose({ show, close, open })
                         <span v-if="choice" v-bind="part('check')" aria-hidden="true" />
                         <span v-if="item.icon" v-bind="part('icon')" aria-hidden="true"><Glyph :source="item.icon" /></span>
                         <span v-bind="part('label')">{{ item.label }}</span>
-                        <span v-bind="part('chevron')" aria-hidden="true"><Icon :name="ICON.chevronRight" /></span>
+                        <span v-bind="part('chevron')" aria-hidden="true"><SystemGlyph name="next" /></span>
                       </slot>
                     </button>
                   </template>
@@ -339,7 +338,7 @@ defineExpose({ show, close, open })
                   @pointerenter="hover(index)"
                 >
                   <slot name="item" :item="item">
-                    <span v-if="choice" v-bind="part('check')" aria-hidden="true"><Icon v-if="item.checked" :name="ICON.check" /></span>
+                    <span v-if="choice" v-bind="part('check')" aria-hidden="true"><SystemGlyph v-if="item.checked" name="check" /></span>
                     <span v-if="item.icon" v-bind="part('icon')" aria-hidden="true"><Glyph :source="item.icon" /></span>
                     <span v-bind="part('label')">{{ item.label }}</span>
                     <kbd v-if="item.shortcut" v-bind="part('shortcut')">{{ item.shortcut }}</kbd>
