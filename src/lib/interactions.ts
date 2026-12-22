@@ -34,13 +34,15 @@ export interface InteractionShift {
 
 interface Interaction {
   id: number
+  start: number
   duration: number
-  wait: number
-  work: number
+  workStart: number
+  workEnd: number
   kind: InteractionKind
   part: string | null
 }
 
+const SAME_FRAME = 8
 const KEPT = 10
 const PER_OUTLIER = 50
 const NOTICEABLE = 16
@@ -52,6 +54,27 @@ function partOf(target: Node | null): string | null {
   const element = target instanceof Element ? target : target?.parentElement
   const owner = element?.closest('[data-scope]')
   return owner ? [owner.getAttribute('data-scope'), owner.getAttribute('data-part')].filter(Boolean).join('.') : null
+}
+
+function interactionOf(entry: PerformanceEventTiming): Interaction {
+  return {
+    id: entry.interactionId,
+    start: entry.startTime,
+    duration: entry.duration,
+    workStart: entry.processingStart,
+    workEnd: entry.processingEnd,
+    kind: entry.name.startsWith('key') ? 'keyboard' : 'pointer',
+    part: partOf(entry.target),
+  }
+}
+
+const paintedAt = ({ start, duration }: Interaction) => start + duration
+
+function joined(known: Interaction, next: Interaction): Interaction {
+  const longer = next.duration > known.duration ? next : known
+  return Math.abs(paintedAt(known) - paintedAt(next)) > SAME_FRAME
+    ? longer
+    : { ...longer, workStart: Math.min(known.workStart, next.workStart), workEnd: Math.max(known.workEnd, next.workEnd) }
 }
 
 export function watchInteractions({ version, route, send, share = 1 }: InteractionWatch): () => void {
@@ -66,7 +89,9 @@ export function watchInteractions({ version, route, send, share = 1 }: Interacti
   const flush = () => {
     const chosen = slowest[Math.min(slowest.length - 1, Math.floor(seen.size / PER_OUTLIER))]
     if (chosen) {
-      const { duration, wait, work, kind, part } = chosen
+      const { start, duration, workStart, workEnd, kind, part } = chosen
+      const wait = Math.max(0, workStart - start)
+      const work = Math.min(workEnd - workStart, duration - wait)
       send({ version, route: place, device, kind, part, inp: whole(duration), wait: whole(wait), work: whole(work), paint: whole(duration - wait - work), interactions: seen.size })
     }
     slowest = []
@@ -85,17 +110,8 @@ export function watchInteractions({ version, route, send, share = 1 }: Interacti
       }
       seen.add(id)
       const known = slowest.find(item => item.id === id)
-      if (known && known.duration >= entry.duration) {
-        continue
-      }
-      slowest = [...slowest.filter(item => item !== known), {
-        id,
-        duration: entry.duration,
-        wait: entry.processingStart - entry.startTime,
-        work: entry.processingEnd - entry.processingStart,
-        kind: entry.name.startsWith('key') ? 'keyboard' as const : 'pointer' as const,
-        part: partOf(entry.target),
-      }].sort((a, b) => b.duration - a.duration).slice(0, KEPT)
+      const next = interactionOf(entry)
+      slowest = [...slowest.filter(item => item !== known), known ? joined(known, next) : next].sort((a, b) => b.duration - a.duration).slice(0, KEPT)
     }
   }
 

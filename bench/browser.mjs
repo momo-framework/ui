@@ -37,7 +37,7 @@ const entries = [
   ...['gsap', 'smooth'].map(entry => ({ find: new RegExp(`^@momo-framework/motion/${entry}$`), replacement: motion.replace(/index\.js$/, `${entry}.js`) })),
 ]
 
-await build({ root, logLevel: 'warn', resolve: { alias: [...entries, ...alias], dedupe: ['vue'] }, build: { outDir, emptyOutDir: true, manifest: true, chunkSizeWarningLimit: 5000, rollupOptions: { external: missing.map(name => `@momo-framework/${name}`), output: { manualChunks: id => (/\/@vue\/|\/vue\/dist\//.test(id) ? 'vue' : undefined) } } } })
+await build({ root, logLevel: 'warn', resolve: { alias: [...entries, ...alias], dedupe: ['vue'] }, build: { outDir, emptyOutDir: true, manifest: true, chunkSizeWarningLimit: 5000, rollupOptions: { external: missing.map(name => `@momo-framework/${name}`) } } })
 const server = await preview({ root, logLevel: 'warn', build: { outDir }, preview: { port: 4174, strictPort: true, host: '127.0.0.1' } })
 const url = (scene, part = '') => `http://127.0.0.1:4174/?scene=${scene}&part=${part}`
 const browser = await chromium.launch({ args: ['--js-flags=--expose-gc', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] })

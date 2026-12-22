@@ -55,6 +55,19 @@ describe('watchInteractions', () => {
     expect(sent).toHaveLength(1)
   })
 
+  it('counts the handlers of all events of one frame and not the time a button was held', () => {
+    const { happen, hide } = browser()
+    const sent: InteractionReport[] = []
+    watchInteractions({ version: '1', route: () => 'a', send: report => sent.push(report) })
+    happen(
+      entry(1, 24, { name: 'pointerdown', startTime: 0, processingStart: 1, processingEnd: 2 }),
+      entry(1, 160, { name: 'pointerup', startTime: 500, processingStart: 504, processingEnd: 505 }),
+      entry(1, 152, { name: 'click', startTime: 503, processingStart: 510, processingEnd: 630 }),
+    )
+    hide('hidden')
+    expect(sent.map(({ inp, wait, work, paint }) => [inp, wait, work, paint])).toEqual([[160, 4, 126, 30]])
+  })
+
   it('skips one outlier in fifty and closes the report of a route when it changes', () => {
     const { happen, hide, disconnect } = browser()
     let route = 'list'
