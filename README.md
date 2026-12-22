@@ -91,6 +91,8 @@ look is tokens or the app's own CSS through `pt`.
 
 - Vue 3.5 or newer, the only peer dependency
 - A bundler that reads ESM and CSS imports, such as Vite
+- Node 22.0 or newer where the server draws the pages. Development of the kit
+  itself runs on Node 24, the version of CI
 - Nuxt apps install [`@momo-framework/nuxt`](https://github.com/momo-framework/ui-nuxt)
   instead of the plugin below
 
@@ -275,17 +277,28 @@ pnpm run test
 pnpm run visual
 pnpm run storybook
 pnpm run build
+pnpm run integration
 ```
 
 `pnpm run test` runs unit tests in happy-dom and every story in Chromium with
 axe, then fails below 100% coverage of lines, branches and functions.
 `pnpm run visual` compares 12 screenshots of `material`, `carbon` and
-`fluent`, light and dark, and a screenshot of each of the 232 stories in
+`fluent`, light and dark, and a screenshot of each of the 255 stories in
 `material`, light and dark, with `test/visual/__screenshots__`. A story leaves
 the screenshots with `parameters: { visual: false }`. CI runs `lint`,
 `typecheck`, `types`, `size`, `test` and `visual` on every pull request and push to
 `main`. The workflow Visual references draws the screenshots again in CI
 after a planned change of the look.
+
+`pnpm run types` also compares the public surface with `api.txt`: entries,
+props, events, slots, parts and tokens. `pnpm run api` writes the file again.
+
+`pnpm run integration` takes the ten packages of Momo UI at the commits named
+in `integration/repos.json`, packs them and builds an app on Vue and one on
+Nuxt from the archives: from npm to the new versions, back, and on Vue also with
+the oldest kit the extensions accept. `--source ..` takes the commits from
+folders next to this one, `node integration/pin.mjs ..` writes their commits
+into the file.
 
 ## Status
 

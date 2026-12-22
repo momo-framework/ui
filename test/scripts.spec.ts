@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { problemsOf, reportOf, targetsOf } from '../.github/actions/release/check-pack.mjs'
 import { known } from '../.github/actions/release/state.mjs'
+import { removedFrom, sortedUnions } from '../scripts/api-lines.mjs'
 import { compare, growth, heavyParts, overLimit } from '../scripts/sizes.mjs'
 
 describe('the release check', () => {
@@ -65,5 +66,15 @@ describe('the check of the archive', () => {
       'dist/index.js.map is a source map: the sources stay in the repository under the tag of the release',
       'src/index.ts is outside of "files" of package.json',
     ])
+  })
+})
+
+describe('the snapshot of the public surface', () => {
+  it('names the lines that are gone', () => {
+    expect(removedFrom('entry . value a\nentry . value b\n', 'entry . value b\nentry . value c\n')).toEqual(['entry . value a'])
+  })
+
+  it('writes the names of a union in one order', () => {
+    expect(sortedUnions('Record<"b" | "a", 1> | "d" | "c" | undefined')).toBe('Record<"a" | "b", 1> | "c" | "d" | undefined')
   })
 })

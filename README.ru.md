@@ -94,6 +94,8 @@
 
 - Vue 3.5 или новее, единственная peer-зависимость
 - Сборщик, который читает ESM и импорт CSS, например Vite
+- Node 22.0 или новее там, где страницы рисует сервер. Разработка самого кита
+  идёт на Node 24, на той же версии, что и CI
 - Приложения на Nuxt ставят
   [`@momo-framework/nuxt`](https://github.com/momo-framework/ui-nuxt) вместо
   плагина ниже
@@ -281,17 +283,28 @@ pnpm run test
 pnpm run visual
 pnpm run storybook
 pnpm run build
+pnpm run integration
 ```
 
 `pnpm run test` гоняет unit-тесты в happy-dom и каждую историю в Chromium с
 axe, затем падает при покрытии строк, веток и функций ниже 100%.
 `pnpm run visual` сравнивает 12 снимков `material`, `carbon` и `fluent` в
-светлой и тёмной схеме и снимок каждой из 232 историй в `material`, светлой и
+светлой и тёмной схеме и снимок каждой из 255 историй в `material`, светлой и
 тёмной схеме, с `test/visual/__screenshots__`. История выходит из снимков через
 `parameters: { visual: false }`. CI запускает `lint`,
 `typecheck`, `types`, `size`, `test` и `visual` на каждый pull request и push в
 `main`. Workflow Visual references заново снимает экраны в CI после
 задуманной смены вида.
+
+`pnpm run types` ещё сравнивает публичный API с `api.txt`: входы, пропсы,
+события, слоты, части и токены. `pnpm run api` записывает файл заново.
+
+`pnpm run integration` берёт десять пакетов Momo UI на коммитах из
+`integration/repos.json`, упаковывает их и собирает из архивов приложение на
+Vue и приложение на Nuxt: переход с версий из npm на новые, возврат обратно, а
+на Vue ещё и сборка с самым старым китом, который принимают расширения.
+`--source ..` берёт коммиты из соседних папок, `node integration/pin.mjs ..`
+записывает их коммиты в файл.
 
 ## Статус
 
