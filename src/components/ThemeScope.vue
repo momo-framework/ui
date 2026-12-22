@@ -30,7 +30,10 @@ const theme = computed(() => {
 })
 const scheme = computed(() => props.scheme ?? parent?.scheme.value)
 const direction = computed(() => props.dir ?? parent?.dir.value)
-const css = computed(() => toCss(theme.value, { ...current.css, scope }))
+const css = computed(() => {
+  const around = parent ? [current.preset, parent.preset.value] : current.preset
+  return toCss(theme.value, { ...current.css, scope, base: scheme.value ? undefined : around })
+})
 
 provideThemeScope({ id, preset: theme, scheme, dir: direction })
 </script>

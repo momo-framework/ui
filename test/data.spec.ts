@@ -371,6 +371,8 @@ describe('DataTable in a narrow place', () => {
         report = run
       }
 
+      unobserve() {}
+
       observe = vi.fn()
       disconnect = disconnect
     })
@@ -450,6 +452,8 @@ describe('DataTable in a narrow place', () => {
       constructor(run: ResizeObserverCallback) {
         report = run
       }
+
+      unobserve() {}
 
       observe = vi.fn()
       disconnect = vi.fn()

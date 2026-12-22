@@ -1,5 +1,5 @@
 import { motionEnter as enter, motionLeave as leave, motionPreset } from '@momo-framework/motion'
-import type { MotionPreset, PresetInput } from '@momo-framework/motion'
+import type { MotionPreset, MotionSettings, PresetInput } from '@momo-framework/motion'
 
 export type OverlayKind = 'dialog' | 'sheet' | 'menu' | 'popover' | 'select' | 'tooltip' | 'toast' | 'aside'
 
@@ -74,16 +74,16 @@ function partsOf(element: Element, kind: OverlayKind): { backdrop?: Element, pan
   }
 }
 
-export function checkOverlayMotion(motion: OverlayMotion): OverlayMotion {
+export function checkOverlayMotion(motion: OverlayMotion, own: Record<string, MotionPreset> = {}): OverlayMotion {
   for (const preset of Object.values(motion)) {
-    if (typeof preset === 'string') {
+    if (typeof preset === 'string' && !Object.hasOwn(own, preset)) {
       motionPreset(preset)
     }
   }
   return motion
 }
 
-async function play(way: typeof enter, element: Element, context: OverlayContext, motion: OverlayMotion): Promise<void> {
+async function play(way: typeof enter, element: Element, context: OverlayContext, motion: OverlayMotion, settings?: MotionSettings): Promise<void> {
   const own = motion[context.kind]
   if (own === false) {
     return
@@ -91,15 +91,15 @@ async function play(way: typeof enter, element: Element, context: OverlayContext
   const { backdrop, panel } = partsOf(element, context.kind)
   const preset = own ?? (way === leave && context.kind === 'toast' ? TOAST_LEAVE : presetFor(context))
   await Promise.all([
-    backdrop ? way(backdrop, 'fade') : undefined,
-    way(panel, preset, { placement: context.placement }),
+    backdrop ? way(backdrop, 'fade', { settings }) : undefined,
+    way(panel, preset, { placement: context.placement, settings }),
   ])
 }
 
-export function overlayEnter(element: Element, context: OverlayContext, motion: OverlayMotion = {}): Promise<void> {
-  return play(enter, element, context, motion)
+export function overlayEnter(element: Element, context: OverlayContext, motion: OverlayMotion = {}, settings?: MotionSettings): Promise<void> {
+  return play(enter, element, context, motion, settings)
 }
 
-export function overlayLeave(element: Element, context: OverlayContext, motion: OverlayMotion = {}): Promise<void> {
-  return play(leave, element, context, motion)
+export function overlayLeave(element: Element, context: OverlayContext, motion: OverlayMotion = {}, settings?: MotionSettings): Promise<void> {
+  return play(leave, element, context, motion, settings)
 }

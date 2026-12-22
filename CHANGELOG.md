@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Dialogs, menus, tooltips, toasts and the other overlays are played by the browser through the Web Animations API. A page that opens them makes no request for GSAP, and the first one is animated too.
+- Smooth scroll is `motion: { smooth: smoothScroll() }` with `smoothScroll` from `@momo-framework/motion/smooth`, and the app installs `lenis`. The kit no longer exports `useSmoothScroll`, `startSmoothScroll` and `stopSmoothScroll`.
+- `speed`, `reducedMotion` and `presets` of `motion` belong to the app they are given to.
+- `ThemeScope` without a `scheme` writes only the tokens that differ from the theme around it: 20 blocks with `density="compact"` take 21.8 KB of HTML from the server, 0.7 KB with gzip.
+
+### Fixed
+
+- An own preset given in `motion.presets` can be named in `motion.overlays` of the same install.
+- A button removed while it is pressed takes its ripple and the listeners of the window with it, and a ripple ends only with the pointer that started it.
+- The bar of a scroll area shorter than 24 px has a thumb of half its length, so it can be dragged.
+
 ## [0.21.0] - 2026-12-22
 
 ### Added

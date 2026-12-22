@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMotionSettings } from '@momo-framework/motion'
 import { computed } from 'vue'
 import { useConfig } from '../config.ts'
 import { overlayEnter, overlayLeave } from '../motion/overlays.ts'
@@ -15,6 +16,7 @@ const props = defineProps<{
 defineSlots<{ default?: () => unknown }>()
 
 const config = useConfig()
+const settings = useMotionSettings()
 
 function settle(run: () => Promise<unknown>, done: () => void, phase: 'enter' | 'leave'): void {
   let finished = false
@@ -42,8 +44,8 @@ const hooks = computed(() => {
   const context: OverlayContext = { kind: props.kind, placement: props.placement, position: props.position }
   return {
     css: false,
-    onEnter: (element: Element, done: () => void) => settle(() => overlayEnter(element, context, motion), done, 'enter'),
-    onLeave: (element: Element, done: () => void) => settle(() => overlayLeave(element, context, motion), done, 'leave'),
+    onEnter: (element: Element, done: () => void) => settle(() => overlayEnter(element, context, motion, settings), done, 'enter'),
+    onLeave: (element: Element, done: () => void) => settle(() => overlayLeave(element, context, motion, settings), done, 'leave'),
   }
 })
 </script>

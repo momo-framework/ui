@@ -100,7 +100,7 @@ Plugin options: `preset`, `theme`, `dir`, `unstyled`, `pt`, `locale`, `i18n`, `c
 
 ## Motion
 
-Overlays animate on GSAP through `@momo-framework/motion`. `MMotion`, `MMotionGroup`, `v-reveal` and `useSmoothScroll` come from there. `motion: false` in the plugin falls back to CSS transitions; reduced motion is respected.
+Overlays animate through `@momo-framework/motion` with the Web Animations API; GSAP loads for a preset that needs it. `MMotion`, `MMotionGroup` and `v-reveal` come from there. Smooth scroll needs `lenis` in the app: `motion: { smooth: smoothScroll() }` with `smoothScroll` and `useSmoothScroll` from `@momo-framework/motion/smooth`. `motion: false` in the plugin falls back to CSS transitions; reduced motion is respected.
 
 ## Mistakes to avoid
 

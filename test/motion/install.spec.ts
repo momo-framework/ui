@@ -1,7 +1,8 @@
-import { useMotion } from '@momo-framework/motion'
+import { useMotion, useMotionSettings } from '@momo-framework/motion'
+import { smoothScroll, startSmoothScroll, stopSmoothScroll, useSmoothScroll } from '@momo-framework/motion/smooth'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { createApp } from 'vue'
-import { install, motionPreset, motionSettings, startSmoothScroll, stopSmoothScroll, useSmoothScroll } from '../../src/index.ts'
+import { install } from '../../src/index.ts'
 
 const app = () => createApp({ render: () => null })
 
@@ -11,12 +12,10 @@ afterAll(async () => {
 
 afterEach(() => {
   stopSmoothScroll()
-  motionSettings.speed = 1
-  motionSettings.reducedMotion = 'fade'
 })
 
 describe('motion of the kit', () => {
-  it('is on by default: overlays on GSAP, directives without global components, no smooth scroll', () => {
+  it('is on by default: overlays, directives without global components, no smooth scroll', () => {
     const host = app()
     expect(install(host, { preset: false }).motion).toEqual({})
     expect(host.directive('reveal')).toBeDefined()
@@ -27,11 +26,10 @@ describe('motion of the kit', () => {
   })
 
   it('takes speed, reduced motion, own presets, overlay presets and smooth scroll', async () => {
-    const config = install(app(), { preset: false, motion: { speed: 2, reducedMotion: 'none', presets: { mine: { from: { opacity: 0 } } }, overlays: { menu: 'mine', dialog: false }, smooth: true } })
+    const host = app()
+    const config = install(host, { preset: false, motion: { speed: 2, reducedMotion: 'none', presets: { mine: { from: { opacity: 0 } } }, overlays: { menu: 'mine', dialog: false }, smooth: smoothScroll() } })
     expect(config.motion).toEqual({ menu: 'mine', dialog: false })
-    expect(motionSettings.speed).toBe(2)
-    expect(motionSettings.reducedMotion).toBe('none')
-    expect(motionPreset('mine')).toBeDefined()
+    expect(host.runWithContext(() => useMotionSettings())).toMatchObject({ speed: 2, reducedMotion: 'none', presets: { mine: {} } })
     expect(await startSmoothScroll()).toBe(useSmoothScroll().lenis.value)
     expect(useSmoothScroll().lenis.value).not.toBeNull()
   })

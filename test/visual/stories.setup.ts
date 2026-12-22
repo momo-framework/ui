@@ -13,6 +13,14 @@ document.head.append(resting)
 
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
 
+const playing = () => document.getAnimations().filter(({ playState, effect }) => playState === 'running' && effect?.getComputedTiming().endTime !== Infinity)
+
+async function settled(): Promise<void> {
+  while (playing().length > 0) {
+    await frame()
+  }
+}
+
 function seeded(seed: number) {
   return () => {
     seed = (seed + 0x6D2B79F5) | 0
@@ -47,6 +55,7 @@ async function shoot(id: string) {
   if (!root) {
     return
   }
+  await settled()
   const overlay = document.body.querySelector(OPEN) !== null
   const target = overlay ? document.body : root
   const before = document.documentElement.dataset.theme

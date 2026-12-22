@@ -17,11 +17,10 @@ export function thumbOf({ view, full }: ScrollSize, track: number, scrolled: num
   if (hidden <= 1 || track <= 0) {
     return null
   }
-  const size = Math.min(track, Math.max(SMALLEST, track * view / full))
+  const size = Math.max(Math.min(SMALLEST, track / 2), track * view / full)
   return { size, offset: Math.min(1, Math.max(0, scrolled / hidden)) * (track - size) }
 }
 
 export function scrollAt({ view, full }: ScrollSize, track: number, thumb: number, offset: number): number {
-  const way = track - thumb
-  return way <= 0 ? 0 : Math.min(1, Math.max(0, offset / way)) * (full - view)
+  return Math.min(1, Math.max(0, offset / (track - thumb))) * (full - view)
 }

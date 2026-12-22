@@ -13,7 +13,7 @@ export function overlayMotion(options: MotionOptions | false | undefined, unstyl
     return false
   }
   const overlays = options?.overlays ?? (unstyled ? false : {})
-  return overlays === false ? false : checkOverlayMotion(overlays)
+  return overlays === false ? false : checkOverlayMotion(overlays, options?.presets)
 }
 
 export function installMotion(app: App, options: MotionOptions | false | undefined, unstyled: boolean): OverlayMotion | false {
@@ -22,5 +22,5 @@ export function installMotion(app: App, options: MotionOptions | false | undefin
   }
   const { overlays, ...engine } = options ?? {}
   installEngine(app, { ...engine, components: false })
-  return overlayMotion({ overlays }, unstyled)
+  return overlayMotion({ overlays, presets: engine.presets }, unstyled)
 }

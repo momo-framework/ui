@@ -70,8 +70,8 @@
   when the app has it
 - RTL with `dir: 'rtl'`: logical properties, mirrored menus, phones and
   numbers stay left to right
-- Overlays animate on GSAP through `@momo-framework/motion`, and the kit
-  re-exports its API
+- Overlays animate through `@momo-framework/motion` in the browser itself; GSAP
+  loads only for a preset that needs it. The kit re-exports its API
 - Defaults on three levels: a prop, the nearest `<MDefaults>`, the plugin
 - Every control has one height per size, measured in Chromium by the tests
 - Storybook with every component at
