@@ -1,0 +1,74 @@
+name: Release of a package of Momo UI
+description: Builds the archive of a package, checks what is inside and publishes the same archive when asked
+
+inputs:
+  size:
+    description: The most bytes the archive may take
+    required: true
+  files:
+    description: The most files the archive may hold
+    required: true
+  publish:
+    description: "'true' publishes the archive to npm and creates the release on GitHub"
+    default: 'false'
+  npm-token:
+    description: The token of npm, needed to publish
+    default: ''
+
+outputs:
+  archive:
+    description: The path of the archive
+    value: ${{ steps.pack.outputs.archive }}
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+        registry-url: https://registry.npmjs.org
+    - shell: bash
+      run: |
+        pnpm install --frozen-lockfile
+        npm install -g npm@latest
+    - id: pack
+      shell: bash
+      run: |
+        folder="$RUNNER_TEMP/package"
+        mkdir -p "$folder"
+        pnpm run build
+        npm pack --ignore-scripts --json --pack-destination "$folder" > "$RUNNER_TEMP/pack.json"
+        node "$GITHUB_ACTION_PATH/check-pack.mjs" "$RUNNER_TEMP/pack.json" "$SIZE" "$FILES"
+        echo "archive=$(ls "$folder"/*.tgz)" >> "$GITHUB_OUTPUT"
+      env:
+        SIZE: ${{ inputs.size }}
+        FILES: ${{ inputs.files }}
+    - shell: bash
+      run: |
+        folder="$(mktemp -d)"
+        cd "$folder"
+        npm init -y > /dev/null
+        npm install --ignore-scripts --no-audit --no-fund --legacy-peer-deps "$ARCHIVE"
+      env:
+        ARCHIVE: ${{ steps.pack.outputs.archive }}
+    - id: state
+      if: inputs.publish == 'true'
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/state.mjs"
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - if: inputs.publish == 'true' && steps.state.outputs.published == 'false'
+      shell: bash
+      run: npm publish "$ARCHIVE" --ignore-scripts --provenance --access public
+      env:
+        ARCHIVE: ${{ steps.pack.outputs.archive }}
+        NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
+    - if: inputs.publish == 'true' && steps.state.outputs.released == 'false'
+      shell: bash
+      run: gh release create "v$VERSION" "$ARCHIVE" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+      env:
+        ARCHIVE: ${{ steps.pack.outputs.archive }}
+        VERSION: ${{ steps.state.outputs.version }}
+        GH_TOKEN: ${{ github.token }}
