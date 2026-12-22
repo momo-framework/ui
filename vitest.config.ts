@@ -71,6 +71,25 @@ export default defineConfig({
       },
       {
         extends: true,
+        resolve: { alias: [{ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' }] },
+        test: {
+          name: 'engines',
+          include: ['test/visual/{cold,floating,layers,scroll-bars,table,theme-scope,vitals}.visual.ts'],
+          setupFiles: ['test/visual/setup.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            screenshotFailures: false,
+            instances: [
+              { browser: 'firefox', viewport: { width: 800, height: 1200 } },
+              { browser: 'webkit', viewport: { width: 800, height: 1200 }, provider: playwright({ launchOptions: process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {} }) },
+            ],
+          },
+        },
+      },
+      {
+        extends: true,
         plugins: [storybookTest({ configDir: storybook, storybookScript: 'pnpm storybook --no-open' })],
         test: {
           name: 'visual-stories',

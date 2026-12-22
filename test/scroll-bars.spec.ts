@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { ScrollArea } from '../src/index.ts'
-import { scrollAt, thumbOf } from '../src/lib/scroll-bars.ts'
+import { holdsWhenMirrored, scrollAt, thumbOf } from '../src/lib/scroll-bars.ts'
 
 interface Box { clientHeight?: number, scrollHeight?: number, clientWidth?: number, scrollWidth?: number }
 
@@ -148,5 +148,46 @@ describe('ScrollArea bars', () => {
     const removed = vi.spyOn(element, 'removeEventListener')
     wrapper.unmount()
     expect(removed).toHaveBeenCalledWith('scroll', expect.any(Function))
+  })
+})
+
+describe('a bar in a mirrored scroller', () => {
+  const mirrored = 'overflow-x: auto; overflow-y: auto; direction: rtl'
+  const box = { clientHeight: 200, scrollHeight: 1000, clientWidth: 300, scrollWidth: 900 }
+
+  it('trusts sticky of the browser where it holds, asks once', async () => {
+    vi.resetModules()
+    const fresh = await import('../src/lib/scroll-bars.ts')
+    const made = vi.spyOn(document, 'createElement')
+    expect([fresh.holdsWhenMirrored(), fresh.holdsWhenMirrored()]).toEqual([true, true])
+    expect(made).toHaveBeenCalledOnce()
+    made.mockRestore()
+    expect(holdsWhenMirrored()).toBe(true)
+  })
+
+  it('leads the bar itself on every scroll where sticky does not hold, as in WebKit', async () => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { left: -(this.parentElement?.scrollLeft ?? 0) } as DOMRect
+    })
+    vi.resetModules()
+    const vue = await import('@vue/test-utils')
+    const { default: Fresh } = await import('../src/components/ScrollArea.vue')
+    const wrapper = vue.mount(Fresh, { attrs: { style: mirrored }, slots: { default: 'Orders' }, attachTo: document.body })
+    const element = wrapper.element as HTMLElement
+    for (const [name, value] of Object.entries(box)) {
+      Object.defineProperty(element, name, { configurable: true, value })
+    }
+    element.append(document.createElement('i'))
+    await settle()
+    const bars = element.querySelector<HTMLElement>('[data-scope="scroll-bars"]')!
+    const xOf = () => bars.style.getPropertyValue('--_x')
+    const before = xOf()
+    element.scrollLeft = -100
+    element.dispatchEvent(new Event('scroll'))
+    await settle()
+    expect(bars.style.insetInlineStart || 'auto').toBe('auto')
+    expect([before, xOf()]).toEqual(['-300px', '-200px'])
+    rect.mockRestore()
+    wrapper.unmount()
   })
 })

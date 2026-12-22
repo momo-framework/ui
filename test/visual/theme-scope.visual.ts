@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import { server } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 import { createTheme, presets, toCss } from '@momo-framework/themes'
 import { applyPreset, Dialog, Menu, Popover, Select, ThemeScope } from '../../src/index.ts'
@@ -47,11 +48,11 @@ describe('a popup of a theme scope', () => {
     expect(read(popup).filter((value, at) => value === outside[at])).toEqual([])
     expect(getComputedStyle(popup.querySelector('.probe')!).color).toBe(getComputedStyle(source).color)
 
-    const before = read(popup)[0]
+    const painted = () => (server.browser === 'firefox' ? popup.querySelector('.probe')! : popup)
+    const before = read(painted())[0]
     primary.value = 'rose'
-    await settle()
-    expect(read(popup)[0]).not.toBe(before)
-    expect(read(popup)).toEqual(read(source))
+    await expect.poll(() => read(painted())[0]).not.toBe(before)
+    expect(read(painted())).toEqual(read(source))
   })
 })
 

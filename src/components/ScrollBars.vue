@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import { useOverflow } from '../composables/overflow.ts'
-import { scrollAt, thumbOf } from '../lib/scroll-bars.ts'
+import { holdsWhenMirrored, scrollAt, thumbOf } from '../lib/scroll-bars.ts'
 import type { ScrollAxis, ScrollSize, Thumb } from '../lib/scroll-bars.ts'
 
 export type ScrollBarsType = 'hover' | 'scroll' | 'always'
@@ -20,6 +20,7 @@ const tracks = reactive<Record<ScrollAxis, number>>({ block: 0, inline: 0 })
 const place = reactive({ 'insetBlockStart': '0px', 'insetBlockEnd': '0px', 'insetInlineStart': '0px', 'insetInlineEnd': '0px', 'marginBlockStart': '0px', 'marginInlineStart': '0px', '--_x': '0px', '--_y': '0px' })
 const mirrored = ref(false)
 const placed = ref(false)
+let drifts = false
 const scrolling = ref(false)
 const held = ref<ScrollAxis | null>(null)
 let sizes: Record<ScrollAxis, ScrollSize> = { block: { view: 0, full: 0 }, inline: { view: 0, full: 0 } }
@@ -40,6 +41,7 @@ function measure(): void {
   const computed = getComputedStyle(element)
   const scrolls = (overflow: string) => overflow === 'auto' || overflow === 'scroll'
   mirrored.value = computed.direction === 'rtl'
+  drifts = mirrored.value && !holdsWhenMirrored()
   bars.style.display = 'none'
   sizes = {
     block: { view: element.clientHeight, full: scrolls(computed.overflowY) ? element.scrollHeight : 0 },
@@ -50,8 +52,8 @@ function measure(): void {
   const row = flex && computed.flexDirection.startsWith('row')
   place.insetBlockStart = computed.paddingBlockStart
   place.insetBlockEnd = computed.paddingBlockEnd
-  place.insetInlineStart = computed.paddingInlineStart
-  place.insetInlineEnd = computed.paddingInlineEnd
+  place.insetInlineStart = drifts ? 'auto' : computed.paddingInlineStart
+  place.insetInlineEnd = drifts ? 'auto' : computed.paddingInlineEnd
   place.marginBlockStart = flex && !row ? `-${parseFloat(computed.rowGap) || 0}px` : '0px'
   place.marginInlineStart = row ? `-${parseFloat(computed.columnGap) || 0}px` : '0px'
   const both = AXES.every(axis => sizes[axis].full - sizes[axis].view > 1)
@@ -73,7 +75,11 @@ function settle(element: HTMLElement, bars: HTMLElement): void {
 }
 
 function moved(): void {
-  follow(scroller as HTMLElement)
+  const element = scroller as HTMLElement
+  follow(element)
+  if (drifts) {
+    settle(element, root.value as HTMLElement)
+  }
   scrolling.value = true
   clearTimeout(rest)
   rest = setTimeout(() => (scrolling.value = false), REST)

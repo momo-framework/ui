@@ -280,13 +280,14 @@ pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into d
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm run lint
 pnpm run typecheck
 pnpm run types
 pnpm run size
 pnpm run test
 pnpm run visual
+pnpm run engines
 pnpm run storybook
 pnpm run build
 pnpm run integration
@@ -300,8 +301,10 @@ pnpm run bench:browser
 համեմատում է `material`, `carbon` և `fluent` պրեսեթների 12 նկար՝ լուսավոր
 և մութ սխեմայով, ինչպես նաև 255 պատմություններից յուրաքանչյուրի նկարը
 `material`-ով՝ լուսավոր և մութ սխեմայով, `test/visual/__screenshots__`-ի հետ։
-Պատմությունը դուրս է գալիս նկարներից `parameters: { visual: false }`-ով։ CI-ը գործարկում է
-`lint`, `typecheck`, `types`, `size`, `test` և `visual` յուրաքանչյուր pull request-ի
+Պատմությունը դուրս է գալիս նկարներից `parameters: { visual: false }`-ով։ `pnpm run engines`-ը
+ստուգում է ոլորման գոտիները, աղյուսակները, լողացող շերտերը և թեմայի
+տիրույթները Firefox-ում և WebKit-ում։ CI-ը գործարկում է `lint`, `typecheck`,
+`types`, `size`, `test`, `visual` և `engines` յուրաքանչյուր pull request-ի
 և `main`-ի push-ի ժամանակ։ Visual references workflow-ը CI-ում նորից է
 նկարում էկրանները տեսքի պլանավորված փոփոխությունից հետո։
 

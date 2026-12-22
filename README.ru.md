@@ -276,13 +276,14 @@ pnpm exec momo-ui-skills build      # in a package: builds skills/<skill> into d
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm run lint
 pnpm run typecheck
 pnpm run types
 pnpm run size
 pnpm run test
 pnpm run visual
+pnpm run engines
 pnpm run storybook
 pnpm run build
 pnpm run integration
@@ -295,9 +296,10 @@ axe, затем падает при покрытии строк, веток и �
 `pnpm run visual` сравнивает 12 снимков `material`, `carbon` и `fluent` в
 светлой и тёмной схеме и снимок каждой из 255 историй в `material`, светлой и
 тёмной схеме, с `test/visual/__screenshots__`. История выходит из снимков через
-`parameters: { visual: false }`. CI запускает `lint`,
-`typecheck`, `types`, `size`, `test` и `visual` на каждый pull request и push в
-`main`. Workflow Visual references заново снимает экраны в CI после
+`parameters: { visual: false }`. `pnpm run engines` проверяет полосы прокрутки,
+таблицы, плавающие слои и области темы в Firefox и WebKit. CI запускает `lint`,
+`typecheck`, `types`, `size`, `test`, `visual` и `engines` на каждый pull
+request и push в `main`. Workflow Visual references заново снимает экраны в CI после
 задуманной смены вида.
 
 `pnpm run types` ещё сравнивает публичный API с `api.txt`: входы, пропсы,

@@ -270,13 +270,14 @@ when a component has no note. The rules for every package are in
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm run lint
 pnpm run typecheck
 pnpm run types
 pnpm run size
 pnpm run test
 pnpm run visual
+pnpm run engines
 pnpm run storybook
 pnpm run build
 pnpm run integration
@@ -289,9 +290,10 @@ axe, then fails below 100% coverage of lines, branches and functions.
 `pnpm run visual` compares 12 screenshots of `material`, `carbon` and
 `fluent`, light and dark, and a screenshot of each of the 255 stories in
 `material`, light and dark, with `test/visual/__screenshots__`. A story leaves
-the screenshots with `parameters: { visual: false }`. CI runs `lint`,
-`typecheck`, `types`, `size`, `test` and `visual` on every pull request and push to
-`main`. The workflow Visual references draws the screenshots again in CI
+the screenshots with `parameters: { visual: false }`. `pnpm run engines` checks scroll bars, tables,
+floating layers and theme scopes in Firefox and WebKit. CI runs `lint`,
+`typecheck`, `types`, `size`, `test`, `visual` and `engines` on every pull
+request and push to `main`. The workflow Visual references draws the screenshots again in CI
 after a planned change of the look.
 
 `pnpm run types` also compares the public surface with `api.txt`: entries,

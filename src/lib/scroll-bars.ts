@@ -24,3 +24,20 @@ export function thumbOf({ view, full }: ScrollSize, track: number, scrolled: num
 export function scrollAt({ view, full }: ScrollSize, track: number, thumb: number, offset: number): number {
   return Math.min(1, Math.max(0, offset / (track - thumb))) * (full - view)
 }
+
+let holds: boolean | undefined
+
+export function holdsWhenMirrored(): boolean {
+  if (holds === undefined) {
+    const box = document.createElement('div')
+    box.style.cssText = 'position:fixed;inset:0 auto auto 0;visibility:hidden;direction:rtl;overflow:auto;width:20px;height:20px'
+    box.innerHTML = '<div style="width:60px;height:1px"></div><div style="position:sticky;inset-inline:0;width:0;height:0"></div>'
+    document.body.append(box)
+    const stuck = box.lastElementChild as HTMLElement
+    const before = stuck.getBoundingClientRect().left
+    box.scrollLeft = -20
+    holds = Math.abs(stuck.getBoundingClientRect().left - before) < 1
+    box.remove()
+  }
+  return holds
+}

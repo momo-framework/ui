@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { commands, userEvent } from 'vitest/browser'
+import { commands, server, userEvent } from 'vitest/browser'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { createTheme, presets } from '@momo-framework/themes'
@@ -27,6 +27,7 @@ const WIDE = '<div style="height: 1000px; width: 900px">Wide</div>'
 
 afterEach(() => {
   document.documentElement.dir = ''
+  document.body.style.zoom = ''
 })
 
 describe('scroll bars over the content', () => {
@@ -45,7 +46,7 @@ describe('scroll bars over the content', () => {
     }
   })
 
-  for (const dir of ['ltr', 'rtl']) {
+  for (const [dir, zoom] of [['ltr', 1], ['rtl', 1], ['ltr', 1.25], ['rtl', 1.25]] as const) {
     for (const [name, style] of Object.entries({
       plain: '',
       padded: '; padding: 20px 30px; border: 3px solid',
@@ -53,26 +54,32 @@ describe('scroll bars over the content', () => {
       row: '; display: flex; gap: 16px; padding: 10px',
       placed: '; position: relative; padding: 12px; margin: 40px',
     })) {
-      it(`stay at the edges while the content moves: ${name}, ${dir}`, async () => {
+      it(`stay at the edges while the content moves: ${name}, ${dir}, zoom ${zoom}`, async () => {
         document.documentElement.dir = dir
+        document.body.style.zoom = String(zoom)
+        const rectOf = (element: Element) => {
+          const { top, bottom, left, right, height } = element.getBoundingClientRect()
+          return { top: top / zoom, bottom: bottom / zoom, left: left / zoom, right: right / zoom, height: height / zoom }
+        }
         const box = await area({ orientation: 'both' }, WIDE.replace('width: 900px', 'width: 900px; flex: none'), `width: 300px; height: 200px${style}`)
         for (const [top, left] of [[0, 0], [300, 200], [5000, 5000]] as const) {
           box.scrollTo(dir === 'rtl' ? -left : left, top)
           await frames()
-          const frame = box.getBoundingClientRect()
+          expect(box.scrollWidth).toBeLessThanOrEqual(961)
+          const frame = rectOf(box)
           const edge = { top: frame.top + box.clientTop, left: frame.left + box.clientLeft }
-          const block = track(box, 'block').getBoundingClientRect()
-          const inline = track(box, 'inline').getBoundingClientRect()
+          const block = rectOf(track(box, 'block'))
+          const inline = rectOf(track(box, 'inline'))
           near(block.top, edge.top)
           near(block.height, box.clientHeight - 10)
           near(dir === 'rtl' ? block.left : block.right, dir === 'rtl' ? edge.left : edge.left + box.clientWidth)
           near(inline.bottom, edge.top + box.clientHeight)
           near(dir === 'rtl' ? inline.right : inline.left, dir === 'rtl' ? edge.left + box.clientWidth : edge.left)
-          near(thumb(box, 'block').getBoundingClientRect().top - block.top - 2, box.scrollTop / (box.scrollHeight - box.clientHeight) * (block.height - thumb(box, 'block').offsetHeight - 4), 2)
+          near(rectOf(thumb(box, 'block')).top - block.top - 2, box.scrollTop / (box.scrollHeight - box.clientHeight) * (block.height - thumb(box, 'block').offsetHeight - 4), 2)
         }
-        near(thumb(box, 'block').getBoundingClientRect().bottom, track(box, 'block').getBoundingClientRect().bottom - 2, 2)
-        const last = thumb(box, 'inline').getBoundingClientRect()
-        near(dir === 'rtl' ? last.left : last.right, dir === 'rtl' ? track(box, 'inline').getBoundingClientRect().left + 2 : track(box, 'inline').getBoundingClientRect().right - 2, 2)
+        near(rectOf(thumb(box, 'block')).bottom, rectOf(track(box, 'block')).bottom - 2, 2)
+        const last = rectOf(thumb(box, 'inline'))
+        near(dir === 'rtl' ? last.left : last.right, dir === 'rtl' ? rectOf(track(box, 'inline')).left + 2 : rectOf(track(box, 'inline')).right - 2, 2)
       })
     }
   }
@@ -101,7 +108,7 @@ describe('scroll bars over the content', () => {
     near(bar.right, frame.right - 1)
   })
 
-  it('give the place back to the system bars in forced colors, where the drawn thumb could vanish', async () => {
+  it.runIf(server.browser === 'chromium')('give the place back to the system bars in forced colors, where the drawn thumb could vanish', async () => {
     const box = await area({}, LONG)
     expect(getComputedStyle(box).scrollbarWidth).toBe('none')
     await (commands as unknown as { forcedColors: (active: boolean) => Promise<void> }).forcedColors(true)

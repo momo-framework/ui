@@ -94,6 +94,7 @@
     "bench:browser": "NODE_ENV=production node bench/browser.mjs",
     "test": "vitest run --coverage --project unit --project storybook",
     "visual": "vitest run --project visual && vitest run --project visual-stories",
+    "engines": "vitest run --project engines",
     "visual:update": "vitest run --project visual --project visual-stories --update",
     "prepack": "pnpm run build",
     "storybook": "storybook dev -p 6006",

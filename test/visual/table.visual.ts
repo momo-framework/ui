@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { server } from 'vitest/browser'
 import { createSSRApp, defineComponent, h, nextTick } from 'vue'
 import type { App, Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -92,8 +93,10 @@ describe('a table drawn by the server at the edge of each priority', () => {
     document.documentElement.style.zoom = ''
   })
 
-  for (const [zoom, size] of [[1, '16px'], [1.25, '16px'], [1, '20px']] as const) {
-    it(`shows the same columns before and after it wakes up: zoom ${zoom}, text ${size}`, async () => {
+  const settled = server.browser === 'chromium' ? nextTick : () => new Promise(done => requestAnimationFrame(() => setTimeout(done)))
+
+  for (const [zoom, size] of [[1, '16px'], [1, '20px'], [1.25, '16px']] as const) {
+    it.skipIf(server.browser === 'firefox' && zoom !== 1)(`shows the same columns before and after it wakes up: zoom ${zoom}, text ${size}`, async () => {
       applyPreset(createTheme(presets.material))
       document.documentElement.style.fontSize = size
       document.documentElement.style.zoom = String(zoom)
@@ -111,8 +114,8 @@ describe('a table drawn by the server at the edge of each priority', () => {
           const before = shownIn(frame)
           app = appOf({ columns })
           app.mount(frame)
-          await nextTick()
-          await nextTick()
+          await settled()
+          await settled()
           expect(shownIn(frame), `${name} at ${width}px`).toEqual(before)
           seen.add(before.length)
           app.unmount()

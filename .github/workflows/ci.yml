@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, typecheck, types, size, test, visual]
+        task: [lint, typecheck, types, size, test, visual, engines]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -31,6 +31,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - if: matrix.task == 'test' || matrix.task == 'visual'
         run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.task == 'engines'
+        run: pnpm exec playwright install --with-deps firefox webkit
       - if: matrix.task == 'size' || matrix.task == 'types'
         run: pnpm run build
       - run: pnpm run ${{ matrix.task }}

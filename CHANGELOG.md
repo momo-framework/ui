@@ -69,6 +69,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `ScrollArea` and every list with its own scroll bars keep the bars at the edge in Safari on a right-to-left page. The bars went away with the content on a sideways scroll and made the content wider.
 - The server renders a `DataTable` of 10,000 rows in 150 ms instead of 198 ms, and 1,000 rows in 11 ms instead of 15 ms.
 - `AppShell` with `header="full"` gives the page its whole width below the `breakpoint`. The content used to stand in a narrow column at the end of the window.
 - `virtual` lists measure each row by its key. A table with notes of one line and of ten reaches its last row, and the rows in view stay in place on the way back. The height used to be one average for all.
