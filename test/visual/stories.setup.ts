@@ -7,6 +7,10 @@ const NOW = new Date('2026-03-12T10:30:00Z')
 const SCHEMES = ['light', 'dark'] as const
 const OPEN = ':popover-open, [aria-modal="true"]'
 
+const resting = document.createElement('style')
+resting.textContent = '.m-scroll-bars:not([data-type="always"]) > [data-part="track"] { visibility: hidden; }'
+document.head.append(resting)
+
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
 
 function seeded(seed: number) {
