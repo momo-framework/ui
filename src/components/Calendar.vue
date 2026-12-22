@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useLang } from '../composables/locale.ts'
 import { useT } from '../config.ts'
-import { addDays, addMonths, clamp, firstDayOf, fromIso, monthGrid, today } from '../composables/dates.ts'
+import { addDays, addMonths, clamp, dateLabel, firstDayOf, fromIso, monthGrid, today } from '../composables/dates.ts'
 import type { IsoDate } from '../composables/dates.ts'
 import { inlineStep } from '../composables/direction.ts'
 import { usePart } from '../pt.ts'
@@ -40,19 +40,38 @@ const month = computed(() => `${focus.value.slice(0, 7)}-01`)
 const lang = useLang(props)
 const weekStart = computed(() => props.firstDay ?? firstDayOf(lang.value))
 const weeks = computed(() => monthGrid(month.value, weekStart.value))
-const title = computed(() => new Intl.DateTimeFormat(lang.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(fromIso(month.value)))
+const title = computed(() => dateLabel(month.value, lang.value, 'title'))
 const weekdays = computed(() => weeks.value.flat().slice(0, 7).map(date => ({
-  short: new Intl.DateTimeFormat(lang.value, { weekday: 'short', timeZone: 'UTC' }).format(fromIso(date)),
-  long: new Intl.DateTimeFormat(lang.value, { weekday: 'long', timeZone: 'UTC' }).format(fromIso(date)),
+  short: dateLabel(date, lang.value, 'weekday'),
+  long: dateLabel(date, lang.value, 'weekdayLong'),
 })))
-const now = today()
+const now = ref(today())
+let midnight: ReturnType<typeof setTimeout> | undefined
+
+function refreshToday(): void {
+  now.value = today()
+  clearTimeout(midnight)
+  const clock = new Date()
+  const next = new Date(clock.getFullYear(), clock.getMonth(), clock.getDate() + 1).getTime() - clock.getTime()
+  midnight = setTimeout(refreshToday, next + 1000)
+}
+
+onMounted(() => {
+  refreshToday()
+  document.addEventListener('visibilitychange', refreshToday)
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(midnight)
+  document.removeEventListener('visibilitychange', refreshToday)
+})
 const view = ref<'days' | 'months' | 'years'>(props.startView === 'years' && !model.value ? 'years' : 'days')
 const year = computed(() => Number(focus.value.slice(0, 4)))
 const page = computed(() => year.value - (year.value % YEARS_PER_PAGE))
 const years = computed(() => Array.from({ length: YEARS_PER_PAGE }, (_, i) => page.value + i))
 const months = computed(() => Array.from({ length: 12 }, (_, i) => ({
   value: i + 1,
-  name: new Intl.DateTimeFormat(lang.value, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, i, 1))),
+  name: dateLabel(`2000-${String(i + 1).padStart(2, '0')}-01`, lang.value, 'month'),
 })))
 const heading = computed(() => {
   if (view.value === 'years') {
@@ -68,6 +87,16 @@ watch(model, (value) => {
   if (value) {
     focus.value = value
   }
+})
+
+watch(() => props.range?.from, (from) => {
+  if (from) {
+    focus.value = clamp(from, props.min, props.max)
+  }
+})
+
+watch(() => [props.min, props.max], () => {
+  focus.value = clamp(focus.value, props.min, props.max)
 })
 
 const preview = ref<IsoDate | null>(null)
@@ -89,12 +118,15 @@ function rangeOf(date: IsoDate) {
 
 const chosen = (date: IsoDate) => (props.range ? date === span.value.from || date === span.value.to || rangeOf(date).inRange : date === model.value)
 
-function blocked(date: IsoDate): boolean {
+function outside(date: IsoDate): boolean {
   return (!!props.min && date < props.min) || (!!props.max && date > props.max) || (props.unavailable?.(date) ?? false)
 }
 
+const closed = computed(() => new Set(weeks.value.flat().filter(outside)))
+const blocked = (date: IsoDate) => closed.value.has(date)
+
 function spoken(date: IsoDate): string {
-  return new Intl.DateTimeFormat(lang.value, { dateStyle: 'full', timeZone: 'UTC' }).format(fromIso(date))
+  return dateLabel(date, lang.value, 'full')
 }
 
 function pick(date: IsoDate): void {
@@ -133,7 +165,7 @@ function chooseYear(value: number): void {
   if (yearOutside(value)) {
     return
   }
-  focus.value = clamp(`${value}${focus.value.slice(4)}`, props.min, props.max)
+  focus.value = clamp(addMonths(focus.value, (value - year.value) * 12), props.min, props.max)
   view.value = 'months'
 }
 
@@ -141,7 +173,7 @@ function chooseMonth(value: number): void {
   if (monthOutside(value)) {
     return
   }
-  focus.value = clamp(addMonths(`${year.value}-01-01`, value - 1).slice(0, 8) + focus.value.slice(8), props.min, props.max)
+  focus.value = clamp(addMonths(focus.value, value - Number(focus.value.slice(5, 7))), props.min, props.max)
   view.value = 'days'
   void go(focus.value)
 }
@@ -156,7 +188,7 @@ async function cellKey(event: KeyboardEvent): Promise<void> {
   event.preventDefault()
   if (view.value === 'years') {
     const target = edge === 'first' ? page.value : edge === 'last' ? page.value + YEARS_PER_PAGE - 1 : year.value + (delta as number)
-    focus.value = clamp(`${target}${focus.value.slice(4)}`, props.min, props.max)
+    focus.value = clamp(addMonths(focus.value, (target - year.value) * 12), props.min, props.max)
   }
   else {
     const current = Number(focus.value.slice(5, 7))

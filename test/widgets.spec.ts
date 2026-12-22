@@ -841,3 +841,73 @@ describe('CommandPalette', () => {
     wrapper.unmount()
   })
 })
+
+describe('Calendar months and years', () => {
+  const calendar = (props: Record<string, unknown>) => mount(Calendar, { attachTo: document.body, props: { 'onUpdate:modelValue': () => {}, ...props } })
+
+  it('keeps the day inside a shorter month and a year without 29 February', async () => {
+    const january = calendar({ modelValue: '2026-01-31' })
+    await january.get('[data-part="title"] button').trigger('click')
+    await january.findAll('[data-part="cell"]')[1]!.trigger('click')
+    await flushPromises()
+    expect(january.get('[tabindex="0"][data-date]').attributes('data-date')).toBe('2026-02-28')
+    expect(document.activeElement).toBe(january.get('[data-date="2026-02-28"]').element)
+    january.unmount()
+
+    const leap = calendar({ modelValue: '2024-02-29' })
+    await leap.get('[data-part="title"] button').trigger('click')
+    await leap.get('[data-part="title"] button').trigger('click')
+    await leap.findAll('[data-part="cell"]').find(cell => cell.text() === '2025')!.trigger('click')
+    await leap.findAll('[data-part="cell"]')[1]!.trigger('click')
+    await flushPromises()
+    expect(leap.get('[tabindex="0"][data-date]').attributes('data-date')).toBe('2025-02-28')
+    await leap.get('[data-part="title"] button').trigger('click')
+    await leap.get('[data-part="title"] button').trigger('click')
+    await leap.get('[data-part="cells"]').trigger('keydown', { key: 'ArrowRight' })
+    leap.unmount()
+  })
+
+  it('builds four formatters for a month of days and asks about each day once', () => {
+    const real = Intl.DateTimeFormat
+    let built = 0
+    vi.stubGlobal('Intl', { ...Intl, DateTimeFormat: function (...args: ConstructorParameters<typeof Intl.DateTimeFormat>) {
+      built += 1
+      return new real(...args)
+    } })
+    const asked: string[] = []
+    const wrapper = mount(Calendar, { props: { modelValue: '2026-01-31', locale: 'fr-CA', unavailable: (date: string) => {
+      asked.push(date)
+      return false
+    } } })
+    vi.unstubAllGlobals()
+    expect(built).toBeLessThanOrEqual(4)
+    expect(asked).toHaveLength(42)
+    wrapper.unmount()
+  })
+
+  it('follows a start set from outside and moved limits', async () => {
+    const wrapper = calendar({ range: { from: null, to: null } })
+    await wrapper.setProps({ range: { from: '2030-07-04', to: null } })
+    expect(wrapper.get('[tabindex="0"][data-date]').attributes('data-date')).toBe('2030-07-04')
+    await wrapper.setProps({ min: '2030-08-10' })
+    expect(wrapper.get('[tabindex="0"][data-date]').attributes('data-date')).toBe('2030-08-10')
+    await wrapper.setProps({ range: { from: null, to: null } })
+    wrapper.unmount()
+  })
+
+  it('moves the mark of today after midnight and on return to the tab', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date(2026, 2, 12, 23, 59, 30))
+    const wrapper = calendar({ modelValue: '2026-03-12' })
+    expect(wrapper.get('[aria-current="date"]').attributes('data-date')).toBe('2026-03-12')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(wrapper.get('[aria-current="date"]').attributes('data-date')).toBe('2026-03-13')
+    vi.setSystemTime(new Date(2026, 2, 14, 10))
+    document.dispatchEvent(new Event('visibilitychange'))
+    await nextTick()
+    expect(wrapper.get('[aria-current="date"]').attributes('data-date')).toBe('2026-03-14')
+    expect(wrapper.props('modelValue')).toBe('2026-03-12')
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+})

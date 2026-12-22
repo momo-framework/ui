@@ -91,8 +91,8 @@ function paste(event: ClipboardEvent): void {
   }
   event.preventDefault()
   const field = event.target as HTMLInputElement
-  const from = field.selectionStart ?? draft.value.length
-  const to = field.selectionEnd ?? from
+  const from = field.selectionStart as number
+  const to = field.selectionEnd as number
   add(...`${draft.value.slice(0, from)}${text}${draft.value.slice(to)}`.split(splitter))
 }
 </script>

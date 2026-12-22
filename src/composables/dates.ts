@@ -1,3 +1,5 @@
+import { remembered } from './remembered.ts'
+
 export type IsoDate = string
 
 export function toIso(date: Date): IsoDate {
@@ -67,48 +69,46 @@ export function firstDayOf(locale: string): number {
 
 export type DatePart = 'day' | 'month' | 'year'
 
-const SAMPLE = new Date(Date.UTC(2006, 10, 22))
+const LABELS = {
+  title: { month: 'long', year: 'numeric' },
+  weekday: { weekday: 'short' },
+  weekdayLong: { weekday: 'long' },
+  month: { month: 'short' },
+  full: { dateStyle: 'full' },
+} satisfies Record<string, Intl.DateTimeFormatOptions>
 
-const numerics = new Map<string, Intl.DateTimeFormat>()
+export type DateLabel = keyof typeof LABELS
 
-function numeric(locale: string): Intl.DateTimeFormat {
-  let format = numerics.get(locale)
-  if (!format) {
-    format = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC', calendar: 'gregory' })
-    numerics.set(locale, format)
-  }
-  return format
+const labels = remembered((key) => {
+  const [locale, kind] = key.split('|') as [string, DateLabel]
+  return new Intl.DateTimeFormat(locale, { ...LABELS[kind], timeZone: 'UTC', calendar: 'gregory' })
+})
+
+export function dateLabel(value: IsoDate, locale: string, kind: DateLabel): string {
+  return labels(`${locale}|${kind}`).format(fromIso(value))
 }
 
+const SAMPLE = new Date(Date.UTC(2006, 10, 22))
+
+const numeric = remembered(locale => new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC', calendar: 'gregory' }))
+
 const DIRECTION_MARKS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
-const SEPARATORS = new Map<string, RegExp>()
-const DIGITS = new Map<string, Map<string, string>>()
+
+const digitsOf = remembered((locale) => {
+  const plain = new Intl.NumberFormat(locale, { useGrouping: false })
+  return new Map(Array.from({ length: 10 }, (_, digit) => [plain.format(digit), String(digit)]))
+})
 
 export function latinDigits(text: string, locale: string): string {
   const digits = digitsOf(locale)
   return [...text].map(char => digits.get(char) ?? char).join('')
 }
 
-function digitsOf(locale: string): Map<string, string> {
-  let digits = DIGITS.get(locale)
-  if (!digits) {
-    const plain = new Intl.NumberFormat(locale, { useGrouping: false })
-    digits = new Map(Array.from({ length: 10 }, (_, digit) => [plain.format(digit), String(digit)]))
-    DIGITS.set(locale, digits)
-  }
-  return digits
-}
-
-function separatorsOf(locale: string): RegExp {
-  let shape = SEPARATORS.get(locale)
-  if (!shape) {
-    const literal = numeric(locale).formatToParts(SAMPLE).filter(p => p.type === 'literal').map(p => p.value.replace(DIRECTION_MARKS, '')).join('')
-    const marks = [...new Set([...literal, '.', '/', '-'])].filter(char => !/\s/.test(char)).map(char => char.replace(/[\\\]^-]/g, '\\$&')).join('')
-    shape = new RegExp(`^(\\d+)[\\s${marks}]+(\\d+)[\\s${marks}]+(\\d+)[\\s${marks}]*$`)
-    SEPARATORS.set(locale, shape)
-  }
-  return shape
-}
+const separatorsOf = remembered((locale) => {
+  const literal = numeric(locale).formatToParts(SAMPLE).filter(p => p.type === 'literal').map(p => p.value.replace(DIRECTION_MARKS, '')).join('')
+  const marks = [...new Set([...literal, '.', '/', '-'])].filter(char => !/\s/.test(char)).map(char => char.replace(/[\\\]^-]/g, '\\$&')).join('')
+  return new RegExp(`^(\\d+)[\\s${marks}]+(\\d+)[\\s${marks}]+(\\d+)[\\s${marks}]*$`)
+})
 
 const MAX_YEAR = 9999
 

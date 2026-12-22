@@ -1,4 +1,5 @@
 import { wordsIn } from '../i18n.ts'
+import { remembered } from './remembered.ts'
 import { computed, ref, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 
@@ -9,23 +10,6 @@ export type DraftProblem = 'format' | 'range'
 export const DAY = 24 * 60
 
 const pad = (n: number) => String(n).padStart(2, '0')
-
-const LIMIT = 64
-
-export function remembered<T>(compute: (key: string) => T): (key: string) => T {
-  const cache = new Map<string, T>()
-  return (key) => {
-    if (cache.has(key)) {
-      return cache.get(key) as T
-    }
-    const value = compute(key)
-    if (cache.size >= LIMIT) {
-      cache.delete(cache.keys().next().value as string)
-    }
-    cache.set(key, value)
-    return value
-  }
-}
 
 const cycles = remembered((locale) => {
   const cycle = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle

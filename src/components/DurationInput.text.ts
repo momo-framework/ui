@@ -1,6 +1,7 @@
 import { computed, ref, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter, Ref } from 'vue'
-import { formatDuration, remembered, steadyStep } from '../composables/times.ts'
+import { formatDuration, steadyStep } from '../composables/times.ts'
+import { remembered } from '../composables/remembered.ts'
 import { latinDigits } from '../composables/dates.ts'
 import type { DraftProblem } from '../composables/times.ts'
 
