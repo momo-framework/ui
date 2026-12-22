@@ -65,6 +65,7 @@ describe('the kit in a page of its own styles', () => {
     document.body.append(element)
     await loaded
     const page = element.contentDocument!
+    await expect.poll(() => page.querySelector('h1')!.getBoundingClientRect().width).toBeGreaterThan(0)
     return [...page.body.querySelectorAll('h1, p, ul, li, button, input, a, table, th, td, fieldset, hr, code, img')].map((node) => {
       const style = element.contentWindow!.getComputedStyle(node)
       return `${node.tagName}: ${[...style].filter(name => !name.startsWith('--')).map(name => `${name}=${style.getPropertyValue(name)}`).join('; ')}`
