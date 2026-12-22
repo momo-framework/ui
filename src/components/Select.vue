@@ -139,9 +139,7 @@ const optionId = (index: number) => `${listId}-${index}`
 watch(query, (value) => {
   active.value = visible.value.findIndex(o => !o.disabled)
   emit('search', value)
-  if (open.value) {
-    scrollToActive()
-  }
+  scrollToActive()
 }, { flush: 'sync' })
 
 watch(() => props.options, (_, before) => {

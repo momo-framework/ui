@@ -30,14 +30,14 @@ const theme = computed(() => {
 })
 const scheme = computed(() => props.scheme ?? parent?.scheme.value)
 const direction = computed(() => props.dir ?? parent?.dir.value)
-const css = computed(() => toCss(theme.value, { ...current.css, scope }))
+const css = computed(() => toCss(theme.value, { ...current.css, scope }).replaceAll('<', '\\3C '))
 
 provideThemeScope({ id, preset: theme, scheme, dir: direction })
 </script>
 
 <template>
   <component :is="as" :data-momo-theme="id" :data-theme="scheme" :data-preset="theme.name" :dir="dir">
-    <component :is="'style'">{{ css }}</component>
+    <component :is="'style'" v-bind="{ innerHTML: css }" />
     <slot />
   </component>
 </template>

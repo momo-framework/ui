@@ -17,20 +17,13 @@ defineSlots<{ default?: () => unknown }>()
 const config = useConfig()
 
 function settle(run: () => Promise<unknown>, done: () => void, phase: 'enter' | 'leave'): void {
-  let finished = false
-  const finish = () => {
-    if (!finished) {
-      finished = true
-      done()
-    }
-  }
   const failed = (error: unknown) => warnOnce(`overlay-${props.kind}-${phase}`, `[Momo] OverlayTransition: the ${phase} of "${props.kind}" failed and was skipped. ${String(error)}`)
   try {
-    run().catch(failed).then(finish)
+    run().catch(failed).then(done)
   }
   catch (error) {
     failed(error)
-    finish()
+    done()
   }
 }
 
