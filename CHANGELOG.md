@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.2] - 2026-12-23
+
+### Changed
+
+- The footer of `CommandPalette` with the keys is as high as a large control and gives the keys room. Before, they were squeezed against its edges.
+
 ## [0.22.1] - 2026-12-23
 
 ### Fixed

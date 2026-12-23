@@ -101,8 +101,9 @@
     flex: none;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--m-space-xs) var(--m-space-md);
-    padding: var(--m-space-xs) var(--_inset);
+    gap: var(--m-space-xs) var(--m-space-lg);
+    min-block-size: var(--m-control-height-lg);
+    padding: var(--m-space-sm) var(--_inset);
     border-block-start: var(--m-border-width) solid var(--m-border-subtle);
     color: var(--m-text-subtle);
     font-size: var(--m-font-size-xs);
