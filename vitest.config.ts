@@ -74,7 +74,7 @@ export default defineConfig({
         resolve: { alias: [{ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' }] },
         test: {
           name: 'engines',
-          include: ['test/visual/{cold,floating,layers,scroll-bars,table,theme-scope,vitals}.visual.ts'],
+          include: ['test/visual/{cold,floating,layers,popup-leave,scroll-bars,table,theme-scope,vitals}.visual.ts'],
           setupFiles: ['test/visual/setup.ts'],
           browser: {
             enabled: true,

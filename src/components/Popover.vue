@@ -35,7 +35,7 @@ const { style, placement: side } = useFloating(root, popup, open, () => ({ topLa
 function close(refocus = true) {
   open.value = false
   if (refocus) {
-    root.value?.querySelector<HTMLElement>('[aria-haspopup]')?.focus()
+    root.value?.querySelector<HTMLElement>('[aria-haspopup]')?.focus({ preventScroll: true })
   }
 }
 

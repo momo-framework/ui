@@ -6,9 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-23
+
 ### Fixed
 
-- A list, a menu and every other popup placed by CSS anchors stay at their field until the closing animation ends. Before, the popup jumped to the corner of the screen, because its field gave the anchor name back at once.
+- A list, a menu and every other popup leaves where it stood. Before, it jumped to the corner of the screen on closing, or slid and stretched after its field when the choice moved, widened, hid or removed that field. A closing popup is now pinned to its last place and gives the anchor name back at once.
+- `Select`, `Menu`, `Popover` and `HoverCard` give the focus back without scrolling the page to their field.
 
 ### Changed
 

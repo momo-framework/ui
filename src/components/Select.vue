@@ -186,7 +186,7 @@ async function show() {
 function close(refocus = true) {
   open.value = false
   if (refocus) {
-    trigger.value?.focus()
+    trigger.value?.focus({ preventScroll: true })
   }
 }
 
@@ -241,7 +241,7 @@ function chipKey(event: KeyboardEvent): boolean {
 
 function clear() {
   pick(props.multiple ? [] : null)
-  trigger.value?.focus()
+  trigger.value?.focus({ preventScroll: true })
 }
 
 function move(step: number) {

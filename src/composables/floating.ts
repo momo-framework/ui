@@ -33,6 +33,8 @@ export function anchorPositioning(): boolean {
   return typeof CSS !== 'undefined' && CSS.supports('position-area: block-end') && CSS.supports('position-try-fallbacks: flip-block')
 }
 
+const ANCHORED = ['position-anchor', 'position-area', 'position-try-fallbacks']
+
 let anchors = 0
 
 interface AnchorName {
@@ -89,14 +91,10 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
   let frame = 0
   let ceiling: number | undefined
   let named: { el: HTMLElement, name: string } | undefined
-  let shown: HTMLElement | undefined
-  let leaving: MutationObserver | undefined
 
   useTopLayer(() => floating.value, () => toValue(input).topLayer === true && open.value)
 
   const anchored = (a: HTMLElement, f: HTMLElement, options: FloatingOptions) => {
-    leaving?.disconnect()
-    shown = f
     if (named?.el !== a) {
       release()
       named = { el: a, name: takeAnchor(a) }
@@ -227,20 +225,24 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
     }
   }
 
-  const releaseWhenGone = () => {
-    leaving?.disconnect()
-    const page = shown?.parentNode
-    if (!page) {
-      release()
+  const pin = () => {
+    const f = floating.value
+    if (!f || !named) {
       return
     }
-    leaving = new MutationObserver(() => {
-      if (shown?.parentNode !== page) {
-        leaving?.disconnect()
-        release()
-      }
-    })
-    leaving.observe(page, { childList: true })
+    const { zIndex } = style.value
+    const drawn = f.getBoundingClientRect()
+    style.value = {
+      position: 'fixed',
+      inset: 'auto',
+      top: `${exact(drawn.top, f.offsetTop)}px`,
+      left: `${exact(drawn.left, f.offsetLeft)}px`,
+      width: getComputedStyle(f).width,
+      margin: '0px',
+      ...(zIndex ? { zIndex } : {}),
+    }
+    ANCHORED.forEach(name => f.style.removeProperty(name))
+    Object.assign(f.style, style.value)
   }
 
   const stop = () => {
@@ -263,10 +265,12 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
       update()
       listen()
     }
-    else if (!floating.value) {
-      releaseWhenGone()
+    else {
+      release()
     }
   }, { immediate: true, flush: 'post' })
+
+  watch(open, value => value || pin(), { flush: 'sync' })
 
   watch(() => {
     const { placement: wanted, offset, matchWidth, width } = toValue(input)
@@ -275,7 +279,7 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
 
   onDispose(() => {
     stop()
-    releaseWhenGone()
+    release()
   })
 
   return { style, placement, update }
@@ -288,6 +292,10 @@ function drawnSide(anchor: DOMRect, floating: DOMRect, block: boolean): Placemen
   const side = middle(floating.top, floating.height) >= middle(anchor.top, anchor.height) ? 'bottom' : 'top'
   const align = Math.abs(floating.left - anchor.left) < 1 ? '-start' : Math.abs(floating.right - anchor.right) < 1 ? '-end' : ''
   return `${side}${align}` as Placement
+}
+
+function exact(drawn: number, laidOut: number): number {
+  return Math.abs(drawn - laidOut) < 1 ? drawn : laidOut
 }
 
 function middle(start: number, size: number): number {
