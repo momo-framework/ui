@@ -78,6 +78,7 @@ const listId = useId()
 const open = defineModel<boolean>('open', { default: false })
 const query = ref('')
 const active = ref(-1)
+const keyed = ref(false)
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const popup = ref<HTMLElement>()
@@ -296,6 +297,7 @@ function onKey(event: KeyboardEvent) {
   if (composing(event)) {
     return
   }
+  keyed.value = true
   const option = visible.value[active.value]
   if (chipped.value && !open.value && event.currentTarget === trigger.value && chipKey(event)) {
     return
@@ -340,6 +342,13 @@ function onKey(event: KeyboardEvent) {
       if (!props.searchable && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
         typeahead(event.key)
       }
+  }
+}
+
+function point(index: number, disabled?: boolean) {
+  if (!disabled) {
+    active.value = index
+    keyed.value = false
   }
 }
 
@@ -428,14 +437,14 @@ const mounted = useMounted()
               <li
                 v-else
                 :id="optionId(line.index)"
-                v-bind="part('option', { active: line.index === active, selected: picked.has(line.option.value), disabled: line.option.disabled })"
+                v-bind="part('option', { active: line.index === active, keyed: keyed && line.index === active, selected: picked.has(line.option.value), disabled: line.option.disabled })"
                 v-ripple
                 role="option"
                 :aria-setsize="virtual ? visible.length : undefined"
                 :aria-posinset="virtual ? line.index + 1 : undefined"
                 :aria-selected="picked.has(line.option.value)"
                 :aria-disabled="line.option.disabled ? 'true' : undefined"
-                @pointerenter="!line.option.disabled && (active = line.index)"
+                @pointermove="point(line.index, line.option.disabled)"
                 @pointerdown.prevent
                 @click="choose(line.option)"
               >

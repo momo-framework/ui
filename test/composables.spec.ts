@@ -697,6 +697,9 @@ describe('useFloating', () => {
     expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
     expect(api.style.value['position-anchor']).toBe(name)
     wrapper.unmount()
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
+    floating.remove()
+    await tick()
     expect(anchor.style.getPropertyValue('anchor-name')).toBe('--own')
   })
 
@@ -754,6 +757,8 @@ describe('useFloating', () => {
     expect(first.style.getPropertyValue('anchor-name')).toBe('')
     expect(second.style.getPropertyValue('anchor-name')).toBe(api.style.value['position-anchor'])
     wrapper.unmount()
+    floating.remove()
+    await tick()
     expect(second.style.getPropertyValue('anchor-name')).toBe('')
     vi.unstubAllGlobals()
   })

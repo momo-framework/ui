@@ -54,11 +54,47 @@ describe('useFloating with CSS anchors', () => {
     menuOpen.value = false
     await tick()
     expect(button.style.getPropertyValue('anchor-name')).toBe(name)
+    const [closed, leaving] = [document.body.querySelectorAll('div')[0]!, menu.value!]
+    closed.remove()
+    await tick()
+    expect(button.style.getPropertyValue('anchor-name')).toBe(name)
     menu.value = null
+    await tick()
+    document.body.append(document.createElement('i'))
+    await tick()
+    expect(button.style.getPropertyValue('anchor-name')).toBe(name)
+    leaving.remove()
     await tick()
     expect(button.style.getPropertyValue('anchor-name')).toBe('--own')
     wrapper.unmount()
     expect(button.style.getPropertyValue('anchor-name')).toBe('--own')
+  })
+
+  it('keeps the name for a popup opened again while the former one is leaving', async () => {
+    anchored()
+    const button = document.createElement('button')
+    const former = document.createElement('div')
+    const next = document.createElement('div')
+    document.body.append(button, former)
+    const popup = ref<HTMLElement | null>(former)
+    const open = ref(true)
+    const wrapper = host(() => useFloating(ref(button), popup, open))
+    await tick()
+    const name = button.style.getPropertyValue('anchor-name')
+    open.value = false
+    popup.value = null
+    await tick()
+    document.body.append(next)
+    popup.value = next
+    open.value = true
+    await tick()
+    former.remove()
+    await tick()
+    expect(button.style.getPropertyValue('anchor-name')).toBe(name)
+    wrapper.unmount()
+    next.remove()
+    await tick()
+    expect(button.style.getPropertyValue('anchor-name')).toBe('')
   })
 
   it('takes a new anchor while open and frees the old one', async () => {

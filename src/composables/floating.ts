@@ -89,10 +89,14 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
   let frame = 0
   let ceiling: number | undefined
   let named: { el: HTMLElement, name: string } | undefined
+  let shown: HTMLElement | undefined
+  let leaving: MutationObserver | undefined
 
   useTopLayer(() => floating.value, () => toValue(input).topLayer === true && open.value)
 
   const anchored = (a: HTMLElement, f: HTMLElement, options: FloatingOptions) => {
+    leaving?.disconnect()
+    shown = f
     if (named?.el !== a) {
       release()
       named = { el: a, name: takeAnchor(a) }
@@ -223,6 +227,22 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
     }
   }
 
+  const releaseWhenGone = () => {
+    leaving?.disconnect()
+    const page = shown?.parentNode
+    if (!page) {
+      release()
+      return
+    }
+    leaving = new MutationObserver(() => {
+      if (shown?.parentNode !== page) {
+        leaving?.disconnect()
+        release()
+      }
+    })
+    leaving.observe(page, { childList: true })
+  }
+
   const stop = () => {
     cancelAnimationFrame(frame)
     ceiling = undefined
@@ -244,7 +264,7 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
       listen()
     }
     else if (!floating.value) {
-      release()
+      releaseWhenGone()
     }
   }, { immediate: true, flush: 'post' })
 
@@ -255,7 +275,7 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
 
   onDispose(() => {
     stop()
-    release()
+    releaseWhenGone()
   })
 
   return { style, placement, update }

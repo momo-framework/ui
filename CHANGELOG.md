@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A list, a menu and every other popup placed by CSS anchors stay at their field until the closing animation ends. Before, the popup jumped to the corner of the screen, because its field gave the anchor name back at once.
+
+### Changed
+
+- The chosen option of `Select` and `Combobox` has a background and a check of the primary color, and the option reached by the keyboard has the focus ring, so the two are told apart. The ring is `data-keyed` on the `option` part.
+
 ## [0.22.0] - 2026-12-22
 
 ### Moving from 0.21
