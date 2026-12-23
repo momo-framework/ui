@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import Select from '../../src/components/Select.vue'
 import { anchorPositioning, useFloating } from '../../src/composables/floating.ts'
 
 let wrapper: ReturnType<typeof mount> | undefined
@@ -49,5 +50,27 @@ describe('a floating popup in a real browser', () => {
         expect(Math.round(popup().top), `round ${round}: leaving, top`).toBe(Math.round(field.bottom + 4))
       }
     }
+  })
+
+  it('closes a list at its field, not in the corner of the page', async () => {
+    wrapper = mount(Select, { props: { options: [{ value: 1, label: 'One' }, { value: 2, label: 'Two' }], modelValue: 1 }, attrs: { style: 'margin: 200px 150px; inline-size: 240px' }, global: { stubs: { transition: false } }, attachTo: document.body })
+    const trigger = wrapper.get('[data-part="trigger"]')
+    const field = trigger.element.getBoundingClientRect()
+    await trigger.trigger('click')
+    const popup = document.querySelector<HTMLElement>('.m-select-popup')!
+    await new Promise(resolve => setTimeout(resolve, 400))
+    popup.querySelectorAll<HTMLElement>('[role="option"]')[1]!.click()
+    await nextTick()
+    let frames = 0
+    while (popup.isConnected && frames < 60) {
+      const middle = popup.getBoundingClientRect()
+      expect(Math.abs(middle.left + middle.width / 2 - field.left - field.width / 2), `frame ${frames}`).toBeLessThan(12)
+      expect(Math.abs(middle.top - field.bottom), `frame ${frames}`).toBeLessThan(20)
+      frames++
+      await frame()
+    }
+    expect(frames).toBeGreaterThan(2)
+    await nextTick()
+    expect((trigger.element as HTMLElement).style.getPropertyValue('anchor-name')).toBe('')
   })
 })

@@ -220,8 +220,16 @@
     background: var(--m-surface-hover);
   }
   .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='option'][data-selected] {
+    background: var(--m-primary-subtle);
     color: var(--m-primary-text);
     font-weight: var(--m-font-weight-medium);
+  }
+  .m-select-popup
+    :where([data-scope='select'], [data-scope='combobox'])[data-part='option'][data-selected][data-active] {
+    background: var(--m-primary-subtle-hover);
+  }
+  .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='option'][data-keyed] {
+    box-shadow: var(--m-focus-inset);
   }
   .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='option'][data-disabled],
   .m-menu-popup :where([data-scope='menu'])[data-part='item'][data-disabled] {
@@ -233,6 +241,7 @@
     flex: none;
     width: 1em;
     padding-block-start: 0.1em;
+    color: var(--m-primary-solid);
   }
   .m-select-popup :where([data-scope='select'], [data-scope='combobox'])[data-part='description'] {
     display: -webkit-box;

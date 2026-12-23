@@ -691,11 +691,11 @@ describe('useFloating', () => {
 
     open.value = false
     await tick()
-    expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
+    expect(anchor.style.getPropertyValue('anchor-name')).toBe('--own')
     open.value = true
     await tick()
-    expect(anchor.style.getPropertyValue('anchor-name')).toBe(name)
-    expect(api.style.value['position-anchor']).toBe(name)
+    expect(anchor.style.getPropertyValue('anchor-name')).not.toBe('--own')
+    expect(api.style.value['position-anchor']).toBe(anchor.style.getPropertyValue('anchor-name'))
     wrapper.unmount()
     expect(anchor.style.getPropertyValue('anchor-name')).toBe('--own')
   })
@@ -724,7 +724,7 @@ describe('useFloating', () => {
     vi.unstubAllGlobals()
   })
 
-  it('keeps the anchor while the popup leaves and moves the name to a new anchor', async () => {
+  it('gives the name back when the popup closes and takes a new anchor on opening', async () => {
     vi.stubGlobal('CSS', { supports: () => true })
     vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
       fn()
@@ -742,11 +742,11 @@ describe('useFloating', () => {
       api = useFloating(anchor, ref(floating), open)
     })
     await tick()
-    const name = first.style.getPropertyValue('anchor-name')
+    expect(first.style.getPropertyValue('anchor-name')).toMatch(/^--m-anchor-/)
     open.value = false
     await tick()
-    expect(api.style.value['position-anchor']).toBe(name)
-    expect(first.style.getPropertyValue('anchor-name')).toBe(name)
+    expect(api.style.value['position-anchor']).toBeUndefined()
+    expect(first.style.getPropertyValue('anchor-name')).toBe('')
 
     anchor.value = second
     open.value = true

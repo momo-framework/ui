@@ -77,6 +77,7 @@ const labelled = useField(props).labelledBy
 
 const open = ref(false)
 const active = ref(-1)
+const keyed = ref(false)
 const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
 const field = ref<InstanceType<typeof Input>>()
@@ -231,10 +232,18 @@ function move(step: number) {
   void nextTick(() => popup.value?.querySelector(`#${CSS.escape(optionId(index))}`)?.scrollIntoView({ block: 'nearest' }))
 }
 
+function point(index: number, disabled?: boolean) {
+  if (!disabled) {
+    active.value = index
+    keyed.value = false
+  }
+}
+
 function onKey(event: KeyboardEvent) {
   if (composing(event)) {
     return
   }
+  keyed.value = true
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp':
@@ -307,14 +316,14 @@ const mounted = useMounted()
               v-for="{ option, index } in drawn"
               :id="optionId(index)"
               :key="`${typeof option.value}:${String(option.value)}`"
-              v-bind="part('option', { active: index === active, selected: option.value === model, disabled: option.disabled })"
+              v-bind="part('option', { active: index === active, keyed: keyed && index === active, selected: option.value === model, disabled: option.disabled })"
               v-ripple
               role="option"
               :aria-setsize="virtual ? visible.length : undefined"
               :aria-posinset="virtual ? index + 1 : undefined"
               :aria-selected="option.value === model"
               :aria-disabled="option.disabled ? 'true' : undefined"
-              @pointerenter="!option.disabled && (active = index)"
+              @pointermove="point(index, option.disabled)"
               @pointerdown.prevent
               @click="choose(option)"
             >

@@ -82,7 +82,7 @@ function focusGone(event: FocusEvent): void {
 function dismiss(): void {
   if (card.value?.contains(document.activeElement)) {
     returning = true
-    focusable(anchor.value as HTMLElement)[0]?.focus()
+    focusable(anchor.value as HTMLElement)[0]?.focus({ preventScroll: true })
     returning = false
   }
   pointed = false

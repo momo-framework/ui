@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-23
+
+### Fixed
+
+- A list, a menu and every other popup leaves where it stood. Before, it jumped to the corner of the screen on closing, or slid and stretched after its field when the choice moved, widened, hid or removed that field. A closing popup is now pinned to its last place and gives the anchor name back at once.
+- `Select`, `Menu`, `Popover` and `HoverCard` give the focus back without scrolling the page to their field.
+
+### Changed
+
+- The chosen option of `Select` and `Combobox` has a background and a check of the primary color, and the option reached by the keyboard has the focus ring, so the two are told apart. The ring is `data-keyed` on the `option` part.
+
 ## [0.22.0] - 2026-12-22
 
 ### Moving from 0.21

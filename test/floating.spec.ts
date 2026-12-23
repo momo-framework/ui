@@ -27,7 +27,7 @@ const anchored = () => {
 }
 
 describe('useFloating with CSS anchors', () => {
-  it('shares one anchor name between two layers of one button and gives the own name back after both are gone', async () => {
+  it('shares one anchor name between two layers of one button and gives the own name back when both are closed', async () => {
     anchored()
     const button = document.createElement('button')
     button.style.setProperty('anchor-name', '--own')
@@ -53,12 +53,51 @@ describe('useFloating with CSS anchors', () => {
     expect(button.style.getPropertyValue('anchor-name')).toBe(name)
     menuOpen.value = false
     await tick()
-    expect(button.style.getPropertyValue('anchor-name')).toBe(name)
-    menu.value = null
-    await tick()
     expect(button.style.getPropertyValue('anchor-name')).toBe('--own')
     wrapper.unmount()
     expect(button.style.getPropertyValue('anchor-name')).toBe('--own')
+  })
+
+  it('pins a closing popup where it stands, so its field may move, hide or go away', async () => {
+    anchored()
+    const button = document.createElement('button')
+    const popup = document.createElement('div')
+    popup.style.cssText = 'width: 240px; z-index: 7'
+    document.body.append(button, popup)
+    const drawn = vi.spyOn(popup, 'getBoundingClientRect').mockReturnValue(new DOMRect(100.4, 230.25, 240, 120))
+    vi.spyOn(popup, 'offsetLeft', 'get').mockReturnValue(100)
+    vi.spyOn(popup, 'offsetTop', 'get').mockReturnValue(230)
+    const shown = ref<HTMLElement | null>(popup)
+    const open = ref(true)
+    let api!: ReturnType<typeof useFloating>
+    const wrapper = host(() => {
+      api = useFloating(ref(button), shown, open)
+    })
+    await tick()
+    popup.style.setProperty('position-anchor', '--m-anchor')
+    open.value = false
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('')
+    expect([popup.style.top, popup.style.left, popup.style.width]).toEqual(['230.25px', '100.4px', '240px'])
+    expect(api.style.value['position-area']).toBeUndefined()
+    await tick()
+    expect(button.style.getPropertyValue('anchor-name')).toBe('')
+
+    open.value = true
+    await tick()
+    expect(api.style.value['position-anchor']).toBe(button.style.getPropertyValue('anchor-name'))
+    api.style.value = { ...api.style.value, zIndex: '12' }
+    drawn.mockReturnValue(new DOMRect(112, 236, 228, 114))
+    open.value = false
+    expect(api.style.value, 'a popup still growing is pinned by its layout, not by its scale').toMatchObject({ top: '230px', left: '100px', zIndex: '12' })
+
+    await tick()
+    open.value = true
+    shown.value = null
+    await tick()
+    open.value = false
+    await tick()
+    expect(button.style.getPropertyValue('anchor-name')).toBe('')
+    wrapper.unmount()
   })
 
   it('takes a new anchor while open and frees the old one', async () => {

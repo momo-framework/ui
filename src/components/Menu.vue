@@ -153,7 +153,7 @@ async function show(focus: 'first' | 'last' = 'first', move = true) {
 function close(refocus = true) {
   open.value = false
   if (refocus) {
-    root.value?.querySelector<HTMLElement>('[aria-haspopup]')?.focus()
+    root.value?.querySelector<HTMLElement>('[aria-haspopup]')?.focus({ preventScroll: true })
   }
 }
 
