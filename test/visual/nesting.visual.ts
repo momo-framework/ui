@@ -20,7 +20,7 @@ const kit = (): VNode[] => [
   h(Calendar as Component, { modelValue: '2026-12-22' }),
 ]
 
-const inside = (): VNode => h('div', { class: 'probe', style: 'position: static; width: 400px; font: 16px/1.5 sans-serif; color: rgb(1, 2, 3); text-align: start; white-space: normal; cursor: auto; letter-spacing: normal' }, [...strangers(), ...kit()])
+const inside = (): VNode => h('div', { class: 'probe', style: 'position: static; pointer-events: none; width: 400px; font: 16px/1.5 sans-serif; color: rgb(1, 2, 3); text-align: start; white-space: normal; cursor: auto; letter-spacing: normal' }, [...strangers(), ...kit()])
 
 const read = (root: Element) => [...root.querySelectorAll('*')].filter(node => !node.closest('svg') || node.tagName === 'svg').map((node) => {
   const style = getComputedStyle(node)
