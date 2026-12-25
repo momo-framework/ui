@@ -204,7 +204,6 @@
     padding-inline: var(--_side-pad);
     overflow: hidden auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
   }
 
   .m-app-shell > [data-part='sidebar'] > :is([data-part='brand'], [data-part='footer']) {
@@ -387,7 +386,7 @@
     background: var(--m-surface-base);
   }
 
-  .m-app-shell > [data-part='aside'] > * {
+  .m-app-shell > [data-part='aside'] > :not(.m-scroll-bars) {
     flex: none;
     inline-size: calc(var(--_aside) - var(--m-border-width));
   }
@@ -413,7 +412,6 @@
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
   }
   .m-app-shell > [data-part='aside'] > .m-panel > [data-part='body'] > .m-empty {
     margin-block: auto;

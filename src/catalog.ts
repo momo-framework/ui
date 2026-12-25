@@ -102,6 +102,7 @@ export const catalog: readonly CatalogEntry[] = [
   own('VisuallyHidden', 'layout'),
   motion('Motion'),
   motion('MotionGroup'),
+  own('AsideRoom', 'layout', false),
   own('Glyph', 'display', false),
   own('OverlayTransition', 'overlays', false),
   own('ScrollBars', 'layout', false),

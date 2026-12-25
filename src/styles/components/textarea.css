@@ -3,7 +3,9 @@
     display: block;
     padding: calc((var(--_h) - 1lh) / 2) var(--_px);
     font-family: inherit;
+    padding-inline-end: max(0px, var(--_px) - var(--_bar, 0px));
     line-height: var(--m-font-leading-normal);
+    scrollbar-width: thin;
     resize: vertical;
   }
   .m-textarea[data-autosize] {

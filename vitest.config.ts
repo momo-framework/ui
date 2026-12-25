@@ -3,10 +3,15 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 import vue from '@vitejs/plugin-vue'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
+import type { BrowserCommand } from 'vitest/node'
 
 const storybook = fileURLToPath(new URL('./.storybook', import.meta.url))
 
 const screenshots = { comparatorName: 'pixelmatch', comparatorOptions: { threshold: 0.1, allowedMismatchedPixelRatio: 0.002 } } as const
+
+const forcedColors: BrowserCommand<[active: boolean]> = async ({ page }, active) => {
+  await page.emulateMedia({ forcedColors: active ? 'active' : 'none' })
+}
 
 export default defineConfig({
   plugins: [vue()],
@@ -61,11 +66,24 @@ export default defineConfig({
             provider: playwright(),
             instances: [{ browser: 'chromium', viewport: { width: 800, height: 1200 } }],
             expect: { toMatchScreenshot: screenshots },
-            commands: {
-              forcedColors: async ({ page }, active: boolean) => {
-                await page.emulateMedia({ forcedColors: active ? 'active' : 'none' })
-              },
-            },
+            commands: { forcedColors },
+          },
+        },
+      },
+      {
+        extends: true,
+        resolve: { alias: [{ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' }] },
+        test: {
+          name: 'system-bars',
+          include: ['test/visual/{panel-scroll,scroll-bars}.visual.ts'],
+          setupFiles: ['test/visual/setup.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } }),
+            screenshotFailures: false,
+            instances: [{ browser: 'chromium', viewport: { width: 800, height: 1200 } }],
+            commands: { forcedColors },
           },
         },
       },
@@ -74,7 +92,7 @@ export default defineConfig({
         resolve: { alias: [{ find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' }] },
         test: {
           name: 'engines',
-          include: ['test/visual/{cold,floating,layers,popup-leave,scroll-bars,table,theme-scope,vitals}.visual.ts'],
+          include: ['test/visual/{cold,floating,layers,panel-scroll,popup-leave,scroll-bars,table,theme-scope,vitals}.visual.ts'],
           setupFiles: ['test/visual/setup.ts'],
           browser: {
             enabled: true,
