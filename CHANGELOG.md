@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 ## [0.22.3] - 2026-12-25
 
 ### Fixed
@@ -13,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The sidebar and the aside of `AppShell`, a `Panel` that fills a `Container` and a `Panel` in the aside draw the bar of the kit over their content, as `ScrollArea` does. Before, the native bar took room and the content moved when a list grew.
 - `Textarea` keeps the width of its text when its bar appears: the bar stands in the padding of the field.
 
+=======
+>>>>>>> origin/main
 ## [0.22.2] - 2026-12-23
 
 ### Changed
