@@ -11,9 +11,11 @@ import { useShellReveal } from '../state/shell-reveal.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
 import * as ICON from '../icons/glyphs.ts'
+import AsideRoom from './AsideRoom.vue'
 import Icon from './Icon.vue'
 import NavList from './NavList.vue'
 import OverlayTransition from './OverlayTransition.vue'
+import ScrollBars from './ScrollBars.vue'
 import type { NavGroup, NavItem } from './NavList.vue'
 
 const props = withDefaults(defineProps<{
@@ -143,6 +145,7 @@ const navLabel = computed(() => t('navigation'))
             <NavList v-for="(group, index) in groups" :key="group.title ?? index" :title="group.title" :items="group.items" :unstyled="unstyled" />
           </slot>
         </slot>
+        <ScrollBars v-if="!part.unstyled.value" />
       </nav>
       <div v-if="$slots.footer || (collapsible && docked)" v-bind="part('footer')">
         <slot name="footer" :collapsed="narrow" />
@@ -197,7 +200,8 @@ const navLabel = computed(() => t('navigation'))
 
     <OverlayTransition kind="aside">
       <aside v-if="$slots.aside" v-bind="part('aside')">
-        <slot name="aside" />
+        <AsideRoom><slot name="aside" /></AsideRoom>
+        <ScrollBars v-if="!part.unstyled.value" />
       </aside>
     </OverlayTransition>
 

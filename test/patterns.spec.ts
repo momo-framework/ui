@@ -178,7 +178,7 @@ describe('textarea that grows', () => {
     resize()
     await tick()
     expect(area.style.height).toBe('1px')
-    Object.defineProperty(area, 'clientWidth', { configurable: true, value: 300 })
+    Object.defineProperty(area, 'offsetWidth', { configurable: true, value: 300 })
     resize()
     await tick()
     expect(area.style.height).not.toBe('1px')

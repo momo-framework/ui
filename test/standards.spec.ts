@@ -137,14 +137,15 @@ describe('locales', () => {
 })
 
 const NATIVE_SCROLL: Record<string, string> = {
-  'components/textarea.css': 'a textarea holds no child for the bar',
+  'components/textarea.css': 'a textarea holds no child for the bar: a thin one stands in the padding and moves no text',
   'components/tabs.css': 'the bar is hidden, the tabs scroll to the chosen one',
   'components/carousel.css': 'the bar is hidden, the buttons and dots move the slides',
-  'components/app-shell.css': 'the body of a panel given to the aside slot, the shell does not draw it',
 }
 
 const HOSTS: Record<string, string[]> = {
   'components/scroll-area.css': ['ScrollArea.vue'],
+  'components/app-shell.css': ['AppShell.vue', 'Panel.vue'],
+  'components/container.css': ['Panel.vue'],
   'components/dialog.css': ['Dialog.vue'],
   'components/select.css': ['Select.vue', 'Combobox.vue', 'Menu.vue'],
   'components/command-palette.css': ['CommandPalette.vue'],
@@ -154,9 +155,21 @@ const HOSTS: Record<string, string[]> = {
 
 describe('scrolling places of the kit', () => {
   it('draw the bar over the content, or say why the native one stays', () => {
-    const scrolling = sheets.filter(sheet => /overflow(-[a-z]+)?:\s*(auto|scroll)/.test(sheet.css)).map(sheet => sheet.file).sort()
+    const scrolling = sheets.filter(sheet => /overflow(-[a-z]+)?:[^;}]*\b(auto|scroll)\b/.test(sheet.css)).map(sheet => sheet.file).sort()
     expect(scrolling).toEqual([...Object.keys(NATIVE_SCROLL), ...Object.keys(HOSTS)].sort())
     const bare = Object.values(HOSTS).flat().filter(file => !components.find(component => component.file === file)!.source.includes('<ScrollBars '))
     expect(bare).toEqual([])
+  })
+})
+
+const PRIMITIVES = ['AspectRatio', 'Container', 'Divider', 'Glyph', 'Grid', 'Heading', 'Icon', 'Kbd', 'Link', 'ScrollArea', 'ScrollBars', 'Skeleton', 'Spacer', 'Spinner', 'Split', 'Stack', 'Text', 'VisuallyHidden']
+
+describe('levels of the kit', () => {
+  it('a primitive is built of primitives only, never of a component above it', () => {
+    const above = PRIMITIVES.flatMap((name) => {
+      const { source } = components.find(component => component.file === `${name}.vue`)!
+      return [...source.matchAll(/from '\.{1,2}\/(?:components\/)?([\w/]+)\.vue'/g)].map(found => found[1]!).filter(used => !PRIMITIVES.includes(used)).map(used => `${name} uses ${used}`)
+    })
+    expect(above).toEqual([])
   })
 })

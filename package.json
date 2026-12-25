@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/ui",
-  "version": "0.22.2",
+  "version": "0.22.3",
   "description": "Vue components of Momo UI for web applications: styled by tokens or unstyled with pass-through",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
@@ -93,7 +93,7 @@
     "bench:ssr": "NODE_ENV=production node bench/ssr.mjs",
     "bench:browser": "NODE_ENV=production node bench/browser.mjs",
     "test": "vitest run --coverage --project unit --project storybook",
-    "visual": "vitest run --project visual && vitest run --project visual-stories",
+    "visual": "vitest run --project visual --project system-bars && vitest run --project visual-stories",
     "engines": "vitest run --project engines",
     "visual:update": "vitest run --project visual --project visual-stories --update",
     "prepack": "pnpm run build",

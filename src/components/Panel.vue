@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
+import { providePanelRoom, usePanelRoom } from '../state/panel-room.ts'
+import ScrollBars from './ScrollBars.vue'
 
 const props = withDefaults(defineProps<{
   title?: string
@@ -21,6 +24,9 @@ defineSlots<{
 }>()
 
 const part = usePart('panel', props)
+const room = usePanelRoom()
+const scrolls = computed(() => !part.unstyled.value && (room.value === 'aside' || (room.value === 'fill' && props.fill)))
+providePanelRoom(() => (room.value === 'fill' ? 'fill' : null))
 </script>
 
 <template>
@@ -37,7 +43,7 @@ const part = usePart('panel', props)
       <footer v-if="$slots.footer" v-bind="part('footer')"><slot name="footer" /></footer>
     </div>
     <template v-else>
-      <div v-bind="part('body')"><slot /></div>
+      <div v-bind="part('body')"><slot /><ScrollBars v-if="scrolls" /></div>
       <footer v-if="$slots.footer" v-bind="part('footer')"><slot name="footer" /></footer>
     </template>
   </component>

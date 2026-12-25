@@ -32,15 +32,25 @@ const slots = defineSlots<{ action?: () => unknown }>()
 const grouped = computed(() => !!slots.action)
 const own = computed(() => (grouped.value ? { ...attrs, class: undefined, style: undefined } : attrs))
 
+function giveRoomToBar(el: HTMLTextAreaElement) {
+  const { borderInlineStartWidth, borderInlineEndWidth } = getComputedStyle(el)
+  const borders = (Number.parseFloat(borderInlineStartWidth) || 0) + (Number.parseFloat(borderInlineEndWidth) || 0)
+  el.style.setProperty('--_bar', `${Math.max(0, Math.round(el.offsetWidth - el.clientWidth - borders))}px`)
+}
+
 async function fit() {
   await nextTick()
   const el = area.value
-  if (!props.autosize || !el) {
+  if (!el) {
     return
   }
-  const line = Number.parseFloat(getComputedStyle(el).lineHeight) || 20
-  el.style.height = 'auto'
-  el.style.height = `${Math.min(el.scrollHeight, line * props.maxRows + (el.offsetHeight - el.clientHeight))}px`
+  if (props.autosize) {
+    const line = Number.parseFloat(getComputedStyle(el).lineHeight) || 20
+    el.style.height = 'auto'
+    giveRoomToBar(el)
+    el.style.height = `${Math.min(el.scrollHeight, line * props.maxRows + (el.offsetHeight - el.clientHeight))}px`
+  }
+  giveRoomToBar(el)
 }
 
 let resized: ResizeObserver | undefined
@@ -48,17 +58,20 @@ let resized: ResizeObserver | undefined
 watch(model, fit)
 onMounted(() => {
   void fit()
-  const el = area.value as HTMLTextAreaElement
-  if (props.autosize) {
-    let width = el.clientWidth
-    resized = new ResizeObserver(() => {
-      if (el.clientWidth !== width) {
-        width = el.clientWidth
-        void fit()
-      }
-    })
-    resized.observe(el)
+  if (typeof ResizeObserver === 'undefined') {
+    return
   }
+  const el = area.value as HTMLTextAreaElement
+  let width = el.offsetWidth
+  resized = new ResizeObserver(() => {
+    if (el.offsetWidth === width) {
+      giveRoomToBar(el)
+      return
+    }
+    width = el.offsetWidth
+    void fit()
+  })
+  resized.observe(el, { box: 'border-box' })
 })
 onBeforeUnmount(() => resized?.disconnect())
 
