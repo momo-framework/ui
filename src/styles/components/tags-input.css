@@ -14,8 +14,10 @@
       border-color var(--m-motion-normal) var(--m-motion-easing),
       box-shadow var(--m-motion-normal) var(--m-motion-easing);
   }
-  .m-tags-input:hover:not([data-disabled]) {
-    border-color: var(--m-input-border-color-hover);
+  @media (hover: hover) {
+    .m-tags-input:hover:not([data-disabled]) {
+      border-color: var(--m-input-border-color-hover);
+    }
   }
   .m-tags-input:focus-within {
     border-color: var(--m-input-border-color-focus);

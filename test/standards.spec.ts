@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { parse } from 'postcss'
+import type { AtRule } from 'postcss'
 import { describe, expect, it } from 'vitest'
 import { sheets } from './sheets.ts'
 
@@ -27,6 +29,17 @@ const HAIRLINE = /^-?[0-2](\.\d+)?px$/
 const TIME = /(?<![\w.-])(?!0m?s\b)\d*\.?\d+m?s\b/
 
 describe('standards of the styles', () => {
+  it('shows a hover only where the pointer can hover', () => {
+    const stuck: string[] = []
+    sheets.forEach(({ file, css }) => parse(css).walkRules(/:hover/, (rule) => {
+      const parent = rule.parent
+      if (!rule.selector.includes('::-webkit-scrollbar') && !(parent?.type === 'atrule' && (parent as AtRule).params === '(hover: hover)')) {
+        stuck.push(`${file}: ${rule.selector}`)
+      }
+    }))
+    expect(stuck).toEqual([])
+  })
+
   it('keeps every rule inside a layer of the kit', () => {
     const loose = sheets.filter(sheet => !['index.css'].includes(sheet.file)).flatMap((sheet) => {
       const outside: string[] = []

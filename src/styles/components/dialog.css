@@ -54,6 +54,7 @@
     > [data-part='panel'] {
     height: 100dvh;
     max-height: none;
+    padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
     border-radius: 0;
     border-block: 0;
   }
@@ -98,9 +99,11 @@
     cursor: pointer;
     font-size: var(--m-control-icon-size-lg);
   }
-  .m-dialog [data-scope='dialog'][data-part='close']:hover {
-    background: var(--m-surface-hover);
-    color: var(--m-text-default);
+  @media (hover: hover) {
+    .m-dialog [data-scope='dialog'][data-part='close']:hover {
+      background: var(--m-surface-hover);
+      color: var(--m-text-default);
+    }
   }
   .m-dialog [data-scope='dialog'][data-part='close']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

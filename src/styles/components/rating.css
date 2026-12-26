@@ -42,7 +42,9 @@
   .m-rating[data-disabled] {
     opacity: 0.6;
   }
-  .m-rating:not([data-disabled], [data-readonly]) > [data-part='item']:hover {
-    transform: scale(1.1);
+  @media (hover: hover) {
+    .m-rating:not([data-disabled], [data-readonly]) > [data-part='item']:hover {
+      transform: scale(1.1);
+    }
   }
 }

@@ -25,8 +25,10 @@
     color: var(--m-text-default);
     cursor: pointer;
   }
-  .m-calendar :where([data-scope='calendar'])[data-part='nav']:hover:not(:disabled) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-calendar :where([data-scope='calendar'])[data-part='nav']:hover:not(:disabled) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-calendar :where([data-scope='calendar'])[data-part='nav']:disabled {
     color: var(--m-text-disabled);
@@ -64,8 +66,10 @@
     font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
-  .m-calendar :where([data-scope='calendar'])[data-part='day']:hover:not([data-unavailable]) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-calendar :where([data-scope='calendar'])[data-part='day']:hover:not([data-unavailable]) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-calendar :where([data-scope='calendar'])[data-part='day']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
@@ -96,8 +100,10 @@
     text-transform: inherit;
     cursor: pointer;
   }
-  .m-calendar :where([data-scope='calendar'])[data-part='title'] > button:hover {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-calendar :where([data-scope='calendar'])[data-part='title'] > button:hover {
+      background: var(--m-surface-hover);
+    }
   }
   .m-calendar :where([data-scope='calendar'])[data-part='title'] > button:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
@@ -121,8 +127,10 @@
     text-transform: capitalize;
     cursor: pointer;
   }
-  .m-calendar :where([data-scope='calendar'])[data-part='cell']:hover:not([data-unavailable]) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-calendar :where([data-scope='calendar'])[data-part='cell']:hover:not([data-unavailable]) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-calendar :where([data-scope='calendar'])[data-part='cell']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

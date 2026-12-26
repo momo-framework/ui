@@ -9,12 +9,11 @@
       margin: 0;
     }
 
-    html {
-      -webkit-text-size-adjust: none;
-      text-size-adjust: none;
+    :scope {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
       -webkit-tap-highlight-color: transparent;
       interpolate-size: allow-keywords;
-      hanging-punctuation: first last;
       scrollbar-color: var(--m-scrollbar-thumb) var(--m-scrollbar-track);
     }
 
@@ -33,12 +32,12 @@
     :is(h1, h2, h3, h4, h5, h6) {
       line-height: var(--m-font-leading-tight);
       text-wrap: balance;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
     :is(p, li, figcaption, blockquote, dd) {
       text-wrap: pretty;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
     :is(img, picture, video, canvas, svg, iframe, embed, object) {
@@ -70,6 +69,45 @@
       cursor: pointer;
     }
 
+    :where(a, button, input, select, textarea, summary, label, [role='button']) {
+      touch-action: manipulation;
+    }
+
+    :where(button, summary, [role='button']) {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    @supports (-webkit-touch-callout: none) {
+      :is(input, select, textarea) {
+        font-size: max(16px, 1em);
+      }
+    }
+
+    ::-webkit-search-decoration {
+      -webkit-appearance: none;
+    }
+
+    ::-webkit-date-and-time-value {
+      min-block-size: 1lh;
+      text-align: inherit;
+    }
+
+    ::-webkit-datetime-edit {
+      display: inline-flex;
+      padding-block: 0;
+    }
+
+    ::-webkit-inner-spin-button,
+    ::-webkit-outer-spin-button {
+      block-size: auto;
+    }
+
+    :-moz-ui-invalid {
+      box-shadow: none;
+    }
+
     :disabled {
       cursor: not-allowed;
     }
@@ -82,6 +120,10 @@
       color: var(--m-primary-text);
       text-decoration-skip-ink: auto;
       text-underline-offset: 0.2em;
+    }
+
+    a:where(:not([data-scope])):active {
+      opacity: 0.6;
     }
 
     table {
@@ -99,6 +141,7 @@
     }
 
     abbr[title] {
+      -webkit-text-decoration: underline dotted;
       text-decoration: underline dotted;
       cursor: help;
     }
@@ -137,13 +180,8 @@
       isolation: isolate;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      html:focus-within {
-        scroll-behavior: smooth;
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
+      :scope,
       *,
       *::before,
       *::after {

@@ -92,9 +92,11 @@
     opacity: 0.7;
     cursor: pointer;
   }
-  .m-select :where([data-scope='select'])[data-part='unpick']:hover {
-    background: color-mix(in oklab, currentColor 12%, transparent);
-    opacity: 1;
+  @media (hover: hover) {
+    .m-select :where([data-scope='select'])[data-part='unpick']:hover {
+      background: color-mix(in oklab, currentColor 12%, transparent);
+      opacity: 1;
+    }
   }
   .m-select :where([data-scope='select'])[data-part='value'] {
     flex: 1;
@@ -127,12 +129,14 @@
     color: var(--m-text-subtle);
     cursor: pointer;
   }
-  .m-select > [data-part='clear']:hover {
-    color: var(--m-text-default);
-    background: var(--m-surface-hover);
-  }
-  .m-select > [data-part='trigger']:hover:not(:disabled) {
-    border-color: var(--m-input-border-color-hover);
+  @media (hover: hover) {
+    .m-select > [data-part='clear']:hover {
+      color: var(--m-text-default);
+      background: var(--m-surface-hover);
+    }
+    .m-select > [data-part='trigger']:hover:not(:disabled) {
+      border-color: var(--m-input-border-color-hover);
+    }
   }
   .m-select > [data-part='trigger']:focus-visible,
   .m-select[data-open] > [data-part='trigger'] {

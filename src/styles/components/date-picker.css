@@ -22,10 +22,12 @@
     padding-inline-start: var(--m-control-padding-x-lg);
     font-size: var(--m-control-font-size-lg);
   }
-  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input):hover:not(
-      [data-disabled]
-    ) {
-    border-color: var(--m-input-border-color-hover);
+  @media (hover: hover) {
+    :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input):hover:not(
+        [data-disabled]
+      ) {
+      border-color: var(--m-input-border-color-hover);
+    }
   }
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input):focus-within {
     border-color: var(--m-input-border-color-focus);
@@ -98,23 +100,25 @@
     color: var(--m-text-muted);
     cursor: pointer;
   }
-  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    :where(
-      [data-scope='date-picker'],
-      [data-scope='date-range-picker'],
-      [data-scope='time-picker'],
-      [data-scope='time-range-picker'],
-      [data-scope='duration-input']
-    )[data-part='trigger']:hover:not(:disabled),
-  :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
-    :where(
-      [data-scope='date-picker'],
-      [data-scope='date-range-picker'],
-      [data-scope='time-picker'],
-      [data-scope='time-range-picker'],
-      [data-scope='duration-input']
-    )[data-part='clear']:hover {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+      :where(
+        [data-scope='date-picker'],
+        [data-scope='date-range-picker'],
+        [data-scope='time-picker'],
+        [data-scope='time-range-picker'],
+        [data-scope='duration-input']
+      )[data-part='trigger']:hover:not(:disabled),
+    :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
+      :where(
+        [data-scope='date-picker'],
+        [data-scope='date-range-picker'],
+        [data-scope='time-picker'],
+        [data-scope='time-range-picker'],
+        [data-scope='duration-input']
+      )[data-part='clear']:hover {
+      background: var(--m-surface-hover);
+    }
   }
   :is(.m-date-picker, .m-date-range-picker, .m-time-picker, .m-time-range-picker, .m-duration-input)
     :where(

@@ -33,8 +33,10 @@
     scale: 0 1;
     transition: scale var(--m-motion-normal) var(--m-motion-enter);
   }
-  .m-tabs [data-scope='tabs'][data-part='tab']:hover:not(:disabled) {
-    color: var(--m-text-default);
+  @media (hover: hover) {
+    .m-tabs [data-scope='tabs'][data-part='tab']:hover:not(:disabled) {
+      color: var(--m-text-default);
+    }
   }
   .m-tabs [data-scope='tabs'][data-part='tab'][data-selected] {
     color: var(--m-tabs-color-selected);

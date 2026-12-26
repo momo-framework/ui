@@ -12,20 +12,20 @@
   }
   .m-toast[data-placement='bottom-end'] {
     inset-inline-end: var(--m-space-lg);
-    inset-block-end: var(--m-space-lg);
+    inset-block-end: calc(var(--m-space-lg) + env(safe-area-inset-bottom, 0px));
   }
   .m-toast[data-placement='bottom-center'] {
     inset-inline: 0;
-    inset-block-end: var(--m-space-lg);
+    inset-block-end: calc(var(--m-space-lg) + env(safe-area-inset-bottom, 0px));
     margin-inline: auto;
   }
   .m-toast[data-placement='top-end'] {
     inset-inline-end: var(--m-space-lg);
-    inset-block-start: var(--m-space-lg);
+    inset-block-start: calc(var(--m-space-lg) + env(safe-area-inset-top, 0px));
   }
   .m-toast[data-placement='top-center'] {
     inset-inline: 0;
-    inset-block-start: var(--m-space-lg);
+    inset-block-start: calc(var(--m-space-lg) + env(safe-area-inset-top, 0px));
     margin-inline: auto;
   }
   .m-toast > [data-part='toast'] {

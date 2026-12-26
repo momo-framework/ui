@@ -31,11 +31,13 @@
     cursor: pointer;
   }
 
-  .m-pagination
-    :where([data-scope='pagination']):is([data-part='page'], [data-part='previous'], [data-part='next']):hover:not(
-      :disabled
-    ) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-pagination
+      :where([data-scope='pagination']):is([data-part='page'], [data-part='previous'], [data-part='next']):hover:not(
+        :disabled
+      ) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-pagination :where([data-scope='pagination'])[data-part='page'][data-current] {
     border-color: var(--m-border-default);

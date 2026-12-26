@@ -45,9 +45,14 @@
     margin-block-start: calc(var(--_far) - var(--m-scrollbar-size));
   }
   .m-scroll-bars:is([data-type='always'], [data-scrolling]) > [data-part='track'],
-  :hover > .m-scroll-bars[data-type='hover'] > [data-part='track'],
-  .m-scroll-bars > [data-part='track']:is([data-held], :hover) {
+  .m-scroll-bars > [data-part='track'][data-held] {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    :hover > .m-scroll-bars[data-type='hover'] > [data-part='track'],
+    .m-scroll-bars > [data-part='track']:hover {
+      opacity: 1;
+    }
   }
   .m-scroll-bars [data-part='thumb'] {
     display: block;
@@ -74,9 +79,15 @@
   .m-scroll-bars[data-mirrored] > [data-axis='block'] > [data-part='thumb'] {
     transform-origin: left;
   }
-  .m-scroll-bars > [data-part='track']:is([data-held], :hover) > [data-part='thumb'] {
+  .m-scroll-bars > [data-part='track'][data-held] > [data-part='thumb'] {
     background: var(--m-scrollbar-thumb-hover);
     scale: 1 1;
+  }
+  @media (hover: hover) {
+    .m-scroll-bars > [data-part='track']:hover > [data-part='thumb'] {
+      background: var(--m-scrollbar-thumb-hover);
+      scale: 1 1;
+    }
   }
   @media (forced-colors: active) {
     .m-scroll-bars {

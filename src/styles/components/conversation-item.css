@@ -16,8 +16,10 @@
     cursor: pointer;
     transition: background var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-conversation-item:hover {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-conversation-item:hover {
+      background: var(--m-surface-hover);
+    }
   }
   .m-conversation-item[data-active] {
     background: var(--m-surface-active);

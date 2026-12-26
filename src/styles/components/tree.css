@@ -33,8 +33,10 @@
     outline: none;
     transition: background-color var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-tree > [data-part='item']:hover {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-tree > [data-part='item']:hover {
+      background: var(--m-surface-hover);
+    }
   }
   .m-tree > [data-part='item']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

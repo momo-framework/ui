@@ -84,6 +84,30 @@
     height: 1em;
   }
 
+  :where([class^='m-'], [class*=' m-']),
+  :where([class^='m-'], [class*=' m-']) :where(a, button, input, select, textarea, summary, label, [role='button']) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where([class^='m-'], [class*=' m-']):where(a, button, input, select, textarea, summary, label, [role='button']),
+  :where([class^='m-'], [class*=' m-']) :where(a, button, input, select, textarea, summary, label, [role='button']) {
+    touch-action: manipulation;
+  }
+
+  :where([class^='m-'], [class*=' m-']):where(button, summary, [role='button']),
+  :where([class^='m-'], [class*=' m-']) :where(button, summary, [role='button']) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @supports (-webkit-touch-callout: none) {
+    :root :is([class^='m-'], [class*=' m-']) :is(input, select, textarea),
+    :root :is(input, select, textarea):is([class^='m-'], [class*=' m-']) {
+      font-size: max(16px, var(--_fs, 1em));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     :where([class^='m-'], [class*=' m-']),
     :where([class^='m-'], [class*=' m-']) * {
