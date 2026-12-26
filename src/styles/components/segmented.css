@@ -64,9 +64,11 @@
     flex: 1;
     min-width: 0;
   }
-  .m-segmented [data-scope='segmented'][data-part='item']:hover:not(:disabled, [data-checked]) {
-    background: var(--m-surface-hover);
-    color: var(--m-text-default);
+  @media (hover: hover) {
+    .m-segmented [data-scope='segmented'][data-part='item']:hover:not(:disabled, [data-checked]) {
+      background: var(--m-surface-hover);
+      color: var(--m-text-default);
+    }
   }
   .m-segmented [data-scope='segmented'][data-part='item'][data-checked] {
     background: var(--m-surface-base);

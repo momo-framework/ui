@@ -43,7 +43,9 @@
     color: var(--m-text-subtle);
     cursor: pointer;
   }
-  .m-alert > [data-part='close']:hover {
-    color: var(--m-text-default);
+  @media (hover: hover) {
+    .m-alert > [data-part='close']:hover {
+      color: var(--m-text-default);
+    }
   }
 }

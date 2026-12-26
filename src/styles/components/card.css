@@ -91,9 +91,11 @@
       box-shadow var(--m-motion-fast) var(--m-motion-easing),
       border-color var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-card[data-interactive]:hover {
-    border-color: var(--m-border-default);
-    box-shadow: var(--m-shadow-overlay);
+  @media (hover: hover) {
+    .m-card[data-interactive]:hover {
+      border-color: var(--m-border-default);
+      box-shadow: var(--m-shadow-overlay);
+    }
   }
   .m-card[data-linked] {
     position: relative;

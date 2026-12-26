@@ -6,7 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-<<<<<<< HEAD
+## [0.22.4] - 2026-12-26
+
+### Fixed
+
+- The rules of the reset for the root element work. They stood on `html` inside `@scope (:root)`, which looks for `html` inside the root and finds nothing. Phones no longer paint a blue box over a pressed link, text keeps its size when a phone is turned, and the bar of the page has the colors of the theme.
+- `prefers-reduced-motion: reduce` also stops smooth scrolling set on the root element.
+- An iPhone no longer zooms the page when a field takes the focus: on iOS the text of every field is at least 16 pixels.
+- A hover no longer stays on a control after a tap. Every `:hover` of the kit stands inside `@media (hover: hover)`, and a test keeps it there.
+- A long press on a button no longer selects its label in Safari, and a double tap on a control no longer zooms the page.
+- Native date and time fields keep their height when empty in Safari, the search field has no inner indent there, and Firefox adds no red shadow to an invalid field.
+- Toasts, a dialog at the side and the floating sidebar of `AppShell` keep clear of the notch and of the home indicator on a page with `viewport-fit=cover`.
+- A long word in a heading, a paragraph or a list item no longer makes a grid or flex column wider than the screen.
+
+### Removed
+
+- `hanging-punctuation` and `text-size-adjust: none` of the reset. They never took effect. The first would cut an opening quote at the edge of a field in Safari, the second is now `100%`.
+
+### Added
+
+- A pressed link outside the components fades to 0.6. An application changes it with `a:active` in its own styles.
+
 ## [0.22.3] - 2026-12-25
 
 ### Fixed
@@ -14,8 +34,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The sidebar and the aside of `AppShell`, a `Panel` that fills a `Container` and a `Panel` in the aside draw the bar of the kit over their content, as `ScrollArea` does. Before, the native bar took room and the content moved when a list grew.
 - `Textarea` keeps the width of its text when its bar appears: the bar stands in the padding of the field.
 
-=======
->>>>>>> origin/main
 ## [0.22.2] - 2026-12-23
 
 ### Changed

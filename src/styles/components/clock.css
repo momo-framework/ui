@@ -30,8 +30,10 @@
       background var(--m-motion-fast) var(--m-motion-easing),
       color var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-clock :where([data-scope='clock'])[data-part='segment']:hover:not([data-active]) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-clock :where([data-scope='clock'])[data-part='segment']:hover:not([data-active]) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-clock :where([data-scope='clock'])[data-part='segment']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
@@ -66,8 +68,10 @@
   .m-clock :where([data-scope='clock'])[data-part='period'] + [data-part='period'] {
     border-block-start: var(--m-border-width) solid var(--m-border-default);
   }
-  .m-clock :where([data-scope='clock'])[data-part='period']:hover:not([data-active]) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-clock :where([data-scope='clock'])[data-part='period']:hover:not([data-active]) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-clock :where([data-scope='clock'])[data-part='period']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

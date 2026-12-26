@@ -50,8 +50,10 @@
     scale: 0.9;
   }
 
-  .m-checkbox:hover:not([data-disabled]) > [data-part='box'] {
-    box-shadow: var(--m-checkbox-hover-shadow);
+  @media (hover: hover) {
+    .m-checkbox:hover:not([data-disabled]) > [data-part='box'] {
+      box-shadow: var(--m-checkbox-hover-shadow);
+    }
   }
   .m-checkbox:is([data-checked], [data-indeterminate]) > [data-part='box'] {
     background: var(--m-primary-solid);

@@ -39,9 +39,11 @@
     border-start-end-radius: inherit;
     border-end-end-radius: inherit;
   }
-  .m-number-input > :is([data-part='decrement'], [data-part='increment']):hover:not(:disabled) {
-    background: var(--m-surface-hover);
-    color: var(--m-text-default);
+  @media (hover: hover) {
+    .m-number-input > :is([data-part='decrement'], [data-part='increment']):hover:not(:disabled) {
+      background: var(--m-surface-hover);
+      color: var(--m-text-default);
+    }
   }
   .m-number-input > :is([data-part='decrement'], [data-part='increment']):disabled {
     color: var(--m-text-disabled);

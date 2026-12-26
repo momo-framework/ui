@@ -66,9 +66,11 @@
     white-space: nowrap;
   }
 
-  .m-input:hover:not([data-disabled]),
-  .m-textarea:hover:not([data-disabled]) {
-    border-color: var(--m-input-border-color-hover);
+  @media (hover: hover) {
+    .m-input:hover:not([data-disabled]),
+    .m-textarea:hover:not([data-disabled]) {
+      border-color: var(--m-input-border-color-hover);
+    }
   }
   .m-input:focus-within,
   .m-textarea:focus {

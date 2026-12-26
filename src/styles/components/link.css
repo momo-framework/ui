@@ -15,9 +15,13 @@
   .m-link[data-tone='negative'] {
     color: var(--m-negative-text);
   }
-  .m-link[data-underline='always'],
-  .m-link[data-underline='hover']:hover {
+  .m-link[data-underline='always'] {
     text-decoration-line: underline;
+  }
+  @media (hover: hover) {
+    .m-link[data-underline='hover']:hover {
+      text-decoration-line: underline;
+    }
   }
   .m-link:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

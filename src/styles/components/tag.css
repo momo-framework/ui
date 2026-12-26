@@ -56,9 +56,11 @@
     opacity: 0.7;
     cursor: pointer;
   }
-  .m-tag > [data-part='remove']:hover:not(:disabled) {
-    background: color-mix(in oklab, currentColor 12%, transparent);
-    opacity: 1;
+  @media (hover: hover) {
+    .m-tag > [data-part='remove']:hover:not(:disabled) {
+      background: color-mix(in oklab, currentColor 12%, transparent);
+      opacity: 1;
+    }
   }
   .m-tag > [data-part='remove']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

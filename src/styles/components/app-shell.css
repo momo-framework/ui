@@ -95,6 +95,8 @@
     z-index: var(--m-layer-modal);
     width: min(var(--_side), 85vw);
     height: auto;
+    padding-block: calc(var(--m-space-sm) + env(safe-area-inset-top, 0px))
+      calc(var(--m-space-sm) + env(safe-area-inset-bottom, 0px));
     border-inline-end: 0;
     box-shadow: var(--m-overlay-shadow);
     translate: 0 0;
@@ -172,9 +174,11 @@
     width: var(--m-shell-handle-length);
     height: var(--m-shell-handle);
   }
-  .m-app-shell > [data-part='edge']:hover > [data-part='handle'] {
-    opacity: 1;
-    scale: 1.4;
+  @media (hover: hover) {
+    .m-app-shell > [data-part='edge']:hover > [data-part='handle'] {
+      opacity: 1;
+      scale: 1.4;
+    }
   }
 
   .m-app-shell > [data-part='backdrop'] {
@@ -287,9 +291,11 @@
     align-self: flex-start;
     rotate: 180deg;
   }
-  .m-app-shell [data-scope='app-shell']:is([data-part='collapse'], [data-part='toggle']):hover {
-    background: var(--m-surface-hover);
-    color: var(--m-text-default);
+  @media (hover: hover) {
+    .m-app-shell [data-scope='app-shell']:is([data-part='collapse'], [data-part='toggle']):hover {
+      background: var(--m-surface-hover);
+      color: var(--m-text-default);
+    }
   }
   .m-app-shell [data-scope='app-shell']:is([data-part='collapse'], [data-part='toggle']):focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

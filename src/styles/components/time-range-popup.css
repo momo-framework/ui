@@ -26,8 +26,10 @@
       background var(--m-motion-fast) var(--m-motion-easing),
       border-color var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tab']:hover:not([data-active]) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tab']:hover:not([data-active]) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-time-range-popup :where([data-scope='time-range-picker'])[data-part='tab']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

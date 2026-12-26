@@ -46,8 +46,10 @@
     text-align: start;
     cursor: pointer;
   }
-  .m-stepper [data-scope='stepper'][data-part='trigger']:hover:not(:disabled) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-stepper [data-scope='stepper'][data-part='trigger']:hover:not(:disabled) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-stepper [data-scope='stepper'][data-part='trigger']:disabled {
     cursor: default;

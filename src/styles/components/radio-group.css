@@ -68,8 +68,10 @@
     scale: 1;
   }
 
-  .m-radio-group > [data-part='item']:hover:not([data-disabled]) > [data-part='control'] {
-    box-shadow: var(--m-checkbox-hover-shadow);
+  @media (hover: hover) {
+    .m-radio-group > [data-part='item']:hover:not([data-disabled]) > [data-part='control'] {
+      box-shadow: var(--m-checkbox-hover-shadow);
+    }
   }
   .m-radio-group > [data-part='item'][data-checked] > [data-part='control'] {
     border-color: var(--m-primary-solid);

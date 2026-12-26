@@ -28,8 +28,10 @@
       border-color var(--m-motion-normal) var(--m-motion-easing),
       box-shadow var(--m-motion-normal) var(--m-motion-easing);
   }
-  .m-pin-input > [data-part='cell']:hover:not(:disabled) {
-    border-color: var(--m-input-border-color-hover);
+  @media (hover: hover) {
+    .m-pin-input > [data-part='cell']:hover:not(:disabled) {
+      border-color: var(--m-input-border-color-hover);
+    }
   }
   .m-pin-input > [data-part='cell']:focus {
     border-color: var(--m-input-border-color-focus);

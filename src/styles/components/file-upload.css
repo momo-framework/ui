@@ -22,10 +22,15 @@
       border-color var(--m-motion-normal) var(--m-motion-easing),
       background-color var(--m-motion-normal) var(--m-motion-easing);
   }
-  .m-file-upload > [data-part='zone']:hover,
   .m-file-upload > [data-part='zone'][data-over] {
     border-color: var(--m-primary-solid);
     background: var(--m-primary-subtle);
+  }
+  @media (hover: hover) {
+    .m-file-upload > [data-part='zone']:hover {
+      border-color: var(--m-primary-solid);
+      background: var(--m-primary-subtle);
+    }
   }
   .m-file-upload > [data-part='zone']:has(input:focus-visible) {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
@@ -95,9 +100,11 @@
     color: var(--m-text-muted);
     cursor: pointer;
   }
-  .m-file-upload :where([data-scope='file-upload'])[data-part='remove']:hover:not(:disabled) {
-    background: var(--m-surface-hover);
-    color: var(--m-text-default);
+  @media (hover: hover) {
+    .m-file-upload :where([data-scope='file-upload'])[data-part='remove']:hover:not(:disabled) {
+      background: var(--m-surface-hover);
+      color: var(--m-text-default);
+    }
   }
   .m-file-upload :where([data-scope='file-upload'])[data-part='remove']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);

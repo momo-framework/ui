@@ -20,8 +20,10 @@
     cursor: pointer;
     transition: background-color var(--m-motion-fast) var(--m-motion-easing);
   }
-  .m-collapsible > [data-part='heading'] > [data-part='trigger']:hover:not(:disabled) {
-    background: var(--m-surface-hover);
+  @media (hover: hover) {
+    .m-collapsible > [data-part='heading'] > [data-part='trigger']:hover:not(:disabled) {
+      background: var(--m-surface-hover);
+    }
   }
   .m-collapsible > [data-part='heading'] > [data-part='trigger']:focus-visible {
     outline: var(--m-focus-width) var(--m-focus-style) var(--m-focus-ring);
