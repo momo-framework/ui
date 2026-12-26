@@ -169,44 +169,16 @@ export function buildSkill(dir, { log = console.log } = {}) {
     fail(`${relative(root, strayNotes[0])}.md describes a component that src/catalog.ts does not list`)
   }
 
-  rmSync(target, { recursive: true, force: true })
-  mkdirSync(target, { recursive: true })
-
-  const componentRows = []
-  if (components.length) {
-    const { createChecker } = require('vue-component-meta')
-    const checker = createChecker(join(root, 'tsconfig.json'), { forceUseTs: true, printer: { newLine: 1 } })
-    mkdirSync(join(target, 'references', 'components'), { recursive: true })
-    for (const { name: component, file } of components) {
-      const note = file.replace(/\.vue$/, '.md')
-      const { text, summary } = readNote(note, relative(root, note))
-      writeFileSync(join(target, 'references', 'components', `${component}.md`), `# M${component}\n\n${text}\n\n## API\n\n${apiOf(checker.getComponentMeta(file), file)}`.trimEnd() + '\n')
-      componentRows.push([`[\`M${component}\`](references/components/${component}.md)`, summary])
-    }
-  }
-
+  const noted = components.map((component) => {
+    const note = component.file.replace(/\.vue$/, '.md')
+    return { ...component, ...readNote(note, relative(root, note)) }
+  })
   const functionsDir = join(source, 'functions')
   const documented = markdownIn(functionsDir)
-  const functionRows = []
   const entries = entriesOf(root, pkg)
-  if (entries.length) {
-    const exported = exportsOf(root, entries, require('typescript'))
-    const missing = [...exported.keys()].filter(fn => /^use[A-Z]/.test(fn) && !documented.includes(fn))
-    if (missing.length) {
-      fail(`skills/${name}/functions/${missing[0]}.md is missing`)
-    }
-    if (documented.length) {
-      mkdirSync(join(target, 'references', 'functions'), { recursive: true })
-    }
-    for (const fn of documented) {
-      if (!exported.has(fn)) {
-        fail(`skills/${name}/functions/${fn}.md describes ${fn}, which no entry of the package exports`)
-      }
-      const { text, summary } = readNote(join(functionsDir, `${fn}.md`), `skills/${name}/functions/${fn}.md`)
-      writeFileSync(join(target, 'references', 'functions', `${fn}.md`), [`# ${fn}`, '', text, '', '## Signature', '', '```ts', exported.get(fn), '```', ''].join('\n'))
-      functionRows.push([`[\`${fn}\`](references/functions/${fn}.md)`, summary])
-    }
-  }
+  const functions = entries.length ? documented.map(fn => ({ fn, ...readNote(join(functionsDir, `${fn}.md`), `skills/${name}/functions/${fn}.md`) })) : []
+  const componentRows = noted.map(({ name: component, summary }) => [`[\`M${component}\`](references/components/${component}.md)`, summary])
+  const functionRows = functions.map(({ fn, summary }) => [`[\`${fn}\`](references/functions/${fn}.md)`, summary])
 
   let skill = readFileSync(join(source, 'SKILL.md'), 'utf8')
   for (const [marker, rows, head] of [['{{components}}', componentRows, 'Component'], ['{{functions}}', functionRows, 'Function']]) {
@@ -217,19 +189,49 @@ export function buildSkill(dir, { log = console.log } = {}) {
   }
   const { data } = frontmatterOf(skill)
   skill = skill.replace(/^---\n([\s\S]*?)\n---\n/, (block, body) => (data.metadata ? block : `---\n${body}\nmetadata:\n  version: "${pkg.version}"\n---\n`))
+
+  rmSync(target, { recursive: true, force: true })
+  mkdirSync(target, { recursive: true })
+  writeFileSync(join(target, 'SKILL.md'), skill)
+  const lines = skill.split('\n').length
+  const wrong = [...checkSkill(target), ...(lines > MAX_LINES ? [`SKILL.md has ${lines} lines after the index tables, the limit is ${MAX_LINES}`] : [])]
+  if (wrong.length) {
+    fail(`dist/skills/${name}: ${wrong.join('; ')}`)
+  }
+
+  if (entries.length) {
+    const exported = exportsOf(root, entries, require('typescript'))
+    const missing = [...exported.keys()].filter(fn => /^use[A-Z]/.test(fn) && !documented.includes(fn))
+    if (missing.length) {
+      fail(`skills/${name}/functions/${missing[0]}.md is missing`)
+    }
+    if (functions.length) {
+      mkdirSync(join(target, 'references', 'functions'), { recursive: true })
+    }
+    for (const { fn, text } of functions) {
+      if (!exported.has(fn)) {
+        fail(`skills/${name}/functions/${fn}.md describes ${fn}, which no entry of the package exports`)
+      }
+      writeFileSync(join(target, 'references', 'functions', `${fn}.md`), [`# ${fn}`, '', text, '', '## Signature', '', '```ts', exported.get(fn), '```', ''].join('\n'))
+    }
+  }
+
+  if (noted.length) {
+    const { createChecker } = require('vue-component-meta')
+    const checker = createChecker(join(root, 'tsconfig.json'), { forceUseTs: true, printer: { newLine: 1 } })
+    mkdirSync(join(target, 'references', 'components'), { recursive: true })
+    for (const { name: component, file, text } of noted) {
+      writeFileSync(join(target, 'references', 'components', `${component}.md`), `# M${component}\n\n${text}\n\n## API\n\n${apiOf(checker.getComponentMeta(file), file)}`.trimEnd() + '\n')
+    }
+  }
+
   for (const extra of readdirSync(source).filter(entry => entry !== 'SKILL.md' && entry !== 'functions')) {
     cpSync(join(source, extra), join(target, extra), { recursive: true })
   }
-  writeFileSync(join(target, 'SKILL.md'), skill)
 
-  const problems = checkSkill(target)
-  const lines = skill.split('\n').length
-  if (lines > MAX_LINES) {
-    problems.push(`SKILL.md has ${lines} lines after the index tables, the limit is ${MAX_LINES}`)
-  }
-  problems.push(...linksOf(target).map(link => `broken link ${link}`))
-  if (problems.length) {
-    fail(`dist/skills/${name}: ${problems.join('; ')}`)
+  const broken = linksOf(target).map(link => `broken link ${link}`)
+  if (broken.length) {
+    fail(`dist/skills/${name}: ${broken.join('; ')}`)
   }
   log(`momo-ui-skills: ${components.length} components, ${functionRows.length} functions → dist/skills/${name}`)
   return { name, target, components: components.map(component => component.name), functions: documented }
