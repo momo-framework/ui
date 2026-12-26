@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.5] - 2026-12-26
+
+### Fixed
+
+- `Dialog` is never wider than the screen. Before, a wide row inside pushed the panel past the edge of a phone, and the close button and the footer were out of reach.
+
 ## [0.22.4] - 2026-12-26
 
 ### Fixed

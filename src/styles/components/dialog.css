@@ -4,6 +4,7 @@
     inset: 0;
     z-index: calc(var(--m-layer-modal) + var(--_order, 0));
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     padding: var(--m-space-lg);
   }
