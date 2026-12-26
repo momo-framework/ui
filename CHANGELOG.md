@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.6] - 2026-12-26
+
+### Fixed
+
+- The drawer of `AppShell` on a phone is as tall as the screen again. It shrank to its padding, and the links were cut off.
+
 ## [0.22.5] - 2026-12-26
 
 ### Fixed
