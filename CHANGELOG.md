@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.10] - 2026-12-27
+
+### Fixed
+
+- The zone of `FileUpload` shows its border in every preset. A preset with filled inputs has no border on them, and the zone had none either.
+- `FileUpload` is compact on a phone: the icon stands beside the text, not above it.
+
 ## [0.22.9] - 2026-12-27
 
 ### Fixed
