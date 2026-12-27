@@ -87,7 +87,7 @@ function opened(value: boolean): void {
       <button v-if="clearable && model !== null && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="model = null">
         <SystemGlyph name="clear" />
       </button>
-      <Popover :open="open" :title="t('choose_time')" @update:open="opened">
+      <Popover :open="open" sheet :title="t('choose_time')" @update:open="opened">
         <template #trigger="{ props: trigger }">
           <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_time')" :disabled="field.disabled.value">
             <Icon v-bind="part('icon')" :name="ICON.clock" />

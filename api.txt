@@ -606,6 +606,7 @@ component Popover
 component Popover event update:open: [value: boolean]
 component Popover prop open?: boolean | undefined
 component Popover prop placement?: Placement | undefined
+component Popover prop sheet?: boolean | undefined
 component Popover prop title?: string | undefined
 component Popover prop unstyled?: boolean | undefined
 component Popover prop width?: string | undefined

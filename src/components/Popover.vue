@@ -5,6 +5,7 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { useFloating } from '../composables/floating.ts'
 import type { Placement } from '../composables/floating.ts'
 import { focusable } from '../composables/focus.ts'
+import { useSheet } from '../composables/sheet.ts'
 import { useScopeAttrs } from '../state/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -14,6 +15,7 @@ const props = withDefaults(defineProps<{
   placement?: Placement
   title?: string
   width?: string
+  sheet?: boolean
   pt?: PassThrough<'root' | 'popup' | 'title' | 'body'>
   unstyled?: boolean
 }>(), { placement: 'bottom-start' })
@@ -31,6 +33,7 @@ const id = useId()
 const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
 const { style, placement: side } = useFloating(root, popup, open, () => ({ topLayer: !part.unstyled.value, placement: props.placement, offset: 6 }))
+const { keepTap } = useSheet(popup, () => props.sheet)
 
 function close(refocus = true) {
   open.value = false
@@ -39,7 +42,12 @@ function close(refocus = true) {
   }
 }
 
-useDismiss(open, () => [root.value, popup.value], reason => close(reason === 'escape'))
+useDismiss(open, () => [root.value, popup.value], (reason) => {
+  if (reason === 'outside') {
+    keepTap()
+  }
+  close(reason === 'escape')
+})
 
 watch(popup, (box) => {
   if (box) {
@@ -66,7 +74,7 @@ const mounted = useMounted()
           v-if="open"
           :id="id"
           ref="popup"
-          v-bind="{ ...themeAttrs, ...part('popup') }"
+          v-bind="{ ...themeAttrs, ...part('popup', { sheet }) }"
           :class="part.styled('m-popover-popup')"
           role="dialog"
           :aria-labelledby="title ? `${id}-title` : undefined"

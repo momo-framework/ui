@@ -116,7 +116,7 @@ function clear(): void {
       <button v-if="clearable && (from || to) && !field.disabled.value" v-bind="part('clear')" type="button" :aria-label="t('clear')" @click="clear">
         <SystemGlyph name="clear" />
       </button>
-      <Popover v-model:open="open" :title="t('choose_dates')" :unstyled="part.unstyled.value">
+      <Popover v-model:open="open" sheet :title="t('choose_dates')" :unstyled="part.unstyled.value">
         <template #trigger="{ props: trigger }">
           <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_dates')" :disabled="field.disabled.value">
             <Icon v-bind="part('icon')" :name="ICON.calendar" />

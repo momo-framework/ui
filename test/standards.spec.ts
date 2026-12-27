@@ -152,6 +152,7 @@ describe('locales', () => {
 const NATIVE_SCROLL: Record<string, string> = {
   'components/textarea.css': 'a textarea holds no child for the bar: a thin one stands in the padding and moves no text',
   'components/tabs.css': 'the bar is hidden, the tabs scroll to the chosen one',
+  'components/popover.css': 'only the sheet of a phone scrolls, and a phone draws its own bar over the content',
   'components/carousel.css': 'the bar is hidden, the buttons and dots move the slides',
 }
 
