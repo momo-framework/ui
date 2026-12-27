@@ -66,7 +66,7 @@ describe('Dialog', () => {
 
     const css = sheet('components/dialog.css')
     expect(css).toMatch(/\[data-part='header'\]\[data-scrolled\],\s*\.m-dialog:is\(\[data-position='end'\][^{]*\[data-part='header'\]\s*\{\s*border-block-end-color: var\(--m-border-subtle\)/)
-    expect(css).toMatch(/\[data-part='header'\] \{[^}]*padding: var\(--m-dialog-padding\) var\(--m-dialog-padding\) calc\(var\(--m-dialog-padding\) \/ 2\);[^}]*border-block-end: var\(--m-border-width\) solid transparent/)
+    expect(css).toMatch(/\[data-part='header'\] \{[^}]*padding: calc\(var\(--m-dialog-padding\) \* 0\.75\) var\(--m-dialog-padding\);[^}]*border-block-end: var\(--m-border-width\) solid transparent/)
     wrapper.unmount()
   })
 
