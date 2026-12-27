@@ -182,7 +182,8 @@ watch(choices, (_, before) => {
 
 function nameOfField(): string {
   const label = labelledBy.value ? document.getElementById(labelledBy.value) : trigger.value?.labels[0]
-  return label?.firstChild?.textContent?.trim() || t('select')
+  const texts = label ? [...label.childNodes].filter(node => node.nodeType !== Node.COMMENT_NODE).map(node => String(node.textContent).trim()) : []
+  return texts.find(Boolean) ?? t('select')
 }
 
 async function show() {
