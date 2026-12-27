@@ -28,13 +28,13 @@ afterEach(async () => {
 })
 
 describe('a date or time picker on a phone', () => {
-  it.each(Object.keys(pickers) as (keyof typeof pickers)[])('fits %s into the bottom of the screen', async (name) => {
+  it.each(Object.keys(pickers) as (keyof typeof pickers)[])('shows %s in the middle of the screen', async (name) => {
     for (const [width, height] of [[320, 568], [390, 700]] as const) {
       const wrapper = await show(name, width, height)
       const box = popup().getBoundingClientRect()
-      expect(box.left).toBe(0)
-      expect(Math.round(box.width)).toBe(width)
-      expect(Math.round(box.bottom)).toBe(height)
+      expect(box.left).toBeGreaterThan(0)
+      expect(Math.abs(box.left + box.right - width)).toBeLessThanOrEqual(1)
+      expect(Math.abs(box.top + box.bottom - height)).toBeLessThanOrEqual(1)
       expect(box.top).toBeGreaterThanOrEqual(0)
       expect(popup().scrollHeight).toBeLessThanOrEqual(popup().clientHeight)
       expect(popup().scrollWidth).toBeLessThanOrEqual(popup().clientWidth)
@@ -46,7 +46,7 @@ describe('a date or time picker on a phone', () => {
     const wrapper = await show('TimeRangePicker', 700, 340)
     const box = popup().getBoundingClientRect()
     expect(box.top).toBeGreaterThanOrEqual(0)
-    expect(Math.round(box.bottom)).toBe(340)
+    expect(Math.round(box.bottom)).toBeLessThanOrEqual(340)
     wrapper.unmount()
   })
 
@@ -55,11 +55,12 @@ describe('a date or time picker on a phone', () => {
     vi.spyOn(window, 'visualViewport', 'get').mockReturnValue(view as unknown as VisualViewport)
     const wrapper = await show('TimeRangePicker', 390, 700)
     const box = popup().getBoundingClientRect()
-    expect(Math.round(box.bottom)).toBe(400)
+    expect(Math.round(box.bottom)).toBeLessThanOrEqual(400)
     expect(box.top).toBeGreaterThanOrEqual(0)
     view.height = 700
     view.dispatchEvent(new Event('resize'))
-    expect(Math.round(popup().getBoundingClientRect().bottom)).toBe(700)
+    const freed = popup().getBoundingClientRect()
+    expect(Math.abs(freed.top + freed.bottom - 700)).toBeLessThanOrEqual(1)
     wrapper.unmount()
     vi.restoreAllMocks()
   })

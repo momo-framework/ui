@@ -32,24 +32,20 @@
   }
 
   @media (max-width: 40rem), (max-height: 30rem) {
-    .m-popover-popup[data-sheet] {
+    :is(.m-popover-popup, .m-select-popup)[data-sheet] {
       --_sheet: 1;
       position: fixed !important;
-      inset: auto 0 var(--_sheet-lift, 0px) !important;
+      inset: var(--_sheet-top, 0px) 0 var(--_sheet-lift, 0px) !important;
       position-area: none !important;
-      inline-size: 100% !important;
-      max-inline-size: none;
-      max-block-size: var(--_sheet-room, 100dvh);
-      margin: 0 !important;
-      padding-block-end: calc(var(--m-space-lg) + env(safe-area-inset-bottom, 0px));
-      border-inline: 0;
-      border-block-end: 0;
-      border-end-start-radius: 0;
-      border-end-end-radius: 0;
+      inline-size: var(--_sheet-size, fit-content) !important;
+      max-inline-size: calc(100% - 2 * var(--m-space-sm));
+      block-size: fit-content;
+      max-block-size: calc(var(--_sheet-room, 100dvh) - 2 * var(--m-space-sm));
+      margin: auto !important;
       overflow-y: auto;
       overscroll-behavior: contain;
     }
-    .m-popover-popup[data-sheet]::backdrop {
+    :is(.m-popover-popup, .m-select-popup)[data-sheet]::backdrop {
       background: var(--m-backdrop);
     }
     .m-popover-popup[data-sheet] > [data-part='body'] {

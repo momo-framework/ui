@@ -26,6 +26,24 @@ const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"
 const activeId = (trigger: HTMLElement) => trigger.getAttribute('aria-activedescendant')
 
 describe('Select', () => {
+  it('leaves the search box alone on a touch screen until it is tapped or a key is pressed', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: query === '(pointer: coarse)' }) as MediaQueryList)
+    const wrapper = open({ searchable: true })
+    const trigger = wrapper.find('button')
+    trigger.element.focus()
+    await trigger.trigger('click')
+    await tick()
+    const search = document.querySelector<HTMLInputElement>('input[type="search"]')
+    expect(document.activeElement).toBe(trigger.element)
+    expect(activeId(trigger.element)).toBe(options()[0]?.id)
+    await trigger.trigger('keydown', { key: 'l' })
+    await tick()
+    expect(document.activeElement).toBe(search)
+    expect(activeId(trigger.element)).toBeNull()
+    wrapper.unmount()
+    vi.restoreAllMocks()
+  })
+
   it('opens with the keyboard, skips disabled options and picks with Enter', async () => {
     const wrapper = open()
     const trigger = wrapper.find('button')

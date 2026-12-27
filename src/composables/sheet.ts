@@ -2,12 +2,23 @@ import { watch } from 'vue'
 import type { Ref } from 'vue'
 import { onDispose } from './dispose.ts'
 
+const PHONE = '(max-width: 40rem), (max-height: 30rem)'
+
+export function onPhone(): boolean {
+  return matchMedia(PHONE).matches
+}
+
+export function onTouch(): boolean {
+  return matchMedia('(pointer: coarse)').matches
+}
+
 export function useSheet(popup: Ref<HTMLElement | undefined>, enabled: () => boolean) {
   let stop = () => {}
 
   const fit = (el: HTMLElement, view: VisualViewport) => {
     const zoomed = view.scale > 1
     const covered = zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - view.height - view.offsetTop))
+    el.style.setProperty('--_sheet-top', `${zoomed ? 0 : Math.round(view.offsetTop)}px`)
     el.style.setProperty('--_sheet-lift', `${covered}px`)
     el.style.setProperty('--_sheet-room', zoomed ? '100dvh' : `${Math.round(view.height)}px`)
   }

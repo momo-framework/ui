@@ -9,6 +9,7 @@ import type { OptionOf, OptionValue, SelectOption, ValueOf } from '../lib/option
 import { useDismiss } from '../composables/dismiss.ts'
 import { inheritFieldSize, useField } from '../state/field.ts'
 import { useFloating } from '../composables/floating.ts'
+import { onPhone, onTouch, useSheet } from '../composables/sheet.ts'
 import { useDefaults } from '../state/defaults.ts'
 import { composing } from '../lib/keys.ts'
 import { inlineStep } from '../composables/direction.ts'
@@ -44,7 +45,7 @@ const props = withDefaults(defineProps<({
   required?: boolean
   ariaLabel?: string
   ariaLabelledby?: string
-  pt?: PassThrough<'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty' | 'footer' | 'spacer'>
+  pt?: PassThrough<'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'header' | 'title' | 'close' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty' | 'footer' | 'spacer'>
   popupWidth?: string
   virtual?: boolean
   filtering?: 'local' | 'server'
@@ -79,13 +80,21 @@ const open = defineModel<boolean>('open', { default: false })
 const query = ref('')
 const active = ref(-1)
 const keyed = ref(false)
+const searching = ref(false)
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const popup = ref<HTMLElement>()
 const search = ref<HTMLInputElement>()
 
 const { style, placement: side } = useFloating(trigger, popup, open, () => ({ topLayer: !part.unstyled.value, placement: 'bottom-start', matchWidth: true, width: props.popupWidth }))
-useDismiss(open, () => [root.value, popup.value], reason => close(reason === 'escape'))
+const title = ref<string>()
+const { keepTap } = useSheet(popup, () => title.value !== undefined)
+useDismiss(open, () => [root.value, popup.value], (reason) => {
+  if (reason === 'outside') {
+    keepTap()
+  }
+  close(reason === 'escape')
+})
 
 const chipped = computed(() => Boolean(props.multiple && props.chips))
 const given = computed(() => readOptions<T, Row>(props.options, props.valueKey, props.labelKey))
@@ -171,13 +180,19 @@ watch(choices, (_, before) => {
   }
 })
 
+function nameOfField(): string {
+  const label = labelledBy.value ? document.getElementById(labelledBy.value) : trigger.value?.labels[0]
+  return label?.firstChild?.textContent?.trim() || t('select')
+}
+
 async function show() {
+  title.value = onPhone() ? props.ariaLabel ?? nameOfField() : undefined
   open.value = true
   query.value = ''
   const first = visible.value.findIndex(o => !o.disabled && picked.value.has(o.value))
   active.value = first >= 0 ? first : visible.value.findIndex(o => !o.disabled)
   await nextTick()
-  if (props.searchable) {
+  if (props.searchable && !onTouch()) {
     search.value?.focus()
   }
   scrollToActive()
@@ -185,6 +200,7 @@ async function show() {
 
 function close(refocus = true) {
   open.value = false
+  searching.value = false
   if (refocus) {
     trigger.value?.focus({ preventScroll: true })
   }
@@ -322,7 +338,7 @@ function onKey(event: KeyboardEvent) {
       break
     case 'Enter':
     case ' ':
-      if (event.key === ' ' && props.searchable && open.value) {
+      if (event.key === ' ' && searching.value) {
         return
       }
       event.preventDefault()
@@ -339,8 +355,14 @@ function onKey(event: KeyboardEvent) {
       }
       break
     default:
-      if (!props.searchable && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) {
+        break
+      }
+      if (!props.searchable) {
         typeahead(event.key)
+      }
+      else if (open.value && !searching.value) {
+        search.value?.focus()
       }
   }
 }
@@ -373,7 +395,7 @@ const mounted = useMounted()
       aria-haspopup="listbox"
       :aria-expanded="open"
       :aria-controls="open ? listId : undefined"
-      :aria-activedescendant="open && !searchable && active >= 0 ? optionId(active) : undefined"
+      :aria-activedescendant="open && !searching && active >= 0 ? optionId(active) : undefined"
       :aria-invalid="field.invalid.value ? 'true' : undefined"
       :aria-required="field.required.value ? 'true' : undefined"
       :aria-label="ariaLabel"
@@ -414,7 +436,13 @@ const mounted = useMounted()
     </template>
     <Teleport to="body" :disabled="!mounted">
       <OverlayTransition kind="select" :placement="side">
-        <div v-if="open" ref="popup" v-bind="{ ...themeAttrs, ...part('popup', { multiple }) }" :class="part.styled('m-select-popup')" :style="style">
+        <div v-if="open" ref="popup" v-bind="{ ...themeAttrs, ...part('popup', { multiple, sheet: title !== undefined }) }" :class="part.styled('m-select-popup')" :style="style">
+          <div v-if="title !== undefined" v-bind="part('header')">
+            <span v-bind="part('title')" aria-hidden="true">{{ title }}</span>
+            <button v-bind="part('close')" type="button" :aria-label="t('close')" @click="close()">
+              <SystemGlyph name="close" />
+            </button>
+          </div>
           <input
             v-if="searchable"
             ref="search"
@@ -428,6 +456,8 @@ const mounted = useMounted()
             :aria-activedescendant="active >= 0 ? optionId(active) : undefined"
             :placeholder="t('search')"
             :aria-label="t('search')"
+            @focus="searching = true"
+            @blur="searching = false"
             @keydown="onKey"
           />
           <ul :id="listId" ref="listbox" v-bind="part('listbox')" role="listbox" :aria-label="ariaLabel" :aria-labelledby="labelledBy" :aria-multiselectable="multiple ? 'true' : undefined" tabindex="-1">
