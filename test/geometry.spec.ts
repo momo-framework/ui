@@ -42,7 +42,8 @@ describe('the close button of a dialog', () => {
     expect(rule).toContain('inline-size: var(--m-control-height-lg);')
     expect(rule).toContain('block-size: var(--m-control-height-lg);')
     expect(rule).toContain('font-size: var(--m-control-icon-size-lg);')
-    expect(rule).toContain('margin: calc((var(--m-control-icon-size-lg) - var(--m-control-height-lg)) / 2);')
+    expect(rule).toContain('margin-inline: calc((var(--m-control-icon-size-lg) - var(--m-control-height-lg)) / 2);')
+    expect(rule).toContain('margin-block: calc((var(--m-font-size-xl) * var(--m-font-leading-tight) - var(--m-control-height-lg)) / 2);')
   })
 })
 
