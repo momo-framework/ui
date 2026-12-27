@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - `Combobox` clears its text when the form sets its value back to `null`. The old label stayed in the field, and the next search was glued to it.
-- `TimePicker`, `TimeRangePicker`, `DatePicker` and `DateRangePicker` fit a phone. Their panel opens as a sheet at the bottom of the screen, full width, with the page dimmed. A tap outside only closes it.
+- `TimePicker`, `TimeRangePicker`, `DatePicker` and `DateRangePicker` fit a phone. Their panel opens as a sheet at the bottom of the screen, full width, with the page dimmed. It stands above the keyboard and the bars of the browser. A tap outside only closes it.
 
 ### Added
 

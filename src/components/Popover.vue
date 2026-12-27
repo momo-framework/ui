@@ -5,6 +5,7 @@ import { useDismiss } from '../composables/dismiss.ts'
 import { useFloating } from '../composables/floating.ts'
 import type { Placement } from '../composables/floating.ts'
 import { focusable } from '../composables/focus.ts'
+import { useSheet } from '../composables/sheet.ts'
 import { useScopeAttrs } from '../state/theme-scope.ts'
 import { usePart } from '../pt.ts'
 import type { PassThrough } from '../pt.ts'
@@ -32,6 +33,7 @@ const id = useId()
 const root = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
 const { style, placement: side } = useFloating(root, popup, open, () => ({ topLayer: !part.unstyled.value, placement: props.placement, offset: 6 }))
+const { keepTap } = useSheet(popup, () => props.sheet)
 
 function close(refocus = true) {
   open.value = false
@@ -41,26 +43,11 @@ function close(refocus = true) {
 }
 
 useDismiss(open, () => [root.value, popup.value], (reason) => {
-  if (reason === 'outside' && popup.value && getComputedStyle(popup.value).getPropertyValue('--_sheet')) {
-    swallowClick(popup.value.ownerDocument)
+  if (reason === 'outside') {
+    keepTap()
   }
   close(reason === 'escape')
 })
-
-function swallowClick(doc: Document) {
-  const swallow = (event: Event) => {
-    event.preventDefault()
-    event.stopPropagation()
-  }
-  const stop = () => setTimeout(() => {
-    doc.removeEventListener('click', swallow, true)
-    doc.removeEventListener('pointerup', stop, true)
-    doc.removeEventListener('pointercancel', stop, true)
-  })
-  doc.addEventListener('click', swallow, true)
-  doc.addEventListener('pointerup', stop, true)
-  doc.addEventListener('pointercancel', stop, true)
-}
 
 watch(popup, (box) => {
   if (box) {

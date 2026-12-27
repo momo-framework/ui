@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { nextTick } from 'vue'
 import { createTheme, presets } from '@momo-framework/themes'
@@ -48,6 +48,20 @@ describe('a date or time picker on a phone', () => {
     expect(box.top).toBeGreaterThanOrEqual(0)
     expect(Math.round(box.bottom)).toBe(340)
     wrapper.unmount()
+  })
+
+  it('stands above the keyboard and scrolls in the room that is left', async () => {
+    const view = Object.assign(new EventTarget(), { scale: 1, height: 400, width: 390, offsetTop: 0, offsetLeft: 0 })
+    vi.spyOn(window, 'visualViewport', 'get').mockReturnValue(view as unknown as VisualViewport)
+    const wrapper = await show('TimeRangePicker', 390, 700)
+    const box = popup().getBoundingClientRect()
+    expect(Math.round(box.bottom)).toBe(400)
+    expect(box.top).toBeGreaterThanOrEqual(0)
+    view.height = 700
+    view.dispatchEvent(new Event('resize'))
+    expect(Math.round(popup().getBoundingClientRect().bottom)).toBe(700)
+    wrapper.unmount()
+    vi.restoreAllMocks()
   })
 
   it('closes on a tap outside and keeps that tap from the page', async () => {
