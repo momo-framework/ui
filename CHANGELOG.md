@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.9] - 2026-12-27
+
+### Fixed
+
+- `Combobox` with `source` no longer says "Nothing found" under the options it has found. It looked at the empty `options` prop instead of the answer of the source.
+
 ## [0.22.8] - 2026-12-27
 
 ### Fixed

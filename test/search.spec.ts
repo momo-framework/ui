@@ -131,6 +131,22 @@ describe('what a Combobox tells a screen reader', () => {
     await flushPromises()
     expect(broken.wrapper.get('[aria-live="polite"]').text()).toBe('Search failed')
   })
+
+  it('says that nothing is found only when the source has found nothing', async () => {
+    vi.useFakeTimers()
+    const { input } = combobox({ options: [], source: (query: string) => Promise.resolve(query === 'an' ? [{ value: 1, label: 'Boris' }] : []) })
+    const empty = () => document.querySelector('[data-scope="combobox"][data-part="empty"]')?.textContent?.trim()
+    await input.setValue('an')
+    vi.advanceTimersByTime(1)
+    await flushPromises()
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(1)
+    expect(empty()).toBeUndefined()
+
+    await input.setValue('zz')
+    vi.advanceTimersByTime(1)
+    await flushPromises()
+    expect(empty()).toBe('Nothing found')
+  })
 })
 
 describe('local search with a search listener', () => {
