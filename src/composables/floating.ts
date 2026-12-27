@@ -85,6 +85,13 @@ function visibleView(): View {
     : { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight }
 }
 
+const KEYBOARD = 120
+
+function overKeyboard(): boolean {
+  const visual = window.visualViewport
+  return Boolean(visual && visual.scale === 1 && window.innerHeight - visual.height > KEYBOARD)
+}
+
 export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: Ref<boolean>, input: MaybeRefOrGetter<FloatingOptions> = {}) {
   const style = ref<Record<string, string>>({ position: 'fixed', top: '0px', left: '0px' })
   const placement = ref<Placement>(toValue(input).placement ?? 'bottom-start')
@@ -128,9 +135,10 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
 
   const computed = (a: HTMLElement, f: HTMLElement, options: FloatingOptions) => {
     const rect = a.getBoundingClientRect()
-    const size = { width: f.offsetWidth, height: f.offsetHeight }
     const gap = options.offset ?? 4
     const view = visibleView()
+    const room = overKeyboard() ? Math.max(0, Math.round(Math.max(view.top + view.height - rect.bottom, rect.top - view.top) - gap - 8)) : undefined
+    const size = { width: f.offsetWidth, height: Math.min(f.offsetHeight, room ?? Infinity) }
     const [first, given = 'center'] = (options.placement ?? 'bottom-start').split('-') as [string, string?]
     const rtl = getComputedStyle(a).direction === 'rtl'
     const mirror: Record<string, string> = { left: 'right', right: 'left', start: 'end', end: 'start' }
@@ -172,16 +180,22 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
       position: 'fixed',
       top: `${Math.round(top)}px`,
       left: `${Math.round(left)}px`,
+      ...(room === undefined ? {} : { '--_room': `${room}px` }),
       ...(options.width ? { width: options.width } : options.matchWidth ? { width: `${Math.round(rect.width)}px` } : {}),
       ...layerAbove(ceiling ??= highestLayer(a), f, style.value.zIndex),
     }
   }
 
+  const byAnchor = () => anchorPositioning() && !overKeyboard()
+
   const update = () => {
     const a = anchor.value
     const f = floating.value
     if (a && f) {
-      ;(anchorPositioning() ? anchored : computed)(a, f, toValue(input))
+      if (!byAnchor()) {
+        release()
+      }
+      ;(byAnchor() ? anchored : computed)(a, f, toValue(input))
     }
   }
 
@@ -201,7 +215,7 @@ export function useFloating(anchor: Ref<Element>, floating: Ref<Element>, open: 
   let resized: ResizeObserver | null = null
 
   const listen = () => {
-    follow = anchorPositioning() ? readSide : schedule
+    follow = () => (byAnchor() && named ? readSide : schedule)()
     window.addEventListener('scroll', scrolled, true)
     window.addEventListener('resize', follow)
     window.visualViewport?.addEventListener('resize', follow)

@@ -26,6 +26,53 @@ const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"
 const activeId = (trigger: HTMLElement) => trigger.getAttribute('aria-activedescendant')
 
 describe('Select', () => {
+  it('leaves the search box alone on a touch screen until it is tapped or a key is pressed', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: query === '(pointer: coarse)' }) as MediaQueryList)
+    const wrapper = open({ searchable: true })
+    const trigger = wrapper.find('button')
+    trigger.element.focus()
+    await trigger.trigger('click')
+    await tick()
+    const search = document.querySelector<HTMLInputElement>('input[type="search"]')
+    expect(document.activeElement).toBe(trigger.element)
+    expect(activeId(trigger.element)).toBe(options()[0]?.id)
+    await trigger.trigger('keydown', { key: 'l' })
+    await tick()
+    expect(document.activeElement).toBe(search)
+    expect(activeId(trigger.element)).toBeNull()
+    wrapper.unmount()
+    vi.restoreAllMocks()
+  })
+
+  it('names its window on a phone after the field and closes it with the cross', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: query.includes('40rem') }) as MediaQueryList)
+    const caption = document.createElement('span')
+    caption.id = 'caption'
+    caption.textContent = ' Visit '
+    document.body.append(caption)
+    const cases: [() => ReturnType<typeof mount>, string][] = [
+      [() => open({ ariaLabel: 'Doctor' }), 'Doctor'],
+      [() => open({ ariaLabelledby: 'caption' }), 'Visit'],
+      [() => open({ ariaLabelledby: 'missing' }), 'Select'],
+      [() => open(), 'Select'],
+      [() => mount(Field, { attachTo: document.body, props: { label: 'Specialist', required: true }, slots: { default: () => h(Select, { options: doctors, modelValue: null }) } }), 'Specialist'],
+    ]
+    for (const [render, name] of cases) {
+      const wrapper = render()
+      await wrapper.find('button').trigger('click')
+      await tick()
+      const popup = document.querySelector<HTMLElement>('.m-select-popup')!
+      expect(popup.querySelector('[data-part="title"]')?.textContent).toBe(name)
+      popup.querySelector<HTMLButtonElement>('[data-part="close"]')!.click()
+      await tick()
+      expect(wrapper.find('button').attributes('aria-expanded')).toBe('false')
+      expect(document.activeElement).toBe(wrapper.find('button').element)
+      wrapper.unmount()
+    }
+    caption.remove()
+    vi.restoreAllMocks()
+  })
+
   it('opens with the keyboard, skips disabled options and picks with Enter', async () => {
     const wrapper = open()
     const trigger = wrapper.find('button')

@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.11] - 2026-12-27
+
+### Fixed
+
+- On a phone `Select`, `DatePicker`, `DateRangePicker`, `TimePicker` and `TimeRangePicker` open as a window in the middle of the screen, the way a native list does. The page is dimmed, and the window stays above the keyboard. `Select` shows the name of its field and a close button there.
+- `Select` with `searchable` no longer opens the keyboard by itself on a touch screen. It appears when the search box is tapped.
+- The list of `Combobox` fits between its field and the keyboard of a phone.
+
 ## [0.22.10] - 2026-12-27
 
 ### Fixed

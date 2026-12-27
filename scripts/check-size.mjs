@@ -21,7 +21,7 @@ const POINTS = {
   'DataTable': { code: `export { DataTable } from './index.js'`, limit: 30 * KB },
   'plugin': { code: `export { default } from './index.js'`, limit: 14 * KB },
   'parseDate': { code: `export { parseDate } from './dates.js'`, limit: 1.5 * KB },
-  'full install': { code: `export { default } from './all.js'`, limit: 96 * KB },
+  'full install': { code: `export { default } from './all.js'`, limit: 97 * KB },
 }
 
 const gzip = content => gzipSync(content, { level: 9 }).length
@@ -48,7 +48,7 @@ async function measure(code) {
 const now = Object.fromEntries(await Promise.all(Object.entries(POINTS).map(async ([name, { code }]) => [name, await measure(code)])))
 now['styles of Button'] = { gzip: gzip(stylesFor(['Button'])), modules: {} }
 now['styles.css'] = { gzip: gzip(readFileSync(join(dist, 'styles.css'))), modules: {} }
-const limits = { ...Object.fromEntries(Object.entries(POINTS).map(([name, { limit }]) => [name, limit])), 'styles of Button': 4 * KB, 'styles.css': 23 * KB }
+const limits = { ...Object.fromEntries(Object.entries(POINTS).map(([name, { limit }]) => [name, limit])), 'styles of Button': 4 * KB, 'styles.css': 23.5 * KB }
 
 if (update) {
   writeFileSync(baseline, `${JSON.stringify(now, null, 2)}\n`)

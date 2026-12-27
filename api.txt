@@ -1617,10 +1617,12 @@ part select check
 part select chip
 part select chips
 part select clear
+part select close
 part select description
 part select empty
 part select footer
 part select group
+part select header
 part select icon
 part select listbox
 part select option
@@ -1629,6 +1631,7 @@ part select popup
 part select root
 part select search
 part select spacer
+part select title
 part select trigger
 part select unpick
 part select value

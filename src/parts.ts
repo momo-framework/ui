@@ -56,7 +56,7 @@ export interface PartNames {
   'rating': 'root' | 'item' | 'input' | 'icon'
   'scroll-area': 'root'
   'segmented': 'root' | 'item' | 'icon' | 'label'
-  'select': 'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty' | 'footer' | 'spacer'
+  'select': 'root' | 'trigger' | 'value' | 'chips' | 'chip' | 'unpick' | 'placeholder' | 'clear' | 'icon' | 'popup' | 'header' | 'title' | 'close' | 'search' | 'listbox' | 'group' | 'option' | 'check' | 'description' | 'empty' | 'footer' | 'spacer'
   'selection-bar': 'root' | 'body' | 'count' | 'all' | 'actions'
   'skeleton': 'root' | 'line'
   'slider': 'root' | 'input' | 'value' | 'marks' | 'mark'
