@@ -187,7 +187,7 @@ function picked(close: () => void): void {
     />
     <span v-bind="part('end')">
       <span v-if="!hideDuration && total" v-bind="part('duration')">{{ total }}</span>
-      <Popover :open="open" :title="t('choose_time')" @update:open="opened">
+      <Popover :open="open" sheet :title="t('choose_time')" @update:open="opened">
         <template #trigger="{ props: trigger }">
           <button v-bind="{ ...trigger, ...part('trigger') }" type="button" :aria-label="t('choose_time')" :disabled="field.disabled.value">
             <Icon v-bind="part('icon')" :name="ICON.clock" />

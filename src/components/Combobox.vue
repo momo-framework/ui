@@ -182,6 +182,15 @@ watch(query, (value) => {
   }
 })
 
+watch(model, (value) => {
+  if (value !== null || chosenLabel.value === null) {
+    return
+  }
+  quiet = query.value !== ''
+  query.value = ''
+  chosenLabel.value = null
+})
+
 watch(choices, () => {
   active.value = short.value ? -1 : choices.value.findIndex(o => !o.disabled)
   if (active.value >= 0) {

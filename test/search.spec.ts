@@ -38,6 +38,7 @@ describe('Combobox choice', () => {
     expect(wrapper.props('query')).toBe('Ani')
     await input.setValue('Anik')
     expect(wrapper.props('modelValue')).toBeNull()
+    expect(wrapper.props('query')).toBe('Anik')
     await input.trigger('keydown', { key: 'Enter' })
     expect(wrapper.props('modelValue')).toBeNull()
     const loose = combobox({ strict: false })
@@ -46,6 +47,21 @@ describe('Combobox choice', () => {
     await loose.input.trigger('keydown', { key: 'Enter' })
     await loose.input.setValue('Anik')
     expect(loose.wrapper.props('modelValue')).toBe(1)
+  })
+
+  it('drops its text when the form takes the choice back, and finds the next record', async () => {
+    const { wrapper, input } = combobox()
+    await input.setValue('a')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.props('query')).toBe('Ani')
+    await wrapper.setProps({ modelValue: null })
+    await nextTick()
+    expect(wrapper.props('query')).toBe('')
+    expect(input.attributes('aria-expanded')).toBe('false')
+    await input.setValue('ar')
+    expect(wrapper.props('query')).toBe('ar')
+    expect(input.attributes('aria-expanded')).toBe('true')
   })
 
   it('keeps no active option and takes no Enter for a query shorter than minLength', async () => {

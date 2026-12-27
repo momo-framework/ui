@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<{
   placement?: Placement
   title?: string
   width?: string
+  sheet?: boolean
   pt?: PassThrough<'root' | 'popup' | 'title' | 'body'>
   unstyled?: boolean
 }>(), { placement: 'bottom-start' })
@@ -39,7 +40,27 @@ function close(refocus = true) {
   }
 }
 
-useDismiss(open, () => [root.value, popup.value], reason => close(reason === 'escape'))
+useDismiss(open, () => [root.value, popup.value], (reason) => {
+  if (reason === 'outside' && popup.value && getComputedStyle(popup.value).getPropertyValue('--_sheet')) {
+    swallowClick(popup.value.ownerDocument)
+  }
+  close(reason === 'escape')
+})
+
+function swallowClick(doc: Document) {
+  const swallow = (event: Event) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  const stop = () => setTimeout(() => {
+    doc.removeEventListener('click', swallow, true)
+    doc.removeEventListener('pointerup', stop, true)
+    doc.removeEventListener('pointercancel', stop, true)
+  })
+  doc.addEventListener('click', swallow, true)
+  doc.addEventListener('pointerup', stop, true)
+  doc.addEventListener('pointercancel', stop, true)
+}
 
 watch(popup, (box) => {
   if (box) {
@@ -66,7 +87,7 @@ const mounted = useMounted()
           v-if="open"
           :id="id"
           ref="popup"
-          v-bind="{ ...themeAttrs, ...part('popup') }"
+          v-bind="{ ...themeAttrs, ...part('popup', { sheet }) }"
           :class="part.styled('m-popover-popup')"
           role="dialog"
           :aria-labelledby="title ? `${id}-title` : undefined"

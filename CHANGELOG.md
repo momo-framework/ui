@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.8] - 2026-12-27
+
+### Fixed
+
+- `Combobox` clears its text when the form sets its value back to `null`. The old label stayed in the field, and the next search was glued to it.
+- `TimePicker`, `TimeRangePicker`, `DatePicker` and `DateRangePicker` fit a phone. Their panel opens as a sheet at the bottom of the screen, full width, with the page dimmed. A tap outside only closes it.
+
+### Added
+
+- `sheet` of `Popover` docks the panel to the bottom of a phone.
+
 ## [0.22.7] - 2026-12-27
 
 ### Fixed
