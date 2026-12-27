@@ -350,7 +350,7 @@ const mounted = useMounted()
               <Button v-bind="part('retry')" size="sm" variant="ghost" :unstyled="unstyled" @click="search(query.trim())">{{ t('retry') }}</Button>
             </li>
             <li v-else-if="busy && choices.length === 0" v-bind="part('empty')" role="presentation">{{ t('loading') }}</li>
-            <li v-else-if="options.length === 0" v-bind="part('empty')" role="presentation">
+            <li v-else-if="choices.length === 0" v-bind="part('empty')" role="presentation">
               <slot name="empty" :query="query">{{ t('no_results') }}</slot>
             </li>
           </ul>
