@@ -70,8 +70,8 @@ const score = computed(() => checks.value.filter(check => check.met).length / Ma
 const level = computed(() => STRONGER.filter((_, index) => score.value >= (index + 1) / STRONGER.length).at(-1) ?? WEAKEST)
 const showsDetails = computed(() => (props.meter || Boolean(props.rules)) && model.value.length > 0)
 
-function senseCapsLock(event: KeyboardEvent) {
-  capsLock.value = event.getModifierState('CapsLock')
+function senseCapsLock(event: Event) {
+  if (event instanceof KeyboardEvent) capsLock.value = event.getModifierState('CapsLock')
 }
 
 defineExpose({ focus: () => input.value?.focus() })

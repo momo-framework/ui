@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.12] - 2026-12-29
+
+### Fixed
+
+- `PasswordInput` no longer throws `getModifierState is not a function` when a browser fills the password in.
+
 ## [0.22.11] - 2026-12-27
 
 ### Fixed

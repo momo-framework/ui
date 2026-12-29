@@ -36,6 +36,15 @@ describe('PasswordInput', () => {
     expect(wrapper.find('[data-part="caps"]').exists()).toBe(false)
   })
 
+  it('ignores the plain event a browser sends while it fills the password in', async () => {
+    const errors: unknown[] = []
+    const wrapper = mount(PasswordInput, { global: { config: { errorHandler: error => errors.push(error) } } })
+    wrapper.find('input').element.dispatchEvent(new Event('keydown'))
+    await wrapper.vm.$nextTick()
+    expect(errors).toEqual([])
+    expect(wrapper.find('[data-part="caps"]').exists()).toBe(false)
+  })
+
   it('fills the meter and ticks the rules as the password grows', async () => {
     const wrapper = mount(PasswordInput, { props: { 'modelValue': '', 'meter': true, 'rules': true, 'autocomplete': 'new-password', 'onUpdate:modelValue': (value: string) => wrapper.setProps({ modelValue: value }) } })
     expect(wrapper.find('[data-part="details"]').exists()).toBe(false)
